@@ -86,18 +86,7 @@ details[open] summary{margin-bottom:.5rem}
 .check>p{margin:.45rem 0 0;font-weight:560}
 .check details{margin:.1rem 0 0}
 .check details p{font-size:1rem}
-.loop{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:1.4rem}
-.loop b{background:var(--plain);font-size:.92rem;line-height:1.35;padding:.65rem .72rem;border-radius:.42rem}
-.loop span{font-weight:700;color:var(--rust)}
-.legend{display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;font-size:.87rem;color:var(--dim)}
-.legend b:before{content:"";display:inline-block;width:.85rem;height:.62rem;margin-right:.38rem;background:var(--rust)}
-.legend b+b:before{background:#457a76}
-.plot{display:grid;gap:.35rem;font: .87rem/1.4 var(--mono);font-variant-numeric:tabular-nums}
-.row{display:grid;grid-template-columns:2.5rem 1fr 5.35rem;align-items:center;gap:.5rem}
-.row em{height:1.18rem;background:var(--plain);display:grid;gap:2px}
-.row i{background:var(--rust);width:var(--pct)}
-.row i+i{background:#457a76}
-.row>span:last-child{text-align:right}
+
 table{border-collapse:collapse;width:100%;font-size:.94rem;line-height:1.42;text-align:left}
 td,th{vertical-align:top;border-bottom:1px solid var(--rule);padding:.85rem .65rem}
 th{font-weight:660}
@@ -107,44 +96,7 @@ tr:last-child td,tr:last-child th[scope=row]{border-bottom:0}
 caption{text-align:left;font-size:.92rem;margin-bottom:.7rem;color:var(--dim)}
 table.nums{font-size:.85rem;font-variant-numeric:tabular-nums}
 .nums td,.nums th{text-align:right;padding:.47rem .25rem}
-.flow{display:grid;grid-template-columns:1fr minmax(0,.8fr) 1fr;align-items:center;gap:.8rem;font-size:.95rem;text-align:center}
-.block{background:var(--plain);padding:.9rem .72rem;border-radius:.45rem}
-.block b,.block small{display:block}
-.bridge{color:var(--teal);font-size:.88rem;font-weight:680}
-.bridge:after{content:"→";display:block;font:1.65rem/1.2 var(--mono)}
-.route{display:grid;grid-template-columns:repeat(4,1fr);gap:.52rem;list-style:none;padding:0}
-.route li{padding:.78rem;background:var(--plain);border-radius:.35rem;margin:0;line-height:1.42;font-size:.94rem}
-.route li b{display:block;margin-bottom:.3rem}
-.route .changed,.boundary .in{background:var(--tint);box-shadow:inset 0 .23rem var(--teal)}
-.route .changed:before,.route .stable:before{display:block;color:var(--teal);font: bold .77rem/1.55 var(--mono);text-transform:uppercase;margin-bottom:.7rem}
-.route .changed:before{content:"Change"}
-.route .stable:before{content:"Keep";color:var(--dim)}
-.model{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1.25rem}
-.model .block{background:var(--white);border:1px solid var(--rule)}
-.model .block b{font-size:1rem}
-.model .block span{font:.8rem var(--mono);color:var(--teal)}
-.clock{display:flex;gap:1rem;justify-content:space-between;align-items:center}
-.clock output{color:var(--teal);font:bold 1.38rem var(--mono)}
-.trace{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.35rem;margin-top:1.15rem}
-.trace div{background:var(--plain);color:var(--dim);padding:.62rem .77rem;font-size:.91rem;line-height:1.48;border-radius:.3rem}
-.trace .claim{background:var(--tint);color:#174d46}
-.trace .lost{background:var(--heat);color:#853313}
-.trace b{font-size:.76rem;text-transform:uppercase;letter-spacing:.04em}
-.trace span{display:block;margin-top:.35rem}
-.boundary{display:grid;grid-template-columns:repeat(4,1fr);gap:.42rem}
-.boundary div{padding:1rem .7rem;background:var(--plain);border-radius:.4rem}
-.boundary b,.boundary small{display:block}
-.boundary small{margin-top:.55rem}
-.boundary .out{box-shadow:inset 0 .23rem #ad502b;background:var(--heat)}
-.boundary .out small{color:#72341a}
-.flag{font: bold .8rem var(--mono);padding:.3rem .4rem;border-radius:.26rem;display:inline-block;background:var(--plain)}
-.flag.risk{background:var(--heat);color:#863319}
-.flag.ok{background:var(--tint);color:#05594f}
-.case{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
-.case div{padding:1rem;border:1px dashed #97ada6;border-radius:.5rem}
-.case div b{display:block;margin-bottom:.35rem}
-.case div p{font-size:.95rem}
-.case .measured{border:1px solid var(--teal);background:var(--tint)}
+
 footer{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;padding-block:1.7rem;border-top:1px solid var(--rule);font-size:.95rem}
 [hidden]{display:none!important}
 @media(max-width:960px){
@@ -159,7 +111,6 @@ section{scroll-margin-top:3.8rem}
 @media(max-width:750px){
 .hero{grid-template-columns:1fr}
 .hero h1{max-width:16ch}
-.route,.boundary{grid-template-columns:1fr 1fr}
 table{font-size:.89rem}
 .top{align-items:baseline}
 }
@@ -169,20 +120,14 @@ body{font-size:1rem}
 .hero .film p{font-size:.95rem}
 .top .tag{font-size:.7rem;letter-spacing:.02em}
 .jump{gap:.35rem}.jump label{font-size:.75rem;letter-spacing:0}
-.flow,.pair,.model,.case{grid-template-columns:1fr}
-.bridge:after{content:"↓"}
+.pair{grid-template-columns:1fr}
 .ticket{padding:.67rem}
 .ticket b{font-size:1.04rem}
-.loop{display:grid;grid-template-columns:auto 1fr;gap:.36rem}
-.loop span:last-child{font-size:.86rem}
-.trace{grid-template-columns:1fr}
-.trace div{padding:.5rem .65rem}
-.trace span{display:inline;margin-left:.5rem}
+
 td,th{padding:.62rem .34rem}
 table.nums{font-size:.8rem;table-layout:fixed}
 table.nums th{font-size:.74rem}
-.route li,.boundary div{font-size:.91rem;padding:.6rem}
-.boundary div small{font-size:.835rem}
+
 .responsive thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .responsive,.responsive tbody,.responsive tr,.responsive th,.responsive td{display:block}
 .responsive tr{padding:.7rem 0;border-bottom:1px solid var(--rule)}
@@ -190,13 +135,187 @@ table.nums th{font-size:.74rem}
 .responsive td[data-heading]:before{content:attr(data-heading) " · ";color:var(--dim);font-weight:600}
 .responsive tr:last-child{border:0}
 }
-@media(max-width:365px){.route,.boundary{grid-template-columns:1fr}.top{font-size:.83rem}.jump label{font-size:.67rem}}
+@media(max-width:365px){.top{font-size:.83rem}.jump label{font-size:.67rem}}
 @media print{nav,.jump,.options,input,button{display:none}.layout{display:block}.lab,.check,tr{break-inside:avoid}.film{border:1px solid}*{color:black!important;box-shadow:none!important}}
 
 .order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+#queueLab .options,#replyLab .options{gap:5px}
+#queueLab .options button,#replyLab .options button{flex:1;padding-inline:.35rem;line-height:1.25}
+#queueLab svg,#replyLab svg{display:block;width:100%;font:14px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.queue-at{display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:.6rem;font-size:.95rem;font-weight:650}
+.queue-at button{min-width:46px;padding:.3rem;font-size:1.25rem}
+.queue-key{display:flex;flex-wrap:wrap;gap:.5rem 1.3rem;font-size:.87rem;color:var(--dim)}
+.queue-key b::before{display:inline-block;content:"";width:1.6rem;height:0;border-top:3px solid var(--rust);vertical-align:middle;margin-right:.35rem}
+.queue-key b+b::before{border-top:3px dashed var(--teal)}
+#queueLab h3:not(:first-child){margin-top:1.5rem}
+#plot{margin-top:.4rem}
+#math tr[aria-current]{background:#ffebd9}
+#again{display:block;margin:.8rem auto}
+@media(max-width:550px){
+section{padding-block:1.6rem}
+h2{margin:.38rem 0 .55rem}
+.lead{font-size:1.035rem;line-height:1.47}
+.lab{margin:1rem 0}
+.order-lab{margin:.42rem 0 .65rem;gap:0 .65rem}
+#queueLab .options button,#replyLab .options button{font-size:.85rem;padding-inline:.18rem}
+}
+
+/* Shared drawing surface for the modelling examples. */
+.ink-board{display:block;width:100%;background:radial-gradient(#ccdcd6 .75px,transparent .95px) 0 0/15px 15px,#f7faf8;border:1px solid #d9e3de;border-radius:.55rem}
+.ink-board text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.ink-board .map-node{font-size:16px;font-weight:700;letter-spacing:-.25px}
+.ink-board .map-data{font-size:14px;font-variant-numeric:tabular-nums}
+.ink-board .map-edge{font-size:14px;font-weight:600;paint-order:stroke;stroke:#f7faf8;stroke-width:6px;stroke-linejoin:round}
+.ink-board .map-count{font:700 14px var(--mono);fill:#912e10}
+.map-key{border-left:3px solid var(--teal);padding-left:.85rem}
+.drawing-steps{margin-top:.9rem;padding-left:1.65rem}
+.drawing-steps li{padding-left:.25rem}
+#bookingSketch .options{display:flex;gap:5px}
+.sketch-picks button{flex:1;padding:.5rem .25rem}
+#returnExamples{width:min(100%,410px);margin-inline:auto}
+.relation-editor{display:grid;grid-template-columns:1fr minmax(18px,12%) 1fr;align-items:end;gap:5px;max-width:510px;margin-inline:auto}
+.relation-editor svg{width:100%;margin-bottom:6px;color:var(--teal)}
+.relation-editor label{min-width:0;font-weight:650;font-size:.9rem;text-align:center;line-height:1.3}
+.relation-editor select{display:block;width:100%;min-width:0;margin-top:.5rem;padding-inline:.45rem;background-color:#fff}
+#checkEnds{display:block;margin-inline:auto;color:white;background:var(--ink)}
+#lineVerdict:empty{display:none}
+@media(max-width:380px){#returnExamples text{font-size:18px}}
+@media(max-width:550px){.sketch-picks button{font-size:.85rem}#bookingSketch h3{font-size:1.1rem}}
+
+/* Follow the result of each decision into the next. */
+#route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;gap:.4rem;padding:0}
+#route li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;margin:0;padding:.6rem .16rem;font-size:.9rem;line-height:1.42}
+#route li:not(:last-child)::after{content:"";position:absolute;z-index:1;height:12px;width:clamp(23px,4vw,52px);left:calc(100% + .2rem);top:calc(45px + .6rem);transform:translate(-50%,-50%);background:#657c76;clip-path:polygon(0 42%,75% 42%,75% 0,100% 50%,75% 100%,75% 58%,0 58%)}
+#route svg{display:block;width:100%;height:90px;max-width:128px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;color:var(--teal)}
+#route text{font:600 18px var(--mono);stroke:none;fill:currentColor;text-anchor:middle}
+#route b,#route span,#route strong{display:block}
+#route b{font-size:1.03rem}
+#route span{color:var(--dim);padding:.3rem 0}
+#route strong{color:var(--teal)}
+#route .revised{background:var(--heat);border-radius:.45rem}
+#route .revised b::after{content:" · Change";font-size:.875rem;color:var(--rust);white-space:nowrap}
+#route .revised strong,#route .revised svg{color:var(--rust)}
+#handoffCompare{display:grid;gap:1.1rem;padding-block:1.2rem;border-block:1px solid var(--rule);margin-top:1rem;font-size:.92rem}
+#handoffCompare>div{display:grid;grid-template-columns:1.2fr 1.45fr .48fr 1fr 1.2fr;gap:.5rem;align-items:center}
+#handoffCompare span{padding:.5rem;background:var(--tint);border-radius:.3rem;text-align:center;color:var(--teal)}
+#handoffCompare i{text-align:center;font-style:normal;font-weight:650;color:var(--rust);background:linear-gradient(var(--rust),var(--rust)) no-repeat center top/2px .6rem,linear-gradient(var(--rust),var(--rust)) no-repeat center bottom/2px .6rem;padding-block:.65rem}
+#handoffCompare s{color:var(--dim)}
+#handoffCompare strong{color:var(--rust)}
+#handoffCompare>div+div strong{grid-column:4/-1;color:var(--teal)}
+@media(min-width:716px){
+#route li>div{display:flex;flex-direction:column;flex:auto}
+#route strong{margin-top:auto}
+}
+@media(max-width:715px){
+#route{grid-template-columns:1fr;gap:1rem}
+#route li{flex-direction:row;text-align:left;gap:.6rem;padding:.25rem}
+#route li>div{min-width:0}
+#route b{font-size:1rem}
+#route svg{width:106px;max-width:40%;height:auto;flex:none}
+#route li:not(:last-child)::after{top:calc(100% + .5rem);left:min(calc(20% + .15rem),calc(53px + .25rem));width:24px;transform:translate(-50%,-50%) rotate(90deg)}
+#route span{padding:.05rem 0}
+#handoffCompare>div{grid-template-columns:minmax(0,1fr) 3rem minmax(0,1fr);gap:.33rem .6rem}
+#handoffCompare b{grid-column:1/-1}
+#handoffCompare span,#handoffCompare i{grid-row:2/4}
+#handoffCompare>div+div strong,#handoffCompare strong,#handoffCompare s{grid-column:3}
+#handoffCompare>div+div strong{grid-row:2/4}
+}
+/* Both intervals and the slider share the same 80-minute scale. */
+#bayTimeline label{display:inline-block;font-weight:650}
+#timeNow{float:right;font:700 1.25rem/1.4 var(--mono);color:var(--teal)}
+#bayTimeline #clock{display:block;width:100%;height:34px;margin:5px 0;appearance:none;background:transparent}
+#clock::-webkit-slider-runnable-track{background:#cbdbd5;border-radius:3px;height:6px}
+#clock::-moz-range-track{background:#cbdbd5;border-radius:3px;height:6px}
+#clock::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-8px;border:3px solid var(--white);border-radius:50%;background:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+#clock::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border:3px solid var(--white);border-radius:50%;background:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+#bayTimeline .bayChart{display:block;width:calc(100% - 22px);overflow:visible;margin:-10px 11px 0}
+#bayTimeline text{font:650 15px system-ui,sans-serif;fill:var(--ink);stroke:var(--white);stroke-width:5;paint-order:stroke;stroke-linejoin:round}
+#bayTimeline text[text-anchor=end]{font-weight:460;fill:var(--dim)}
+#bayTimeline .bayEndpoints text{font:600 14px var(--mono)}
+#bayTimeline .bayEndpoints circle:nth-of-type(1){stroke:var(--white);stroke-width:1.5}
+#bayMoments button{flex:1;padding:.42rem .33rem;font-size:.91rem;font-variant-numeric:tabular-nums}
+#bayMoments button[aria-current]{color:var(--teal);border-color:var(--teal);background:var(--tint)}
+#intervals b{display:block}
+@media(max-width:390px){
+#bayMoments{display:grid;grid-template-columns:1fr 1fr}
+#bayTimeline text{font-size:14px}
+}
+
+#claimsLab .options,#boundaryLab .options{display:grid;grid-template-columns:1fr 1fr}
+#boundaryLab .options{grid-template-columns:1fr .7fr 1.08fr}
+#claimsLab .options button,#boundaryLab .options button{padding:.36rem .22rem}
+#claimsLab .race-tools{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .95rem;font-size:.93rem}
+#claimsLab .race-tools label{margin:0;font-weight:620}
+#race{--edge:clamp(42px,10%,74px);--gutter:clamp(34px,8%,54px)}
+#race .race-head{display:grid;grid-template-columns:var(--edge) 1fr;align-items:center;font:600 .89rem var(--mono);color:var(--dim)}
+#raceStep{display:flex;justify-content:space-between}
+#raceStep button{width:var(--gutter);min-height:38px;padding:.18rem;border-radius:1.5rem}
+#raceStep button[aria-pressed=false]{border-color:var(--rule)}
+#claimChart,#boundary{display:block;width:100%;overflow:visible;font:14px system-ui,sans-serif;fill:var(--ink)}
+#boundaryLab #rule{margin-top:1.1rem}
+#boundaryLab #boundary{margin:.9rem auto 0;max-width:740px}
+#claimChart .race-label,#boundary .node-label{font-weight:670}
+#boundary .node-label{font-size:15px}
+#claimChart .race-caption{paint-order:stroke;stroke:var(--white);stroke-width:5px;stroke-linejoin:round}
+#claimChart .race-axis{fill:var(--dim);font-family:var(--mono)}
+@media(max-width:410px){
+  #boundaryLab .options{gap:.27rem}
+  #claimsLab .options button,#boundaryLab .options button{font-size:.875rem}
+  #claimsLab,#boundaryLab{padding:.85rem .65rem}
+  #boundary .node-label{font-size:14px}
+}
+
+/* Contract map and evidence timeline */
+#depLab,#evidenceLab{container-type:inline-size}
+#depLab .options,#evidenceLab .options{gap:.35rem}
+.dep-head,#depMap{display:grid;grid-template-columns:28% 1fr 32%;align-items:stretch}
+.dep-head{margin:1.4rem 0 .5rem;font:700 .84rem/1.4 var(--mono);color:var(--dim)}
+.dep-head b:last-child{grid-column:3;text-align:center}
+.dep-side{display:grid;grid-template-rows:repeat(3,1fr);gap:1.9rem;padding:.65rem 0}
+.dep-side>div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:4rem;padding:.5rem .15rem;border-radius:.4rem;background:var(--white);border:1px solid #a4b9b0;text-align:center;font-size:1rem;line-height:1.3}
+#depClients>div{flex-direction:row;gap:.7rem}
+#depClients svg{width:1.9rem;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.dep-side small{display:block;margin-top:.12rem;font-size:.9rem;color:var(--teal);line-height:1.35}
+#depSources{border-radius:.65rem;padding-inline:.65rem;background:var(--plain)}
+#depSources small{color:var(--dim)}
+.dep-side .dep-fail{background:var(--heat);border:1.5px solid var(--rust);color:var(--rust)}
+.dep-side .dep-fail small{font-weight:650;color:inherit}
+#depWires{display:block;position:relative;z-index:1;pointer-events:none;contain:size;min-height:0;width:100%;height:100%;min-width:0;overflow:visible;align-self:stretch}
+#depWires text{font:600 .88rem system-ui;text-anchor:middle}
+#depDirection{justify-content:center}
+#depMeaning{text-align:center;margin:.55rem auto 0}
+#depLab #breaks{border-left:3px solid var(--rust)}
+#caseClock{display:block;width:100%;font-size:.94rem;font-weight:630;fill:var(--ink);overflow:visible}
+#caseClock text:not(.proof-band){paint-order:stroke;stroke:var(--white);stroke-width:3px}
+#caseClock .proof-time{font:600 .875rem var(--mono);fill:var(--dim)}
+#caseClock .proof-divider{stroke:var(--rule);stroke-width:1}
+#caseClock .proof-lag{stroke:var(--rust);stroke-width:2;stroke-dasharray:4 4}
+#caseClock .proof-saved{fill:var(--teal)}
+#caseClock .proof-stale,#caseClock .proof-band{fill:var(--rust)}
+#clues p{font-size:.94rem}
+#clues b{color:var(--teal)}
+#clues:has(p:not([hidden])){padding-left:1rem;border-left:2px solid var(--teal)}
+#clear{font-size:.9rem}
+@container(max-width: 540px){
+  #depClients svg{display:none}
+  .dep-side>div{font-size:.92rem}
+  .dep-head,#depMap{grid-template-columns:31% 1fr 38%}
+  #depSources{padding-inline:.28rem}
+  #depLab .options button,#evidenceLab .options button{padding:.44rem .48rem;font-size:.885rem;flex:auto}
+  #depLab .options:not(#depDirection){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #depLab #proposal button{padding:.38rem .12rem}
+  .dep-head{font-family:inherit;font-size:.875rem}
+  .dep-side small{font-size:.875rem}
+  #caseClock{font-size:.875rem}
+}
+@container(max-width: 330px){
+  #depLab .options,#evidenceLab .options{gap:.24rem}
+  #depLab .options button,#evidenceLab .options button{padding-inline:.25rem}
+}
+
 </style>
 </head>
 <body id="top">
@@ -237,25 +356,26 @@ table.nums th{font-size:.74rem}
 <section id="topic-01">
 <div class="eyebrow">01 / Feedback</div>
 <h2>Systems thinking</h2>
-<p class="lead">A system includes the people and policies that react to its behaviour. If waiting changes how often a client sends work, the arrival rate depends on the service itself.</p>
+<p class="lead">The calendar slows for one second. It recovers, yet the queue grows from 30 to 50. Where did the extra work come from?</p>
 <div class="order-lab" data-topic="1"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/017-lost-correction.md" target="_blank" rel="noopener noreferrer">017 · Which stock correction landed? →</a></div>
-<p>At opening time, 90 new calendar reads arrive per second across the whole co-op. It can usually answer 100 reads a second. A brief maintenance job cuts that to 60 for one second. Every client that waits a full second tries again. The server keeps working on the original request.</p>
-<div class="loop" aria-label="The reinforcing loop">
-<b>Longer queue</b><span aria-hidden="true">→</span><b>More timeouts</b><span aria-hidden="true">→</span><b>More retries</b><span aria-hidden="true">→</span><b>More work</b><span>↺ Longer queue</span>
+<figure class="lab" id="queueLab">
+<h3>Follow one second of work</h3>
+<p>Normally the calendar answers 100 reads per second. In second 1 it can answer only 60. A timeout can trigger one retry while the original still waits.</p>
+<div class="options" id="retry" role="group" aria-label="Retries allowed in each second">
+<button type="button" aria-pressed="true" data-v="all">Retry once</button>
+<button type="button" aria-pressed="false" data-v="5">Cap at 5/s</button>
+<button type="button" aria-pressed="false" data-v="0">No retries</button>
 </div>
-<figure class="lab">
-<h3>Can one slow second spoil the next seven?</h3>
+<svg class="ink-board" id="workStrip" role="img" aria-label="Work entering and leaving the queue"></svg>
+<div class="queue-at"><button type="button" id="backTick" aria-label="Previous second">←</button><output id="whichTick">Second 2 of 8</output><button type="button" id="nextTick" aria-label="Next second">→</button></div>
+<p id="queueReading" class="map-key" aria-live="polite"></p>
 <label for="fresh">New reads per second &nbsp; <output class="highlight" id="freshVal" for="fresh">90</output></label>
 <input type="range" id="fresh" min="50" max="110" step="5" value="90">
-<div class="options" id="retry" role="group" aria-label="Retries allowed in each second">
-<button type="button" aria-pressed="true" data-v="all">Retry every timeout once</button>
-<button type="button" aria-pressed="false" data-v="5">Cap at 5 per second</button>
-<button type="button" aria-pressed="false" data-v="0">Never retry</button>
-</div>
-<div class="legend"><b>Selected policy</b><b>Without retries</b></div>
-<div class="plot" id="plot" role="img" aria-label="Waiting attempts at the end of each second."></div>
+<h3>How many attempts are still waiting?</h3>
+<div class="queue-key"><b>Selected policy</b><b>Without retries</b></div>
+<svg id="plot" role="img" aria-label="Waiting attempts at the end of each second"></svg>
 <p class="tip" id="queueResult" aria-live="polite"></p>
-<figcaption>Bars show waiting attempts at each second’s end. Both series share the same scale, adjusted to the largest value shown. The two numbers on each row follow the legend order.</figcaption>
+<figcaption>Step through the seconds above. The dots follow your policy. When they touch the dashed line, both policies have the same backlog. The vertical scale adjusts to the largest queue.</figcaption>
 <details>
 <summary>Check the arithmetic</summary>
 <p>Each second processes old work first, then retries, then new reads. Anything left waits. Only a new read still waiting at the end can trigger one retry in the following second. The cap drops excess retries. No waiting work is cancelled or combined.</p>
@@ -263,8 +383,8 @@ table.nums th{font-size:.74rem}
 <table class="nums"><caption>Selected policy, in attempts</caption><thead><tr><th>Sec</th><th>Old</th><th>Retry</th><th>New</th><th>Served</th><th>Left</th></tr></thead><tbody id="math"></tbody></table>
 </details>
 </figure>
-<p>With 90 new reads, 30 wait after the first second. Add 30 retries and the next second has 150 attempts competing for 100 places. The queue grows to 50 even though capacity recovered. With five retries allowed, there are only 125 attempts and the queue falls to 25. The spare 10 places per second determine which policy works.</p>
-<p>That rising backlog is a <strong>reinforcing feedback loop</strong>. A cap limits how much extra work it creates. At 110 new reads, even zero retries leaves too much work. Admission control, fewer refreshes or more capacity must address that gap. A real client may cancel, back off or combine requests. Check attempts per user action alongside waiting time and completed actions before blaming retries. See <a href="https://sre.google/sre-book/addressing-cascading-failures/">Google SRE on cascading failures</a>.</p>
+<p>Return to 90 new reads and second 2. The calendar now has ten spare places for old work. Thirty retries use up all ten and add another twenty to the queue. Cap retries at five and the queue <em>shrinks</em> by five. A system includes the rules people and programs use to react to its behaviour.</p>
+<p>When waiting creates retries that cause more waiting, you have a <strong>reinforcing feedback loop</strong>. A cap limits how much extra work it creates. At 110 new reads, even zero retries leaves too much work. Admission control, fewer refreshes or more capacity must address that gap. A real client may cancel, back off or combine requests. Check attempts per user action alongside waiting time and completed actions before blaming retries. See <a href="https://sre.google/sre-book/addressing-cascading-failures/">Google SRE on cascading failures</a>.</p>
 <div class="check"><div class="tag">Try another system</div>
 <p>A printer accepts 60 jobs a minute and normally receives 55. After a jam it sees ten resubmissions a minute. Will the queue drain?</p>
 <details><summary>Show answer</summary><p>With 65 incoming attempts and 60 completions, five more jobs wait each minute while resubmissions continue. At exactly five resubmissions the backlog stays level. Drain requires fewer than five, or a way to recognise and discard duplicate work before it consumes printing capacity.</p></details>
@@ -273,29 +393,27 @@ table.nums th{font-size:.74rem}
 <section id="topic-02">
 <div class="eyebrow">02 / Promises</div>
 <h2>Abstraction</h2>
-<p class="lead">An abstraction preserves the distinctions a reader needs to make a decision. The rest can stay behind a boundary. Ask what someone could safely do with the answer.</p>
+<p class="lead">Mina taps “Hold” and gets no reply. Can her phone safely say that Bay 4 is still free?</p>
 <div class="order-lab" data-topic="2"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
-<p>To the booking screen, a hold is a time-limited promise. The service accepts a member, one fixed bay-hour and a request ID. Success reserves the slot exclusively for ten minutes. The member must confirm before the deadline using the hold ID. A competing claim gets “Unavailable”. A timeout tells the caller only that it lacks a reply.</p>
-<figure class="lab">
-<h3>The same tap at two levels</h3>
-<div class="flow">
-<div class="block"><b>Mina’s phone</b><small>Request R7 · Bay 4 at 18:00</small></div>
-<div class="bridge">Request a hold</div>
-<div class="block"><b>Booking service</b><small>Checks and records claims</small></div>
-</div>
+<figure class="lab" id="replyLab">
+<h3>One tap, two ways to lose a message</h3>
+<p>At 15:00 Mina asks for the 18:00 slot. Her phone labels the request R7. A successful hold lasts ten minutes.</p>
 <div class="options" id="reply" role="group" aria-label="Delivery scenario">
-<button type="button" data-v="ok" aria-pressed="true">Reply arrives</button>
-<button type="button" data-v="lost" aria-pressed="false">Reply lost</button>
+<button type="button" data-v="ok" aria-pressed="false">Delivered</button>
+<button type="button" data-v="lost" aria-pressed="true">Reply lost</button>
 <button type="button" data-v="missing" aria-pressed="false">Request lost</button>
 </div>
+<svg id="holdTrace" class="ink-board" role="img" aria-label="Mina’s phone and the booking service"></svg>
+<button type="button" id="again" aria-pressed="false" aria-controls="holdTrace visible">Show retry at 15:01</button>
 <div class="tip" id="visible" aria-live="polite"></div>
+<figcaption>Read downwards. A cross marks the lost message. The phone only sees what reaches its line. Compare the two losses, then try the same request again and watch the deadline.</figcaption>
 <details id="internals"><summary>Trace the steps behind the promise</summary>
 <ol id="steps"></ol>
 <p class="fine">Replay at 15:01 assumes no competing claim and no change in eligibility. In this example the service retains request outcomes for 24 hours.</p>
 </details>
-<figcaption>Compare both losses before opening the trace. Identical screens can hide different stored facts.</figcaption>
 </figure>
 <h3>Where the promise ends</h3>
+<p>An <strong>abstraction</strong> keeps the distinctions a caller needs to act safely. A hold reserves one fixed bay-hour exclusively for ten minutes. The member must confirm with the hold ID before the deadline. A competing claim gets “Unavailable”. A timeout says only that the phone lacks a reply.</p>
 <p>The service uses the combination of member and request ID to recognise repeated attempts. It stores the inputs and outcome together with the decision. Repeating R7 for the same slot returns the original decision and its current validity. Changing the slot under R7 causes a conflict. Replaying an expired success never starts a fresh ten minutes.</p>
 <p>The phone needs the expiry time, the retry rule and a way to look up R7. It can forget which table stores a claim. The desk can use the same promise through a different screen. During a timeout, either client can check R7 or retry with R7 within the retention period. After the retention window, check the member’s current bookings before making a fresh request. <a href="behaviour-diagrams.html#topic-16">Draw the lost reply on a sequence diagram</a>.</p>
 <p>Test the abstraction by replacing the storage implementation. If callers must start checking for duplicate holds themselves, the replacement changed the promise. For another view, compare <a href="separation-of-concerns-coupling-and-cohesion.md">a pricing operation and its internal calculation</a>.</p>
@@ -305,32 +423,82 @@ table.nums th{font-size:.74rem}
 </div>
 </section>
 
+
 <section id="topic-03">
 <div class="eyebrow">03 / Changes</div>
 <h2>Decomposition</h2>
-<p class="lead">Decomposition turns one large obligation into smaller decisions with named inputs and results. The handoffs must still produce the whole behaviour.</p>
+<p class="lead">Break “book a darkroom” into decisions. For each one, draw what the next person or program needs to know.</p>
 <div class="order-lab" data-topic="3"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/019-carrier-boundary.md" target="_blank" rel="noopener noreferrer">019 · Replace the demo carrier →</a></div>
-<blockquote class="tip" style="margin-top:1.2rem">“Let trained members hold a bay, confirm before the deadline and receive a receipt.”</blockquote>
-<p>Start with the verbs. <strong>Qualify</strong> needs a training record. <strong>Claim</strong> needs a current slot. <strong>Confirm</strong> needs the right holder and a live deadline. <strong>Notify</strong> needs a confirmed booking and contact preferences. A screen-by-screen split would repeat some of these decisions on the website and at the desk.</p>
 <figure class="lab">
-<h3>Trace a change through the responsibilities</h3>
-<div class="options" id="change" role="group" aria-label="Requirement change">
-<button type="button" data-v="duration" aria-pressed="true">Six-minute holds</button>
-<button type="button" data-v="delivery" aria-pressed="false">Offer SMS</button>
-<button type="button" data-v="double" aria-pressed="false">Book adjacent hours together</button>
+<h3>Which decisions would you change?</h3>
+<div class="options" id="change" role="group" aria-label="Change the booking requirement">
+<button type="button" data-v="base" aria-pressed="true">Original</button>
+<button type="button" data-v="duration" aria-pressed="false">6-minute hold</button>
+<button type="button" data-v="delivery" aria-pressed="false">SMS receipt</button>
+<button type="button" data-v="double" aria-pressed="false">Two hours</button>
 </div>
-<ol class="route" id="route" aria-label="Which responsibilities must change?">
-<li><b>Eligibility</b>Member and bay → permission</li>
-<li><b>Holds</b>Requested time → claim and expiry</li>
-<li><b>Confirmation</b>Live claim → booking record</li>
-<li><b>Receipts</b>Booking → message and delivery state</li>
+<ol id="route" aria-label="The decisions and the result passed on at each step">
+<li>
+<svg viewBox="0 0 128 92" aria-hidden="true">
+<rect x="20" y="13" width="90" height="58" rx="5" transform="rotate(-8 65 42)" fill="var(--plain)"/>
+<rect x="15" y="18" width="92" height="60" rx="6" fill="var(--white)"/>
+<circle cx="39" cy="41" r="10" fill="var(--tint)"/>
+<path d="M24 65Q26 54 39 54Q52 54 54 65Z" fill="var(--tint)"/>
+<path d="M62 35H95M62 45H82M62 55H75"/>
+<circle cx="96" cy="67" r="16" fill="currentColor"/>
+<path d="M88 67l5 5 11-12" stroke="var(--white)" stroke-width="3"/>
+</svg>
+<div><b>Qualify</b><span>Check Mina’s training</span><strong>Bay 4 allowed</strong></div>
+</li>
+<li>
+<svg viewBox="0 0 128 92" aria-hidden="true">
+<circle cx="64" cy="46" r="36" fill="var(--white)"/>
+<path id="holdSlice" d="M64 46V10A36 36 0 0 1 95.18 28Z" fill="currentColor" fill-opacity=".25"/>
+<path d="M64 10v5M64 77v5M28 46h5M95 46h5"/>
+<path d="M64 46V14M64 46h19" stroke-width="3"/>
+<circle cx="64" cy="46" r="3" fill="currentColor"/>
+<circle id="holdMark" cx="95.18" cy="28" r="4" fill="currentColor"/>
+</svg>
+<div><b>Hold</b><span id="holdInput">Claim one slot at 15:00</span><strong id="holdOutput">H9 until 15:10</strong></div>
+</li>
+<li>
+<svg viewBox="0 0 128 92" aria-hidden="true">
+<path d="M14 68V31H114V68M64 31V68" stroke-dasharray="3 4" opacity=".55"/>
+<rect id="reservedSpan" x="14" y="31" width="50" height="37" fill="currentColor" fill-opacity=".18" rx="4"/>
+<path d="M31 49l5 5 11-13" stroke-width="3"/>
+<path id="secondSlot" d="M81 49l5 5 11-13" stroke-width="3" visibility="hidden"/>
+<text x="14" y="24">18</text><text x="64" y="24">19</text><text x="114" y="24">20</text>
+</svg>
+<div><b>Confirm</b><span>Check owner and expiry</span><strong id="bookingOutput">B17 · 18:00–19:00</strong></div>
+</li>
+<li>
+<svg viewBox="0 0 128 92" aria-hidden="true">
+<g id="receiptMail">
+<path d="M8 39H20M4 48H20M11 57H20"/>
+<rect x="28" y="20" width="80" height="54" rx="4" fill="var(--tint)"/>
+<path d="M30 72L58 47M106 72L78 47M29 22L63 50Q68 54 73 50L107 22" fill="var(--white)"/>
+</g>
+<g id="receiptSMS" visibility="hidden">
+<rect x="32" y="7" width="47" height="78" rx="7" fill="var(--white)"/>
+<path d="M48 77H63M51 14H60"/>
+<path d="M52 25H107Q112 25 112 30V53Q112 58 107 58H70L57 67V58H52Q47 58 47 53V30Q47 25 52 25Z" fill="var(--heat)"/>
+<path d="M59 36H99M59 46H86"/>
+</g>
+</svg>
+<div><b>Notify</b><span id="receiptInput">Read preference</span><strong id="receiptOutput">Email · 1 hr</strong></div>
+</li>
 </ol>
-<div class="answer" id="impact" aria-live="polite"></div>
-<figcaption>“Keep” means the responsibility’s existing contract and logic can stand. A test of the full journey can still be useful.</figcaption>
+<p class="tip" id="impact" aria-live="polite"></p>
+<figcaption>Each illustration shows a decision and its result. “Change” marks a rule or interface you must update. Any of these decisions can run in the same application.</figcaption>
 </figure>
-<h3>A handoff can lose work</h3>
-<p>Suppose confirmation commits, then the process stops before it asks the receipt sender to run. Each part works in isolation, yet Mina never gets a receipt. A stronger contract records the booking and a pending receipt together. A worker later sends it and records the result. The worker can retry after a crash, so it needs a stable delivery ID and a policy for ambiguous sends.</p>
-<p>Keeping holds and confirmation in one module may make sense because both modify the same slot under the same rule. Delivery can run later because a failed receipt leaves the booking valid. These are choices about where a decision lives. All four responsibilities can ship in one application. <a href="reliable-asynchronous-operations.md">Follow an external operation through a lost reply</a>.</p>
+<p>To draw this yourself, underline the verbs in the request. For each verb, name the facts it needs and write the result beside the outgoing arrow. The website and front desk can share the same decisions even if they present them differently.</p>
+<h3>When can a handoff lose work?</h3>
+<p>Suppose the process stops just after confirmation commits. The database survives. What tells a replacement worker that Mina still needs a receipt?</p>
+<div id="handoffCompare">
+<div><b>Two separate writes</b><span>Save B17</span><i>Crash</i><s>Queue receipt</s><strong>No job to retry</strong></div>
+<div><b>One transaction</b><span>Save B17<br>+ pending receipt</span><i>Crash</i><strong>Job survives</strong></div>
+</div>
+<p>Holds and confirmation can share a module because both enforce the same slot rule. Sending can happen later. A failed send leaves B17 valid. If a worker sends successfully and crashes before recording that fact, a retry could send twice. Use a stable delivery ID and decide how to resolve an uncertain outcome. <a href="reliable-asynchronous-operations.md">Trace a lost reply</a>.</p>
 <div class="check"><div class="tag">Find the hidden coupling</div>
 <p>A museum changes its free-entry age from under 12 to under 14. The website, ticket kiosk and weekly report each contain their own age check. Which changes should be shared?</p>
 <details><summary>Show answer</summary><p>Sales channels should use the same effective-dated eligibility rule. If the report describes historical sales, record the applied decision and rule version at purchase. Recalculating old eligibility with today’s rule would quietly change the past. A report estimating future demand may deliberately apply the new rule to old data and should say so.</p></details>
@@ -340,33 +508,121 @@ table.nums th{font-size:.74rem}
 <section id="topic-04">
 <div class="eyebrow">04 / Language</div>
 <h2>Domain modelling</h2>
-<p class="lead">A domain model names things people care about, how they relate and what must remain true. Ask for a case where two apparently identical facts diverge.</p>
+<p class="lead">The desk counts an hour. The attendant counts 33 minutes. How can both be right?</p>
 <div class="order-lab" data-topic="4"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
-<div class="pair" style="margin-top:1.2rem">
-<blockquote class="answer"><div class="tag">Booking desk</div><p>“Mina has a session from six to seven. We kept that hour for her.”</p></blockquote>
-<blockquote class="answer"><div class="tag">Room attendant</div><p>“Mina’s session started twelve minutes late and finished early.”</p></blockquote>
+<figure class="lab" id="bookingSketch">
+<h3>One “session”, two records</h3>
+<div class="options sketch-picks" id="bookingMode" role="group" aria-label="Show the domain model as an example or as rules">
+<button type="button" data-v="visit" aria-pressed="true">Mina visits</button>
+<button type="button" data-v="absent" aria-pressed="false">No show</button>
+<button type="button" data-v="rules" aria-pressed="false">Rules</button>
 </div>
-<p>Both teams say “session”. The desk describes an entitlement. The attendant describes actual use. A missed visit keeps the first fact and removes the second. Use different names when translating between the teams.</p>
-<div class="model" aria-label="Three related concepts">
-<div class="block"><span>S4 · Slot</span><b>Bay 4, 18:00–19:00</b><small>One bay and one fixed hour. Adjacent hours can meet at 19:00.</small></div>
-<div class="block"><span>B17 · Booking</span><b>Mina holds the right to use S4</b><small>One confirmed booking belongs to one member and covers one slot.</small></div>
-<div class="block"><span>V8 · Visit</span><b>Actual room use</b><small>A booking has zero or one visit here. Every visit refers to a booking.</small></div>
-</div>
-<figure class="lab">
-<h3>Which “session” is in progress?</h3>
-<div class="clock"><label for="clock">Time on Saturday</label><output for="clock" id="timeNow">18:05</output></div>
-<input type="range" min="0" max="80" value="15" id="clock">
-<div class="options" id="visit" role="group" aria-label="Check-in record">
-<button type="button" data-v="some" aria-pressed="true">Visit from 18:12 to 18:45</button>
-<button type="button" data-v="none" aria-pressed="false">No visit</button>
-</div>
-<div id="intervals" class="pair" aria-live="polite"></div>
-<figcaption>Assume B17 was confirmed at 15:04. The scheduled hour runs from 18:00 inclusive to 19:00 exclusive. This co-op never resells unused minutes. Each visit has one check-in and one exit.</figcaption>
+<svg id="bookingMap" class="ink-board" role="img" aria-labelledby="mapTitle mapDescription"></svg>
+<p class="map-key" id="mapReading" aria-live="polite"></p>
+<figcaption>Try <strong>No show</strong>. Which line can disappear without freeing the slot? Then switch to <strong>Rules</strong> to see how many records each end allows.</figcaption>
 </figure>
-<p>At 18:05 the booking is in effect and nobody has checked in. At 18:45 Mina has already left, yet Jules still cannot claim that hour. A single “occupied” field loses the reason. For billing by reserved time, use 60 minutes. For logged use, the observed visit lasts 33 minutes. A no-show contributes zero minutes of use.</p>
-<h3>Test the relationships with real exceptions</h3>
-<p>An expired hold can be followed by another member’s hold on the same slot. Preserve the history and limit <em>current</em> claims to one. If the co-op permits re-entry, a booking may have several visits. Give each an ID, prohibit overlapping visits for that booking and sum the completed intervals. A missing exit is an unknown end time that needs investigation.</p>
-<p>Compare <a href="domain-driven-design.md">how different teams give an order distinct meanings</a>. A shared identifier helps reconcile records while each team keeps its own vocabulary.</p>
+<h3>How to draw the model from a conversation</h3>
+<p>A <strong>domain model</strong> is a sketch of the things a business cares about, their relationships and the rules that limit them. Start with a concrete claim you can check.</p>
+<ol class="drawing-steps">
+<li><strong>Circle the nouns.</strong> “Mina booked Bay 4 for Saturday at six.” Mina is a <em>member</em>. Bay 4 alone is too broad. The bay and its start time (date and hour) together identify a <em>slot</em>.</li>
+<li><strong>Name the relationship.</strong> Draw <em>Member makes Booking</em> and <em>Booking reserves Slot</em>. Give the booking its own box because it has an identity, B17, and a life of its own. The desk can confirm it hours before anyone arrives.</li>
+<li><strong>Find a counterexample.</strong> If Mina never arrives, the reservation still exists. Put the check-in and exit on a separate <em>Visit</em>. Drawing one “session” with one duration would make billed time and actual use indistinguishable.</li>
+</ol>
+<details class="model-note">
+<summary>How do I read the numbers at the ends of a line?</summary>
+<p>Start with one object. Follow a line and read the number at the <em>far</em> end. This count is called multiplicity. From a booking, read <code>0..1</code> at Visit as “zero or one visit”. In reverse, every visit refers to exactly <code>1</code> booking. The symbol <code>*</code> means there is no fixed upper limit.</p>
+<p>This diagram shows current confirmed bookings for fixed, one-hour slots. A member can make many. A slot can have at most one. A separate rule also covers temporary holds. Only one claim can be live on the same slot at a time. A log of earlier expired holds can have several rows without breaking that rule.</p>
+</details>
+<figure class="lab" id="visitTimeline">
+<h3>When is Bay 4 reserved but empty?</h3>
+<div class="options" id="visit" role="group" aria-label="Check-in record">
+<button type="button" data-v="some" aria-pressed="true">Mina visits</button>
+<button type="button" data-v="none" aria-pressed="false">No show</button>
+</div>
+<div id="bayTimeline">
+<label for="clock">Move the time</label><output for="clock" id="timeNow">18:05</output>
+<input type="range" min="0" max="80" value="15" id="clock" aria-label="Move the time on Saturday, UTC">
+<svg class="bayChart" width="100%" height="216" role="img" aria-label="Booking B17 reserves slot S4 from 18:00 until 19:00. Visit V8 runs from 18:12 until 18:45.">
+<defs>
+<pattern id="visitHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<rect width="10" height="10" fill="var(--rust)"/>
+<rect width="4" height="10" fill="#c6643b"/>
+</pattern>
+<g id="bayTrack">
+<rect width="100%" height="32" rx="4" fill="var(--plain)"/>
+<g stroke="#a6b3ad" stroke-width="1">
+<line x1="12.5%" x2="12.5%" y2="32"/>
+<line x1="25%" x2="25%" y2="32"/>
+<line x1="37.5%" x2="37.5%" y2="32"/>
+<line x1="50%" x2="50%" y2="32"/>
+<line x1="62.5%" x2="62.5%" y2="32"/>
+<line x1="75%" x2="75%" y2="32"/>
+<line x1="87.5%" x2="87.5%" y2="32"/>
+</g>
+</g>
+</defs>
+<use href="#bayTrack" y="36"/>
+<use href="#bayTrack" y="144"/>
+<rect x="12.5%" y="36" width="75%" height="32" fill="var(--teal)"/>
+<rect id="bayUse" x="27.5%" y="144" width="41.25%" height="32" fill="url(#visitHatch)"/>
+<g id="bayCursor" stroke="var(--white)" stroke-width="4">
+<line x1="18.75%" x2="18.75%" y2="184"/>
+<line x1="18.75%" x2="18.75%" y2="184" stroke="var(--ink)" stroke-width="2"/>
+<circle cx="18.75%" cy="184" r="4.5" fill="var(--ink)" stroke-width="1.5"/>
+</g>
+<text y="25">B17 · slot S4</text>
+<text x="100%" y="25" text-anchor="end">60 min reserved</text>
+<text id="visitLabel" y="133">Visit V8</text>
+<text id="visitLength" x="100%" y="133" text-anchor="end">33 min used</text>
+<g class="bayEndpoints" text-anchor="middle">
+<circle cx="12.5%" cy="68" r="5" fill="var(--teal)"/>
+<circle cx="87.5%" cy="68" r="5" fill="var(--white)" stroke="var(--teal)" stroke-width="2.5"/>
+<text x="12.5%" y="92">18:00</text>
+<text x="87.5%" y="92">19:00</text>
+<g id="visitEnds">
+<circle cx="27.5%" cy="176" r="5" fill="var(--rust)"/>
+<circle cx="68.75%" cy="176" r="5" fill="var(--white)" stroke="var(--rust)" stroke-width="2.5"/>
+<text x="27.5%" y="200">18:12</text>
+<text x="68.75%" y="200">18:45</text>
+</g>
+</g>
+</svg>
+</div>
+<div id="intervals" class="tip" aria-live="polite"></div>
+<div class="options" id="bayMoments" role="group" aria-label="Jump to a time">
+<button type="button" value="15">18:05</button>
+<button type="button" value="22">18:12</button>
+<button type="button" value="55">18:45</button>
+<button type="button" value="70">19:00</button>
+</div>
+<figcaption>Mina confirmed booking B17 for slot S4 at 15:04. Each division is ten minutes. The vertical line marks your time. A filled dot includes that minute, and a hollow dot excludes it. The co-op never resells unused minutes.</figcaption>
+</figure>
+<p>Try the no-show case. A single “occupied” field cannot tell finance whether to bill for the hour. A shared booking ID lets the desk and the attendant reconcile their records without losing the distinction. <a href="domain-driven-design.md#domain-driven-design-in-fulfillment">Compare the different meanings of an order</a>.</p>
+<figure class="lab" id="returnRule">
+<h3>Redraw one line when the rule changes</h3>
+<p>The co-op now allows re-entry. Mina visits twice on B17. Jules books a different slot and stays home. A visit is always checked against one booking.</p>
+<svg class="ink-board" id="returnExamples" viewBox="0 0 320 148" role="img" aria-label="Booking B17 connects to visits V8 and V9. Booking B18 has no visit.">
+<g fill="none" stroke="#006a61" stroke-width="2">
+<path d="M112 43H141Q150 43 150 34V24H197 M150 39V65H197"/>
+<circle cx="112" cy="43" r="3" fill="#006a61"/>
+</g>
+<g fill="#dcf0e9" stroke="#68a99e"><rect x="12" y="23" width="100" height="40" rx="6"/><rect x="12" y="94" width="100" height="40" rx="6"/></g>
+<g fill="#fff" stroke="#80aaa2"><rect x="197" y="7" width="111" height="34" rx="6"/><rect x="197" y="48" width="111" height="34" rx="6"/></g>
+<g fill="#192f30" font-size="15" font-weight="650" text-anchor="middle">
+<text x="62" y="48">Mina · B17</text><text x="62" y="119">Jules · B18</text><text x="252" y="29">Visit V8</text><text x="252" y="70">Visit V9</text></g>
+<path d="M112 114H174" stroke="#9c5a3f" stroke-dasharray="4 4" stroke-width="2"/>
+<path d="M170 109l10 10m0-10-10 10" stroke="#a43a19" stroke-width="2"/>
+<text x="252" y="119" text-anchor="middle" font-size="15" fill="#973c1f">No check-in</text>
+</svg>
+<p>Choose the count at each end. Read the line both ways.</p>
+<div class="relation-editor">
+<label for="perVisit">Bookings per visit<select id="perVisit"><option value="">Choose</option><option>1</option><option>0..1</option><option>1..*</option><option>0..*</option></select></label>
+<svg width="76" height="32" viewBox="0 0 76 32" aria-hidden="true"><path d="M5 16H71" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="16" r="4" fill="currentColor"/><circle cx="71" cy="16" r="4" fill="currentColor"/></svg>
+<label for="perBooking">Visits per booking<select id="perBooking"><option value="">Choose</option><option>1</option><option>0..1</option><option>1..*</option><option>0..*</option></select></label>
+</div>
+<button type="button" id="checkEnds">Check my line</button>
+<p id="lineVerdict" role="status"></p>
+</figure>
 <div class="check"><div class="tag">Separate two meanings</div>
 <p>A rail ticket can be valid even when its owner misses the train. What would you count to estimate passengers on board?</p>
 <details><summary>Show answer</summary><p>Keep the ticket entitlement separate from boarding evidence. For one journey segment, count verified boardings by that point minus recorded exits. If exit records are missing or staff admit people manually, state the uncertainty. Sales measure rights issued and can overstate actual passenger load.</p></details>
@@ -376,103 +632,111 @@ table.nums th{font-size:.74rem}
 <section id="topic-05">
 <div class="eyebrow">05 / Authority</div>
 <h2>Responsibility assignment</h2>
-<p class="lead">Give a decision to the part that knows the facts and can make the result stick. A component can calculate a valid answer yet lack the power to keep it true when another request races.</p>
+<p class="lead">Two screens show Bay 4 as free. Both members qualify. Who can make sure only one of them gets a hold?</p>
 <div class="order-lab" data-topic="5"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
-<table class="responsive" style="margin-top:1.35rem">
-<caption>One proposed division of work for a hold</caption>
-<thead><tr><th>Owner</th><th>Decision</th><th>Evidence it needs</th></tr></thead>
-<tbody>
-<tr><th scope="row">Training office</th><td data-heading="Decision">Certify the member for this bay type.</td><td data-heading="Evidence">The course record, member identity and validity period.</td></tr>
-<tr><th scope="row">Booking policy</th><td data-heading="Decision">Validate permission and calculate the deadline.</td><td data-heading="Evidence">Trusted member identity, current certification evidence, policy version and decision time.</td></tr>
-<tr><th scope="row">Booking service and its store</th><td data-heading="Decision">Allow one claim, then save the winning result and request outcome together.</td><td data-heading="Evidence">The shared slot, current owner, expiration and competing writes.</td></tr>
-</tbody></table>
-<figure class="lab">
-<h3>Let both screens read “free”</h3>
-<p>Suppose both members are eligible. Each sends a different request for Bay 4. Decide whether the old read is enough to authorise a write.</p>
+<figure class="lab" id="claimsLab">
+<h3>Where does the second writer stop?</h3>
 <div class="options" id="guard" role="group" aria-label="Claim decision">
-<button type="button" data-v="unchecked" aria-pressed="true">Trust the earlier reads</button>
-<button type="button" data-v="locked" aria-pressed="false">Recheck under one slot lock</button>
+<button type="button" data-v="unchecked" aria-pressed="true">Trust both screens</button>
+<button type="button" data-v="locked" aria-pressed="false">Lock and recheck</button>
 </div>
-<label for="winner">First to reach the write step &nbsp;</label>
-<select id="winner"><option>Mina</option><option>Jules</option></select>
-<div class="trace" id="race"></div>
+<div id="race">
+<div class="race-head"><span>Step</span>
+<div id="raceStep" role="group" aria-label="Inspect a step in the race">
+<button type="button" data-v="1" aria-pressed="false">1</button>
+<button type="button" data-v="2" aria-pressed="false">2</button>
+<button type="button" data-v="3" aria-pressed="false">3</button>
+<button type="button" data-v="4" aria-pressed="false">4</button>
+<button type="button" data-v="5" aria-pressed="true">5</button>
+</div></div>
+<svg id="claimChart" role="img" aria-label="Overlapping attempts to hold Bay 4 and the resulting number of committed holds"></svg>
+</div>
 <p class="warning" id="decision" aria-live="polite"></p>
-<figcaption>The unsafe version appends separate active hold records without a common guard. In the protected version every writer first locks the same existing slot row. This schedule illustrates one possible ordering of events.</figcaption>
+<div class="race-tools"><label for="winner">Who starts writing first?</label>
+<select id="winner"><option>Mina</option><option>Jules</option></select></div>
+<figcaption>Read left to right. The bars show work on two requests. The line counts committed holds for the same hour. Select a step to inspect it, then switch the rule and compare step 3.</figcaption>
 </figure>
-<h3>Where to make the decision</h3>
-<p>One implementation uses a database transaction for each new request. Lock the slot, read its current claim, sample authoritative time <em>after waiting</em> and decide. A hold is live while the decision time is strictly before its expiry. A confirmed booking keeps the slot claimed. Update the current slot and record the outcome before committing. A failed transaction must leave no success record.</p>
-<p>In PostgreSQL, <a href="https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS"><code>SELECT … FOR UPDATE</code></a> on the existing slot row lets a second writer wait. At <a href="https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED">Read Committed</a> a waiting writer can see the updated row after the first commits. An empty result locks no slot row. Pre-create the slots or use an appropriate uniqueness rule for claims. Keep unrelated work such as sending mail outside the lock.</p>
-<p>A database lock protects only what participates. The desk and web app must use the same claim path. If training can be revoked immediately, a cached certificate accepted five minutes ago may be too old. Agree when eligibility must hold and how a revocation reaches that decision. A slot lock alone cannot settle a fact held by the training office. <a href="behaviour-diagrams.html#topic-22">Move a competing read on a timeline</a> to see how an overwrite can occur without lock contention. <a href="distributed-concurrency.md">Compare shared checks across application instances</a>.</p>
+<h3>Give each decision to the right owner</h3>
+<p>The <strong>training office</strong> certifies a member for this type of bay. The <strong>booking policy</strong> checks that evidence and calculates the deadline. Only the <strong>booking service and its store</strong> can check the current claim and save the decision in one protected operation.</p>
+<p>When each writer simply appends a hold based on a screen reading, both inserts can succeed. Instead, make every writer lock the same existing slot row. After waiting, read the current claim and check the time. A hold remains live until its deadline. A confirmed booking keeps the slot claimed.</p>
+<details>
+<summary>How the database enforces the rule</summary>
+<p>In PostgreSQL, use <a href="https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS"><code>SELECT … FOR UPDATE</code></a> on the slot inside a transaction. At <a href="https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED">Read Committed</a> the waiting writer can see the updated row after the first commits. An empty result locks no slot row. Pre-create the slots or enforce exclusivity with an appropriate uniqueness rule.</p>
+<p>Sample authoritative time after acquiring the lock. Save the winning claim and the request outcome together. If the transaction fails, neither success record should survive. Send mail outside the lock.</p>
+<p>The lock controls only participating writers. Both the desk and the website must use this path. The training office might revoke a certificate independently, so agree how fresh its evidence must be when the decision is made.</p>
+<p><a href="behaviour-diagrams.html#topic-22">Move a competing read on a timeline</a> or <a href="distributed-concurrency.md">compare shared checks across application instances</a>.</p>
+</details>
 <div class="check"><div class="tag">Move the rule</div>
 <p>A new policy limits each member to one active hold across all bays. Is the lock on Bay 4 enough?</p>
-<details><summary>Show answer</summary><p>No. Two requests by one member can lock different slots and both succeed. Coordinate on the member too, for example with a member row that every claim transaction locks first. Recheck the active hold and expiry there. Use the same lock order for releases and moves, and test by racing two requests for different bays.</p></details>
+<details><summary>Show answer</summary><p>No. Two requests by one member can lock different slots and both succeed. Coordinate on the member too, for example with a member row that every claim transaction locks first. Recheck the active hold under that lock. Use the same lock order for releases and moves, and test by racing two requests for different bays.</p></details>
 </div>
 </section>
+
 <section id="topic-06">
 <div class="eyebrow">06 / Control</div>
 <h2>System boundaries</h2>
-<p class="lead">A boundary answers a particular question. Who can change the behaviour? Whose claims need verification? Which pieces actually change together at release time? These lines can cut through the same system in different places.</p>
+<p class="lead">The booking team wrote the kiosk. Can the API trust everything it says? Change the question and watch the line move.</p>
 <div class="order-lab" data-topic="6"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
-<p>The booking team ships a public kiosk and an API. A platform team runs the database engine. A mail vendor delivers receipts. The API and a background sender are two roles in the same release. The member can reach the kiosk directly.</p>
-<figure class="lab">
-<h3>Draw the line three ways</h3>
+<figure class="lab" id="boundaryLab">
 <div class="options" id="lens" role="group" aria-label="Boundary to draw">
 <button type="button" data-v="own" aria-pressed="true">Ownership</button>
 <button type="button" data-v="trust" aria-pressed="false">Trust</button>
 <button type="button" data-v="deploy" aria-pressed="false">Deployment</button>
 </div>
-<p id="rule" class="highlight"></p>
-<div class="boundary" id="boundary">
-<div><b>Kiosk app</b><small></small></div>
-<div><b>Booking API</b><small></small></div>
-<div><b>Receipt sender</b><small></small></div>
-<div><b>Mail vendor</b><small></small></div>
-</div>
-<div class="answer" id="crossing" aria-live="polite"></div>
-<figcaption>Each tile names its side of the selected boundary. The kiosk sends a claim to the API. The API writes an instruction for the sender, which calls the vendor.</figcaption>
+<h3 id="rule"></h3>
+<svg id="boundary" role="img" aria-label="System boundary for the darkroom booking service"></svg>
+<p class="tip" id="crossing" aria-live="polite"></p>
+<figcaption>The dashed line encloses the answer to the selected question. Arrows follow the data. The API records a pending receipt with the booking. The sender reads that work and hands the message to the vendor.</figcaption>
 </figure>
-<h3>Draw the missing dependency</h3>
-<div class="flow" style="margin-top:1rem">
-<div class="block"><b>Booking team</b><small>Chooses the schema and access rules</small></div>
-<div class="bridge">Stores claims in</div>
-<div class="block"><b>Managed database</b><small>Platform team handles backups and failover</small></div>
-</div>
-<p>The team owns the meaning of a booking while depending on another team to restore it. Ask how much committed history could disappear after recovery. Then rehearse how the desk would reconcile missing bookings against previously issued receipts. A dependency remains relevant even when another team operates it.</p>
-<p>At a trust boundary, name the exact assertion. A valid login identifies a user. It does not establish that the user owns booking B17. The API must check ownership of that specific booking before permitting a cancellation. A sender can read pending receipts with limited permission. Granting it permission to create bookings would exceed its role. See <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP’s guidance on authorisation</a>.</p>
+<h3>What crosses the line?</h3>
+<p>A boundary is useful when it tells you what to check. A member can alter a kiosk request. A valid login identifies the member, but the API must still verify that member owns B17 before allowing cancellation. See <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP’s guidance on authorisation</a>.</p>
+<p>The booking team chooses the schema and access rules. The platform team operates the database and restores backups. Switch to <strong>Ownership</strong> and trace the booking write. After a restore, how much committed history could disappear? Ask how the desk would reconcile missing bookings with receipts already delivered.</p>
 <div class="check"><div class="tag">Redraw a boundary</div>
 <p>The team bundles the booking app into a company-owned tablet. Which checks can now move exclusively to the tablet?</p>
-<details><summary>Show answer</summary><p>Convenience checks such as formatting a member number can run there. Device ownership alone gives no guarantee about who is using it or whether a request is current. Keep authorisation, eligibility and exclusive allocation at their authoritative decision points. A managed device could provide additional evidence if the server verifies it.</p></details>
+<details><summary>Show answer</summary><p>Formatting a member number can run on the tablet. Device ownership alone cannot establish who is using it or whether a request is current. Keep authorisation, eligibility and exclusive allocation at their authoritative decision points. A managed device could provide additional evidence if the server verifies it.</p></details>
 </div>
 </section>
 
 <section id="topic-07">
 <div class="eyebrow">07 / Assumptions</div>
 <h2>Dependency modelling</h2>
-<p class="lead">A consumer depends on a provider whenever a change there could break a promise here. Follow both the visible calls and the less visible assumptions about shared data and time.</p>
+<p class="lead">Booking B17 has public code 17. Who would break if that code became X17? Follow each consumer to the promise it needs.</p>
 <div class="order-lab" data-topic="7"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
-<p>A desk app looks up a confirmation by its public code. Booking B17 has public code “17” today. A report reads bookings through a shared database view. A sender processes message events and looks up the booking before writing the receipt. All three depend on confirmation in different ways.</p>
-<figure class="lab">
-<h3>Which consumer would fail?</h3>
-<p>Choose a proposed change. Assume each change happens alone. The arrows below point from the party that needs a guarantee toward its source.</p>
-<div class="options" id="proposal" role="group" aria-label="Proposed provider change">
-<button type="button" data-v="id" aria-pressed="true">Allow codes such as X17</button>
-<button type="button" data-v="column" aria-pressed="false">Rename a view column</button>
-<button type="button" data-v="order" aria-pressed="false">Send the event before commit</button>
+<figure class="lab" id="depLab">
+<h3>One change, three consumers</h3>
+<div class="options" id="proposal" role="group" aria-label="Proposed booking change">
+<button type="button" data-v="id" aria-pressed="true">Use X17</button>
+<button type="button" data-v="column" aria-pressed="false">Rename field</button>
+<button type="button" data-v="order" aria-pressed="false">Publish early</button>
 </div>
-<table class="responsive">
-<thead><tr><th>Consumer → source</th><th>Current assumption</th><th>Effect</th></tr></thead>
-<tbody id="affected">
-<tr><th scope="row">Desk → API</th><td data-heading="Requires">The public code is a string of digits. The app converts it to an integer.</td><td data-heading="Effect"></td></tr>
-<tr><th scope="row">Report → view</th><td data-heading="Requires">The report sums <code>minutes_reserved</code> by bay, ignoring IDs.</td><td data-heading="Effect"></td></tr>
-<tr><th scope="row">Sender → event and API</th><td data-heading="Requires">An opaque public code in the event already resolves to a committed booking on the primary.</td><td data-heading="Effect"></td></tr>
-</tbody></table>
-<p class="tip" id="breaks" aria-live="polite"></p>
-<figcaption>“Unaffected” applies to the assumptions shown. A real review also looks for unlisted readers, old client versions and scripts.</figcaption>
+<div class="dep-head"><b>Consumer</b><b>Booking service</b></div>
+<div id="depMap">
+<div class="dep-side" id="depClients">
+<div><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="18" rx="2"/><path d="M3 17h26M16 22v6m-6 0h12M8 9h7m-7 4h14"/></svg><div><b>Desk app</b><small></small></div></div>
+<div><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="2"/><path d="m4 8 12 10L28 8M4 24l9-9m15 9-9-9"/></svg><div><b>Sender</b><small></small></div></div>
+<div><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 4v24h26M9 23v-7h4v7zm7 0V6h4v17zm7 0V11h4v12z"/></svg><div><b>Report</b><small></small></div></div>
+</div>
+<svg id="depWires" role="img" aria-label="Connections between consumers and sources"></svg>
+<div class="dep-side" id="depSources">
+<div><b>Lookup API</b><small></small></div>
+<div><b>Event</b><small></small></div>
+<div><b>SQL view</b><small></small></div>
+</div>
+</div>
+<div id="depDirection" class="options" role="group" aria-label="Meaning of arrows">
+<button type="button" data-v="needs" aria-pressed="true">Needs</button>
+<button type="button" data-v="sends" aria-pressed="false">Sends data</button>
+</div>
+<figcaption id="depMeaning">Read from consumer to source. A cross marks a broken assumption.</figcaption>
+<p class="warning" id="breaks" aria-live="polite"></p>
 </figure>
-<h3>A dependency can point against the message</h3>
-<p>The event travels from booking to sender, but the sender relies on booking to publish only completed facts. If publication happens first, a quick sender can read “missing” or even send a receipt for a transaction that later rolls back. Waiting a fixed second merely changes the odds.</p>
-<p>One way to enforce order is to write the event record with the booking, then publish committed records from a worker. Consumers still need to handle repeated events. A read replica may trail the primary even after publication. Use a read source that can see the commit, carry the needed data in the event, or define how long a pending lookup may wait.</p>
-<p>To validate a dependency map, start with a trace for one booking, add the report’s actual view query and ask the sender’s owner what happens on a missing ID. Traces alone can miss a nightly job or an expectation about which write is visible first.</p>
+<h3>How to draw a dependency</h3>
+<p>Write “Sender needs the booking to be readable when the event arrives.” Draw from <strong>Sender</strong> to both <strong>Event</strong> and <strong>Lookup API</strong>. Now choose <strong>Sends data</strong>. The event travels in the opposite direction.</p>
+<p>Check a real map against a trace for one booking, the nightly report’s query and the sender’s behaviour on a missing code. The trace alone could miss the nightly job. “OK” covers only the assumptions tested here.</p>
+<details><summary>Why does event timing belong on this map?</summary>
+<p>If a worker publishes first, the sender may look up a missing booking. The transaction could even roll back. Waiting a fixed second merely changes the odds.</p>
+<p>Save the pending receipt from <a href="#topic-03">the earlier handoff</a> and the booking in one transaction. A worker can publish committed records later. Handle repeated events and account for replicas that lag behind the primary. Use a read source that can see the commit, carry the needed data in the event, or bound the wait for a lookup.</p>
+</details>
 <div class="check"><div class="tag">Probe a compatible-looking change</div>
 <p>A weather feed keeps the field <code>temperature</code> and its numeric type but changes Celsius to Fahrenheit. Which evidence would expose the break?</p>
 <details><summary>Show answer</summary><p>A parser test still succeeds. A contract example tied to a physical reference reveals the meaning change. Supply freezing water at standard pressure and check that the consumer interprets the reading as 0 °C. Make the unit explicit, version the change and identify consumers whose thresholds assume Celsius.</p></details>
@@ -482,39 +746,29 @@ table.nums th{font-size:.74rem}
 <section id="topic-08">
 <div class="eyebrow">08 / Evidence</div>
 <h2>Mental models</h2>
-<p class="lead">A mental model is a compact explanation you can use to predict an observation. Make the prediction specific enough that a wrong answer tells you where to look next.</p>
+<p class="lead">Mina gets confirmation B17. Two seconds later the kiosk says “Free”. Test your explanation by predicting what each log should show.</p>
 <div class="order-lab" data-topic="8"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/017-lost-correction.md" target="_blank" rel="noopener noreferrer">017 · Which stock correction landed? →</a></div>
-<p>Mina receives confirmation B17 at 15:04:00. Two seconds later the kiosk still offers Bay 4 as free. At 15:04:30 it shows “Booked”. You have one example. Which part of the system held an old answer?</p>
-<figure class="lab">
-<h3>Build an explanation from three observations</h3>
-<div class="pair">
-<div class="block"><b>Starting model</b>The kiosk asks the booking database for a fresh answer every time it draws the calendar.</div>
-<div class="block"><b>Prediction</b>If B17 committed at 15:04:00, a new read of the same slot from the primary at 15:04:02 includes it.</div>
+<figure class="lab" id="evidenceLab">
+<h3>Where did the old answer come from?</h3>
+<svg id="caseClock" role="img" aria-label="Observations for Bay 4"></svg>
+<div class="options" id="probes" role="group" aria-label="Toggle evidence on the timeline">
+<button type="button" aria-pressed="false" data-v="0">Reply</button>
+<button type="button" aria-pressed="false" data-v="1">Primary</button>
+<button type="button" aria-pressed="false" data-v="2">Calendar</button>
 </div>
-<p>Pick a check. Predict what you would see if the stale answer lived only on the kiosk. Then uncover the other observations in any order.</p>
-<div class="options" id="probes" role="group" aria-label="Reveal evidence">
-<button type="button" aria-pressed="false" data-v="0">Inspect the response</button>
-<button type="button" aria-pressed="false" data-v="1">Check the primary</button>
-<button type="button" aria-pressed="false" data-v="2">Trace the calendar</button>
+<div id="clues">
+<p hidden><b>Reply</b> · The service sent “Free” at 15:04:02 for this exact slot.</p>
+<p hidden><b>Primary</b> · The database showed B17 confirmed at 15:04:01. No cancellation followed.</p>
+<p hidden><b>Calendar</b> · The reader used copy 81, taken at 15:03:59. Copy 82 finished at 15:04:29 and included B17.</p>
 </div>
-<div class="case" id="clues">
-<div><b>1 · Kiosk network log</b><p>What value reached the screen?</p></div>
-<div><b>2 · Source of record</b><p>Did the booking exist at that instant?</p></div>
-<div><b>3 · Calendar reader</b><p>Where did that response come from?</p></div>
-<div><b>What the evidence supports</b><p id="inference" aria-live="polite">Several explanations still fit. Select a check to narrow them.</p></div>
-</div>
-<button type="button" id="clear">Hide evidence and start again</button>
-<figcaption>Fictional diagnostic records use the same slot ID, booking ID and clock. In a live incident, confirm these correlations before comparing times.</figcaption>
+<p id="inference" class="tip" aria-live="polite"></p>
+<button type="button" id="clear">Hide evidence</button>
+<figcaption>A circle marks a confirmation and a diamond marks “Free”. The band shows which calendar copy served reads. In this example “Free” means no confirmed booking appears on the calendar. A temporary hold can still block a claim.</figcaption>
 </figure>
-<h3>A smaller model that explains the discrepancy</h3>
-<p>The service can keep one authoritative record and separately refresh a calendar snapshot. A snapshot is a copy taken at a particular moment. A current request can retrieve an old copy. The time of the request and the time represented by its data are different.</p>
-<div class="flow" style="margin-top:1rem">
-<div class="block"><b>Booking record</b><small>B17 confirms at 15:04:00</small></div>
-<div class="bridge">Periodic copy</div>
-<div class="block"><b>Calendar snapshot</b><small>Shows the last completed refresh</small></div>
-</div>
-<p>The revised model predicts that two independent kiosks reading the same snapshot version will agree. Compare their responses with the snapshot ID and age. If one says “free” and another “booked” for the same slot and version, the model is incomplete. Look next at local state or transformation rules. Even a refresh scheduled every 30 seconds can take longer or fail.</p>
-<p>The original safety rule still matters. A fresh calendar is useful, but the service must check the slot when granting a hold. The team can label the snapshot time, refresh after confirmation and monitor stale reads separately from double bookings. <a href="../production/production-request-lifecycle.md">Follow a request through logs and traces</a>.</p>
+<h3>Turn the explanation into a prediction</h3>
+<p>A mental model earns its keep when it predicts something you can check. If each kiosk reads the primary directly, a fresh read at 15:04:02 should see any booking already committed for that slot. Compare that prediction with the three logs.</p>
+<p>A fresh request can return old data. Suppose kiosks read a <strong>snapshot</strong>, a copy taken at a particular moment. Two kiosks reading the same version should agree. If they disagree for the same slot, inspect local state and display logic. If both are stale, compare the snapshot time with the commit time.</p>
+<p>In production, correlate booking and slot IDs and check clock differences first. A scheduled refresh can fail or run late. Show the snapshot time, monitor stale reads and recheck the authoritative slot when granting a hold. <a href="../production/production-request-lifecycle.md">Follow a request through logs and traces</a>.</p>
 <div class="check"><div class="tag">Make a falsifiable prediction</div>
 <p>A parcel scanner says “delivered” while the tracking page says “in transit”. What would distinguish a delayed upload from a delayed tracking page?</p>
 <details><summary>Show answer</summary><p>Use the parcel and scan IDs to check whether the central intake service accepted the delivery event before the page response. A recorded acceptance shifts attention to downstream processing and display. An event still queued on the scanner supports a delay before intake. Missing logs alone cannot prove either case. Compare the last event version processed by the page with the accepted version.</p></details>
@@ -567,15 +821,81 @@ function simulate(reads,cap) {
   }
   return log;
 }
+// The same log drives the queue, trend, screen-reader description and worked table.
+const ink='#193c3a', sea='#006a61', clay='#a43a19';
+const svgLabel=(x,y,text,color=ink,weight=600,anchor='middle') =>
+  '<text x="'+x+'" y="'+y+'" font-weight="'+weight+'" text-anchor="'+anchor+'" fill="'+color+'">'+text+'</text>';
+const strokePath=(d,color,width=2,attrs='') =>
+  '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linejoin="round" '+attrs+'/>';
+function renderGraphic(el,width,height,name,drawing) {
+  el.setAttribute('viewBox','0 0 '+width+' '+height);
+  el.setAttribute('aria-label',name);
+  el.innerHTML=drawing;
+}
+function queueStrip(r,cap) {
+  const el=byId('workStrip'), w=el.clientWidth;
+  if(!w) return;
+  const total=r.served+r.left, next=Math.min(r.left,r.reads,cap);
+  const x=n=>16+(w-32)*n/total, mid=w/2;
+  const key=[['Waiting',r.old,ink],['Retries',r.retry,clay],['New',r.reads,sea]];
+  let draw='', prior=0;
+  key.forEach(([label,num,color],i)=>{
+    const at=(i+.5)*w/3;
+    draw+=svgLabel(at,26,label,color)+'<g font-size="21">'+svgLabel(at,52,num,color,750)+'</g>';
+    if(i) draw+=svgLabel(i*w/3,45,'+','#637574');
+    if(num) draw+='<rect x="'+x(prior)+'" y="71" width="'+(x(prior+num)-x(prior))+'" height="26" fill="'+color+'"/>';
+    prior+=num;
+  });
+  const cut=x(r.served);
+  draw+=strokePath('M16 101v7H'+cut+'V101',sea)+
+    strokePath('M'+cut+' 63V110',ink,2)+
+    strokePath('M'+cut+' 63V100','#fff',1.4,'stroke-dasharray="4 3"')+
+    svgLabel(16,129,r.served+' served',sea,700,'start')+svgLabel(w-16,129,r.left+' left',clay,700,'end');
+  if(r.left) draw+=strokePath('M'+cut+' 101v7H'+(w-16)+'v-7',clay);
+  const feedback=next>0?clay:'#516864';
+  draw+=strokePath('M'+(w-25)+' 139v18q0 13 -13 13H21Q8 170 8 157V0Q8 -10 18 -10H'+(mid-10)+'q10 0 10 10v6',
+      feedback,2,next?'':'stroke-dasharray="4 4"')+
+    strokePath('M'+(mid-5)+' 1l5 6 5 -6',feedback)+
+    '<rect x="'+(mid-81)+'" y="157" width="162" height="26" rx="7" fill="'+(next?'#ffebd9':'#e9efeb')+'"/>'+
+    svgLabel(mid,175,next+' '+(next===1?'retry':'retries')+' next',feedback,700);
+  const note='Second '+r.t+'. '+r.old+' waiting + '+r.retry+' retries + '+r.reads+' new = '+total+' attempts. '+
+    r.served+' served, '+r.left+' still waiting. '+next+' retries next second.';
+  renderGraphic(el,w,216,note,'<g transform="translate(0 19)">'+draw+'</g>');
+  byId('queueReading').textContent=total+' attempts for '+(r.t===1?60:100)+' places. '+
+    (r.left>r.old?'The queue grows by '+(r.left-r.old)+'.':r.left<r.old?
+      'The queue shrinks by '+(r.old-r.left)+'.':r.left?'The queue stays the same size.':'Everything fits.')+
+    (next?' Only unfinished new reads can trigger a retry.':'');
+}
+function queueTrend(rows,base,tick) {
+  const el=byId('plot'), w=el.clientWidth;
+  if(!w) return;
+  const peak=Math.max(10,Math.ceil(Math.max(...rows.map(r=>r.left))/10)*10);
+  const x=i=>37+i*(w-54)/7, y=v=>140-120*v/peak;
+  const line=log=>log.map((r,i)=>(i?'L':'M')+x(i)+' '+y(r.left)).join('');
+  let draw='<rect x="'+(x(tick)-11)+'" y="9" width="22" height="164" rx="7" fill="#ffead8"/>';
+  for(const v of [0,peak/2,peak]) draw+=svgLabel(29,y(v)+5,v,'#506364',500,'end')+
+    strokePath('M37 '+y(v)+'H'+(w-10),'#c9d5d2',1);
+  draw+=strokePath(line(rows),clay,3)+strokePath(line(base),'white',4,'stroke-dasharray="6 4"')+
+    strokePath(line(base),sea,2.5,'stroke-dasharray="6 4"');
+  rows.forEach((r,i)=>{
+    draw+='<circle cx="'+x(i)+'" cy="'+y(r.left)+'" r="'+(i===tick?6:4)+'" stroke="#fff" stroke-width="1.5" fill="'+clay+'"/>'+
+      svgLabel(x(i),164,r.t,i===tick?clay:ink,i===tick?800:500);
+  });
+  draw+=svgLabel(w/2,191,'Second',ink,500);
+  renderGraphic(el,w,197,'Waiting after seconds 1 through 8. Selected policy '+rows.map(r=>r.left).join(', ')+
+    '. Without retries '+base.map(r=>r.left).join(', ')+'.',draw);
+}
+let tick=1;
 const updatePlot=choice('retry', v=>{
-  const n=Number(byId('fresh').value);
+  const n=Number(byId('fresh').value), cap=v==='all'?Infinity:Number(v);
   byId('freshVal').value=n;
-  const values=simulate(n,v==='all'?Infinity:Number(v)), base=simulate(n,0);
-  const peak=Math.max(1,...values.map(row=>row.left),...base.map(row=>row.left));
-  byId('plot').innerHTML=values.map((r,i)=>
-    '<div class="row"><span>'+r.t+' s</span><em><i style="--pct:'+100*r.left/peak+'%"></i><i style="--pct:'+100*base[i].left/peak+'%"></i></em><span>'+r.left+' / '+base[i].left+'</span></div>').join('');
-  byId('plot').setAttribute('aria-label','Waiting attempts after seconds one through eight. Selected policy '+values.map(r=>r.left).join(', ')+'. Without retries '+base.map(r=>r.left).join(', ')+'.');
-  byId('math').innerHTML=values.map(r=>'<tr>'+Object.values(r).map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('');
+  const values=simulate(n,cap), base=simulate(n,0);
+  byId('backTick').disabled=tick===0;
+  byId('nextTick').disabled=tick===values.length-1;
+  byId('whichTick').value='Second '+(tick+1)+' of 8';
+  queueStrip(values[tick],cap);
+  queueTrend(values,base,tick);
+  byId('math').innerHTML=values.map((r,i)=>'<tr'+(i===tick?' aria-current="step"':'')+'>'+Object.values(r).map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('');
   const queued=values[7].left;
   let reason='All the work fits within each second.';
   if(n>100) reason='New work alone exceeds normal capacity.';
@@ -585,112 +905,528 @@ const updatePlot=choice('retry', v=>{
   else if(values[0].left) reason='The backlog clears in second '+values.find(r=>r.left===0).t+'.';
   byId('queueResult').textContent='After 8 seconds, '+queued+' attempts remain queued. '+reason;
 });
+byId('backTick').addEventListener('click',()=>{tick--;updatePlot();});
+byId('nextTick').addEventListener('click',()=>{tick++;updatePlot();});
 byId('fresh').addEventListener('input',updatePlot);
 
-choice('reply',v=>{
-  const visible=v==='ok'?'Held. Show hold H9 and its 15:10 expiry. Mina can now confirm.':'No reply. Show “Checking your hold” and look up R7 or resend the same request.';
-  byId('visible').textContent=visible;
+// Read time from top to bottom. A crossed message never arrives at the other lifeline.
+const again=byId('again');
+function drawDelivery(v) {
+  const el=byId('holdTrace'), w=el.clientWidth;
+  if(!w) return;
+  const replay=again.getAttribute('aria-pressed')==='true';
+  const left=Math.min(108, w*.16), right=w-left, mid=w/2;
+  const missing=v==='missing', timeout=v!=='ok';
+  const expiry=missing?'15:11':'15:10';
+  const height=replay?392:245;
+  const message=(y,title,toService,broken)=>{
+    const start=toService?left:right, end=toService?right:left, dir=toService?1:-1;
+    const tip=broken?mid+(right-left)*.14*dir:end-3*dir;
+    const color=broken?clay:sea;
+    return svgLabel(mid,y-11,title,color,650)+
+      strokePath('M'+start+' '+y+'H'+tip,color,2.3,toService?'':'stroke-dasharray="6 3"')+
+      (broken?strokePath('M'+tip+' '+y+'H'+end,'#bea392',1.5,'stroke-dasharray="3 4"')+
+        strokePath('M'+(tip-6)+' '+(y-6)+'l12 12m0-12l-12 12',clay,3):
+        strokePath('M'+(tip-9*dir)+' '+(y-5)+'l'+(9*dir)+' 5 '+(-9*dir)+' 5',color));
+  };
+  const stamp=(y,text,empty=false)=>{
+    const size=Math.min(202, right-left+5);
+    const cardX=right-size+14;
+    return '<rect x="'+cardX+'" y="'+(y-20)+'" width="'+size+'" height="30" rx="6" fill="'+
+      (empty?'#f1e8dd':'#dcf0e9')+'" stroke="'+(empty?'#b18d73':'#70ad9d')+'"/>'+
+      svgLabel(right+14-size/2,y,text,empty?'#6f4227':ink,600);
+  };
+  let draw='<g stroke="'+ink+'" fill="none" stroke-width="2" stroke-linecap="round">'+
+    '<rect x="'+(left-10)+'" y="10" width="20" height="31" rx="4" fill="white"/>'+
+    '<path d="M'+(left-4)+' 14h8M'+(left-2)+' 37h4"/>'+
+    '<g transform="translate('+right+' 10)"><path fill="#dcf0e9" d="M-15 6v19c0 7 30 7 30 0V6Z"/>'+
+    '<ellipse cx="0" cy="6" rx="15" ry="5" fill="white"/><path d="M-15 15c0 7 30 7 30 0"/></g></g>'+
+    svgLabel(left,60,'Phone')+svgLabel(right,60,'Service')+
+    strokePath('M'+left+' 70V'+(height-15)+'M'+right+' 70V'+(height-15),'#7c9692',1.6,'stroke-dasharray="5 4"')+
+    message(106,'15:00 · Hold R7',true,missing)+
+    stamp(144,missing?'No hold saved':'H9 saved · 15:10',missing);
+  if(!missing) draw+=message(194,'H9 · until 15:10',false,timeout);
+  draw+=svgLabel(mid,223,timeout?'Phone sees a timeout':'Phone receives H9',timeout?clay:sea,700);
+  if(replay) draw+=strokePath('M12 242H'+(w-12),'#c0d2cc',1)+
+    message(285,'15:01 · Retry R7',true,false)+
+    stamp(324,missing?'New hold · 15:11':'Reuse H9 · 15:10')+
+    message(371,(missing?'New hold':'H9')+' · '+expiry,false,false);
+  const outcome=missing?'Request lost before arrival. No hold exists at 15:00.':
+    'Service commits H9 expiring at 15:10. '+(timeout?'The reply is lost.':'Mina sees H9.');
+  renderGraphic(el,w,height,outcome+(replay?' Replaying R7 at 15:01 returns '+(missing?'a new hold':'H9')+' expiring at '+expiry+'.':''),draw);
+  byId('visible').textContent=replay?
+    (missing?'R7 reached the service for the first time at 15:01. The slot was still free. This hold expires at 15:11.':
+      'The service finds the original H9. Retrying leaves the expiry at 15:10, with nine minutes remaining.'):
+    timeout?'No reply. Show “Checking your hold” and look up R7 or resend the same request.':
+      'Held. Show H9 and its 15:10 expiry. Mina can now confirm.';
   const steps={
     ok:['Validate Mina’s identity and training. Find no previous outcome for R7.','Claim the available slot and save H9 and R7 together at 15:00.','Return H9 to Mina. A repeated R7 at 15:01 still expires at 15:10.'],
     lost:['Validate Mina’s request. Commit H9 and the R7 result at 15:00.','The reply disappears in transit. The hold is already live.','At 15:01 the retry finds R7. It returns H9 with the original 15:10 expiry.'],
     missing:['The first request never reaches the service. No hold exists yet.','At 15:01 the retry reaches the service. It sees a new R7, checks eligibility and finds the slot free.','The service creates a hold expiring at 15:11. A competing claim before 15:01 could instead have made the slot unavailable.']
   };
   byId('steps').innerHTML=steps[v].map(s=>'<li>'+s+'</li>').join('');
+}
+const updateTrace=choice('reply',drawDelivery);
+again.addEventListener('click',()=>{
+  again.setAttribute('aria-pressed',String(again.getAttribute('aria-pressed')!=='true'));
+  updateTrace();
+});
+new ResizeObserver(updatePlot).observe(byId('queueLab'));
+new ResizeObserver(updateTrace).observe(byId('replyLab'));
+
+// The two example views and the timeline use the same attendance record.
+// Multiplicities describe the model, independent of which example is selected.
+const modelSvg = byId('bookingMap');
+const modelButtons = [...byId('bookingMode').querySelectorAll('button')];
+let modelMode = 'visit', attendance = true;
+function updateBookingMap(visited) {
+  if (attendance === visited) return;
+  attendance = visited;
+  modelMode = visited ? 'visit' : 'absent';
+  drawBookingMap();
+}
+modelButtons.forEach(button => button.addEventListener('click', () => {
+  modelMode = button.dataset.v;
+  if (modelMode !== 'rules') {
+    const value = modelMode === 'visit' ? 'some' : 'none';
+    byId('visit').querySelector('[data-v="'+value+'"]').click();
+  }
+  drawBookingMap();
+}));
+function drawBookingMap() {
+  const w = modelSvg.clientWidth;
+  if (!w) return;
+  const mid = w / 2, wide = w >= 610;
+  const rules = modelMode === 'rules', absent = modelMode === 'absent';
+  const ink = '#173d3a', teal = '#006a61', rust = '#a43a19';
+  const label = (x,y,value,kind='map-edge',color=ink) =>
+    '<text x="'+x+'" y="'+y+'" class="'+kind+'" text-anchor="middle" fill="'+color+'">'+value+'</text>';
+  const marker = '<defs><marker id="linkHead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="'+teal+'"/></marker></defs>';
+  const path = d => '<path d="'+d+'" fill="none" stroke="'+teal+'" stroke-width="2" stroke-linejoin="round" marker-end="url(#linkHead)"/>';
+  // Keep the same symbol for each concept when switching from facts to rules.
+  const symbols={
+    member:'M-13 -10h26v20h-26z M-7 -1a3 3 0 1 0 0 -6a3 3 0 1 0 0 6 M-11 6a4 4 0 0 1 8 0 M1 -4h9 M1 1h7 M1 6h5',
+    slot:'M-12 -9h24v21h-24z M-7 -12v6 M7 -12v6 M-12 -3h24 M-7 1h3v3h-3z M1 2h6 M1 7h6',
+    booking:'M-14 -10h28v6a4 4 0 0 0 0 8v6h-28v-6a4 4 0 0 0 0 -8z M6 -7v2m0 4v2m0 4v2 M-9 0l4 4 7 -9',
+    visit:'M-7 -4v-8h17v24h-17v-8 M-14 0h17 M-2 -5l5 5 -5 5',
+    missing:'M-9 -12h18v24h-18z M-13 -13l26 26'
+  };
+  function node(x,y,width,title,value,kind) {
+    const main = kind === 'booking', missing = kind === 'missing';
+    const color = main ? '#fff' : missing ? rust : ink;
+    const fill = main ? ink : missing ? '#fff4eb' : kind === 'visit' ? '#dcf0e9' : '#fff';
+    const scale=Math.min(1,Math.max(0,(width-83)/36));
+    const symbol='<path transform="translate('+(x-width/2+9+15*scale)+' '+(y+32)+') scale('+scale+')" d="'+symbols[kind]+
+      '" fill="none" stroke="'+(main?'#a1f1d9':missing?rust:teal)+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+    const tx=x+18*scale;
+    return '<rect x="'+(x-width/2)+'" y="'+y+'" width="'+width+'" height="64" rx="8" fill="'+fill+
+      '" stroke="'+(main ? ink : missing ? rust : '#76a69d')+'" stroke-width="1.5"'+(missing?' stroke-dasharray="5 4"':'')+'/>'+
+      symbol+label(tx,y+26,title,'map-node',color)+label(tx,y+48,value,'map-data',main?'#c5f4e8':color);
+  }
+  const count = (x,y,value) => rules ? label(x,y,value,'map-count') : '';
+  const sideW = wide ? 135 : Math.min(168,mid-14);
+  const sideX = wide ? 14 + sideW/2 : w/4;
+  const by = wide ? 30 : 145, vy = by+133;
+  const boxW = wide ? 166 : Math.min(200,w-32);
+  const edge = mid - boxW/2;
+  let graph = marker;
+  if (wide) {
+    const end = sideX+sideW/2, centre = (end+edge)/2;
+    graph += path('M'+end+' 62H'+(edge-3))+label(centre,50,'makes')+
+      count(end+12,84,'1')+count(edge-22,84,'0..*');
+    graph += path('M'+(w-edge)+' 62H'+(w-end-3))+label(w-centre,50,'reserves')+
+      count(w-edge+22,84,'0..1')+count(w-end-12,84,'1');
+  } else {
+    const port = Math.min(53,mid/3);
+    graph += path('M'+sideX+' 77V108H'+(mid-port)+'V142')+
+      path('M'+(mid+port)+' 145V108H'+(w-sideX)+'V80');
+    graph += label(sideX-7,108,'makes')+label(w-sideX+7,108,'reserves');
+    graph += count(sideX+14,94,'1')+count(w-sideX-14,94,'1')+
+      count(mid-port-24,134,'0..*')+count(mid+port+24,134,'0..1');
+  }
+  graph += node(sideX,wide?30:13,sideW,'Member',rules?'Member ID':'Mina','member');
+  graph += node(w-sideX,wide?30:13,sideW,'Slot',rules?'Bay + start':'S4 · Bay 4','slot');
+  graph += node(mid,by,boxW,rules?'Booking':'Booking B17',rules?'Booking ID':'18:00 – 19:00','booking');
+  if (absent) {
+    graph += '<path d="M'+mid+' '+(by+64)+'v31" stroke="'+rust+'" stroke-width="2" stroke-dasharray="5 4"/>'+
+      '<path d="M'+(mid-5)+' '+(by+94)+'l10 10m0-10l-10 10" stroke="'+rust+'" stroke-width="2.5"/>'+
+      label(mid+48,by+104,'no entry','map-edge',rust);
+  } else {
+    graph += path('M'+mid+' '+(by+64)+'V'+(vy-3))+label(mid+46,by+103,'may have')+
+      count(mid-16,by+83,'1')+count(mid-26,vy-8,'0..1');
+  }
+  graph += node(mid,vy,boxW,rules?'Visit':absent?'No visit':'Visit V8',
+    rules?'Entry + exit':absent?'0 min used':'18:12 – 18:45',absent?'missing':'visit');
+  const summary = rules
+    ? 'One member can make zero or many bookings. Each booking has one member and reserves one slot. A slot has zero or one current booking. Each booking has zero or one visit. Each visit belongs to exactly one booking.'
+    : absent ? 'B17 still reserves the hour. Only the visit is missing. Mina used zero minutes and Jules still cannot take that slot.'
+    : 'Mina made booking B17 for slot S4. The desk counts 60 reserved minutes. The attendant counts the 33 minutes recorded on visit V8.';
+  modelSvg.setAttribute('viewBox','0 0 '+w+' '+(vy+78));
+  modelSvg.innerHTML='<title id="mapTitle">Darkroom booking relationships</title><desc id="mapDescription">'+summary+'</desc>'+graph;
+  byId('mapReading').textContent=summary;
+  modelButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v===modelMode)));
+}
+new ResizeObserver(drawBookingMap).observe(modelSvg);
+drawBookingMap();
+
+const verdict = byId('lineVerdict');
+for (const select of byId('returnRule').querySelectorAll('select'))
+  select.addEventListener('change', () => { verdict.textContent=''; });
+byId('checkEnds').addEventListener('click', () => {
+  const a=byId('perVisit').value, b=byId('perBooking').value;
+  const pass = a==='1' && b==='0..*';
+  verdict.className=pass?'tip':'warning';
+  verdict.textContent = !a || !b ? 'Choose both ends before checking.' :
+    a!=='1' ? 'Start at V8. The desk must know the one booking that admitted this visitor. Does your left end permit a visit with no booking or several bookings?' :
+    b==='1' || b==='1..*' ? 'Try B18. Jules never arrived. Your minimum requires a check-in for a booking to exist.' :
+    b==='0..1' ? 'Try B17. Your maximum would reject V9 when Mina returns. Which count leaves room for both visits?' :
+    'Yes. One booking per visit and zero or more visits per booking. Keep the visits separate, reject overlaps and total their completed intervals. A missing exit leaves the duration unknown.';
 });
 
 choice('change',v=>{
-  const options={
-    duration:[[1],'Only the hold policy needs the new duration. The phone and confirmation logic already read the recorded deadline. Existing holds keep their original expiry. Search for a second hard-coded ten-minute timer to test this assumption.'],
-    delivery:[[3],'The receipt sender can select SMS for members with an existing verified number and permission. If that evidence is missing, collecting consent becomes a separate responsibility. A provider outage must leave the booking intact.'],
-    double:[[1,2,3],'The claim must acquire both hours together or neither. Confirmation must convert both and the receipt must show the full span. Qualification stays unchanged here because it covers the bay type. Test a rival taking the second hour first.']
+  const policy={
+    base:[[],'Mina qualifies, claims Bay 4 at 15:00 and confirms at 15:04. Before shortening the hold, predict which step would need a new rule.'],
+    duration:[[1],'Only the hold rule changes. The phone and confirmation step already read the recorded expiry. Existing holds keep their original deadline. Check the app for a second, hard-coded timer.'],
+    delivery:[[3],'Only delivery changes if Mina has already approved SMS to a verified number. Otherwise, collecting consent is another responsibility. A provider outage must leave B17 intact.'],
+    double:[[1,2,3],'Claim both slots together or neither. Confirmation must cover both and the receipt must show the full span. Mina’s training still qualifies her for the same bay. What if a rival takes the second hour first?']
   };
-  const [affected,answer]=options[v];
-  [...byId('route').children].forEach((li,i)=>{li.className=affected.includes(i)?'changed':'stable';});
-  byId('impact').textContent=answer;
+  const [changed,description]=policy[v];
+  const short=v==='duration', two=v==='double', sms=v==='delivery';
+  [...byId('route').children].forEach((li,i)=>li.classList.toggle('revised',changed.includes(i)));
+  byId('holdSlice').setAttribute('d',short?'M64 46V10A36 36 0 0 1 85.16 16.88Z':'M64 46V10A36 36 0 0 1 95.18 28Z');
+  byId('holdMark').setAttribute('cx',short?'85.16':'95.18');
+  byId('holdMark').setAttribute('cy',short?'16.88':'28');
+  byId('holdInput').textContent=two?'Claim two slots at 15:00':'Claim one slot at 15:00';
+  byId('holdOutput').textContent=short?'H9 until 15:06':'H9 until 15:10';
+  byId('reservedSpan').setAttribute('width',two?'100':'50');
+  byId('secondSlot').setAttribute('visibility',two?'visible':'hidden');
+  byId('bookingOutput').textContent=two?'B17 · 18:00–20:00':'B17 · 18:00–19:00';
+  byId('receiptMail').setAttribute('visibility',sms?'hidden':'visible');
+  byId('receiptSMS').setAttribute('visibility',sms?'visible':'hidden');
+  byId('receiptInput').textContent=sms?'Check SMS consent':'Read preference';
+  byId('receiptOutput').textContent=sms?'SMS · 1 hr':two?'Email · 2 hr':'Email · 1 hr';
+  byId('impact').textContent=description;
 });
 
 const updateTime=choice('visit',v=>{
-  const minutes=Number(byId('clock').value)+17*60+50;
-  const t=(Math.floor(minutes/60))+':'+String(minutes%60).padStart(2,'0');
-  byId('clock').setAttribute('aria-valuetext',t+' UTC');
+  const clock=byId('clock'), offset=Number(clock.value);
+  const minutes=offset+17*60+50;
+  const t=Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0');
+  const booked=offset>=10&&offset<70, visited=v==='some', inside=visited&&offset>=22&&offset<55;
+  window.updateBookingMap?.(visited);
+  clock.setAttribute('aria-valuetext',t+' UTC');
   byId('timeNow').value=t;
-  const started=minutes>=1080, finished=minutes>=1140, occupied=v==='some'&&minutes>=1092&&minutes<1125;
-  const booking=finished?'Reserved hour ended':started?'Reserved hour in progress':'Reserved hour ahead';
-  const visit=occupied?'Mina is in the room':v==='some'&&minutes>=1125?'Visit closed after 33 minutes':finished?'No visit recorded':'No check-in yet';
-  byId('intervals').innerHTML='<div class="'+(started&&!finished?'tip':'answer')+'"><b>Booking B17</b><p>'+booking+'</p></div><div class="'+(occupied?'tip':'answer')+'"><b>Room use</b><p>'+visit+'</p></div>';
+  const x=offset/80*100+'%';
+  for(const line of byId('bayCursor').querySelectorAll('line')) {
+    line.setAttribute('x1',x);
+    line.setAttribute('x2',x);
+  }
+  byId('bayCursor').querySelector('circle').setAttribute('cx',x);
+  for(const id of ['bayUse','visitEnds']) byId(id).setAttribute('visibility',visited?'visible':'hidden');
+  byId('visitLabel').textContent=visited?'Visit V8':'No visit';
+  byId('visitLength').textContent=visited?'33 min used':'0 min used';
+  byId('bayTimeline').querySelector('.bayChart').setAttribute('aria-label',
+    'B17 reserves slot S4 from 18:00 until 19:00. '+(visited?'Visit V8 runs from 18:12 until 18:45.':'Mina never checks in.')+' Selected time '+t+'.');
+  for(const button of byId('bayMoments').children) {
+    if(button.value===clock.value) button.setAttribute('aria-current','time');
+    else button.removeAttribute('aria-current');
+  }
+  const state=inside?'Reserved and in use':booked?'Reserved but empty':offset<10?'The reserved hour is ahead':'The reserved hour has ended';
+  const why=offset<10?'Mina already has a confirmed booking. Her hour starts at 18:00.':
+    offset>=70?'The next slot may start now. B17 still counts as 60 minutes reserved.':
+    inside?'Mina checked in at 18:12. The visit ends at 18:45, before her reserved hour ends.':
+    !visited?'Mina never checks in. B17 still prevents Jules from taking the slot.':
+    offset>=55?'Mina has left. Jules still cannot claim these last minutes.':
+    'Mina has yet to check in. Her booking still prevents Jules from taking the slot.';
+  byId('intervals').innerHTML='<b>'+t+' · '+state+'</b>'+why;
 });
 byId('clock').addEventListener('input',updateTime);
+byId('bayMoments').addEventListener('click',event=>{
+  if(event.target.tagName!=='BUTTON')return;
+  byId('clock').value=event.target.value;
+  updateTime();
+});
 
-const updateRace=choice('guard',v=>{
-  const first=byId('winner').value,second=first==='Mina'?'Jules':'Mina', safe=v==='locked';
-  const events=[
-    ['1 · Both read','Two screens show Bay 4 as free.',''],
-    ['2 · '+first,safe?'Locks the slot, claims it and commits.':'Saves a hold based on the earlier read.','claim'],
-    ['3 · '+second,safe?'Acquires the lock, sees the claim and declines.':'Also saves a hold based on the earlier read.',safe?'claim':'lost']
+// Both requests see the same free slot. Only the write protocol changes.
+function drawClaims() {
+  const svg=byId('claimChart');
+  const w=svg.clientWidth;
+  if (!w) return;
+  const locked=byId('guard').querySelector('[aria-pressed=true]').dataset.v==='locked';
+  const first=byId('winner').value, second=first==='Mina'?'Jules':'Mina';
+  const selected=byId('raceStep').querySelector('[aria-pressed=true]');
+  const step=Number(selected.dataset.v);
+  const left=svg.getBoundingClientRect().left;
+  const x=[...byId('raceStep').children].map(b=>b.getBoundingClientRect().left+b.offsetWidth/2-left);
+  const [a,b,c,d,e]=x;
+  const count=step<4?0:step===4||locked?1:2;
+  const info=[
+    'Both screens read “free”. Neither request has reserved Bay 4.',
+    locked?first+' locks the shared slot row. The latest row still says “free”.':first+' starts a separate hold using the earlier screen reading.',
+    locked?second+' reaches the same row and waits. The first transaction still owns the lock.':second+' starts another hold before the first commits. No shared check stops this write.',
+    locked?first+' commits the hold and releases the lock. '+second+' can now recheck the slot.':first+' commits a hold. The second insert is already underway.',
+    locked?second+' sees '+first+'’s live claim and gets “Unavailable”. Only one hold survives.':'Both inserts commit. Two members now have a promise for one bay. Swap the first writer and try again.'
   ];
-  byId('race').innerHTML=events.map(([label,body,style])=>'<div class="'+style+'"><b>'+label+'</b><span>'+body+'</span></div>').join('');
-  byId('decision').className=safe?'tip':'warning';
-  byId('decision').textContent=safe?'One active claim. '+first+' gets the hold and '+second+' receives “Unavailable”. A screen’s earlier read decides nothing.':'Two active claims. Both inserts succeeded independently. Changing the arrival order cannot repair this rule.';
-});
-byId('winner').addEventListener('change',updateRace);
-
-choice('lens',v=>{
-  const cases={
-    own:['Which code can the booking team change?',['Inside · Team code','Inside · Team code','Inside · Team code','Outside · Supplier'],'The team can fix the sender directly. A vendor delivery issue needs evidence such as a message ID and an escalation route.'],
-    trust:['Which roles may write a booking decision?',['Outside · Submits input','Inside · Authorised writer','Outside · Receipt access','Outside · Mail only'],'Even team-written kiosk software handles untrusted input. Check the authenticated member at the API. Give the sender a separate identity with access to delivery work only.'],
-    deploy:['What changes when the backend release is installed?',['Outside · Device update','Inside · Backend release','Inside · Backend release','Outside · Vendor release'],'The API and sender ship together here. Old kiosk versions can remain in use for weeks. Check the new API against requests from those devices before rollout.']
-  };
-  const [rule,names,consequence]=cases[v];
-  byId('rule').textContent=rule;
-  [...byId('boundary').children].forEach((tile,i)=>{
-    tile.className=names[i].startsWith('Inside')?'in':'out';
-    tile.querySelector('small').textContent=names[i];
-  });
-  byId('crossing').textContent=consequence;
-});
-choice('proposal',v=>{
-  const changes={
-    id:[0,'The desk app fails to parse X17. Accept opaque text in deployed clients before issuing new IDs. Test the oldest supported app against both forms.'],
-    column:[1,'Renaming minutes_reserved breaks the reporting query even if all API responses are unchanged. Keep the old view shape until the report is updated. Run the report against the proposed schema.'],
-    order:[2,'A fast sender could query the booking before it exists. Delay commit in an integration test and observe the lookup. A rolled-back booking should never produce a confirmation event.']
-  };
-  const [i,text]=changes[v];
-  [...byId('affected').rows].forEach((row,j)=>{row.cells[2].innerHTML=i===j?'<span class="flag risk">At risk</span>':'<span class="flag ok">Unaffected</span>';});
-  byId('breaks').textContent=text;
-});
-
-const clues=[...byId('clues').children].slice(0,3);
-const questions=clues.map(c=>c.querySelector('p').textContent);
-const evidence=[
-  'At 15:04:02 the service returned “free” for S4 over the network. The kiosk displayed that value.',
-  'At 15:04:01 the primary already showed B17 confirmed for S4. No cancellation followed.',
-  'The calendar read snapshot 81 from 15:03:59. Snapshot 82 completed at 15:04:29 and includes B17.'
-];
-const interpretations=[
-  'Several explanations still fit. Select a check to narrow them.',
-  'The service itself sent “free”. A stale display alone cannot explain that. Was B17 committed?',
-  'The booking existed. Compare the network response with the value on the screen.',
-  'The primary and response disagree. Check the source used by the calendar handler.',
-  'The calendar uses a periodic copy. Verify both the stored decision and the response that reached the kiosk.',
-  'An older snapshot supplied “free”. Check when B17 first became visible on the primary.',
-  'B17 existed while the calendar read an older copy. Check the actual response to connect this to the screen.',
-  'The kiosk faithfully displayed snapshot 81. That copy predated B17. The next copy contained it, explaining the change without a second booking.'
-];
-const probes=[...byId('probes').children];
-function showEvidence(mask){
-  clues.forEach((c,i)=>{
-    const shown=Boolean(mask & (1<<i));
-    c.classList.toggle('measured',shown);
-    c.querySelector('p').textContent=shown?evidence[i]:questions[i];
-    probes[i].setAttribute('aria-pressed',String(shown));
-  });
-  byId('inference').textContent=interpretations[mask];
+  const verdict=byId('decision');
+  verdict.className=count>1?'warning':'tip';
+  verdict.textContent='Step '+step+' · '+info[step-1];
+  const label=(x,y,str,cls='',pos='middle',color='var(--ink)')=>
+    `<text x="${x}" y="${y}" class="${cls}" text-anchor="${pos}" fill="${color}">${str}</text>`;
+  const span=(x1,x2,y,text,bg,fg)=>`
+    <rect x="${x1}" y="${y-16}" width="${x2-x1}" height="32" rx="4" fill="${bg}"/>
+    ${label((x1+x2)/2,y+5,text,'race-label','middle',fg)}`;
+  const dot=(x,y,color)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="var(--white)" stroke="${color}" stroke-width="2"/>`;
+  const risk=locked?'var(--teal)':'var(--rust)';
+  svg.setAttribute('viewBox',`0 0 ${w} 253`);
+  svg.setAttribute('aria-label',`Step 1 both members read free. Step 2 ${first} starts. Step 3 ${second} ${locked?'waits for the lock':'starts a separate write'}. Step 4 ${first} commits. Step 5 ${second} ${locked?'sees the claim and stops':'also commits'}. ${locked?'One hold':'Two holds'}.`);
+  svg.innerHTML=`
+    <defs><pattern id="waitHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <rect width="6" height="6" fill="var(--heat)"/><path d="M0 0 V6" stroke="#e7ae89" stroke-width="2"/>
+    </pattern></defs>
+    ${x.map((x,i)=>`<path d="M${x} 1 V241" stroke="${i===step-1?'var(--teal)':'var(--rule)'}" stroke-width="${i===step-1?1.8:1}" stroke-dasharray="${i===step-1?'none':'4 4'}"/>`).join('')}
+    ${[45,102].map((y,i)=>`
+      ${label(3,y+5,i?second:first,'race-label','start')}
+      <path d="M${a} ${y} H${i?c:b}" stroke="var(--dim)" stroke-dasharray="3 3"/>
+      ${dot(a,y,'var(--dim)')}${label(a,y-10,'Free','race-caption','middle','var(--dim)')}
+    `).join('')}
+    <path d="M${d} 61 V186" stroke="var(--teal)" stroke-width="1.6" stroke-dasharray="3 4"/>
+    ${span(b,d,45,locked?'Lock held':'Write','var(--teal)','white')}
+    ${locked?span(c,d,102,'Wait','url(#waitHatch)','var(--ink)')+span(d,e,102,w<335?'Read':'Recheck','var(--tint)','var(--teal)'):span(c,e,102,'Write','var(--rust)','white')}
+    <path d="M${e} 118 V${locked?186:152}" stroke="${risk}" stroke-width="1.6" stroke-dasharray="3 4"/>
+    ${label(0,148,'Active holds','race-label race-caption','start')}
+    ${[0,1,2].map(i=>`
+      ${label(12,237-i*34,String(i),'race-axis')}
+      <path d="M32 ${232-i*34} H${w-2}" stroke="${i===1?'var(--teal)':'var(--rule)'}" stroke-dasharray="${i===1?'4 3':'none'}"/>`).join('')}
+    ${label(34,191,'Limit','race-label race-caption','start','var(--teal)')}
+    <path d="M${a} 232 H${d} V198 H${e}" fill="none" stroke="var(--teal)" stroke-width="3"/>
+    ${locked?'':`<path d="M${e} 198 V164" stroke="var(--rust)" stroke-width="3"/>`}
+    ${dot(d,198,'var(--teal)')}${dot(e,locked?198:164,risk)}
+    <circle cx="${x[step-1]}" cy="${232-count*34}" r="6" fill="${count>1?'var(--rust)':'var(--teal)'}" stroke="var(--white)" stroke-width="2"/>
+  `;
 }
-probes.forEach((button,i)=>button.addEventListener('click',()=>{
-  const mask=probes.reduce((n,b,j)=>b.getAttribute('aria-pressed')==='true'?n|(1<<j):n,0);
-  showEvidence(mask^(1<<i));
-}));
-byId('clear').addEventListener('click',()=>showEvidence(0));
+choice('guard',drawClaims);
+choice('raceStep',drawClaims);
+byId('winner').addEventListener('change',drawClaims);
+
+// Keep all nodes in place when the question changes. The perimeter encloses code,
+// a privileged role or a release unit. The managed database runs separately.
+function drawPerimeter() {
+  const svg=byId('boundary');
+  const w=svg.clientWidth;
+  if(!w) return;
+  const lens=byId('lens').querySelector('[aria-pressed=true]').dataset.v;
+  const model={
+    own:['Which code can the booking team change?','Kiosk, API and sender','The team can patch all three. To investigate missing mail after handoff, it needs the vendor’s message ID and an escalation route.'],
+    trust:['Which application role can write bookings?','Booking API only','The API verifies the member’s authority. The kiosk supplies input. The sender uses a separate identity that can read pending receipts and update delivery status only.'],
+    deploy:['Which parts ship in one backend release?','API and sender','These roles run the same release. Old kiosks can stay in use for weeks. Before rollout, check that the new API still accepts their requests.']
+  };
+  const [question,inside,consequence]=model[lens];
+  byId('rule').textContent=question;
+  byId('crossing').innerHTML='<strong>'+inside+'.</strong> '+consequence;
+  const slim=w<510;
+  const h=slim?462:278;
+  const half=Math.min(slim?0.21*w:0.108*w,76);
+  const kw=slim?w*.27:w*.16;
+  const ax=slim?kw:w*.49;
+  const dbx=slim?w*.802:w*.84;
+  const top=slim?52:62, api=slim?169:top, send=slim?293:216, email=slim?410:send;
+  const middle=(api+send)/2;
+  const xMin=ax-half-12,xMax=ax+half+12;
+  const l=lens==='own'?kw-half-12:xMin;
+  const upper=(lens==='own'?top:api)-48,lower=(lens==='trust'?api:send)+48;
+  const region=(!slim&&lens==='own')
+    ?`M${l} ${upper} H${xMax} V${lower} H${xMin} V${middle} H${l}Z`
+    :`M${l} ${upper} H${xMax} V${lower} H${l}Z`;
+  const shapes={
+    kiosk:'M-14 -10h28v18h-28z M0 8v4 M-8 12h16 M-5 -3h10 M-5 1h6',
+    api:'M-8 -9l-9 9 9 9 M8 -9l9 9 -9 9 M4 -12l-8 24',
+    sender:'M-12 -12h24v24l-4 -3 -4 3 -4 -3 -4 3 -4 -3 -4 3z M-6 -6h12 M-6 -1h12 M-6 4h7',
+    vendor:'M-15 -10h30v20h-30z M-15 -10l15 12 15 -12 M-15 10l9 -11 M15 10l-9 -11',
+    db:'M-14 -8 a14 5 0 1 0 28 0 a14 5 0 1 0 -28 0v16 a14 5 0 1 0 28 0V-8 M-14 0 a14 5 0 1 0 28 0'
+  };
+  const node=(key,x,y,name,inScope,r=half)=>`
+    <g transform="translate(${x} ${y})">
+      <rect x="${-r}" y="-34" width="${r*2}" height="68" rx="8" fill="var(--white)" stroke="${inScope?'var(--teal)':'#8a9a95'}" stroke-width="1.4"/>
+      <path transform="translate(0 -11)" d="${shapes[key]}" fill="none" stroke="${inScope?'var(--teal)':'var(--dim)'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="node-label" text-anchor="middle" y="23">${name}</text>
+    </g>`;
+  const arrow=(path,x,y,label,crosses=false)=>`
+    <path d="${path}" stroke="${crosses?'var(--rust)':'var(--ink)'}" fill="none" stroke-width="2" marker-end="url(#${crosses?'edgeCross':'edgePlain'})"/>
+    <text text-anchor="middle" x="${x}" y="${y}" fill="${crosses?'var(--rust)':'var(--ink)'}" style="paint-order:stroke;stroke:var(--white);stroke-width:5px;stroke-linejoin:round">${label}</text>`;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  svg.setAttribute('aria-label',`Kiosk sends a confirmation request to booking API, which saves a pending receipt with the booking. The sender reads it from the database and sends mail through a vendor. ${question} ${inside}.`);
+  svg.innerHTML=`
+    <defs>${['edgeCross','edgePlain'].map((id,i)=>`
+      <marker id="${id}" orient="auto" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="9" refY="5">
+        <path d="M0 0L10 5 0 10Z" fill="${i?'var(--ink)':'var(--rust)'}"/>
+      </marker>`).join('')}</defs>
+    <path d="${region}" fill="var(--tint)" stroke="var(--teal)" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+    ${node('kiosk',kw,top,'Kiosk',lens==='own')}
+    ${node('api',ax,api,'Booking API',true)}
+    ${node('db',dbx,middle,'Database',false,slim?Math.min(half,0.184*w):half)}
+    ${node('sender',ax,send,'Sender',lens!=='trust')}
+    ${node('vendor',kw,email,'Mail vendor',false)}
+    ${slim?
+      arrow(`M${kw} ${top+34}V${api-36}`,kw+31,(top+api)/2+5,'Confirm',lens!=='own'):
+      arrow(`M${kw+half} ${top}H${ax-half-2}`,(kw+ax)/2,top-10,'Confirm',lens!=='own')}
+    ${arrow(`M${ax+half} ${api}H${dbx}V${middle-36}`,(ax+half+dbx)/2,api-10,'Save',true)}
+    ${arrow(`M${dbx} ${middle+34}V${send}H${ax+half+2}`,(ax+half+dbx)/2,send+20,'Job',lens!=='trust')}
+    ${slim?
+      arrow(`M${ax} ${send+34}V${email-36}`,kw+26,(send+email)/2+5,'Mail',lens!=='trust'):
+      arrow(`M${ax-half} ${send}H${kw+half+2}`,(kw+ax)/2,send-10,'Mail',lens!=='trust')}
+  `;
+}
+choice('lens',drawPerimeter);
+const refreshClaimMaps=()=>{drawClaims();drawPerimeter();};
+if ('ResizeObserver' in window) {
+  const mapObserver=new ResizeObserver(refreshClaimMaps);
+  mapObserver.observe(byId('raceStep'));
+  mapObserver.observe(byId('boundaryLab'));
+} else window.addEventListener('resize',refreshClaimMaps);
+
+{
+  const clients=byId('depClients'), providers=byId('depSources'), wires=byId('depWires');
+  const changes={
+    id:[0,'The desk converts codes to numbers. X17 breaks that conversion. The sender treats the code as opaque text and passes it through. Test the oldest desk client before issuing new codes.'],
+    column:[2,'The report still sums minutes_reserved. Renaming the column to minutes breaks its SQL even if the API is unchanged. Keep the old view shape until the new query ships.'],
+    order:[1,'The sender reads the booking as soon as an event arrives. A fast lookup can now miss B17. Delay commit in a test, then try a rollback. A rolled-back booking should produce no confirmation event.']
+  };
+  let selected='id',needs=true;
+  function drawDependencies(){
+    const failure=changes[selected][0];
+    const {width:w,height:h,top,right}=wires.getBoundingClientRect();
+    if(!w||!h)return;
+    providers.lastElementChild.querySelector('small').textContent=selected==='column'?'minutes':(w>170?'minutes_reserved':'Old field');
+    const middle=element=>{
+      const box=element.getBoundingClientRect();
+      return box.top-top+box.height/2;
+    };
+    const d=providers.firstElementChild.getBoundingClientRect().left-right;
+    const radius=Math.min(w*.12,12);
+    const edges=[
+      [0,0,'Digits only','Public code'],
+      [1,0,'Visible on lookup','Booking'],
+      [1,1,'After commit','Event'],
+      [2,2,'Field name','Minutes']
+    ];
+    wires.setAttribute('viewBox','0 0 '+w+' '+h);
+    wires.innerHTML=edges.map(([client,source,required,payload])=>{
+      const split=client!==source;
+      const y=middle(clients.children[client])-(split?12:0);
+      const z=middle(providers.children[source])+(split?12:0);
+      const x1=needs?1:6, x2=w+d-(needs?6:1), x=w*.5;
+      const broken=client===failure&&!split;
+      const tone=broken?'var(--rust)':'var(--teal)';
+      const path=split
+        ?'M'+x1+' '+y+'H'+(x-radius)+'Q'+x+' '+y+' '+x+' '+(y-radius)+'V'+(z+radius)+'Q'+x+' '+z+' '+(x+radius)+' '+z+'H'+x2
+        :'M'+x1+' '+y+'H'+x2;
+      const arrow=needs?'M'+(x2-5)+' '+(z-5)+'l9 5-9 5Z':'M'+(x1+5)+' '+(y-5)+'l-9 5 9 5Z';
+      const mark=broken?'<circle fill="var(--white)" stroke="currentColor" stroke-width="2" r="10" cx="'+(w*.31)+'" cy="'+y+'"/><path stroke="currentColor" stroke-width="2" d="M'+(w*.31-4)+' '+(y-4)+'l8 8m-8 0 8-8"/>':'';
+      const label=w>170?'<text x="'+x+'" y="'+(split?(y+z)*.5+5:y+(client?25:-13))+'" fill="currentColor" stroke="var(--white)" stroke-width="7" paint-order="stroke">'+(needs?required:payload)+'</text>':'';
+      return '<g color="'+tone+'"><path d="'+path+'" stroke="currentColor" stroke-width="'+(broken?3:1.9)+'" fill="none"/><path d="'+arrow+'" fill="currentColor"/>'+mark+label+'</g>';
+    }).join('');
+    wires.setAttribute('aria-label',needs?'Desk depends on the lookup API, sender on the event and lookup API, and report on the SQL view.':'Lookup data reaches the desk and sender. Events reach the sender. View data reaches the report.');
+  }
+  choice('proposal',value=>{
+    selected=value;
+    const [index,consequence]=changes[value];
+    const labels=[value==='id'?'X17':'17',value==='order'?'Pre-commit':'Committed'];
+    Array.from(clients.children).forEach((node,i)=>{
+      const risk=i===index;
+      node.classList.toggle('dep-fail',risk);
+      node.querySelector('small').textContent=risk?'At risk':'OK';
+      providers.children[i].classList.toggle('dep-fail',risk);
+      if(labels[i])providers.children[i].querySelector('small').textContent=labels[i];
+    });
+    byId('breaks').textContent=consequence;
+    drawDependencies();
+  });
+  choice('depDirection',value=>{
+    needs=value==='needs';
+    byId('depMeaning').textContent=(needs?'Read from consumer to required source.':'Follow the replies, events and query results to their recipients.')+' A cross marks a broken assumption.';
+    drawDependencies();
+  });
+  new ResizeObserver(drawDependencies).observe(byId('depMap'));
+}
+
+{
+  const interpretations=[
+    'If only the kiosk display was stale, what should the reply say? Reveal a trace to test that prediction.',
+    'The service sent “Free”. A stale screen alone cannot explain that. Was B17 already committed?',
+    'B17 existed on the primary. Compare the network response with the value on the screen.',
+    'The primary and the response disagree. Which source did the calendar use?',
+    'A copy was in use. Check the stored decision and the reply that reached the kiosk.',
+    'An older copy supplied “Free”. When did B17 first appear on the primary?',
+    'The primary already held B17 while the calendar used an older copy. Check what reached the kiosk.',
+    'Copy 81 predated B17. The kiosk faithfully showed its answer. Copy 82 included the same booking, explaining the change on screen.'
+  ];
+  const probes=Array.from(byId('probes').children);
+  const clock=byId('caseClock');
+  let mask=0;
+  function drawEvidence(){
+    const width=clock.getBoundingClientRect().width;
+    if(!width)return;
+    const small=width<340, start=small?72:92, end=width-7;
+    const t=second=>start+(end-start)*second/30;
+    const label=(x,y,text,style='',anchor='start')=>
+      `<text x="${x}" y="${y+5}" class="${style}" text-anchor="${anchor}">${text}</text>`;
+    const rule=(x1,y1,x2,y2,style='proof-divider')=>
+      `<path d="M${x1} ${y1}L${x2} ${y2}" class="${style}"/>`;
+    const marker=(time,y,text,free=false)=>{
+      const x=t(time), sign=time===30?-1:1;
+      const mark=free
+        ?`<path d="M${x} ${y-7}l7 7-7 7-7-7Z" class="proof-stale"/>`
+        :`<circle cx="${x}" cy="${y}" r="6" class="proof-saved"/>`;
+      const offset=time===1||time===2;
+      const extra=offset?label(small?x+11:x+(free?53:48),small?y+16:y,'+'+time+'s','proof-time'):'';
+      return mark+label(x+11*sign,small&&offset?y-4:y,text,free?'proof-stale':'proof-saved',sign===1?'start':'end')+extra;
+    };
+    clock.setAttribute('viewBox','0 0 '+width+' 312');
+    let svg=label(start,14,'15:04:00','proof-time')+label(end,14,'15:04:30','proof-time','end');
+    for(const sec of [0,10,20,30]){
+      svg+=rule(t(sec),29,t(sec),309);
+      if(width>450&&sec>0&&sec<30)svg+=label(t(sec),14,'+'+sec+'s','proof-time','middle');
+    }
+    [['Mina',true],['Primary',mask&2],['Kiosk',true],['Reply',mask&1],['Calendar',mask&4]].forEach(([name,shown],i)=>{
+      const y=57+i*56;
+      svg+=rule(0,y+28,end,y+28)+label(0,y,name);
+      if(!shown){
+        svg+=`<circle cx="${t(15)}" cy="${y}" r="13" fill="var(--white)" stroke="var(--dim)" stroke-dasharray="3 3"/>`;
+        svg+=label(t(15),y,'?','proof-time','middle');
+      }
+    });
+    svg+=marker(0,57,'B17 confirmed')+marker(2,169,'Free',true)+marker(30,169,'Booked');
+    if(mask&1)svg+=rule(t(2),176,t(2),218,'proof-lag')+marker(2,225,'Free',true);
+    if(mask&2)svg+=marker(1,113,'B17');
+    if(mask&4){
+      svg+=`<rect x="${start}" y="266" width="${t(29)-start}" height="30" fill="var(--heat)" stroke="#d3927e"/>
+      <rect x="${t(29)}" y="266" width="${end-t(29)}" height="30" class="proof-saved"/>
+      <path d="M${t(29)-5} 255h${(end-t(29))/2+5}v11" fill="none" stroke="var(--teal)" stroke-width="1.5"/>`;
+      svg+=label(t(14),281,'Copy 81','proof-band','middle')+label(t(29)-8,255,'Copy 82','proof-saved','end');
+      if(mask&1)svg+=rule(t(2),232,t(2),266,'proof-lag');
+    }
+    clock.innerHTML=svg;
+  }
+  function showEvidence(){
+    const revealed=[];
+    probes.forEach((button,i)=>{
+      const shown=Boolean(mask&(1<<i));
+      button.setAttribute('aria-pressed',String(shown));
+      const clue=byId('clues').children[i];
+      clue.hidden=!shown;
+      if(shown)revealed.push(clue.textContent);
+    });
+    drawEvidence();
+    clock.setAttribute('aria-label','Mina received confirmation at 15:04:00. The kiosk showed Free at 15:04:02 and Booked at 15:04:30. '+revealed.join(' '));
+    byId('inference').textContent=interpretations[mask];
+    byId('clear').disabled=mask===0;
+  }
+  new ResizeObserver(drawEvidence).observe(byId('evidenceLab'));
+  probes.forEach((button,i)=>button.addEventListener('click',()=>{mask^=1<<i;showEvidence()}));
+  byId('clear').addEventListener('click',()=>{mask=0;showEvidence()});
+  showEvidence();
+}
+
 </script>
 </body>
 </html>

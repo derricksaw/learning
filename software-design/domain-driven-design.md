@@ -41,6 +41,19 @@ When a customer orders three units, the order service reserves three units and i
 
 An order for three units can be **placed** in Sales, **partially packed** in Fulfillment and **invoiced** in Billing at the same time. A shared `Order.status` would force those independent facts into one field. Domain-driven design (DDD) builds software around the language and rules people use to make business decisions.
 
+![At the same moment, Sales has accepted order 42 for three units, Fulfillment has packed two and Billing has issued an invoice.](assets/domain-driven-design/order-42.svg)
+
+**One more unit gets packed.** Which fact changes? Can the order screen now say “Complete”?
+
+<details>
+<summary>Show answer</summary>
+
+Fulfillment records a packed total of three and can say **Packing complete**. Sales still has an order for three units. Billing still has an issued invoice. Nothing in that scan proves payment or shipment. On a shared screen, name the step that finished.
+
+Try the same distinction with [a booking and a visit](technical-modelling-fundamentals.html#topic-04). Which fact changes when a member arrives late?
+
+</details>
+
 ### Strategic design
 
 Start with a concrete conversation with domain experts. Ask what “complete” means, who can declare it and what happens when the work only partly succeeds. Write those examples in the **ubiquitous language**, the shared vocabulary used in conversations, tests and code within a bounded context.

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516" height="576" viewBox="0 0 430 480" role="img" aria-labelledby="order-title order-description">
+  <title id="order-title">Order 42 in three bounded contexts at the same moment</title>
+  <desc id="order-description">Sales has accepted an order for three units. Fulfillment has packed two, leaving one still to pack. Billing has issued an invoice. The invoice tells us nothing about whether the customer paid.</desc>
+  <style>
+    text { font: 20px system-ui, sans-serif; fill: #192f30 }
+    .heading { font: 30px Georgia, serif; fill: #fffefa }
+    .time { font-size: 18px; fill: #dcf0e9 }
+    .context { font-weight: 700; font-size: 23px }
+    .question { fill: #506364; font-size: 19px }
+    .fact { font-size: 21px; font-weight: 650; fill: #006a61 }
+    .pending { fill: #a43a19 }
+    .item { fill: #fffefa; stroke: #192f30; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+    .number { font: bold 26px ui-monospace, monospace; stroke: none }
+  </style>
+  <defs>
+    <g id="packed" class="item">
+      <path d="M-22-13 0-24 22-13V14L0 25-22 14Z" fill="#dcf0e9"/>
+      <path d="M0-2 22-13V14L0 25Z" fill="#75b9a8"/>
+      <path d="M-22-13 0-2 22-13 0-24Z"/>
+      <path d="M-15-17 7-6V4l7-3V-9l-22-11Z" fill="#006a61" stroke="none"/>
+      <path d="m-16 4 4 6 7-8" fill="none" stroke="#006a61" stroke-width="3"/>
+    </g>
+  </defs>
+
+  <rect width="430" height="480" rx="12" fill="#fbfaf6"/>
+  <path d="M0 62V12Q0 0 12 0H418Q430 0 430 12V62Z" fill="#192f30"/>
+  <text x="19" y="41" class="heading">Order #42</text>
+  <g transform="translate(238 31)" stroke="#dcf0e9" stroke-width="2" fill="none" stroke-linecap="round">
+    <circle r="11"/><path d="M0-6V0L5 3"/>
+  </g>
+  <text x="260" y="37" class="time">Same moment</text>
+  <path d="M19 201H411 M19 340H411" stroke="#c2d1cb" stroke-width="1.5"/>
+
+  <g aria-label="Sales">
+    <g class="item" transform="translate(92 130) rotate(-7)">
+      <path d="M-64-39H64V-9a9 9 0 0 0 0 18V39H-64V9a9 9 0 0 0 0-18Z"/>
+      <path d="M23-38H63V-10a10 10 0 0 0 0 20V38H23Z" stroke="none" fill="#dcf0e9"/>
+      <path d="M23-38V38" stroke-dasharray="4 5" stroke-width="1.5"/>
+      <text x="-50" y="-3" class="number">#42</text>
+      <path d="M-50 9V25m4 0V9m7 0V25m10 0V9m5 0V25m9 0V9m4 0V25m9 0V9m6 0V25"/>
+      <path d="M-42 9V25m9 0V9m14 0V25m13 0V9M10 25V9" stroke-width="4" stroke-linecap="butt"/>
+      <circle cx="41" cy="0" r="12" fill="#006a61" stroke="none"/>
+      <path d="m35 0 4 4 8-9" fill="none" stroke="white" stroke-width="3"/>
+    </g>
+    <text x="187" y="105" class="context">Sales</text>
+    <text x="187" y="136" class="question">What was ordered?</text>
+    <text x="187" y="168" class="fact">3 units ordered</text>
+  </g>
+
+  <g aria-label="Fulfillment">
+    <g transform="translate(89 271)">
+      <use href="#packed" x="-51"/>
+      <use href="#packed"/>
+      <g transform="translate(51)" fill="#ffebd9" stroke="#a43a19" stroke-width="2" stroke-linejoin="round">
+        <path d="M-22-13 0-24 22-13V14L0 25-22 14Z" stroke-dasharray="5 4"/>
+        <path d="M-22-13 0-2 22-13M0-2V25" stroke-dasharray="4 4"/>
+        <path d="M-6-39 0-32 6-39M0-32V-48" stroke-linecap="round" fill="none" stroke-width="3"/>
+      </g>
+    </g>
+    <text x="187" y="244" class="context">Fulfillment</text>
+    <text x="187" y="275" class="question">Is packing complete?</text>
+    <text x="187" y="307" class="fact pending">2 of 3 packed</text>
+  </g>
+
+  <g aria-label="Billing">
+    <g class="item" transform="translate(92 407)">
+      <path d="M-57-4 0-43 57-4V48H-57Z" fill="#75b9a8"/>
+      <path d="M-41 43V-49H24L41-32V43Z"/>
+      <path d="M24-49V-32H41" fill="#dcf0e9"/>
+      <path d="M-27-33H0" stroke="#006a61" stroke-width="4"/>
+      <path d="M-27-19H8M19-19H27M-27-9H8M19-9H27M-27 1H8M19 1H27" stroke-width="1.6"/>
+      <path d="M-57-4 0 26 57-4V48H-57Z" fill="#dcf0e9"/>
+      <path d="M-57 48-14 19 0 26 14 19 57 48" fill="#a5d8ca"/>
+    </g>
+    <text x="187" y="383" class="context">Billing</text>
+    <text x="187" y="414" class="question">Was it invoiced?</text>
+    <text x="187" y="446" class="fact">Invoice issued</text>
+  </g>
+</svg>
