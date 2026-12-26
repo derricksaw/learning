@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One seat, four diagrams · Behaviour diagrams</title>
+<style>
+:root{--card:#fff;--ink:#172742;--muted:#4f6073;--line:#d1dbe2;--paper:#f7f8fa;--blue:#314dc0;--bluebg:#ebefff;--teal:#006854;--mint:#dff5ed;--red:#ad3919;--peach:#fff0e8;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:80px}
+body{margin:0;font:17px/1.58 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{line-height:1.08;letter-spacing:-.045em;text-wrap:balance}
+h1{font-size:clamp(50px,6.4vw,82px);font-weight:720}
+h1 em{font:italic 1.06em/1 Georgia,serif;color:var(--blue)}
+h2{font-size:clamp(30px,3.6vw,46px);font-weight:680;margin:11px 0 18px}
+p{margin:14px 0;text-wrap:pretty}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+button,input,summary{cursor:pointer;font:inherit}
+button{font-size:14px;font-weight:600;line-height:1.3;border:1px solid var(--line);background:white;color:var(--ink);min-height:40px;padding:8px 14px;border-radius:8px}
+button:disabled{opacity:.4;cursor:default}
+button:hover:enabled{border-color:var(--blue)}
+button[aria-pressed=true],.primary{background:var(--blue);border-color:var(--blue);color:white}
+.primary:enabled:hover,button[aria-pressed=true]:hover{background:#243d9f}
+input[type=range]{width:100%;accent-color:var(--blue);margin:0;min-height:32px}
+.wrap{width:min(1100px,91%);margin-inline:auto}
+.top,.hero,nav .wrap,.tools,.step,.row,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.top{border-bottom:1px solid var(--line);padding:21px 0;font-size:14px}
+.top a,nav a{color:var(--ink);text-decoration:none;font-weight:620}
+.top a:hover,nav a:hover{color:var(--blue)}
+.meta,.label,nav span,.mono{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.07em}
+.meta,.mono{color:var(--muted)}
+.mono{font-size:13px;letter-spacing:.02em}
+.label,nav span{color:var(--blue)}
+.hero{padding:clamp(36px,5vw,64px) 0;gap:40px}
+.hero p{font-size:clamp(17px,1.45vw,20px);max-width:575px;color:var(--muted);margin:20px 0 0}
+.hero svg{width:40%;max-width:400px;flex:none}
+nav{position:sticky;top:0;z-index:3;background:white;border-block:1px solid var(--line)}
+nav .wrap{gap:0}
+nav a{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 4px;font-size:16px;flex:1;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:var(--blue);color:var(--blue)}
+.lesson{display:grid;grid-template-columns:1fr 1.16fr;gap:16px clamp(28px,5vw,72px);align-items:start;padding:clamp(46px,6.4vw,86px) 0;border-bottom:1px solid var(--line);grid-template-rows:auto 1fr}
+.lesson>*{min-width:0}
+.intro p{font-size:18px;margin:0}
+.board{grid-column:2;grid-row:1/3;border-radius:18px;background:#fff;border:1px solid var(--line);padding:clamp(15px,2vw,25px);box-shadow:0 4px 10px #18346004,0 14px 35px #18346004;align-self:start}
+.lesson h3{margin:12px 0 14px;font-size:21px;letter-spacing:-.02em}
+ol{list-style:none;padding:0;margin:0;counter-reset:stroke}
+li{counter-increment:stroke;position:relative;padding-left:36px;margin:12px 0}
+li:before{content:counter(stroke);position:absolute;left:0;top:2px;color:var(--blue);text-align:center;border:1px solid #bfc9ea;font:600 13px/23px var(--mono);height:23px;width:23px;border-radius:50%}
+.hint{color:var(--muted);font-size:16px}
+.tools{flex-wrap:wrap;gap:8px}
+.tools button{flex:1 1 auto}
+.step{gap:12px;margin:13px 0}
+.step button{padding:8px 12px;font-size:16px}
+.step label{white-space:nowrap;flex:none}
+.plot{margin:18px auto;max-width:465px}
+.plot svg{display:block;width:100%;overflow:visible}
+svg text{font:500 15px system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+svg .small{font-size:13px;font-weight:500}
+svg .code{font:600 14px var(--mono)}
+svg .strong{font-weight:700}
+svg .blue{fill:var(--blue)}
+svg .muted{fill:var(--muted)}
+svg .bad{fill:var(--red)}
+svg .good{fill:var(--teal)}
+svg .paper{fill:#fff}
+.status{background:var(--bluebg);border-radius:10px;color:#263765;padding:13px 16px;font-size:15px;line-height:1.52}
+.status[data-kind=ok]{background:var(--mint);color:#054e42}
+.status[data-kind=warn]{background:var(--peach);color:#8a311a}
+.status strong{display:block;font-size:16px;margin-bottom:3px}
+.check{border-top:1px dashed #a9b4c7;margin-top:24px;padding-top:16px}
+.check p{margin:6px 0 9px}
+summary{color:var(--blue);font-size:15px;font-weight:640;padding:3px 0}
+details p{font-size:16px;color:#32445f}
+code{font:500 .92em/1.5 var(--mono);overflow-wrap:anywhere}
+.switchline{margin:10px 0 4px;display:flex;align-items:center;font-size:15px;gap:9px}
+.switchline input{width:18px;height:18px;accent-color:var(--blue)}
+.row{flex-wrap:wrap;gap:4px;font-size:15px}
+output{color:var(--blue);font:600 14px var(--mono)}
+.footnote{color:var(--muted);font-size:14px;margin:14px 0 0}
+#machine .tools{display:grid;grid-template-columns:1fr 1fr 1fr}
+.reset{border:0;text-decoration:underline;text-underline-offset:3px;color:var(--blue);padding:4px;font-size:14px}
+#race .row{margin-top:17px}
+footer{background:white}
+footer .wrap{padding:28px 0;align-items:baseline;font-size:14px;color:var(--muted)}
+footer p{max-width:790px;margin:0}
+footer a{white-space:nowrap}
+@media(max-width:890px){
+ .wrap{max-width:640px}
+ .hero{gap:12px}
+ .hero svg{width:36%}
+ .lesson{grid-template-columns:1fr;gap:24px}
+ .board{grid-column:1;grid-row:2}
+ .lesson h3{margin-top:2px}
+ footer .wrap{flex-wrap:wrap}
+}
+@media(max-width:600px){
+ body{font-size:16px}
+ .wrap{width:91%}
+ .hero{display:block;padding:32px 0 22px}
+ .hero svg{width:230px;margin:19px auto 0;display:block}
+ .hero h1{font-size:clamp(40px,10.6vw,58px)}
+ .hero p{margin-top:15px}
+ .top{padding:14px 0}
+ .top .meta{font-size:11px;letter-spacing:.025em;text-align:right}
+ nav a{display:block;text-align:center;padding:9px 0;font-size:13px}
+ nav span{display:block;font-size:11px}
+ nav .wrap{width:100%}
+ .intro p{font-size:17px}
+ .board{padding:13px;border-radius:14px}
+ .status{padding:12px;font-size:14px}
+ .status strong{font-size:15px}
+ button{padding:8px 9px;font-size:14px}
+ .step{gap:7px}
+ .step button{padding:7px 9px}
+ .plot{margin:16px auto}
+}
+@media(max-width:370px){
+ .top{gap:4px;font-size:13px}
+ .top .meta{font-size:10px}
+ .step label{min-width:6em;font-size:11px}
+ .tools button{font-size:13px;padding-inline:5px}
+ .board{padding:10px}
+}
+@media print{
+ nav,.tools,.step,.switchline,.reset,input{display:none!important}
+ .lesson{display:block;break-before:page;padding:0}
+ .board{break-inside:avoid;box-shadow:none;margin:12px 0}
+ .plot{max-width:320px}
+}
+</style>
+</head>
+<body>
+<header class="wrap" id="start">
+  <div class="top"><a href="../learning-path.md">← Learning path</a><span class="meta">System diagrams / Field notes</span></div>
+  <div class="hero">
+    <div>
+      <h1>One seat,<br><em>four diagrams</em></h1>
+      <p>You tap <strong>Hold B7</strong> for tonight’s show. A second fan taps it too. Draw what each person can know, which work can finish and who gets the ticket.</p>
+    </div>
+    <svg viewBox="0 0 400 270" role="img" aria-label="Theatre seating plan. B7 is highlighted in the second row.">
+      <defs>
+        <g id="seat"><rect x="-12" y="-11" width="24" height="18" rx="5" fill="currentColor"/><path d="M-15 0V6Q-15 12 -9 12H9Q15 12 15 6V0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></g>
+        <g id="seats"><use href="#seat" x="47"/><use href="#seat" x="88"/><use href="#seat" x="129"/><use href="#seat" x="170"/><use href="#seat" x="230"/><use href="#seat" x="271"/><use href="#seat" x="312"/><use href="#seat" x="353"/></g>
+      </defs>
+      <path d="M28 34 Q200 8 372 34" fill="none" stroke="#7c8da4" stroke-width="3" stroke-linecap="round"/>
+      <text x="200" y="47" class="code muted" letter-spacing="3">STAGE</text>
+      <g color="#cdd6e3"><use href="#seats" y="79"/><use href="#seats" y="121"/><use href="#seats" y="163"/><use href="#seats" y="205"/></g>
+      <g class="muted"><text x="9" y="84">A</text><text x="9" y="126">B</text><text x="9" y="168">C</text><text x="9" y="210">D</text></g>
+      <use href="#seat" x="312" y="121" color="#314dc0"/>
+      <path d="M312 135V145H333V250H250" stroke="#314dc0" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
+      <rect x="148" y="233" width="112" height="34" rx="17" fill="#314dc0"/>
+      <text x="204" y="255" class="code paper">SEAT B7</text>
+    </svg>
+  </div>
+</header>
+<nav aria-label="Views of the booking"><div class="wrap">
+  <a href="#topic-16"><span>16</span>Sequence</a><a href="#topic-17"><span>17</span>Activity</a><a href="#topic-18"><span>18</span>State</a><a href="#topic-22"><span>22</span>Timing</a>
+</div></nav>
+<main class="wrap">
+  <section id="topic-16" class="lesson">
+    <div class="intro">
+      <div class="label">16 · Sequence diagrams</div>
+      <h2>Did the reply arrive?</h2>
+      <p>A sequence diagram follows messages between participants. The booking service may know it saved a hold while the app still shows a spinner. Draw the point at which their knowledge diverges.</p>
+    </div>
+    <figure class="board" id="sequence">
+      <div class="tools" role="group" aria-label="First reply">
+        <button aria-pressed="true">Reply arrives</button><button aria-pressed="false">Lose the reply</button>
+      </div>
+      <div class="plot"></div>
+      <div class="step">
+        <button aria-label="Previous message">←</button>
+        <label for="message" class="mono">Step <output id="count" for="message">4 / 4</output></label>
+        <input id="message" type="range" value="4" min="0" max="4" aria-label="Messages shown">
+        <button aria-label="Next message">→</button>
+      </div>
+      <figcaption class="status" aria-live="polite"></figcaption>
+      <p class="footnote">Drag back to zero, then add one arrow at a time. The column order is fixed. Vertical gaps carry no duration.</p>
+    </figure>
+    <div>
+      <h3>Sketch one exchange</h3>
+      <ol>
+        <li>Give the app, booking service and seat store a column each. Drop a dashed vertical line from each name. This <strong>lifeline</strong> is where its events happen.</li>
+        <li>From the sender, draw a solid arrow to the receiver. Label it with the request and a stable identifier. Here <strong>K9</strong> identifies one request to hold B7, including retries.</li>
+        <li>Move down. Draw dashed replies back to the caller. Label the store’s reply with the committed hold ID, <strong>H2</strong>. Only the final reply tells the app which hold it got.</li>
+        <li>Branch at the first difference. In the lost case stop the arrow at the cross and place the retry below the timeout. To show both paths on paper, enclose them in an <code>alt</code> frame with separate guards <code>[delivered]</code> and <code>[lost]</code>.</li>
+      </ol>
+      <p class="hint">In this example the store commits the hold and its result for K9 together. A repeat with the same buyer and input finds that result. Reusing a key with different input must be rejected. A timeout alone cannot tell the app whether the first call reached the store.</p>
+      <div class="check">
+        <span class="label">Redraw the failure</span>
+        <p>A parcel service sends a shipping label back to your server. Your server crashes before recording it. Where should the cross go?</p>
+        <details><summary>Show answer</summary><p>If the reply reached your server, draw it all the way to the server’s lifeline. Mark a crash there before the save. Show the restart and a lookup by operation key. Drawing a lost reply would falsely place the failure in transit.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="topic-17" class="lesson">
+    <div class="intro">
+      <div class="label">17 · Activity diagrams</div>
+      <h2>Can this path finish?</h2>
+      <p>An activity diagram follows work through choices, repetition and parallel branches. Once the booking is confirmed, the theatre must publish a pass. An email receipt is optional. Does a customer who declines email ever see the completion screen?</p>
+    </div>
+    <figure class="board" id="activity">
+      <div class="tools" role="group" aria-label="Route when no email is requested">
+        <button aria-pressed="true">Skip the branch</button><button aria-pressed="false">Merge the paths</button>
+      </div>
+      <label class="switchline"><input type="checkbox" id="email"> Customer requests email</label>
+      <div class="plot"></div>
+      <figcaption class="status" aria-live="polite"></figcaption>
+      <p class="footnote">Blue arrows trace a run with valid details. The grey loop allows corrections. A dot inside a ring ends the whole activity. A circled cross ends just one flow.</p>
+    </figure>
+    <div>
+      <h3>Draw with a pencil and two coins</h3>
+      <p>A coin stands for permission to proceed, called a <strong>control token</strong>. Put one at the black start dot. Draw a rounded box for each action and move the coin as the action finishes.</p>
+      <p>A <strong>decision</strong> sends the coin down one matching arrow. Put the condition in brackets. When details are incomplete, send the coin back through a <strong>merge</strong> diamond. It passes on whichever input arrives. Give the correction loop a way out and consider cancellation if the customer never responds.</p>
+      <p>A thick <strong>fork</strong> bar creates a coin for each outgoing branch. A default <strong>join</strong> bar needs one from <em>every</em> incoming branch. The first design discards a coin when email is declined. A branch can finish locally while the join waits forever.</p>
+      <p class="hint">Repair the path by merging “queued” and “declined” before the join. The join now waits for both the pass and a resolved email decision. Queueing still says nothing about whether an inbox received the message.</p>
+      <div class="check">
+        <span class="label">Change the rule</span>
+        <p>A photo upload requires both a virus scan and a thumbnail. Would a merge after these two jobs make the photo safe to display?</p>
+        <details><summary>Show answer</summary><p>A merge can release the thumbnail while the scan is still running. Fork the jobs, join their completed results and test the scan verdict before publishing. Route failures to an explicit outcome so a missing result cannot leave a silent wait.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="topic-18" class="lesson">
+    <div class="intro">
+      <div class="label">18 · State machine diagrams</div>
+      <h2>Is this event legal now?</h2>
+      <p>A state machine shows the situations one thing can be in and the events that can change it. Follow hold <strong>H2</strong> for seat B7. Another buyer could hold B7 later under a different ID. That would be a different machine.</p>
+    </div>
+    <figure class="board" id="machine">
+      <div class="row"><span class="mono">Hold H2 · 60 s window</span><button class="reset">Reset hold ↺</button></div>
+      <div class="plot"></div>
+      <div class="tools" role="group" aria-label="Send an event to hold H2">
+        <button>Confirm</button><button>Release</button><button>Expire</button>
+      </div>
+      <div class="row" style="margin:12px 0"><span>Age <output id="age">45 s</output></span><button id="tick">Advance 15 s</button></div>
+      <figcaption class="status" aria-live="polite"></figcaption>
+      <p class="footnote">Try an early expiry. Then advance to exactly 60 seconds, confirm and send the expiry event. Reset to test a different history.</p>
+    </figure>
+    <div>
+      <h3>Start with the allowed actions</h3>
+      <p>Write “H2 is …” above the page. Finish that sentence inside rounded boxes. <strong>Held</strong> allows a timely confirmation. <strong>Booked</strong> bars a release of this hold. The other terminal outcomes explain why a customer lost the seat.</p>
+      <p>Start with a filled dot and an arrow to Held. Add an arrow for each permitted change. Read <code>confirm [age &lt; 60 s] / issue ticket</code> as an event, a condition called a <strong>guard</strong> and an effect. A failed guard leaves H2 unchanged. This service reports a rejection to the caller.</p>
+      <p>Here the clock can cross 60 seconds before a cleanup worker sends <code>expire</code>. The stored label may still say Held. Check the deadline against the service clock when accepting a command. Otherwise a late confirmation could slip through.</p>
+      <p class="hint">The diagram assumes one protected decision per hold. The store must check state and deadline together and record any ticket obligation atomically. A second confirmation can return the existing ticket without issuing another. See <a href="state-machines-and-business-workflows.md">state machines and business workflows</a> for competing decisions and compensation.</p>
+      <div class="check">
+        <span class="label">Find the missing object</span>
+        <p>A booking becomes refundable for 24 hours. Should a refund take H2 from Booked back to Held?</p>
+        <details><summary>Show answer</summary><p>That would reopen a spent hold and might allow a second ticket. Model the refund on the booking or payment. Give it a 24-hour eligibility guard. Releasing the seat for resale is another decision the theatre must specify.</p></details>
+      </div>
+    </div>
+  </section>
+  <section id="topic-22" class="lesson">
+    <div class="intro">
+      <div class="label">22 · Timing and concurrency diagrams</div>
+      <h2>When does a race start to matter?</h2>
+      <p>Go back to the moment two buyers try to hold B7. A timing diagram lines up their actions on one clock. A <strong>race</strong> occurs when changing the order of competing operations can change the result. Here a bad order lets both buyers see success.</p>
+    </div>
+    <figure class="board" id="race">
+      <div class="tools" role="group" aria-label="Rule used to write the seat">
+        <button aria-pressed="true">Trust the read</button><button aria-pressed="false">Check at write</button>
+      </div>
+      <div class="row"><label for="delay">Ben reads at</label><output for="delay" id="reading">3 ms</output></div>
+      <input type="range" min="1" max="11" step="2" value="3" id="delay" aria-label="When Ben reads the seat in milliseconds">
+      <div class="plot"></div>
+      <figcaption class="status" aria-live="polite"></figcaption>
+      <p class="footnote">Illustrative milliseconds on one clock. Each buyer tries a write 2 ms after reading “free”. A new owner becomes visible at commit. Dots mark reads, blue and red bars mark the buyers’ write locks, and hatching marks a wait.</p>
+    </figure>
+    <div>
+      <h3>Pin down the instant that matters</h3>
+      <ol>
+        <li>Rule a horizontal time axis. Give Ada, Ben and the committed seat owner a row each. Only compare positions if their timestamps share a reliable clock.</li>
+        <li>Draw a point at each read and mark what it saw. Shade the interval from Ada’s write at 2 ms until she commits at 8 ms. She holds the row lock throughout.</li>
+        <li>Place Ben’s write. At 5 ms, he must wait. At 9 ms, he can try immediately. In either case, a read before 8 ms can have told him the seat was free.</li>
+      </ol>
+      <p>Set Ben’s read to <strong>7 ms</strong>. He never waits, yet he can overwrite Ada. The critical gap runs from reading a claimable seat to writing it. A lock acquired for an unconditional write cannot repair a stale decision.</p>
+      <p class="hint">The guarded version updates the row only while its owner is empty. This sketch uses <a href="https://www.postgresql.org/docs/17/transaction-iso.html#XACT-READ-COMMITTED">PostgreSQL Read Committed</a> and plain reads. After a wait, PostgreSQL rechecks the write condition against the updated row. Report success only after a matching update commits. Other isolation levels may abort a transaction.</p>
+      <div class="check">
+        <span class="label">Question the evidence</span>
+        <p>Two machines log competing claims 3 ms apart. Each clock can be 5 ms wrong. Which claim happened first?</p>
+        <details><summary>Show answer</summary><p>Either could have happened first. Offsets can differ by up to 10 ms. Draw uncertainty bands and look for evidence from the shared record, such as a monotonic version assigned on each successful change. A version orders those changes, not the clients’ original clicks.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><p>The booking rules, times and identifiers are illustrative. The sketches borrow notation from <a href="https://www.omg.org/spec/UML/2.5.1/">OMG UML 2.5.1</a>, especially chapters 14, 15 and 17. The cross for a lost reply and the timing bars are local conventions.</p><a href="#start">Back to top ↑</a></div></footer>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const label = (x,y,s,cls='') => '<text x="'+x+'" y="'+y+'" class="'+cls+'">'+s+'</text>';
+const box = (x,y,w,h,colour='white',line='var(--line)',radius=8) =>
+  '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+radius+'" fill="'+colour+'" stroke="'+line+'" stroke-width="1.5"/>';
+const dot = (x,y,r,c='var(--ink)') => '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+function line(path, colour='ink', marker='', style=''){
+  return '<path d="'+path+'" fill="none" stroke="var(--'+colour+')" stroke-width="1.8" '+
+    (marker?'marker-end="url(#'+marker+')" ':'')+style+'/>';
+}
+function draw(host,height,caption,body){
+  const definitions=['blue','teal','red','muted','ink'].map(colour=>
+    '<marker id="'+host.id+colour+'" markerWidth="6" markerHeight="6" refX="5.7" refY="3" orient="auto">'+
+    '<path d="M0 0L6 3L0 6Z" fill="var(--'+colour+')"/></marker>').join('');
+  host.querySelector('.plot').innerHTML='<svg viewBox="0 0 360 '+height+'" role="img" aria-label="'+caption+'"><defs>'+definitions+'</defs>'+body+'</svg>';
+}
+function feedback(host,title,body,kind=''){
+  const status=host.querySelector('.status');
+  status.dataset.kind=kind;
+  status.innerHTML='<strong>'+title+'</strong>'+body;
+}
+function modes(host,render){
+  const buttons=host.querySelectorAll('.tools button');
+  let second=false;
+  buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+    second=Boolean(i);
+    buttons.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
+    render(second,true);
+  }));
+  render(false,true);
+  return ()=>render(second,false);
+}
+
+{
+  const host=byId('sequence'), range=byId('message');
+  const [prev,next]=host.querySelectorAll('.step button');
+  const calls=[
+    [0,1,'Hold B7 · K9','The app sends K9','The app knows which request it sent. The app still has no evidence that a hold exists.'],
+    [1,2,'Claim B7 · K9','The service asks the store','A request to reserve a seat is still pending until the store decides.'],
+    [2,1,'Saved H2','The store commits H2','The service has confirmation. The app still has no reply.']
+  ];
+  const retry=[
+    [1,0,'H2 lost','The app times out','The hold exists. The app cannot tell a lost request from a lost reply. Retry with K9 while the hold is live.','warn'],
+    [0,1,'Retry K9','Same intent, same key','The app resends the original request. The service can recognise K9 even on a different server.'],
+    [1,2,'Find K9','Check durable evidence','The service asks for the recorded result before creating any more work.'],
+    [2,1,'Found H2','The stored result survives','The hold is still active. The service can return H2 without extending its lifetime.'],
+    [1,0,'Held · H2','The app learns the result','Two requests led to one hold. Both referred to K9 and the same input.','ok']
+  ];
+  const refresh=modes(host,(lost,reset)=>{
+    const messages=calls.concat(lost?retry:[[1,0,'Held · H2','The app learns the result','The commit happened one arrow earlier. Losing this last reply would change only what the app knows.','ok']]);
+    range.max=messages.length;
+    if(reset) range.value=messages.length;
+    const n=Number(range.value);
+    prev.disabled=n===0;
+    next.disabled=n===messages.length;
+    byId('count').textContent=n+' / '+messages.length;
+    const xs=[44,180,316],h=60+messages.length*46+(lost?26:0);
+    let svg=['App','Booking','Store'].map((s,i)=>box(xs[i]-42,2,84,34,'var(--paper)')+
+      label(xs[i],24,s,'strong')+line('M'+xs[i]+' 36V'+(h-2),'muted','','stroke-dasharray="4 5" opacity=".5"')).join('');
+    messages.slice(0,n).forEach(([from,to,title],i)=>{
+      const y=78+46*i+(lost&&i>3?26:0);
+      const failed=lost&&i===3;
+      const c=failed?'red':from<to?'blue':'teal';
+      const end=failed?82:xs[to];
+      const dash=from>to?'stroke-dasharray="6 4"':'';
+      svg+=label((xs[from]+end)/2,y-9,title,failed?'bad strong':from<to?'blue':'good')+
+        line('M'+xs[from]+' '+y+'H'+end,c,failed?'':'sequence'+c,dash);
+      if(failed) svg+=line('M74 '+(y-6)+'l12 12m-12 0l12 -12','red')+
+        box(3,y+9,82,24,'var(--peach)','none',5)+label(44,y+26,'Timeout','small bad');
+    });
+    draw(host,h,'Messages in order. '+messages.slice(0,n).map(a=>a[3]).join('. '),svg);
+    const message=messages[n-1];
+    if(message) feedback(host,message[3],message[4],message[5]);
+    else feedback(host,'Start with three lifelines','The app asks the booking service to act. The store owns the seat record. Use the right arrow to draw the first request.');
+  });
+  prev.onclick=()=>{range.stepDown();refresh()};
+  next.onclick=()=>{range.stepUp();refresh()};
+  range.oninput=refresh;
+}
+
+{
+  const host=byId('activity'), email=byId('email');
+  function diamond(x,y,on){
+    return '<path d="M'+x+' '+(y-15)+'l15 15 -15 15 -15 -15Z" stroke="var(--'+(on?'blue':'muted')+')" stroke-width="1.7" fill="var(--'+(on?'bluebg':'paper')+')"/>';
+  }
+  function action(x,y,w,text,on){
+    return box(x-w/2,y-18,w,36,on?'var(--bluebg)':'var(--paper)',on?'var(--blue)':'var(--line)',12)+label(x,y+5,text,on?'blue strong':'muted');
+  }
+  function flow(path,on=true){
+    const c=on?'blue':'muted';
+    return line(path,c,'activity'+c,on?'':'opacity=".65"');
+  }
+  const refresh=modes(host,merge=>{
+    const send=email.checked, done=merge||send;
+    let svg=dot(108,9,7)+flow('M108 16V33')+diamond(108,48,true)+flow('M108 63V80')+
+      action(108,98,134,'Check details',true)+flow('M108 116V139')+diamond(108,154,true)+
+      flow('M123 154H283V116',false)+label(203,146,'[incomplete]','muted')+
+      action(283,98,132,'Correct details',false)+flow('M283 80V48H123',false)+
+      label(57,53,'Merge','muted small')+label(52,159,'Decision','muted small')+
+      flow('M108 169V203')+label(158,190,'[valid]','blue')+
+      box(30,204,227,6,'var(--ink)','none',2)+label(288,212,'Fork','strong')+
+      flow('M68 210V287')+action(68,305,124,'Publish pass',true)+flow('M68 323V395')+
+      flow('M215 210V228')+diamond(215,243,true)+label(165,248,'Email?','strong')+
+      flow('M215 258V287',send)+label(244,278,'[yes]',send?'blue':'muted')+
+      action(215,305,128,'Queue email',send)+label(301,235,'[no]',send?'muted':'blue')+
+      flow(merge?'M230 243H333V354H230':'M230 243H333V293',!send);
+    if(merge) svg+=flow('M215 323V339',send)+diamond(215,354,true)+flow('M215 369V395')+label(168,359,'Merge','muted small');
+    else svg+=flow('M215 323V395',send)+
+      '<circle cx="333" cy="305" r="11" fill="white" stroke="var(--'+(send?'muted':'red')+')" stroke-width="2"/>'+
+      line('M326 298l14 14m0 -14l-14 14',send?'muted':'red')+label(332,338,'Stop',send?'muted small':'bad small')+
+      (send?'':label(270,374,'Missing','bad strong')+dot(68,383,6,'var(--blue)'));
+    svg+=box(30,396,227,6,done?'var(--ink)':'var(--red)','none',2)+
+      label(288,404,'Join',done?'strong':'bad strong')+flow('M141 402V421',done)+
+      action(141,439,174,'Show completion',done)+flow('M141 457V475',done)+
+      '<circle cx="141" cy="486" r="10" fill="none" stroke="var(--ink)" stroke-width="2"/>'+dot(141,486,6);
+    const result=!done?['The join waits forever','The pass arrives at one input. Declining email consumes the other token at the cross. Try merging the two email paths.','warn']:
+      send?['Both branches arrive','The pass is published and the email is queued. Test the customer who declines email before trusting this design.','ok']:
+      ['Both branches arrive','The declined email takes the bypass through the merge. The join can now accept one token from each branch.','ok'];
+    draw(host,500,'Valid details lead to two branches. '+result[1],svg);
+    feedback(host,...result);
+  });
+  email.onchange=refresh;
+}
+
+{
+  const host=byId('machine'), events=['confirm','release','expire'], outcomes=['Booked','Released','Expired'];
+  const buttons=host.querySelectorAll('.tools button');
+  let age=45, state=-1;
+  function paint(title,explanation,kind){
+    const current=state<0?'Held':outcomes[state];
+    const highlight=(x,y,w,text,on)=>box(x-w/2,y,w,42,on?'var(--blue)':'white',on?'var(--blue)':'var(--line)',13)+label(x,y+26,text,on?'paper strong':'strong');
+    let svg=dot(180,9,7)+line('M180 16V38','ink','machineink')+highlight(180,38,120,'Held',state<0);
+    outcomes.forEach((outcome,i)=>{
+      const x=[57,180,303][i], selected=state===i;
+      const c=selected?'blue':'muted';
+      const start=['M120 59H57V100','M180 80V100','M240 59H303V100'][i];
+      svg+=line(start,c)+label(x,119,events[i],selected?'blue strong':'strong')+
+        label(x,140,i<2?'[age < 60 s]':'[age ≥ 60 s]',selected?'blue':'muted')+
+        (i===0?label(x,160,'/ issue ticket','small muted'):'')+
+        line('M'+x+' '+(i===0?167:149)+'V192',c,'machine'+c)+highlight(x,192,108,outcome,selected);
+    });
+    draw(host,238,'Hold H2 is '+current+'. Before 60 seconds confirm or release, then only expiry is permitted from Held.',svg);
+    byId('age').textContent=age+' s';
+    feedback(host,current+' · '+title,explanation,kind);
+  }
+  function reset(){
+    age=45;state=-1;
+    paint('15 seconds left','The filled blue box marks the current state. Send any event to test the guard on its arrow.');
+  }
+  buttons.forEach((button,i)=>button.onclick=()=>{
+    if(state>=0){
+      if(i===0&&state===0) paint('Confirmation replayed','The service returns the ticket already issued for H2. There is no new transition or second ticket.','ok');
+      else paint('Event rejected','No '+events[i]+' transition leaves this state. A later action on the booking would need its own rules.','warn');
+    } else if((i===2)!==(age>=60)){
+      if(i===2) paint('Too early to expire','The guard requires an age of at least 60 seconds. The service keeps this hold active.','warn');
+      else paint('Deadline passed','The time guard fails even though the label still says Held. Send Expire to record the outcome.','warn');
+    } else {
+      state=i;
+      paint('Transition accepted',[
+        'The service accepts confirmation once. Try confirming again to see how an identical retry behaves.',
+        'The customer gave up the hold in time. A later confirmation cannot reclaim the same hold.',
+        'The worker recorded expiry. Late confirmation is barred and another buyer may start a new hold.'][i],'ok');
+    }
+  });
+  byId('tick').onclick=()=>{
+    age+=15;
+    if(state>=0)paint('No further transition','This hold has already reached its outcome. Advancing the clock cannot reopen it.');
+    else paint('Awaiting cleanup','The deadline has passed but the worker has yet to record expiry. Can a confirmation still succeed?');
+  };
+  host.querySelector('.reset').onclick=reset;
+  reset();
+}
+
+{
+  const host=byId('race'),delay=byId('delay');
+  const x=t=>20+20*t;
+  function span(a,b,y,colour){
+    return box(x(a),y,20*(b-a),20,colour,'none',2);
+  }
+  const refresh=modes(host,guarded=>{
+    const read=Number(delay.value);
+    const attempt=read+2, claim=Math.max(attempt,8), end=claim+2;
+    const skip=read>8, wait=attempt<8, overwrites=!skip&&!guarded;
+    byId('reading').textContent=read+' ms';
+    let svg='<defs><pattern id="waiting" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="6" height="6" fill="var(--peach)"/><path d="M0 0V6" stroke="var(--red)" stroke-width="2"/></pattern></defs>';
+    for(let t=0;t<=16;t+=2){
+      svg+=line('M'+x(t)+' 31V38M'+x(t)+' 63V98M'+x(t)+' 139V173M'+x(t)+' 202V214M'+x(t)+' 245V284',t===8?'teal':'line','','stroke-dasharray="'+(t===8?'5 3':'2 4')+'"');
+      if(t>8)svg+=box(x(t)-3,66,6,23,'white','none',0);
+      if(t%4===0) svg+=label(t===16?335:x(t),18,t===16?'16 ms':t,t===8?'good strong':'muted');
+    }
+    svg+=label(100,56,'Ada reads free at 0','strong')+
+      span(0,2,69,'var(--bluebg)')+span(2,8,69,'var(--blue)')+dot(x(0),79,5,'var(--blue)')+
+      label(x(5),84,'Row locked','paper small')+line('M180 64V94','teal')+
+      label(249,84,'Commit at 8','good strong')+
+      label(180,131,'Ben reads '+(skip?'taken':'free')+' at '+read,'strong');
+    if(!skip){
+      svg+=span(read,attempt,146,'var(--bluebg)');
+      if(wait)svg+=span(attempt,8,146,'url(#waiting)');
+      if(overwrites)svg+=span(claim,end,146,'var(--red)')+line('M'+x(end)+' 141V171','red');
+      else svg+=dot(x(claim),156,7,'var(--teal)')+line('M'+(x(claim)-3)+' 156l2 2 4-4','card');
+    }
+    svg+=dot(x(read),156,5,'var(--blue)')+
+      label(180,193,skip?'Stops before writing':('Tries at '+attempt+(wait?' · waits until 8':' · no wait')+(overwrites?' · commits at '+end:' · no match')),overwrites?'bad strong':'good strong')+
+      label(180,236,'Committed owner of B7','strong')+
+      span(0,8,251,'var(--paper)')+label(x(4),266,'Free','muted')+
+      span(8,overwrites?end:16,251,'var(--mint)')+label(x((8+(overwrites?end:16))/2),266,'Ada','good small')+
+      (overwrites?span(end,16,251,'var(--peach)')+label(x((end+16)/2),266,'Ben','bad small'):'');
+    let verdict;
+    if(skip) verdict=['Ben sees Ada’s committed hold','His read begins after 8 ms. Both designs stop here. Move his read to 7 ms to test a stale decision.','ok'];
+    else if(guarded) verdict=['Ada keeps B7','At '+claim+' ms the owner is already Ada. The guarded update changes zero rows. Ben sees “seat taken”.','ok'];
+    else verdict=['Both buyers see success','Ben read before Ada committed. '+(wait?'Waiting for the lock delayed his write. ':'His later write needed no wait. ')+'At '+end+' ms he replaces Ada as owner because the write checks only the seat ID.','warn'];
+    draw(host,286,'Ada reads at zero, locks B7 from 2 to 8 ms, then commits. Ben reads at '+read+' ms. '+verdict[1],svg);
+    feedback(host,...verdict);
+  });
+  delay.oninput=refresh;
+}
+
+const chapters=[...document.querySelectorAll('main section')];
+const links=document.querySelectorAll('nav a');
+function markTopic(){
+  const visible=chapters.filter(el=>el.getBoundingClientRect().top<innerHeight*.4);
+  const index=Math.max(0,visible.length-1);
+  links.forEach((a,i)=>i===index?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+}
+window.addEventListener('scroll',markTopic,{passive:true});
+window.addEventListener('resize',markTopic);
+markTopic();
+</script>
+</body>
+</html>

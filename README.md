@@ -2,6 +2,18 @@
 
 Personal learning notes, organized into category folders, with runnable practice applications under `practice/`, starting with the [Spring Boot order service](practice/order-service/README.md).
 
+## [Software engineering learning path](learning-path.md)
+
+Browse 150 topics by question, from [drawing systems](learning-path.md#system-diagrams-and-visual-expression) to [judging a rare failure](learning-path.md#engineering-judgement-and-decision-making). Pick any topic by number. The [learning queue](#learning-queue) still tracks planned work.
+
+- `/learn path 09` starts diagram fundamentals. New path lessons default to standalone HTML. Ask for Markdown if preferred.
+- `/learn path 115 — focus on when manual recovery is enough` narrows the decision to study.
+- `/learn-deep path 16` uses NotebookLM to research sequence diagrams and build an interactive site.
+
+The subject shapes the lesson. You might build a diagram one arrow at a time, compare two query plans or reconsider a release decision after changing a single assumption. For a coding exercise, use [the separate practice workflow](#turn-learning-into-practice).
+
+## Practice workspace
+
 The [Order Lab workspace](practice/order-service/README.md) includes a React frontend, two Spring API instances, PostgreSQL and Redis. See its [design document](practice/order-service/docs/design.md) and [runbook](practice/order-service/docs/runbook.md). From `practice/order-service/`, use `./scripts/init-env.sh` and `docker compose --profile app up -d --build --wait`, or the documented rootless runner. Open **http://localhost:5173**.
 
 
@@ -24,6 +36,10 @@ Use this index to find likely matches, then search the relevant notes for detail
 | Software design | [Concurrency across application instances](software-design/distributed-concurrency.md) | Shared authority, version checks, durable idempotency, and temporary ownership across separate processes. | distributed concurrency, optimistic locking, stale writes, replicas, Redis, leases, fencing, idempotency, unique business keys |
 | Database | [Database design and SQL optimization (interactive site)](database/database-design-and-sql-optimization.html) | Interactive deep-research site covering normalization (1NF–BCNF), expand/contract migrations, partitioning vs sharding, EXPLAIN (ANALYZE, BUFFERS), B-tree indexes, production SQL + JdbcTemplate patterns, keyset pagination, materialized views, Redis cache-aside, flashcards, and scored quiz. | 1NF, 2NF, 3NF, BCNF, functional dependency, partitioning, sharding, Citus, EXPLAIN, BUFFERS, sargability, composite index, keyset pagination, EXISTS, fan-out, materialized view, Redis cache-aside, N+1 |
 | Database | [Database design and SQL optimisation · Visual Notes](database/database-design-and-sql-optimization-native.html) | Trace an index lookup, change the data and compare measured PostgreSQL plans for the same five library loans. | Normalisation, B-trees, EXPLAIN, joins, keyset pagination, sharding, cache races, quiz |
+| Software design | [Technical modelling fundamentals](software-design/technical-modelling-fundamentals.html) | Model a darkroom booking, from retry feedback to a stale calendar and competing claims. | 01–08, systems thinking, abstraction, domains, dependencies |
+| Software design | [Drawing systems from a blank page](software-design/drawing-systems.html) | Build a bike return diagram, choose the right view and test it against incident evidence. | 09–11, 24–25, layout, notation, review, reverse engineering |
+| Software design | [C4 system views](software-design/c4-system-views.html) | Zoom from the people using a report service to the components that publish a private file. | 12–15, context, containers, components, C4 |
+| Software design | [Behaviour diagrams](software-design/behaviour-diagrams.html) | Draw one seat booking four ways to explain a lost reply, a waiting branch and two competing buyers. | 16–18, 22, sequence, activity, state, timing |
 | LeetCode | [146. LRU Cache](leetcode/146-lru-cache.md) | Cache recency, preserved Java attempts, and an efficient reference solution. | least recently used, eviction, HashMap, doubly linked list, LinkedHashMap |
 
 ## Turn learning into practice

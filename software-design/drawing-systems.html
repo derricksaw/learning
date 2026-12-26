@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drawing systems from a blank page · System diagrams</title>
+<style>
+:root{--blue:#3648b9;--ink:#101938;--light:#c2cbff;--sub:#445571;--line:#d9dfec;--bg:#f5f7fc;--green:#09624b;--bad:#a13419;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-padding-top:15px}body,h1,h2,h3,h4,p,figure,blockquote{margin:0}
+body{font:17px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{width:min(1120px,92%);margin:auto}header{background:var(--ink);color:#fff}
+.top,nav,.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{justify-content:space-between;padding:21px 0;border-bottom:1px solid #ffffff30}
+.top a{font-weight:650;color:white;text-decoration:none}.top a:hover{color:var(--light)}.top span,.id,figcaption,.tag{font:600 12px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+.top span{color:#deff9f}h1,h2{font:400 clamp(42px,6vw,78px)/1.04 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+h2{font-size:clamp(34px,4vw,52px);margin:7px 0 22px}h3{line-height:1.2;letter-spacing:-.025em;font-size:23px;margin:23px 0 10px}
+h4{font-size:18px;margin:0 0 8px}p+p,p+ul,p+ol{margin-top:13px}p{max-width:74ch}
+a{color:var(--blue);text-underline-offset:3px}header em{color:var(--light)}
+.hero{padding:46px 0 36px}.hero p{font-size:clamp(17px,1.8vw,20px);color:#e0e5fa;margin-top:19px;max-width:67ch}
+nav{padding:0 0 30px;gap:8px}nav a{color:#fff;text-decoration:none;border-radius:50px;font-size:14px;border:1px solid #ffffff50;padding:8px 13px}nav a:hover{background:#ffffff18}nav b{color:var(--light);font:14px var(--mono)}
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+.id,.tag{color:var(--blue)}.lead{color:var(--sub);font-size:18px;margin:0 0 22px}
+.panel,figure,.grid>div,.three>div{background:#fff;border:1px solid var(--line);border-radius:17px;padding:clamp(16px,2.4vw,30px);min-width:0}
+.panel,figure,.pair,.grid,.three,.callout,.scroll{margin:24px 0}
+.pair,.grid,.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.pair{align-items:center;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,36px)}
+.pair>*{margin:0;min-width:0}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.three p,.grid p,.panel p{font-size:16px}
+:is(.panel,.grid>div,.three>div,.pair>div)>h3:first-child{margin-top:0}
+:is(.panel,.grid>div,.three>div,.pair>div)>:last-child{margin-bottom:0}
+figcaption,.small{font:14px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none;margin:12px 0 0;color:var(--sub)}
+figure svg,svg.viz{display:block;width:100%;height:auto;max-height:590px}
+svg text{font-family:Arial,sans-serif}svg .key{font-weight:bold}
+strong,b{font-weight:680}ol,ul{padding-left:1.4em}li+li{margin-top:9px}
+.callout{padding:18px 21px;border-left:4px solid var(--blue);border-radius:0 11px 11px 0;background:color-mix(in srgb,var(--blue) 7%,white)}
+.callout p{margin:5px 0 0}.callout.good{border-color:var(--green);background:#e3f5ed}.callout.bad{border-color:var(--bad);background:#fff0e6}
+label{font-weight:600;font-size:16px}button,select,input{font:inherit;color:inherit;accent-color:var(--blue)}
+input[type=range]{display:block;width:100%;margin:13px 0}
+button,select{border-radius:10px;background:#fff;border:1px solid #bcc6df;cursor:pointer;padding:10px 14px;font-size:15px;font-weight:600;max-width:100%}
+button[aria-pressed=true],button:hover{background:var(--blue);color:white;border-color:var(--blue)}
+:focus-visible{outline:3px solid #3869ec;outline-offset:4px}
+details{margin:15px 0 0;border:1px solid var(--line);padding:15px 19px;background:#fff;border-radius:13px}summary{font-weight:650;cursor:pointer;color:var(--blue)}details[open] summary{margin-bottom:12px}details p{font-size:16px}
+.scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:white}table{font-size:16px;border-collapse:collapse;width:100%;text-align:left}td,th{padding:13px 15px;vertical-align:top}th{background:var(--ink);color:white}tr+tr td{border-top:1px solid var(--line)}
+code,pre{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}pre{padding:18px;background:var(--ink);color:#f2f5ff;border-radius:12px;white-space:pre-wrap}
+footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
+@media(max-width:840px){.pair,.three{grid-template-columns:minmax(0,1fr)}.pair figure,.pair svg{max-width:580px;margin:auto}.hero{padding:35px 0 25px}.three{gap:12px}}
+@media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}body{font-size:16px}.grid{gap:13px}section{padding:32px 0}.top{padding:14px 0}nav a{font-size:13px;padding:7px 10px}td,th{padding:9px;font-size:14px}.lead{font-size:17px}button{font-size:14px;padding:9px 10px}.tools{gap:7px}.panel,figure{padding:14px}details{padding:13px}.callout{padding:15px}}
+@media print{header,.top a,.hero p,header em,nav a,nav b,.top span{color:var(--ink);background:white}figure,.panel,details{break-inside:avoid}section{padding:20px 0}}
+.bike .key{font-size:20px}.bike,#map,#redraw{margin-top:18px}.bike text{font-family:Arial,sans-serif}.pair h3{margin-top:10px}#sTry{font-size:16px}#evidence{margin-bottom:12px}
+</style></head>
+<body id="top">
+<header><div class="wrap">
+<div class="top"><a href="../learning-path.md">← Learning path</a><span>System diagrams</span></div>
+<div class="hero"><div><h1>How to draw<br><em>what happened</em></h1><p>A bike is locked, a fare is running and two teams disagree. Turn one confused report into drawings an engineer can check.</p></div></div>
+<nav aria-label="In this note"><a href="#topic-09"><b>09</b> First strokes</a><a href="#topic-10"><b>10</b> Layout</a><a href="#topic-11"><b>11</b> Pick a view</a><a href="#topic-24"><b>24</b> Review</a><a href="#topic-25"><b>25</b> Reconstruct</a></nav>
+</div></header>
+<main class="wrap">
+<section id="topic-09">
+<div class="id">09 &nbsp; / &nbsp; Diagram fundamentals</div>
+<h2>Who can say the ride ended?</h2>
+<p class="lead">A rider pushes a shared bike into a dock. The lock clicks. The screen still shows a running fare. Before drawing a network of services, write down the one question a support engineer needs answered.</p>
+<div class="pair"><figure>
+<div class="tools" id="strokes"><button>1 · Roles</button><button>2 · Action</button><button>3 · Record</button><button>4 · Scope</button></div>
+<svg class="bike" viewBox="0 0 470 450" role="img" aria-label="Dock sends a signed return to the Ride API. The API closes the ride in the ride ledger, which shares the operator boundary with the API.">
+<defs>
+<marker id="ink-arrow" viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#3247b3"/></marker>
+<pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1" fill="#d3dcfa"/></pattern>
+</defs>
+<rect width="470" height="450" rx="12" fill="url(#dots)"/>
+<g data-stage="3"><rect x="27" y="158" width="416" height="277" rx="17" fill="#edf1ff" stroke="#5366ad" stroke-dasharray="7 6" stroke-width="2"/><text x="43" y="183" fill="#384c99" font-size="15" font-weight="bold">Ride operator</text></g>
+<g text-anchor="middle">
+<rect x="100" y="12" width="270" height="72" rx="10" fill="white" stroke="#667ca6"/>
+<text x="235" y="42" class="key">Dock controller</text><text x="235" y="65" font-size="17">Reports the lock sensor</text>
+<rect x="100" y="202" width="270" height="72" rx="10" fill="#3346ab"/>
+<text x="235" y="232" class="key" fill="white">Ride API</text><text x="235" y="255" font-size="17" fill="white">Checks the active ride</text>
+<g data-stage="1"><path d="M235 85V198" stroke="#3247b3" stroke-width="2.5" marker-end="url(#ink-arrow)"/><rect x="70" y="102" width="330" height="38" rx="5" fill="white"/><text x="235" y="127" font-size="18" fill="#2439a4">Submits return R8 · HTTPS</text></g>
+<g data-stage="2"><path d="M235 274V341" stroke="#3247b3" stroke-width="2.5" marker-end="url(#ink-arrow)"/><rect x="110" y="287" width="250" height="33" rx="8" fill="#f7f9ff"/><text x="235" y="309" font-size="18" fill="#2439a4">Closes ride 42 · SQL</text>
+<rect x="100" y="345" width="270" height="72" rx="10" stroke="#45776a" fill="#d9f4e9"/><text x="235" y="375" class="key">Ride ledger</text><text x="235" y="398" font-size="17">Stores accepted returns</text></g>
+</g></svg>
+<figcaption>Worked example · A solid arrow points from the caller to the operation it invokes. Replies are omitted. The dashed enclosure shows operating responsibility.</figcaption>
+</figure>
+<div><div aria-live="polite"><span class="tag" id="sTag"></span><h3 id="sHead"></h3><p id="sText"></p></div>
+<div class="callout"><b>Pencil test</b><p id="sTry"></p></div>
+<p class="small">Use the four buttons to build the drawing. Try each change on paper before revealing it.</p></div></div>
+<h3>Read the line out loud</h3>
+<p>In this design the dock starts a call, the API checks the evidence and the ledger stores the decision. You can read a useful relationship as a sentence with a subject, verb and object. “Dock → API” says very little. “Dock submits return R8 to Ride API” names a particular commitment. The protocol matters when the question concerns a failed connection.</p>
+<div class="grid"><div><h3>Which way does it point?</h3><p>For a <strong>call</strong>, an app requesting ride status points to the API. For a <strong>data flow</strong>, the returned fare points from the API to the app. Both are accurate. Title the view and make one convention visible in its key.</p></div>
+<div><h3>What does the box mean?</h3><p>A box may stand for a role, an application, a data store or a host. Add a type and one responsibility when the name could mean several things. A box called “Payments” could otherwise describe a team, its application or an external supplier.</p></div></div>
+<p>Suppose the lock sensor fires while a cellular link is down. The dock has physical evidence. Only an accepted ledger write settles the fare under our example policy. A diagram of calls shows where to look. It cannot show whether R8 reached the ledger on Tuesday.</p>
+<details><summary>A gate opens before a ticket check reaches the server. Which box owns admission?</summary><p>Ask which fact you are modelling. The gate controller owns the physical act of opening. A local validator may authorise it offline, and a central ledger may later record it. Draw distinct roles when they have different evidence or decision rights. An arrow from the gate to a ledger alone cannot establish who authorised entry.</p></details>
+</section>
+
+<section id="topic-10">
+<div class="id">10 &nbsp; / &nbsp; Visual hierarchy and layout</div>
+<h2>Make one path easy to follow</h2>
+<p class="lead">The rider also wants a receipt. Keep the same four relationships and vary the placement. Try tracing the return from the dock without reading the captions.</p>
+<div class="pair">
+<figure><div id="layout" class="tools"><button>Crossed</button><button>Aligned</button><button>Focused</button></div>
+<svg id="map" viewBox="0 0 460 396" role="img" aria-label="Four numbered interactions among the dock, the app, the Ride API and its ledger."></svg>
+<figcaption>Lines use the same caller-to-target rule throughout. Numbers identify relationships and carry no time ordering.</figcaption></figure>
+<div><h3 id="lHead"></h3><p id="lText" aria-live="polite"></p>
+<ol id="edgeList"><li>Dock submits a return to the API.</li><li>App requests a receipt from the API.</li><li>API closes the ride in the ledger.</li><li>API reads a receipt from the ledger.</li></ol></div></div>
+<h3>How to redraw a crowded page</h3>
+<p>On paper, circle the start and the place the outcome becomes durable. Put these at opposite ends of a vertical axis. Place the main participant between them. Move secondary callers to the side, then route their lines through empty space. Leave room for verbs before sizing the boxes. A return path can go around the outside when its presence matters.</p>
+<p>When the receipt needs its own explanation, draw a second view with the same names. Group by a stated rule such as ownership. Avoid grouping by proximity alone when it would imply that a vendor runs your database. Test the result without colour and at the size your reader will actually see.</p>
+<details><summary>Can you remove the receipt read from a view of “why the charge still appears”?</summary><p>Usually keep it. The write may have succeeded while the read points to an older copy. The diagnosis depends on both paths. In a view restricted to accepting a return, you can omit the read and say so in the title or caption. Simplification follows the question.</p></details>
+</section>
+
+<section id="topic-11">
+<div class="id">11 &nbsp; / &nbsp; Choosing the right diagram</div>
+<h2>Change the question. Change the view.</h2>
+<p class="lead">A support ticket says “Still being charged.” Select the information you need next. Each sketch deliberately discards some evidence.</p>
+<div class="panel">
+<div id="views" class="tools"><button>Who owns it?</button><button>Which came first?</button><button>What is legal?</button><button>How many?</button><button>What could fail together?</button></div>
+<div class="pair"><div id="thumb"></div><div aria-live="polite"><div id="vType" class="tag"></div><h3 id="vTitle"></h3><p id="vUse"></p><div class="callout"><b>Blind spot</b><p id="vMiss"></p></div></div></div></div>
+<h3>Some questions take a pair</h3>
+<p>“Can two docks close the same ride?” requires a rule and an interleaving. Use a state machine to show that only an active ride may close. Then use <a href="behaviour-diagrams.html#topic-22">two callers on a timeline</a> to see whether both can read “active” before either writes. Only a check at the shared write, or another mechanism with an equivalent guarantee, settles that race. A clean state drawing by itself cannot enforce anything.</p>
+<p>Use an activity diagram to reason about branching work across several objects. Switch to a data flow when tracking the journey of a personal field across trust boundaries. Use a <a href="c4-system-views.html#topic-12">context view</a> to show relationships with other systems and a component view when the answer depends on how one application is built.</p>
+<details><summary>Support asks which customer records leave the company. Is a deployment diagram enough?</summary><p>It can identify hosts outside the company. It cannot tell you whether an identifier was removed before transmission. Start with a field-level data flow, label the transformation and check an example outgoing payload. Add a deployment view if network location also matters.</p></details>
+</section>
+
+<section id="topic-24">
+<div class="id">24 &nbsp; / &nbsp; Architecture diagram review</div>
+<h2>Try to disprove the picture</h2>
+<p class="lead">A teammate draws the system below to explain an incident. A contractor runs the docks. Riders contact support through the app. There is a proposal to add a queue next quarter. What can you safely infer?</p>
+<div class="pair">
+<figure>
+<div id="audit" class="tools"><button>Submitted sketch</button><button>Revised sketch</button></div>
+<div id="redraw"></div>
+<figcaption id="reviewKey"></figcaption></figure>
+<div><h3>Trace a specific claim</h3>
+<p>Start at the actual caller. Point at the line that takes return R8 to its owner. Read the verb, then point to where the state changes. Walk back to the rider’s screen. If you need to quietly invent a missing edge, write a question on the drawing.</p>
+<details><summary>Which four issues affect the investigation?</summary>
+<ol><li>The actor behind the return is missing. A dock and a phone can report different things.</li><li>The double-headed line hides the initiator and its purpose.</li><li>A method and a deployed service share a row. Move the method into a code view if it matters.</li><li>The proposed queue looks installed. Date the current view and draw proposals separately.</li></ol></details>
+</div></div>
+<p>In a real review, grade by consequence. An unclear shape is minor if everyone can still tell who performs the write. A missing shared database can invalidate an entire failover plan. Record the specific decision affected, the evidence needed and a person who can check it.</p>
+<details><summary>The revised sketch shows one ledger. Does that rule out stale reads?</summary><p>No. One logical store can have several replicas. An app may also cache a response. Confirm which connection served the read and what the app rendered. Use a separate instance view when placement matters.</p></details>
+</section>
+
+<section id="topic-25">
+<div class="id">25 &nbsp; / &nbsp; Reverse engineering diagrams</div>
+<h2>Draw what you can establish</h2>
+<p class="lead">There is no up-to-date diagram. Reconstruct a single request using these synthetic incident records. The evidence describes a particular release and environment.</p>
+<div class="panel">
+<div id="evidence" class="tools"><button>1 · Route</button><button>2 · Configuration</button><button>3 · Trace</button><button>4 · Stored record</button></div>
+<div class="pair"><div><pre id="record"></pre><h3 id="eHead"></h3><p id="eResult" aria-live="polite"></p></div><div><div id="eMap"></div><p class="small">Solid lines have direct evidence here. A dotted line shows a configured possibility awaiting runtime confirmation.</p></div></div>
+</div>
+<h3>Keep a trail another person can repeat</h3>
+<p>Start with one anonymised business ID, the deployed version, environment and time window. Follow the route to its handler, then inspect the active configuration. Search correlated telemetry across boundaries. Look for a durable outcome using authorised read-only evidence. Check expected and actual behaviour against the same release. Never put credentials or personal payloads on the page.</p>
+<div class="scroll"><table><thead><tr><th>Evidence</th><th>Supports</th><th>Still open</th></tr></thead><tbody>
+<tr><td>Source and route</td><td>Possible execution path</td><td>Was that version live?</td></tr>
+<tr><td>Running configuration</td><td>Selected destinations</td><td>Was a flag or fallback active?</td></tr>
+<tr><td>Trace and logs</td><td>Observed calls for sampled work</td><td>Were spans dropped or clocks skewed?</td></tr>
+<tr><td>Stored row</td><td>Outcome visible when inspected</td><td>Did the caller ever see the response?</td></tr>
+</tbody></table></div>
+<p>A complete investigation of the running fare still needs the receipt read. Follow its request ID from app to backend and compare the ride version returned with the write. If you find a delayed read replica, add it to a dated deployment view. Keep the proposed queue out of that view until there is deployment evidence.</p>
+<details><summary>A trace ends at the API. Can you remove the ledger arrow?</summary><p>Absence of a span may reflect sampling or missing instrumentation. Keep a configured path marked as unverified until independent records resolve it. If you find a commit but no matching client response, the safe conclusion is “stored, delivery unknown.” Repeat with several cases before claiming the behaviour is universal.</p></details>
+</section>
+</main>
+<footer class="wrap"><p>For related guidance, see <a href="https://c4model.com/diagrams/notation">C4 diagram notation</a> and <a href="https://c4model.com/diagrams/checklist">the C4 review checklist</a>. All bike incidents, identifiers and traces here are illustrative.</p><p><a href="#top">Back to top ↑</a> &nbsp; · &nbsp; <a href="../learning-path.md">All 150 topics</a></p></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function tabs(id,show,start=0){
+ const keys=Array.from($(id).querySelectorAll('button'));
+ const set=i=>{keys.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));show(i)};
+ keys.forEach((b,i)=>b.addEventListener('click',()=>set(i)));set(start);
+}
+const steps=[
+['Start with two nouns','Underline the participant that acts and the system that decides. Give each a job in one line. Keep the rider in the question, since the dock initiates this particular call.','If the screen also submits returns, should it share the dock’s box? Compare how the two callers authenticate.'],
+['Name the operation','Choose one direction convention. Draw the call from the dock to the Ride API. The arrow label identifies what crosses the boundary and gives you a handle for tracing a retry.','Cover the arrowhead and read the caption. Can you tell which participant initiates the call?'],
+['Find the durable fact','Killing the API process after success should leave a closed ride. Add the place that remembers the decision. Draw the write and include the ride identity.','Where could an investigator check the outcome if the dock never received a response?'],
+['State the boundary rule','The city operates the ride service and ledger. A contractor runs the dock. Enclose the first two together, label the scope and keep the contractor outside.','If the contractor changes, the protocol may remain stable. If the city takes over dock operations, redraw the boundary.']
+];
+tabs('strokes',i=>{
+ document.querySelectorAll('[data-stage]').forEach(g=>g.style.display=+g.dataset.stage<=i?'':'none');
+ $('sTag').textContent='Stroke '+(i+1)+' of 4';
+ [$('sHead').textContent,$('sText').textContent,$('sTry').textContent]=steps[i]
+});
+const text=(x,y,s,f=17,col='#17234a',b=500)=>`<text x="${x}" y="${y}" fill="${col}" font-size="${f}" font-weight="${b}" text-anchor="middle">${s}</text>`;
+function box(x,y,s,w=146,t=0){
+ const fill=['#fff','#3145a7','#d4f5e8','#fce6d9'][t];
+ return `<rect x="${x-w/2}" y="${y-25}" width="${w}" height="50" fill="${fill}" stroke="${t===1?fill:'#9eafca'}" rx="9"/>`+text(x,y+6,s,17,t===1?'white':'#17234a',650)
+}
+const edge=(d,dash=false)=>`<path d="${d}" fill="none" stroke="#3247b3" stroke-width="2.2" marker-end="url(#ink-arrow)" ${dash?'stroke-dasharray="6 5"':''}/>`;
+const vert=(x,y,l,s)=>edge(`M${x} ${y}v${l}`)+text(x+99,y+l/2+5,s,16,'#2439a4');
+const svg=(h,content)=>`<svg viewBox="0 0 460 ${h}" class="viz" aria-hidden="true">${content}</svg>`;
+function number(x,y,n){return `<circle cx="${x}" cy="${y}" r="15" fill="#213278"/>`+text(x,y+6,n,16,'white',650)}
+const layouts=[
+['Spot the detour','Start from the top left. A line crosses both the unrelated receipt path and the space you want for a label. Neither crossing is a junction. The call into the ledger travels upwards.'],
+['Put the decision in the middle','Align both callers above their shared target. Put the ledger below it and give the read and write their own lanes. The two paths meet at a box with a known job.'],
+['Ask only how a ride closes','Filter out the receipt. The drawing now fits one question. A separate receipt view can retain the same names, IDs and orientation.']
+];
+tabs('layout',i=>{
+ $('map').innerHTML=i===0?box(93,54,'Dock')+box(368,54,'Ledger',145,2)+box(93,344,'App')+box(368,344,'Ride API',145,1)+edge('M93 80L340 317')+edge('M93 318V148H277V344H292')+edge('M341 317V82')+edge('M391 317V82')+number(216,198,1)+number(237,148,2)+number(341,201,3)+number(391,201,4)
+ :i===1?box(106,54,'Dock')+box(354,54,'App')+box(230,196,'Ride API',200,1)+box(230,344,'Ledger',200,2)+edge('M106 80V118H180V168')+edge('M354 80V118H280V168')+edge('M180 222V316')+edge('M280 222V316')+number(139,118,1)+number(321,118,2)+number(180,263,3)+number(280,263,4)
+ :box(230,54,'Dock')+box(230,196,'Ride API',200,1)+box(230,344,'Ledger',200,2)+edge('M230 80V168')+edge('M230 222V316')+number(230,120,1)+number(230,263,3)+text(310,126,'Submits')+text(310,268,'Closes');
+ [$('lHead').textContent,$('lText').textContent]=layouts[i];
+ Array.from($('edgeList').children).forEach((x,j)=>{x.value=j+1;x.hidden=i===2&&j%2===1});
+});
+const outline=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#eff3ff" stroke="#6576ac" stroke-dasharray="7 5" rx="12"/>`;
+const base=box(155,39,'Dock')+box(155,152,'Ride API',155,1)+box(155,268,'Ledger',155,2);
+const life=(x)=>`<path d="M${x} 67V290" stroke="#8b99ba" stroke-dasharray="4 4" stroke-width="2"/>`;
+const questions=[
+ ['Structure · runtime view','Which systems participate?','The dock submits a return to the operator’s API. The API writes the ledger. The ownership boundary tells you whom to call first.','A line tells you a call can happen. It gives no proof of a particular execution.',outline(20,110,416,200)+base+vert(155,65,59,'Submits return')+vert(155,178,62,'Closes ride')+text(338,286,'Operator',15)],
+ ['Order · sequence','Did the commit precede the timeout?','Read time downwards. The API receives confirmation of the database commit. The dock never gets a reply, so its display can disagree with the stored outcome.','A sequence explains one path. Other interleavings may also be possible.',box(70,34,'Dock',120)+box(230,34,'API',120,1)+box(390,34,'Ledger',120,2)+life(70)+life(230)+life(390)+edge('M70 105H226')+text(150,94,'Return R8')+edge('M230 155H386')+text(310,144,'Write')+edge('M390 208H234',true)+text(310,197,'Committed')+'<path d="M230 265H106M91 257l16 16m0-16l-16 16" stroke="#b14524" stroke-width="3"/>'+text(163,252,'Reply lost',16,'#983216')],
+ ['Lifecycle · state machine','May a closed ride close again?','One active ride can become closed on a valid return. Once closed, a repeated R8 should give the existing result. Show that rule in the caption or as a self-transition.','The drawing needs a separate enforcement mechanism. A state guard on paper does not serialise two writers.',box(224,60,'Active',190,1)+vert(224,86,135,'Valid return')+box(224,249,'Closed',190,2)+text(224,304,'A retry leaves the state unchanged.',16)],
+ ['Data · entity relationship','How many attempts can a ride have?','Connect a ride to zero or more return attempts. Each logged attempt points to one ride in this model. A ride can exist before any return.','Cardinality says how many attempts are allowed. To prevent double charging, specify a uniqueness rule for the accepted effect.',box(228,52,'Ride',185,1)+box(228,244,'Return attempt',230,2)+'<path d="M228 77V219" stroke="#3451ab" stroke-width="2"/>'+text(211,103,'1')+text(266,203,'0..*')+text(124,150,'receives')+text(228,309,'Each attempt carries a ride ID.',16)],
+ ['Placement · deployment','Will another API instance help?','Separate API instances survive one process failure. If both require the same ledger, losing that store stops both write paths.','Placement alone says nothing about recovery time or outstanding writes. Test the cut in a safe environment.',outline(5,15,209,125)+outline(246,15,209,125)+text(110,44,'Host A')+text(350,44,'Host B')+box(110,88,'API 1',155,1)+box(350,88,'API 2',155,1)+edge('M110 114V175H193V223')+edge('M350 114V175H267V223')+box(230,251,'Shared ledger',202,2)]
+];
+tabs('views',i=>{const [t,q,a,b,d]=questions[i];$('vType').textContent=t;$('vTitle').textContent=q;$('vUse').textContent=a;$('vMiss').textContent=b;$('thumb').innerHTML=svg(326,d)});
+tabs('audit',i=>{
+ const rough=box(83,50,'App')+box(365,50,'Service',150,1)+edge('M158 45H286')+edge('M289 56H159')+box(83,200,'close()',145,3)+box(365,200,'Queue')+edge('M365 76V171')+edge('M83 76V171')+box(228,326,'Ledger',200,2)+edge('M83 226V326H124');
+ const fixed=box(99,45,'Dock')+box(359,45,'App')+box(228,198,'Ride API',250,1)+box(228,326,'Ledger',200,2)+edge('M99 71V135H175V170')+edge('M359 71V135H284V170')+edge('M228 225V298')+text(189,105,'Sends return',16)+text(276,125,'Asks for fare',16)+text(324,264,'Writes / reads',16);
+ $('redraw').innerHTML=svg(369,i?fixed:rough);
+ $('reviewKey').textContent=i?'Current design · Calls point to their target. The contractor operates the dock. Storage topology is omitted.':'Submitted drawing · Unspecified arrows and an unlabelled mix of scopes.';
+});
+const evidence=[
+ ['Deployment B17 · routes\nPOST /returns\n→ returns.accept','A route is a possibility','This version maps a request to a handler. It tells us neither which device used it nor whether it wrote anything.'],
+ ['B17 · active configuration\nreturns.store = rides-main\nreturn-queue = disabled','Make the uncertain edge visible','The API can write to rides-main. Mark that connection as configured. The inactive queue should not appear as a working dependency.'],
+ ['Trace t34 · release B17\nclient = dock D6\nPOST /returns · R8\nDB UPDATE · rides-main\nresponse write interrupted','Capture a single execution','The dock did call the API. The API issued an update. An update span alone gives no commit guarantee. The response interruption leaves caller knowledge uncertain.'],
+ ['Primary · rides-main\nride 42 · closed\naccepted_return = R8\nrecorded_by = t34','Attach the outcome','A committed read on the primary ties the stored result to R8 and t34. Label the confirmed write. Whether the dock recorded success needs independent client evidence.']
+];
+tabs('evidence',i=>{
+ [$('record').textContent,$('eHead').textContent,$('eResult').textContent]=evidence[i];
+ const d=box(147,142,'Ride API · B17',208,1)+(i>0?box(147,269,'rides-main',208,2)+edge('M147 168V241',i===1)+text(267,211,['','Configured','Update issued','R8 persisted'][i]):'')+(i>1?box(147,33,'Dock D6',205)+vert(147,59,55,'POST return'):text(147,69,'Caller unknown',17,'#6a728a'));
+ $('eMap').innerHTML=svg(310,d);
+});
+
+</script>
+</body></html>

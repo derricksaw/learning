@@ -1,0 +1,219 @@
+# Software engineering and system design
+
+Choose a topic by the question you want to answer. The numbers are stable references, so you can jump between subjects. For a visual start, try **09 → 13 → 14 → 16 → 24**. For a decision about a rare failure, try **114 → 115 → 121 → 125**.
+
+Use `/learn path 09` for a lesson or `/learn-deep path 09` for the NotebookLM version. **Linked titles open the lesson for that topic.** Links in descriptions offer related reading. Plain titles are still on the writing list. See the [full note index](README.md#note-index) for more material.
+
+| Area | Topics | Area | Topics |
+|---|---|---|---|
+| [Technical modelling](#technical-modelling-fundamentals) | 01–08 | [System diagrams](#system-diagrams-and-visual-expression) | 09–25 |
+| [Requirements](#requirements-and-technical-specification) | 26–35 | [Architecture](#software-architecture-and-design) | 36–50 |
+| [Data](#data-and-consistency) | 51–63 | [Distributed systems](#distributed-systems-and-reliability) | 64–79 |
+| [Performance](#performance-and-scalability) | 80–92 | [Production](#production-engineering-and-operational-design) | 93–106 |
+| [Engineering judgement](#engineering-judgement-and-decision-making) | 107–127 | [Applied design](#applied-system-design) | 128–139 |
+| [Communication](#technical-communication-and-real-time-reasoning) | 140–150 | | |
+
+## Technical modelling fundamentals
+
+| ID | Topic | Description |
+|---|---|---|
+| 01 | [Systems thinking](software-design/technical-modelling-fundamentals.html#topic-01) | Trace how parts influence one another. Explain how slower responses can trigger retries that slow the system further. |
+| 02 | [Abstraction](software-design/technical-modelling-fundamentals.html#topic-02) | Choose what a reader needs to know. Show the same operation first as a promise, then as the [steps behind it](software-design/separation-of-concerns-coupling-and-cohesion.md). |
+| 03 | [Decomposition](software-design/technical-modelling-fundamentals.html#topic-03) | Split a large requirement into responsibilities. Test the split by tracing a change that touches several parts. |
+| 04 | [Domain modelling](software-design/technical-modelling-fundamentals.html#topic-04) | Extract concepts, relationships and rules from business language. Identify where two teams use the same word differently. |
+| 05 | [Responsibility assignment](software-design/technical-modelling-fundamentals.html#topic-05) | Decide who calculates, validates and records an outcome. Identify which component has enough information to enforce the rule. |
+| 06 | [System boundaries](software-design/technical-modelling-fundamentals.html#topic-06) | Draw what the team controls and what it depends on. Separate ownership, trust and deployment boundaries. |
+| 07 | [Dependency modelling](software-design/technical-modelling-fundamentals.html#topic-07) | Follow calls, shared data and assumptions about timing. Predict which consumers could break when a provider changes. |
+| 08 | [Mental models](software-design/technical-modelling-fundamentals.html#topic-08) | Build a small explanation of an unfamiliar system, predict a result and revise the model when observations disagree. |
+
+## System diagrams and visual expression
+
+| ID | Topic | Description |
+|---|---|---|
+| 09 | [Diagram fundamentals](software-design/drawing-systems.html#topic-09) | Start with a blank page and one question. Give each box a role, each arrow a direction and a verb, and each boundary a meaning. |
+| 10 | [Visual hierarchy and layout](software-design/drawing-systems.html#topic-10) | Arrange one request so the eye can follow it. Redraw a crowded diagram using alignment, grouping and a second view. |
+| 11 | [Choosing the right diagram](software-design/drawing-systems.html#topic-11) | Match the question to structure, order, state, data or physical placement. Recognise what each view leaves unanswered. |
+| 12 | [C4 model](software-design/c4-system-views.html#topic-12) | Zoom from system context to containers, components and code. Keep names consistent and stop when the question is answered. |
+| 13 | [System context diagrams](software-design/c4-system-views.html#topic-13) | Place a system among its users and external dependencies. Show who initiates each interaction and what they need. |
+| 14 | [Container diagrams](software-design/c4-system-views.html#topic-14) | Open the system boundary. Place applications and stores, label protocols, and show which process owns each write. |
+| 15 | [Component diagrams](software-design/c4-system-views.html#topic-15) | Zoom into one application. Trace how its internal components collaborate and where a dependency can be replaced. |
+| 16 | [Sequence diagrams](software-design/behaviour-diagrams.html#topic-16) | Draw a successful request, then lose its reply. Show calls, returns, alternatives and what each participant knows when a retry arrives. |
+| 17 | [Activity diagrams](software-design/behaviour-diagrams.html#topic-17) | Draw decisions, loops, parallel work and joins. Check which paths can finish and which can wait forever. |
+| 18 | [State machine diagrams](software-design/behaviour-diagrams.html#topic-18) | Draw the [lifecycle of one entity](software-design/state-machines-and-business-workflows.md). Label transitions with events and guards, then try an invalid transition. |
+| 19 | Entity relationship diagrams | Derive entities, keys, cardinality and optionality from sample records. Test whether the model preserves history. |
+| 20 | Data flow diagrams | Follow one field through transformations, stores and external recipients. Mark where sensitive information crosses a trust boundary. |
+| 21 | Deployment diagrams | Place running instances on hosts, networks and zones. Remove a shared dependency and trace which paths survive. |
+| 22 | [Timing and concurrency diagrams](software-design/behaviour-diagrams.html#topic-22) | Align two timelines to reveal overlap, ordering and contention. Mark the exact point where a race changes the outcome. |
+| 23 | Business process modelling | Use swimlanes and Business Process Model and Notation (BPMN) to show handoffs, human tasks, messages and deadlines. |
+| 24 | [Architecture diagram review](software-design/drawing-systems.html#topic-24) | Check a drawing against a concrete request. Find missing actors, ambiguous arrows, mixed levels and assumptions presented as facts. |
+| 25 | [Reverse engineering diagrams](software-design/drawing-systems.html#topic-25) | Reconstruct an existing system from routes, configuration, traces and schemas. Mark unverified links and draw proposed changes separately. |
+
+## Requirements and technical specification
+
+| ID | Topic | Description |
+|---|---|---|
+| 26 | Requirement analysis | Turn a request such as “add a cache” into a problem statement. Identify the affected user and the observation that would demonstrate improvement. |
+| 27 | Functional requirements | Describe a behaviour through inputs, preconditions, observable outputs and changes to stored state. |
+| 28 | Non-functional requirements | Turn “fast” or “reliable” into a measurable target with a workload, observation window and acceptable failure rate. |
+| 29 | Constraints and assumptions | Separate hard limits from estimates. Identify the uncertain fact most likely to reverse a design decision. |
+| 30 | Use cases and scenarios | Follow a user's goal through the main path, alternatives, interruptions and recovery. Specify what the user sees at each exit. |
+| 31 | Edge case discovery | Vary boundaries, identity, timing, order and repetition to discover cases a single successful example misses. |
+| 32 | Business rules and invariants | Express a condition that must always hold. Find every writer capable of breaking it and locate the enforcement point. |
+| 33 | Decision tables | Map combinations of conditions to outcomes. Find gaps, contradictory rules and cases that can safely share an outcome. |
+| 34 | API contract design | Specify requests, responses, errors and retry semantics. Work through what a client can safely assume after a timeout. |
+| 35 | Technical design documents | Combine scope, diagrams, constraints and decisions into a proposal from which another engineer can implement and test a change. |
+
+## Software architecture and design
+
+| ID | Topic | Description |
+|---|---|---|
+| 36 | Cohesion and coupling | Examine [what changes together](software-design/separation-of-concerns-coupling-and-cohesion.md) and which dependencies force unrelated components to change together. |
+| 37 | Separation of concerns | Separate policy, coordination and infrastructure in one feature. Follow a rule change to see which responsibilities still leak. |
+| 38 | Information hiding | Choose what an interface promises and which implementation decisions can change without affecting its callers. |
+| 39 | Dependency management | Compare runtime calls with source dependencies. Break a cycle while keeping ownership of the business rule clear. |
+| 40 | Layered architecture | Trace a request across presentation, application, domain and persistence responsibilities. Identify layers that add no useful behaviour. |
+| 41 | Hexagonal and clean architecture | Use ports and adapters to isolate business rules. Test whether an external provider can change without rewriting policy. |
+| 42 | Modular monoliths | Give modules explicit contracts inside a shared deployment. Detect shortcuts through another module's tables or internals. |
+| 43 | Microservices architecture | Weigh independent deployment against network failure, consistency and operating costs. Recognise a distributed monolith. |
+| 44 | Domain-driven design | Use bounded contexts to distinguish meanings and aggregates to protect rules. See a [worked fulfilment example](software-design/domain-driven-design.md). |
+| 45 | Service boundary design | Compare two ways to split a workflow using data ownership, change frequency, failure isolation and team capacity. |
+| 46 | Event-driven architecture | Distinguish facts from commands. Trace a business event through independent consumers and identify hidden ordering assumptions. |
+| 47 | Design patterns and applicability | Start with a recurring design problem. Compare a direct implementation with a pattern and identify the change that justifies the extra structure. |
+| 48 | Extensibility and maintainability | Test a design against two credible future changes. Identify the smallest interface that keeps both affordable. |
+| 49 | Evolutionary architecture | Plan incremental moves between [architectural designs](software-design/repository-architecture-and-design-patterns.html) while old and new components coexist. |
+| 50 | Architecture anti-patterns | Recognise shared ownership, excessive indirection and coordinated releases. Find the pressure that created each problem before proposing a fix. |
+
+## Data and consistency
+
+| ID | Topic | Description |
+|---|---|---|
+| 51 | Data modelling | Translate business facts into a logical model, then choose a physical representation. Test update anomalies and historical queries. |
+| 52 | Data ownership | Decide which system can settle conflicting values. Define who may write, who holds a copy and how discrepancies are corrected. |
+| 53 | Database selection | Compare relational, document, key-value and graph stores against the same access patterns, constraints and operational costs. |
+| 54 | Database internals | Trace a lookup through pages, buffers and a [B-tree index](database/database-design-and-sql-optimization-native.html). Follow a write through persistence and recovery. |
+| 55 | Data access patterns | Design queries and indexes around real filters, joins and ordering. Compare [execution plans](database/database-design-and-sql-optimization.html) as the data distribution changes. |
+| 56 | Transactions and ACID | Trace a commit, rollback and crash. Distinguish the [database guarantees](java/database-transactions-and-spring-transactional.md) from the business rules the application must enforce. |
+| 57 | Isolation and concurrency anomalies | Interleave two transactions to reproduce lost updates, dirty reads and write skew. Check which behaviours the chosen database permits. |
+| 58 | Locking and concurrency control | Compare conditional updates, version checks and locks under contention. Describe what the losing writer should do. |
+| 59 | Consistency models | Express what a reader may observe after a write. Distinguish read-your-writes, eventual consistency and linearizability with timelines. |
+| 60 | Replication and partitioning | Draw copies and partitions separately. Predict the impact of lag, a hot key, node loss and rebalancing. |
+| 61 | Distributed transactions | Compare atomic commitment with workflows that expose intermediate states. Identify where compensation can restore a business outcome. |
+| 62 | Data lifecycle management | Follow a record through retention, archival and deletion, including replicas, derived copies and restoration from backups. |
+| 63 | Schema evolution and migration | Expand a schema, migrate existing rows, verify readers and retire the old shape. Locate the last safe rollback point. |
+
+## Distributed systems and reliability
+
+| ID | Topic | Description |
+|---|---|---|
+| 64 | Networking fundamentals | Follow DNS resolution, connection establishment and an HTTP exchange. Distinguish connection failures from slow responses. |
+| 65 | Request lifecycle | Trace a [request across process boundaries](production/production-request-lifecycle.md). Reconcile browser time, server time, pool waits and overlapping downstream calls. |
+| 66 | Synchronous vs asynchronous communication | Decide which result a caller needs immediately, where work can wait and how completion becomes visible. |
+| 67 | Partial failures | Compare a request that never arrived with one that committed and lost its reply. Determine what the caller can prove. |
+| 68 | Idempotency | Give a [business operation a stable identity](software-design/reliable-asynchronous-operations.md). Handle simultaneous retries, conflicting inputs and expired records. |
+| 69 | Retry strategies | Allocate a timeout and attempt budget across layers. Calculate retry amplification and compare backoff with and without jitter. |
+| 70 | Message queues and brokers | Trace publication, buffering, delivery and acknowledgement. Pause a consumer and estimate how long recovery takes. |
+| 71 | Delivery guarantees | Crash a consumer on either side of an effect and its acknowledgement. Separate delivery guarantees from guarantees about business effects. |
+| 72 | Transactional outbox and inbox | Couple intent to a database commit. Trace duplicate publication and show where a receiving transaction can suppress a repeat. |
+| 73 | Saga and compensation | Model a multi-step operation with local commits. Decide what can be undone, what needs correction and who tracks progress. |
+| 74 | Distributed coordination | Explore leases, leader election and [stale owners](software-design/distributed-concurrency.md). Show why a resource may need to reject an old writer after takeover. |
+| 75 | Time and ordering | Compare wall clocks, sequence numbers and causal order. Reconstruct what can be known from conflicting timestamps. |
+| 76 | Circuit breakers and bulkheads | Limit the damage caused by a slow dependency. Compare stopping calls with isolating capacity and test recovery. |
+| 77 | Graceful degradation | Identify what users can still do when a dependency fails. Decide which results can be stale and which operations must stop. |
+| 78 | Failure recovery and reconciliation | Find incomplete work, compare independent records and design a repeatable repair with an audit trail. |
+| 79 | Disaster recovery | Translate tolerable downtime and data loss into recovery targets. Validate the plan by restoring data and checking application behaviour. |
+
+## Performance and scalability
+
+| ID | Topic | Description |
+|---|---|---|
+| 80 | Capacity estimation | Estimate requests, bytes, storage growth and concurrent work. State units and assumptions, then compare peak demand with the daily average. |
+| 81 | Latency and throughput | Relate response times, completions and concurrent requests. Explain why a good average can hide a painful tail. |
+| 82 | Queueing theory | Apply Little's Law over a stable interval with one consistent boundary. Explore how variability and saturation affect waiting time. |
+| 83 | Bottleneck analysis | Identify the resource limiting throughput. Predict where the limit will move after one specific optimisation. |
+| 84 | Resource management | Trace competition for CPU, memory, disk, connections and [worker threads](java/concurrency-and-thread-pool-design.md). Find which resource a blocked task still holds. |
+| 85 | Vertical and horizontal scaling | Compare a larger machine with more instances. Check which work can run in parallel and which shared dependency limits growth. |
+| 86 | Load balancing | Route traffic using health, load and affinity. Account for slow instances and long-lived connections when traffic is uneven. |
+| 87 | Caching strategies | Connect locality and hit rate to cost. Follow [eviction](leetcode/146-lru-cache.md), a stale fill and an outage to choose freshness and fallback policies. |
+| 88 | Rate limiting and backpressure | Compare rejecting, delaying and slowing incoming work. Decide how to protect shared capacity and signal overload to callers. |
+| 89 | Batch and stream processing | Compare bounded inputs with continuous events. Work through late arrivals, checkpoints, reprocessing and freshness requirements. |
+| 90 | Performance investigation | Form competing explanations for a slow endpoint. Use traces, profiles and query plans to choose the next measurement. |
+| 91 | Load and stress testing | Reproduce realistic traffic, skew and bursts. Define a baseline, a stop condition and the evidence that shows recovery. |
+| 92 | Infrastructure cost modelling | Estimate cost per successful operation, including idle resources, storage, transfer and retries. Find the workload where the cheaper design changes. |
+
+## Production engineering and operational design
+
+| ID | Topic | Description |
+|---|---|---|
+| 93 | Observability | Connect [logs, metrics and traces](production/production-request-lifecycle.md) to a user action. Identify what missing spans and sampling prevent you from concluding. |
+| 94 | Monitoring and alerting | Turn a user-visible failure into an actionable signal. Set a window and threshold, identify an owner and check for false alarms. |
+| 95 | SLI, SLO and SLA | Distinguish the measured indicator, internal objective and external agreement. Calculate an error budget for one user journey. |
+| 96 | Production troubleshooting | Build a timeline from incomplete evidence. Separate observations from hypotheses and choose a low-risk way to narrow the cause. |
+| 97 | Root cause analysis | Reconstruct a documented incident. Separate the trigger from conditions that amplified it and propose a verifiable prevention measure. |
+| 98 | Deployment strategies | Walk through rolling, blue-green and canary releases. Track traffic, mixed versions and shared state when a release goes wrong. |
+| 99 | Backward compatibility | Test old and new clients against changed fields, defaults, status values and error semantics. Identify a change that parses but alters behaviour. |
+| 100 | Versioning and change control | Coordinate API, schema and configuration changes across independent releases. Define the evidence needed to advance or reverse each stage. |
+| 101 | Feature flags and progressive delivery | Separate deployment from exposure. Choose cohorts, monitor outcomes and plan removal of the flag and obsolete code. |
+| 102 | Rollback and recovery planning | Distinguish reversing a binary from repairing changed data or external effects. Determine when a forward fix is safer. |
+| 103 | Security architecture | Draw trust boundaries, identify callers and place authorisation checks at the resources they protect. Limit privileges across services. |
+| 104 | Data protection and privacy | Follow sensitive data through collection, logs, exports, retention and deletion. Minimise exposure and document who can access each copy. |
+| 105 | Testing strategy | Match a failure risk to the smallest test that can reveal it. Compare unit, integration, contract and end-to-end coverage. |
+| 106 | Operational readiness | Review a release with the person who will support it. Verify detection, safe intervention, recovery and ownership under realistic constraints. |
+
+## Engineering judgement and decision-making
+
+| ID | Topic | Description |
+|---|---|---|
+| 107 | Problem framing | Separate the symptom, proposed solution and decision due today. Identify which answer would change the next action. |
+| 108 | First-principles reasoning | Derive a design from required guarantees and physical constraints. Remove a familiar component and see what still needs solving. |
+| 109 | Structured logical reasoning | Connect premises to a conclusion. Find an unstated assumption and construct a counterexample that tests it. |
+| 110 | Critical thinking | Check the source, denominator and selection of evidence. Distinguish a plausible story from a supported causal claim. |
+| 111 | Hypothesis-driven investigation | List competing explanations, predict what each implies and select a measurement that distinguishes them. |
+| 112 | Second-order thinking | Follow a change past its immediate benefit. Predict how users, downstream demand and operational work might respond. |
+| 113 | Probabilistic thinking | Convert a rate per attempt into expected incidents over a period. Question the estimate when failures cluster or the sample is small. |
+| 114 | Risk assessment | Combine exposure, severity, detectability and reversibility. Compare a delayed report with a duplicate payout at the same failure rate. |
+| 115 | Edge case prioritisation | Decide whether one stuck export in 10,000 warrants a release delay. Vary traffic, recovery time and harm, then set a trigger for reconsideration. |
+| 116 | Failure mode and effects analysis | Walk through each step of a workflow. Connect failure modes to local effects, user impact, existing controls and missing safeguards. |
+| 117 | Blast radius analysis | Trace how a fault spreads across users, tenants or regions. Compare isolation options against the cost of maintaining them. |
+| 118 | Trade-off analysis | Compare two credible options against the same constraints. Identify the assumption under which the other option wins. |
+| 119 | Cost-benefit analysis | Weigh build time and ongoing maintenance against avoided incidents, saved effort and customer impact. Make uncertainty visible. |
+| 120 | Opportunity cost | Identify the feature, safeguard or investigation a proposed fix would displace. Compare the consequences of delaying each. |
+| 121 | Reversible and irreversible decisions | Locate the point of commitment. Choose how much evidence to gather based on the cost and feasibility of changing course. |
+| 122 | Overengineering vs underengineering | Compare a manual recovery, a small guard and full automation. Identify the simplest option that still meets the required guarantees. |
+| 123 | Future-proofing | Distinguish observed growth from conjecture. Decide which future change needs a seam today and which can wait for evidence. |
+| 124 | Technical debt management | Record what a shortcut saves, who pays for it later and how to recognise when repayment is worthwhile. |
+| 125 | Decision-making under uncertainty | Make a provisional choice by a deadline. Name the missing fact, its possible effect and the cheapest way to check it. |
+| 126 | Cognitive biases | Find anchoring, confirmation bias, availability bias and sunk-cost reasoning in a design review. Seek evidence against the favoured option. |
+| 127 | Decision records and retrospective analysis | Compare a past choice with what was knowable at the time. Separate a sound decision from a lucky outcome. |
+
+## Applied system design
+
+| ID | Topic | Description |
+|---|---|---|
+| 128 | File upload and export system | Design a [private file workflow](production/file-systems-oss-nas-and-production-file-handling.html). Recover when upload succeeds but the worker crashes before marking the job complete. |
+| 129 | Appointment booking system | Protect the last slot when two clients book together. Handle expired holds, late confirmations and time-zone changes. |
+| 130 | Inventory management system | Distinguish available, reserved and sold stock. Reconcile a cancelled reservation with a delayed fulfilment event. |
+| 131 | Payment and refund system | Track business operations across provider timeouts, duplicate callbacks and partial refunds. Reconcile amounts against an independent record. |
+| 132 | Notification system | Coordinate preferences, channels and retry limits. Decide how to handle an ambiguous delivery outcome for different message types. |
+| 133 | Reporting and analytics system | Provide a fresh dashboard and a reproducible financial export while source data keeps changing. Define the unit each result counts. |
+| 134 | Workflow approval system | Model delegated approval, changing rules and concurrent decisions. Preserve the policy and evidence behind a historical approval. |
+| 135 | Search system | Connect the authoritative store to a search index. Handle relevance, delayed updates, deleted records and a live rebuild. |
+| 136 | Multi-tenant SaaS platform | Compare shared and isolated resources. Prevent cross-tenant access and limit the impact of one unusually busy customer. |
+| 137 | Third-party integration platform | Isolate provider-specific contracts. Keep useful service during rate limits, outages and staggered API upgrades. |
+| 138 | Audit and activity history system | Reconstruct who changed what and when. Decide how to preserve evidence while respecting access and retention limits. |
+| 139 | Legacy system modernisation | Map an undocumented dependency, migrate one capability and compare old and new results before retiring the original path. |
+
+## Technical communication and real-time reasoning
+
+| ID | Topic | Description |
+|---|---|---|
+| 140 | Structured technical explanation | Build a short explanation around a claim, its mechanism and a concrete example. Remove details that obscure the decision. |
+| 141 | Architecture walkthrough | Begin with scope, follow a request and zoom into the uncertain part. Switch diagrams when the audience asks a different question. |
+| 142 | Technical writing | Write precise guarantees, examples and exceptions. Check whether two independent readers would implement the same behaviour. |
+| 143 | Architecture decision records | Capture context, alternatives, the decision and its consequences. State what change would warrant reopening it. |
+| 144 | Real-time problem decomposition | Break an unexpected question into the decision, known facts and one missing fact. Find a useful first sentence before solving the entire problem. |
+| 145 | Thinking aloud | Talk through a small example, mark uncertainty and revise a hypothesis when the evidence changes. |
+| 146 | Clarifying questions | Ask one question whose possible answers lead to different actions. Explain why that question comes first. |
+| 147 | Defending technical decisions | Explain the chosen trade-off, make the strongest case for the alternative and identify what would change your mind. |
+| 148 | Challenging technical proposals | Test another design with a specific counterexample. Distinguish a violated requirement from a personal preference. |
+| 149 | Handling uncertainty | State what remains unknown, how it affects the recommendation and when the team can expect evidence. |
+| 150 | Design review simulation | Defend an unfamiliar system under changing constraints. Redraw the affected part and reassess the decision one question at a time. |
