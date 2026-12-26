@@ -40,6 +40,10 @@ Use this index to find likely matches, then search the relevant notes for detail
 | Software design | [Drawing systems from a blank page](software-design/drawing-systems.html) | Build a bike return diagram, choose the right view and test it against incident evidence. | 09–11, 24–25, layout, notation, review, reverse engineering |
 | Software design | [C4 system views](software-design/c4-system-views.html) | Zoom from the people using a report service to the components that publish a private file. | 12–15, context, containers, components, C4 |
 | Software design | [Behaviour diagrams](software-design/behaviour-diagrams.html) | Draw one seat booking four ways to explain a lost reply, a waiting branch and two competing buyers. | 16–18, 22, sequence, activity, state, timing |
+| Software design | [Data, deployment and process diagrams](software-design/data-deployment-process-diagrams.html) | Trace a camera pickup through historical records, personal data, deployment failures and a carrier deadline. | 19–21, 23, ERD, data flow, deployment, BPMN |
+| Software design | [From a request to a testable contract](software-design/requirements-to-contracts.html) | Trace a disputed claim through acceptance tests, conflicting rules and a recoverable API. | 26–35, requirements, invariants, decision tables, specification |
+| Software design | [Architecture boundaries](software-design/architecture-boundaries.html) | Trace a library feature across layers, ports, modules and separate deployments. | 40–43, layered, hexagonal, modular monolith, microservices |
+| Software design | [Designing for change](software-design/architecture-evolution.html) | Decide where to split a system and how to evolve it while serving users. | 45–50, service boundaries, events, design patterns, extensibility, anti-patterns |
 | LeetCode | [146. LRU Cache](leetcode/146-lru-cache.md) | Cache recency, preserved Java attempts, and an efficient reference solution. | least recently used, eviction, HashMap, doubly linked list, LinkedHashMap |
 
 ## Turn learning into practice

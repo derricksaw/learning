@@ -201,7 +201,7 @@ footer{padding:30px 0 52px}
 <div class="check"><div class="micro">Find the missing responsibility</div>
 <p>A notification service records “sent” in its database and calls a separate delivery provider. The diagram has only one arrow from the application to the database. What failure does this conceal?</p>
 <details><summary>Show the missing edge</summary><p>Draw the provider outside the service and an arrow from the application labelled “Submits message · HTTPS” if that is its protocol. The provider could accept a message before the database records success. For an uncertain result, check whether the provider exposes a stable request key or status lookup before resending.</p></details></div>
-<div class="refs"><a href="https://c4model.com/diagrams/container">Container diagrams</a><a href="https://c4model.com/abstractions/container">Containers, applications and managed stores</a></div>
+<div class="refs"><a href="https://c4model.com/diagrams/container">Container diagrams</a><a href="../production/file-systems-oss-nas-and-production-file-handling.html">File publication and storage failures</a><a href="https://c4model.com/abstractions/container">Containers, applications and managed stores</a></div>
 </section>
 <section id="topic-15">
 <div class="kicker">15 &nbsp; / &nbsp; Component diagrams</div>

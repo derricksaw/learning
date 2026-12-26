@@ -30,7 +30,11 @@ Read the diagram at two scales: **inside the kitchen**, the steps share a purpos
 
 A **concern** is an aspect of the problem; a **responsibility** gives behavior or a decision an owner. Dijkstra describes examining concerns separately while remembering their relationships. The diagram is a teaching analogy: software boundaries may also share memory, fail together, or run over a network. [Dijkstra’s original discussion](https://www.cs.utexas.edu/~EWD/transcriptions/EWD04xx/EWD447.html)
 
+<a id="topic-36"></a>
+
 ## Cohesion: zoom inside the boundary
+
+Trace two changes through the same feature. A new discount rate tests which calculations belong together. A replacement email provider tests which outside details have leaked in. Look for the decisions that change together and who else must learn about each change.
 
 A class is cohesive when its behavior and data serve one meaningful purpose. Compare a miscellaneous utility class with a pricing policy:
 
@@ -137,7 +141,13 @@ If every caller must call subtotal, discount, and rounding interfaces in the rig
 
 Coupling is dependence between parts. Collaboration requires some coupling; the useful question is how much knowledge and change must cross a boundary. Fowler emphasizes dependency relationships and how changes propagate. [Reducing Coupling](https://martinfowler.com/ieeeSoftware/coupling.pdf)
 
+<a id="topic-38"></a>
+
 ### Replace an email provider
+
+**Information hiding** starts by picking a design decision likely to change. Write down what must remain true for callers if that decision changes. The email template identifier can stay private. The meaning of a successful send cannot, because it determines whether checkout should try again.
+
+Suppose provider A returns a tracking ID when it accepts a message. Provider B confirms acceptance but issues its tracking ID later. Both can satisfy a contract promising acceptance. A caller that immediately needs a provider tracking ID cannot use B unchanged. Inventing a tracking ID would hide a difference the caller needs to know.
 
 ```mermaid
 flowchart LR
@@ -225,6 +235,8 @@ One dependency can expose a large internal model. Many narrow dependencies can s
 
 A queue can reduce a synchronous availability dependency, but introduces message contracts, delivery semantics, and ordering decisions. Changing a code dependency does not automatically change runtime failure behavior.
 
+<a id="topic-37"></a>
+
 ## Put the boundaries together: order placement
 
 A single handler that parses HTTP, computes discounts, builds SQL, and assembles vendor requests mixes four sources of change. One possible decomposition is:
@@ -266,6 +278,8 @@ Owning this sequence is a legitimate responsibility. The service needs the contr
 
 If a discount now needs customer history, coordination may legitimately change to supply it. Boundaries contain unnecessary propagation, not every propagation.
 
+For example, premium customers now receive 15% only after five completed purchases. The customer records component supplies the completed count. The coordinator passes that fact to pricing. Pricing compares the count with five and applies the rate. For RM100 of items, checking customers with four and five purchases should produce RM100 and RM85 respectively, assuming no other discounts. Try the same inputs through both the website and the staff tool. A threshold buried in a controller or a database query would give the rule another place to drift.
+
 ### Walk through a partial failure
 
 ```mermaid
@@ -284,6 +298,26 @@ sequenceDiagram
 ```
 
 “Saved” is not proof of commit. The result depends on the transaction boundary and failure policy. Decide whether to fail the request, persist notification intent, retry delivery, and recognize duplicate requests. Class separation does not settle these decisions; the application/use-case boundary must coordinate them with persistence and delivery components. See [transactions, idempotency, and outbox delivery](../java/database-transactions-and-spring-transactional.md#6-failures-retries-and-external-systems).
+
+<a id="topic-39"></a>
+
+## Dependency management across modules
+
+A **source dependency** exists when code needs another component’s types or declarations to build. A **runtime call** is an action taken during execution. Draw these separately. The two pictures can point in different directions.
+
+Imagine two packages. `customers` offers a savings preview and owns completed purchase counts. `pricing` owns discount eligibility. The preview calls pricing, and pricing imports the concrete customer store to fetch the count. Each package now needs the other to build. A single request can finish normally despite this source cycle.
+
+| View | Before | After |
+|---|---|---|
+| Source, preview | `customers` → `pricing` | `customers` → `pricing` |
+| Source, count lookup | `pricing` → `customers` | Customer adapter → `pricing.PurchaseCounts` |
+| Runtime | Preview → policy → customer store | Preview → policy → customer adapter → customer store |
+
+Give pricing a small contract named `PurchaseCounts`. It accepts a member ID and returns the completed count as of the agreed cutoff. An adapter in `customers` implements this contract using its private store. The application supplies that adapter when constructing the policy. Keep the member ID in a representation the contract can use without importing customer internals. Pricing can now build without the customer package. The adapter must read the count directly, since calling the preview again would create recursion at runtime.
+
+If the preview already has a trustworthy count, a simpler repair passes it into pricing as a value. Either way, pricing still owns the five-purchase test. Choose a lookup when a decision needs facts that callers cannot reliably provide. Account for the cost and failure of that lookup. A timeout means the count is unknown, so silently substituting zero could overcharge the customer.
+
+**Check both pictures.** Build pricing alone and run its four- and five-purchase cases. Then exercise the actual preview with a delayed customer store. The first check can reveal an import leak. The second can reveal a wait that still exists after the source cycle is gone.
 
 ## Choose boundaries by change and rules
 
@@ -353,6 +387,15 @@ Tracing crosses many boundaries. AOP can express surrounding behavior separately
    The application/use-case boundary coordinates the consistency and failure policy. Persistence and delivery implementations enforce their respective contracts. Neither component can infer the complete business outcome alone.
 
    A repository can report whether its write completed, and a notification adapter can report a delivery attempt. Neither knows whether the business accepts an order without an immediate email. The use case chooses that policy and its transaction boundary; for durable later delivery, it can commit an outbox intent with the order. Retrying order placement also needs an explicit duplicate-request policy.
+
+   </details>
+
+1. A freight calculator defines a distance lookup but returns a map vendor’s `RouteResponse`. Can the calculator build without the vendor? Who should decide whether a route qualifies for free shipping?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The return type still requires the vendor library. Return the distance in an agreed unit and distinguish an unavailable lookup from a known unreachable destination. The adapter translates the vendor response. Freight policy applies the free-shipping threshold. If calculation still calls the map provider on every request, provider latency remains a runtime dependency.
 
    </details>
 

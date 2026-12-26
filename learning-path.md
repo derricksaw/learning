@@ -40,11 +40,11 @@ Use `/learn path 09` for a lesson or `/learn-deep path 09` for the NotebookLM ve
 | 16 | [Sequence diagrams](software-design/behaviour-diagrams.html#topic-16) | Draw a successful request, then lose its reply. Show calls, returns, alternatives and what each participant knows when a retry arrives. |
 | 17 | [Activity diagrams](software-design/behaviour-diagrams.html#topic-17) | Draw decisions, loops, parallel work and joins. Check which paths can finish and which can wait forever. |
 | 18 | [State machine diagrams](software-design/behaviour-diagrams.html#topic-18) | Draw the [lifecycle of one entity](software-design/state-machines-and-business-workflows.md). Label transitions with events and guards, then try an invalid transition. |
-| 19 | Entity relationship diagrams | Derive entities, keys, cardinality and optionality from sample records. Test whether the model preserves history. |
-| 20 | Data flow diagrams | Follow one field through transformations, stores and external recipients. Mark where sensitive information crosses a trust boundary. |
-| 21 | Deployment diagrams | Place running instances on hosts, networks and zones. Remove a shared dependency and trace which paths survive. |
+| 19 | [Entity relationship diagrams](software-design/data-deployment-process-diagrams.html#topic-19) | Derive entities, keys, cardinality and optionality from sample records. Test whether the model preserves history. |
+| 20 | [Data flow diagrams](software-design/data-deployment-process-diagrams.html#topic-20) | Follow one field through transformations, stores and external recipients. Mark where sensitive information crosses a trust boundary. |
+| 21 | [Deployment diagrams](software-design/data-deployment-process-diagrams.html#topic-21) | Place running instances on hosts, networks and zones. Remove a shared dependency and trace which paths survive. |
 | 22 | [Timing and concurrency diagrams](software-design/behaviour-diagrams.html#topic-22) | Align two timelines to reveal overlap, ordering and contention. Mark the exact point where a race changes the outcome. |
-| 23 | Business process modelling | Use swimlanes and Business Process Model and Notation (BPMN) to show handoffs, human tasks, messages and deadlines. |
+| 23 | [Business process modelling](software-design/data-deployment-process-diagrams.html#topic-23) | Use swimlanes and Business Process Model and Notation (BPMN) to show handoffs, human tasks, messages and deadlines. |
 | 24 | [Architecture diagram review](software-design/drawing-systems.html#topic-24) | Check a drawing against a concrete request. Find missing actors, ambiguous arrows, mixed levels and assumptions presented as facts. |
 | 25 | [Reverse engineering diagrams](software-design/drawing-systems.html#topic-25) | Reconstruct an existing system from routes, configuration, traces and schemas. Mark unverified links and draw proposed changes separately. |
 
@@ -52,36 +52,36 @@ Use `/learn path 09` for a lesson or `/learn-deep path 09` for the NotebookLM ve
 
 | ID | Topic | Description |
 |---|---|---|
-| 26 | Requirement analysis | Turn a request such as “add a cache” into a problem statement. Identify the affected user and the observation that would demonstrate improvement. |
-| 27 | Functional requirements | Describe a behaviour through inputs, preconditions, observable outputs and changes to stored state. |
-| 28 | Non-functional requirements | Turn “fast” or “reliable” into a measurable target with a workload, observation window and acceptable failure rate. |
-| 29 | Constraints and assumptions | Separate hard limits from estimates. Identify the uncertain fact most likely to reverse a design decision. |
-| 30 | Use cases and scenarios | Follow a user's goal through the main path, alternatives, interruptions and recovery. Specify what the user sees at each exit. |
-| 31 | Edge case discovery | Vary boundaries, identity, timing, order and repetition to discover cases a single successful example misses. |
-| 32 | Business rules and invariants | Express a condition that must always hold. Find every writer capable of breaking it and locate the enforcement point. |
-| 33 | Decision tables | Map combinations of conditions to outcomes. Find gaps, contradictory rules and cases that can safely share an outcome. |
-| 34 | API contract design | Specify requests, responses, errors and retry semantics. Work through what a client can safely assume after a timeout. |
-| 35 | Technical design documents | Combine scope, diagrams, constraints and decisions into a proposal from which another engineer can implement and test a change. |
+| 26 | [Requirement analysis](software-design/requirements-to-contracts.html#topic-26) | Turn a request such as “add a cache” into a problem statement. Identify the affected user and the observation that would demonstrate improvement. |
+| 27 | [Functional requirements](software-design/requirements-to-contracts.html#topic-27) | Describe a behaviour through inputs, preconditions, observable outputs and changes to stored state. |
+| 28 | [Non-functional requirements](software-design/requirements-to-contracts.html#topic-28) | Turn “fast” or “reliable” into a measurable target with a workload, observation window and acceptable failure rate. |
+| 29 | [Constraints and assumptions](software-design/requirements-to-contracts.html#topic-29) | Separate hard limits from estimates. Identify the uncertain fact most likely to reverse a design decision. |
+| 30 | [Use cases and scenarios](software-design/requirements-to-contracts.html#topic-30) | Follow a user's goal through the main path, alternatives, interruptions and recovery. Specify what the user sees at each exit. |
+| 31 | [Edge case discovery](software-design/requirements-to-contracts.html#topic-31) | Vary boundaries, identity, timing, order and repetition to discover cases a single successful example misses. |
+| 32 | [Business rules and invariants](software-design/requirements-to-contracts.html#topic-32) | Express a condition that must always hold. Find every writer capable of breaking it and locate the enforcement point. |
+| 33 | [Decision tables](software-design/requirements-to-contracts.html#topic-33) | Map combinations of conditions to outcomes. Find gaps, contradictory rules and cases that can safely share an outcome. |
+| 34 | [API contract design](software-design/requirements-to-contracts.html#topic-34) | Specify requests, responses, errors and retry semantics. Work through what a client can safely assume after a timeout. |
+| 35 | [Technical design documents](software-design/requirements-to-contracts.html#topic-35) | Combine scope, diagrams, constraints and decisions into a proposal from which another engineer can implement and test a change. |
 
 ## Software architecture and design
 
 | ID | Topic | Description |
 |---|---|---|
-| 36 | Cohesion and coupling | Examine [what changes together](software-design/separation-of-concerns-coupling-and-cohesion.md) and which dependencies force unrelated components to change together. |
-| 37 | Separation of concerns | Separate policy, coordination and infrastructure in one feature. Follow a rule change to see which responsibilities still leak. |
-| 38 | Information hiding | Choose what an interface promises and which implementation decisions can change without affecting its callers. |
-| 39 | Dependency management | Compare runtime calls with source dependencies. Break a cycle while keeping ownership of the business rule clear. |
-| 40 | Layered architecture | Trace a request across presentation, application, domain and persistence responsibilities. Identify layers that add no useful behaviour. |
-| 41 | Hexagonal and clean architecture | Use ports and adapters to isolate business rules. Test whether an external provider can change without rewriting policy. |
-| 42 | Modular monoliths | Give modules explicit contracts inside a shared deployment. Detect shortcuts through another module's tables or internals. |
-| 43 | Microservices architecture | Weigh independent deployment against network failure, consistency and operating costs. Recognise a distributed monolith. |
-| 44 | Domain-driven design | Use bounded contexts to distinguish meanings and aggregates to protect rules. See a [worked fulfilment example](software-design/domain-driven-design.md). |
-| 45 | Service boundary design | Compare two ways to split a workflow using data ownership, change frequency, failure isolation and team capacity. |
-| 46 | Event-driven architecture | Distinguish facts from commands. Trace a business event through independent consumers and identify hidden ordering assumptions. |
-| 47 | Design patterns and applicability | Start with a recurring design problem. Compare a direct implementation with a pattern and identify the change that justifies the extra structure. |
-| 48 | Extensibility and maintainability | Test a design against two credible future changes. Identify the smallest interface that keeps both affordable. |
-| 49 | Evolutionary architecture | Plan incremental moves between [architectural designs](software-design/repository-architecture-and-design-patterns.html) while old and new components coexist. |
-| 50 | Architecture anti-patterns | Recognise shared ownership, excessive indirection and coordinated releases. Find the pressure that created each problem before proposing a fix. |
+| 36 | [Cohesion and coupling](software-design/separation-of-concerns-coupling-and-cohesion.md#topic-36) | Examine [what changes together](software-design/separation-of-concerns-coupling-and-cohesion.md) and which dependencies force unrelated components to change together. |
+| 37 | [Separation of concerns](software-design/separation-of-concerns-coupling-and-cohesion.md#topic-37) | Separate policy, coordination and infrastructure in one feature. Follow a rule change to see which responsibilities still leak. |
+| 38 | [Information hiding](software-design/separation-of-concerns-coupling-and-cohesion.md#topic-38) | Choose what an interface promises and which implementation decisions can change without affecting its callers. |
+| 39 | [Dependency management](software-design/separation-of-concerns-coupling-and-cohesion.md#topic-39) | Compare runtime calls with source dependencies. Break a cycle while keeping ownership of the business rule clear. |
+| 40 | [Layered architecture](software-design/architecture-boundaries.html#topic-40) | Trace a request across presentation, application, domain and persistence responsibilities. Identify layers that add no useful behaviour. |
+| 41 | [Hexagonal and clean architecture](software-design/architecture-boundaries.html#topic-41) | Use ports and adapters to isolate business rules. Test whether an external provider can change without rewriting policy. |
+| 42 | [Modular monoliths](software-design/architecture-boundaries.html#topic-42) | Give modules explicit contracts inside a shared deployment. Detect shortcuts through another module's tables or internals. |
+| 43 | [Microservices architecture](software-design/architecture-boundaries.html#topic-43) | Weigh independent deployment against network failure, consistency and operating costs. Recognise a distributed monolith. |
+| 44 | [Domain-driven design](software-design/domain-driven-design.md#domain-driven-design-in-fulfillment) | Use bounded contexts to distinguish meanings and aggregates to protect rules. See a [worked fulfilment example](software-design/domain-driven-design.md). |
+| 45 | [Service boundary design](software-design/architecture-evolution.html#topic-45) | Compare two ways to split a workflow using data ownership, change frequency, failure isolation and team capacity. |
+| 46 | [Event-driven architecture](software-design/architecture-evolution.html#topic-46) | Distinguish facts from commands. Trace a business event through independent consumers and identify hidden ordering assumptions. |
+| 47 | [Design patterns and applicability](software-design/architecture-evolution.html#topic-47) | Start with a recurring design problem. Compare a direct implementation with a pattern and identify the change that justifies the extra structure. |
+| 48 | [Extensibility and maintainability](software-design/architecture-evolution.html#topic-48) | Test a design against two credible future changes. Identify the smallest interface that keeps both affordable. |
+| 49 | [Evolutionary architecture](software-design/architecture-evolution.html#topic-49) | Plan incremental moves between [architectural designs](software-design/repository-architecture-and-design-patterns.html) while old and new components coexist. |
+| 50 | [Architecture anti-patterns](software-design/architecture-evolution.html#topic-50) | Recognise shared ownership, excessive indirection and coordinated releases. Find the pressure that created each problem before proposing a fix. |
 
 ## Data and consistency
 
@@ -144,7 +144,7 @@ Use `/learn path 09` for a lesson or `/learn-deep path 09` for the NotebookLM ve
 
 | ID | Topic | Description |
 |---|---|---|
-| 93 | Observability | Connect [logs, metrics and traces](production/production-request-lifecycle.md) to a user action. Identify what missing spans and sampling prevent you from concluding. |
+| 93 | [Observability](production/production-request-lifecycle.md#logs-metrics-and-traces) | Connect [logs, metrics and traces](production/production-request-lifecycle.md) to a user action. Identify what missing spans and sampling prevent you from concluding. |
 | 94 | Monitoring and alerting | Turn a user-visible failure into an actionable signal. Set a window and threshold, identify an owner and check for false alarms. |
 | 95 | SLI, SLO and SLA | Distinguish the measured indicator, internal objective and external agreement. Calculate an error budget for one user journey. |
 | 96 | Production troubleshooting | Build a timeline from incomplete evidence. Separate observations from hypotheses and choose a low-risk way to narrow the cause. |

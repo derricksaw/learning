@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From a request to a testable contract · Requirements and specification</title>
+<style>
+:root{--blue:#006858;--ink:#0d2c32;--light:#9fe7c8;--sub:#445571;--line:#d9dfec;--bg:#f5f7fc;--green:#09624b;--bad:#a13419;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-padding-top:15px}body,h1,h2,h3,h4,p,figure,blockquote{margin:0}
+body{font:17px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{width:min(1120px,92%);margin:auto}header{background:var(--ink);color:#fff}
+.top,nav,.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{justify-content:space-between;padding:21px 0;border-bottom:1px solid #ffffff30}
+.top a{font-weight:650;color:white;text-decoration:none}.top a:hover{color:var(--light)}.top span,.id,figcaption,.tag{font:600 12px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+.top span{color:#deff9f}h1,h2{font:400 clamp(42px,6vw,78px)/1.04 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+h2{font-size:clamp(34px,4vw,52px);margin:7px 0 22px}h3{line-height:1.2;letter-spacing:-.025em;font-size:23px;margin:23px 0 10px}
+h4{font-size:18px;margin:0 0 8px}p+p,p+ul,p+ol{margin-top:13px}p{max-width:74ch}
+a{color:var(--blue);text-underline-offset:3px}header em{color:var(--light)}
+.hero{padding:46px 0 36px}.hero p{font-size:clamp(17px,1.8vw,20px);color:#e0e5fa;margin-top:19px;max-width:67ch}
+nav{padding:0 0 30px;gap:8px}nav a{color:#fff;text-decoration:none;border-radius:50px;font-size:14px;border:1px solid #ffffff50;padding:8px 13px}nav a:hover{background:#ffffff18}nav b{color:var(--light);font:14px var(--mono)}
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+.id,.tag{color:var(--blue)}.lead{color:var(--sub);font-size:18px;margin:0 0 22px}
+.panel,figure,.grid>div,.three>div{background:#fff;border:1px solid var(--line);border-radius:17px;padding:clamp(16px,2.4vw,30px);min-width:0}
+.panel,figure,.pair,.grid,.three,.callout,.scroll{margin:24px 0}
+.pair,.grid,.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.pair{align-items:center;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,36px)}
+.pair>*{margin:0;min-width:0}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.three p,.grid p,.panel p{font-size:16px}
+:is(.panel,.grid>div,.three>div,.pair>div)>h3:first-child{margin-top:0}
+:is(.panel,.grid>div,.three>div,.pair>div)>:last-child{margin-bottom:0}
+figcaption,.small{font:14px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none;margin:12px 0 0;color:var(--sub)}
+figure svg,svg.viz{display:block;width:100%;height:auto;max-height:590px}
+svg text{font-family:Arial,sans-serif}svg .key{font-weight:bold}
+strong,b{font-weight:680}ol,ul{padding-left:1.4em}li+li{margin-top:9px}
+.callout{padding:18px 21px;border-left:4px solid var(--blue);border-radius:0 11px 11px 0;background:color-mix(in srgb,var(--blue) 7%,white)}
+.callout p{margin:5px 0 0}.callout.good{border-color:var(--green);background:#e3f5ed}.callout.bad{border-color:var(--bad);background:#fff0e6}
+label{font-weight:600;font-size:16px}button,select,input{font:inherit;color:inherit;accent-color:var(--blue)}
+input[type=range]{display:block;width:100%;margin:13px 0}
+button,select{border-radius:10px;background:#fff;border:1px solid #bcc6df;cursor:pointer;padding:10px 14px;font-size:15px;font-weight:600;max-width:100%}
+button[aria-pressed=true],button:hover{background:var(--blue);color:white;border-color:var(--blue)}
+:focus-visible{outline:3px solid #3869ec;outline-offset:4px}
+details{margin:15px 0 0;border:1px solid var(--line);padding:15px 19px;background:#fff;border-radius:13px}summary{font-weight:650;cursor:pointer;color:var(--blue)}details[open] summary{margin-bottom:12px}details p{font-size:16px}
+.scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:white}table{font-size:16px;border-collapse:collapse;width:100%;text-align:left}td,th{padding:13px 15px;vertical-align:top}th{background:var(--ink);color:white}tr+tr td{border-top:1px solid var(--line)}
+code,pre{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}pre{padding:18px;background:var(--ink);color:#f2f5ff;border-radius:12px;white-space:pre-wrap}
+footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
+@media(max-width:840px){.pair,.three{grid-template-columns:minmax(0,1fr)}.pair figure,.pair svg{max-width:580px;margin:auto}.hero{padding:35px 0 25px}.three{gap:12px}}
+@media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}body{font-size:16px}.grid{gap:13px}section{padding:32px 0}.top{padding:14px 0}nav a{font-size:13px;padding:7px 10px}td,th{padding:9px;font-size:14px}.lead{font-size:17px}button{font-size:14px;padding:9px 10px}.tools{gap:7px}.panel,figure{padding:14px}details{padding:13px}.callout{padding:15px}}
+@media print{header,.top a,.hero p,header em,nav a,nav b,.top span{color:var(--ink);background:white}figure,.panel,details{break-inside:avoid}section{padding:20px 0}}
+
+blockquote{font:italic clamp(24px,3vw,34px)/1.18 Georgia,serif;padding:12px;border-left:3px solid var(--blue)}
+output{color:var(--blue);float:right}
+.bar,.scale{display:flex;height:20px;background:#eef1fb;position:relative;margin-top:22px}
+.bar b{height:32px;width:3px;position:absolute;top:-6px;left:37.5%;background:var(--ink)}
+.bar i{background:#198576}.bar #badfill{background:#ca6749}.scale{justify-content:space-between;background:none;font-size:13px;margin-top:6px}
+.scale span:nth-child(2){position:absolute;left:37.5%;transform:translateX(-50%)}
+.journey,.path{display:flex;gap:10px;align-items:stretch;margin:22px 0}
+.journey div,.path div{flex:1;background:#e6f0fa;padding:16px;border-radius:10px}
+.journey div:last-child,.path div:last-child{background:#d7f5e2}.journey span,.path small{display:block;font-size:14px}.path span{align-self:center;font-size:15px}
+#rules .on{background:#e1f4e9}.proposal{border-top:5px solid var(--blue)}
+@media(max-width:760px){.journey,.path{flex-direction:column}.journey div,.path div{padding:10px 14px}.path span{transform:none}.path span::after{content:' ↓'}.path span{font-size:0}.path span:after{font-size:18px}}
+
+</style></head>
+<body id="top">
+<header><div class="wrap">
+<div class="top"><a href="../learning-path.md">← Learning path</a><span>Requirements and specification</span></div>
+<div class="hero"><div><h1>From a complaint<br><em>to a contract</em></h1><p>A receipt appears twice. An employee sees no confirmation. Find out what needs fixing and specify behaviour another engineer can test.</p></div></div>
+<nav aria-label="In this note"><a href="#topic-26"><b>26</b> Problem</a><a href="#topic-27"><b>27</b> Behaviour</a><a href="#topic-28"><b>28</b> Quality</a><a href="#topic-29"><b>29</b> Assumptions</a><a href="#topic-30"><b>30</b> Scenarios</a><a href="#topic-31"><b>31</b> Edge cases</a><a href="#topic-32"><b>32</b> Invariants</a><a href="#topic-33"><b>33</b> Rules</a><a href="#topic-34"><b>34</b> API</a><a href="#topic-35"><b>35</b> Design document</a></nav>
+</div></header>
+<main class="wrap">
+<section id="topic-26">
+<div class="id">26 · Requirement analysis</div>
+<h2>“Can we cache the claim screen?”</h2>
+<p class="lead">It is the last day to submit expenses. Employees say the page hangs. Finance sees two submissions for one receipt. An engineer has already proposed a cache. What is the problem you are being asked to solve?</p>
+<div class="panel"><div class="tools" id="quotes"><button>Employee</button><button>Finance</button><button>Engineer</button></div>
+<div class="pair"><blockquote id="quote"></blockquote><div aria-live="polite"><b id="quoteTag"></b><p id="meaning"></p></div></div></div>
+<p>A <strong>requirement</strong> says what outcome matters and under which conditions. A proposed design is one way to achieve it. Ask what someone was trying to accomplish, what they observed and how they would recognise success. The answers here separate two outcomes. Employees want to know whether the claim exists. Finance needs one canonical submission.</p>
+<div class="callout"><b>Rewritten problem</b><p>When an employee loses the submission response, they must be able to recover a definitive claim reference without creating a second claim for the same receipt.</p></div>
+<p>Separate evidence from speculation. Correlate one receipt with request attempts, committed claim IDs and the result shown in the browser. Two requests could be a harmless retry. Two display rows could come from a join. Two committed IDs call for a write-side investigation. A faster read may be useful after you establish which path failed.</p>
+<details><summary>Support says all duplicate reports came from the mobile app. Can we scope the fix to mobile?</summary><p>First check how many web users submit claims and whether their duplicates are detected. Reproduce the loss of a reply through each client. A mobile double-tap guard can reduce repeated work. If both clients reach a shared writer, that writer still has to protect the rule.</p></details>
+</section>
+
+<section id="topic-27">
+<div class="id">27 · Functional requirements</div>
+<h2>Specify the change a caller can observe</h2>
+<p>A functional requirement describes a behaviour. Anchor it in a starting state, a stimulus, an observable response and a checkable result. The following policy is fictional. It permits one claim per employee and verified receipt. A correction amends that same claim.</p>
+<div class="three">
+<div><div class="tag">Given</div><h3>Before</h3><p>E7 owns verified receipt R5 for £48.00. No claim exists. The submission window is open.</p></div>
+<div><div class="tag">When</div><h3>Request</h3><p>E7 submits R5 for 4,800 pence using operation K1. The server derives the employee from the authenticated session.</p></div>
+<div><div class="tag">Then</div><h3>Observed result</h3><p>The employee gets reference C42. The claim list has one matching record with the original amount and status “Submitted”.</p></div>
+</div>
+<p>C42 is an example generated reference. A test should capture the reference it actually receives and look it up through the employee’s list. It should also verify that a different employee cannot see the claim. Recording a row is useful internal evidence. It does not prove that the intended employee can retrieve it.</p>
+<h3>Write the refusal just as precisely</h3>
+<p>For an unverified receipt, accept no claim and show which evidence is missing. Keep the draft. This excludes a dangerous interpretation of “save when possible” in which a claim is created but the user is told to retry.</p>
+<details><summary>Which part of “send an email after approval” is still underspecified?</summary><p>Clarify who receives it, the trigger, whether handing a message to the provider counts and how a failed notification affects the approved claim. You can test these independently once the observable result and failure policy are clear.</p></details>
+</section>
+
+<section id="topic-28">
+<div class="id">28 · Non-functional requirements</div>
+<h2>Can “fast enough” fail a test?</h2>
+<p class="lead">A quality requirement constrains how well a behaviour works. Define the population, start and stop events, workload, time window, threshold and allowed misses. Decide how to count errors before inspecting the results.</p>
+<div class="pair">
+<div><h3>A proposed acceptance condition</h3>
+<p>At a steady 20 eligible submissions per second for ten minutes, at least 99% must show a correct reference within two seconds of the first click. Count one logical submission once. Keep errors, timeouts and missing confirmations in the denominator.</p>
+<p>That gives 12,000 submissions and 120 permitted misses. For this synthetic test, slow confirmations and missing confirmations are disjoint.</p></div>
+<figure>
+<div class="tag">Release rehearsal · synthetic</div>
+<label for="late">Correct but late <output id="lateN"></output></label><input type="range" min="0" max="160" id="late" value="80">
+<label for="lost">Missing or incorrect <output id="lostN"></output></label><input type="range" min="0" max="160" id="lost" value="40">
+<div class="bar" aria-hidden="true"><i id="fill"></i><i id="badfill"></i><b></b></div>
+<div class="scale"><span>0</span><span>120 allowed</span><span>320</span></div>
+<div class="callout" id="slo" role="status"></div>
+<figcaption>Bar shows misses only. The vertical line marks the limit. The pass decision uses counts before rounding.</figcaption>
+</figure></div>
+<p>A wrong reference is also a correctness defect. Passing a performance target does not waive the rule against duplicate claims or disclosure. The load rehearsal supplies evidence about one controlled workload. A production objective would need a representative traffic mix, client telemetry and a longer observation window.</p>
+<details><summary>The service reports 99.9% of responses under 500 ms. Did it pass?</summary><p>That clock may start at the server and stop before the browser receives or renders the result. It may also omit requests that produced no response. Correlate client attempts with server outcomes and count the exact population in the requirement.</p></details>
+</section>
+
+<section id="topic-29">
+<div class="id">29 · Constraints and assumptions</div>
+<h2>Which belief could invalidate the design?</h2>
+<div class="scroll"><table><thead><tr><th>Statement</th><th>Kind</th><th>How to check it</th></tr></thead>
+<tbody><tr><td>Finance permits one claim for each employee and receipt.</td><td>Business rule</td><td>Confirm how corrections and cancellations work with the policy owner.</td></tr>
+<tr><td>Mobile versions in use cannot all be upgraded by Friday.</td><td>Delivery constraint</td><td>Check active versions and the actual release process.</td></tr>
+<tr><td>One paper receipt always has one digital ID.</td><td>Assumption</td><td>Upload a copy twice and inspect identity assignment, including a second device.</td></tr>
+<tr><td>We expect ten times the traffic at year end.</td><td>Forecast</td><td>Compare previous deadlines, active employees and burst patterns.</td></tr></tbody></table></div>
+<p>Rank unknowns by the decision they could overturn. If one upload produces one ID, a second photograph of the same receipt may bypass a unique key. Trace that identity first, before spending time tuning the index. In the worked design, finance issues one verified receipt identity across uploads. The guarantee depends on that upstream process.</p>
+<details><summary>What if finance cannot supply a stable receipt identity this quarter?</summary><p>Narrow the guaranteed behaviour to deduplicating submissions of a known receipt ID. Route suspected duplicates across uploads to human review before payment. State what can slip through and get agreement on the resulting risk. Image similarity alone cannot reliably identify a business transaction.</p></details>
+</section>
+
+<section id="topic-30">
+<div class="id">30 · Use cases and scenarios</div>
+<h2>Follow the employee past the error</h2>
+<p>A use case follows one actor’s goal. A scenario is one path through it. Split paths where a decision or an interruption changes what can happen next. Track both stored facts and what the person can observe.</p>
+<div class="panel"><div class="tools" id="cases"><button>Accepted</button><button>Reply lost</button><button>Request lost</button><button>Receipt unverified</button></div>
+<div id="journey" class="journey" aria-live="polite"></div><p id="resume" class="callout"></p></div>
+<p>The “reply lost” and “request lost” paths look identical at first. A client may check status, but a missing record from a stale replica cannot prove the first request failed. Reuse the same operation identity against a writer that can settle the outcome, or tell the employee it remains pending.</p>
+<details><summary>What does closing the browser do to this use case?</summary><p>It ends the visible interaction. The server may still be working. On another device, the user needs an authorised way to find the claim through the verified receipt or the claim list. A key kept only in the closed tab cannot provide that recovery path.</p></details>
+</section>
+
+<section id="topic-31">
+<div class="id">31 · Edge case discovery</div>
+<h2>Change one fact at a time</h2>
+<p class="lead">Start with the valid £48 submission. Perturb one dimension so you know what caused a different result. Combine dimensions when the first change affects the rule for a second one.</p>
+<div class="grid">
+<div><h3>Boundary</h3><p>For an automatic review threshold of £100, try £99.99, £100 and £100.01. Specify who gets the equal case. Use integer pence here so the comparison is exact.</p></div>
+<div><h3>Identity</h3><p>Same receipt, different request key. Same request key, different amount. Same key, different employee. These probe three different promises.</p></div>
+<div><h3>Timing</h3><p>Pause just before commit, just after commit and after sending a reply. Retry from a second device at each cut. Inspect both the visible result and the row count.</p></div>
+<div><h3>Order and repetition</h3><p>Deliver a cancellation twice, then a late approval for the old version. Verify that delayed events cannot revive a cancelled claim.</p></div>
+</div>
+<p>Now combine two dimensions. An employee submits one second before the deadline, loses the response and retries just after the deadline. Replaying a completed operation should recover the result. Creating a fresh claim after the cutoff may be forbidden. The policy must say which clock determines acceptance.</p>
+<details><summary>Which case would you test first under a tight deadline?</summary><p>With duplicate claims already reported, reproduce a committed write followed by a dropped reply and a retry. It directly tests the observed harm and distinguishes a display problem from a second write. If a report suggests cross-employee disclosure, test the isolation boundary immediately as well.</p></details>
+</section>
+
+<section id="topic-32">
+<div class="id">32 · Business rules and invariants</div>
+<h2>Can every writer keep the promise?</h2>
+<p>A business rule guides behaviour. An invariant is a condition required to hold in every valid state, here at every transaction boundary. For each pair of employee and verified receipt IDs, the number of canonical claim records must remain at most one. Zero is legal before submission.</p>
+<figure>
+<div class="tools" id="race"><button>Check then insert</button><button>Shared constraint</button><button>Bypass writer</button></div>
+<div id="writes" class="scroll"></div><p id="invariant" aria-live="polite"></p>
+<figcaption>Illustrative interleaving with two distinct operation keys. Each writer is permitted to submit for the same employee.</figcaption></figure>
+<p>For a single relational table, require non-null identities and a unique constraint on the pair. Let both attempts race. The loser can read the winner after resolving the transaction conflict and rechecking authorisation. Never blindly treat different amounts as the same successful request. Separate databases each enforcing a local key cannot guarantee cross-database uniqueness.</p>
+<p>Enumerate all writers, including imports, repair scripts, retry workers and administrative screens. A second path that only edits the amount may still break a separate rule about approved claims. Maintain one enforcement point for each invariant or prove why every path preserves it.</p>
+<details><summary>Does one canonical claim guarantee that finance pays once?</summary><p>No. A payout worker could call an external provider twice for the same claim. Payout identity, provider guarantees and reconciliation address that separate effect. State the boundary of each guarantee.</p></details>
+</section>
+
+<section id="topic-33">
+<div class="id">33 · Decision tables</div>
+<h2>Make an omitted case visible</h2>
+<p>After identity, authorisation, amount validation and deduplication, a new claim follows the policy below. Unverified evidence needs correction. For verified receipts, amounts up to and including £100 enter the standard queue. Larger amounts require a manager.</p>
+<div class="panel">
+<div class="tools" id="policies"><button>Missing equality</button><button>Overlapping equality</button><button>Correct policy</button></div>
+<div class="scroll"><table><thead><tr><th>Rule</th><th>Verified?</th><th>Amount</th><th>Outcome</th></tr></thead><tbody id="rules"></tbody></table></div>
+<div class="tools"><label for="valid"><input id="valid" type="checkbox" checked> Verified</label><select id="money" aria-label="Claim amount"><option value="9999">£99.99</option><option selected value="10000">£100.00</option><option value="10001">£100.01</option></select></div>
+<p id="hits" role="status" class="callout"></p></div>
+<p>Check coverage and uniqueness separately. Every allowed input needs a matching row, and no input should match two rows. The word “any” deliberately combines outcomes for unverified evidence. A first-match implementation could hide an overlap, making the outcome depend on row order. Have the policy owner choose the boundary, then turn each boundary example into an acceptance test.</p>
+<details><summary>Finance adds a mandatory review for overseas travel. Can you just append a row?</summary><p>A verified £80 travel claim would also match the standard row. Decide whether overseas status overrides the amount rule. If it does, constrain the existing verified rows to domestic claims and add the overseas case. Clarify whether unverified travel evidence still needs correction first.</p></details>
+</section>
+
+<section id="topic-34">
+<div class="id">34 · API contract design</div>
+<h2>Make retries part of the agreement</h2>
+<p>A contract describes what callers can depend on across implementations. This illustrative HTTP contract accepts only authenticated employees and checks receipt ownership on every attempt. The server owns both the effective employee and initial status.</p>
+<div class="grid"><div><div class="tag">First attempt</div><pre>POST /claims
+Content-Type: application/json
+Idempotency-Key: K1
+
+{"receiptId":"R5",
+ "amountPence":4800}</pre><p>Require a non-empty opaque key scoped to the employee and operation. K1 is a short teaching value. Use a unique key per logical submission in a real client.</p></div>
+<div><div class="tag">New claim committed</div><pre>HTTP/1.1 201 Created
+Location: /claims/C42
+Content-Type: application/json
+
+{"id":"C42",
+ "status":"submitted"}</pre><p>The employee may read the current claim at the returned location. Submission creates a record. It does not authorise payment.</p></div></div>
+<div class="scroll"><table><thead><tr><th>Next request</th><th>Contract in this example</th><th>Caller action</th></tr></thead>
+<tbody><tr><td>Same K1 and inputs</td><td>200 with current C42 after the winner commits</td><td>Display the existing reference.</td></tr>
+<tr><td>Same K1, different amount</td><td>409 with problem type “key reused”</td><td>Stop. Use the correction flow.</td></tr>
+<tr><td>K2 for R5 already claimed</td><td>409 with an authorised reference to C42</td><td>Open C42. Check whether an amendment is needed.</td></tr>
+<tr><td>Unverified R5</td><td>422 with a field error, no claim created</td><td>Verify the receipt before a new submission.</td></tr>
+<tr><td>No response</td><td>Outcome unknown</td><td>Retry K1 and the same payload within the retry window.</td></tr></tbody></table></div>
+<p>Bind K1 to the accepted business fields and result in the same transaction as the claim. In this design, concurrent attempts wait for that transaction or get a bounded temporary failure and retry with the same key. Retain successful bindings for 24 hours. After expiry, the receipt rule still prevents a duplicate, but callers must use receipt lookup to resolve old outcomes. The retention period and replay responses are local design choices.</p>
+<p>Give clients stable error types and a human-readable detail. For example, the response media type <code>application/problem+json</code> can carry a type URI for key reuse. A caller should branch on the type, without parsing a translated sentence.</p>
+<details><summary>Can a gateway safely retry every POST automatically?</summary><p>No general POST guarantee makes that safe. The gateway would need to know that the operation supports repetition, preserve the key, authentication and business inputs, and respect a retry budget. The key only helps within its documented scope.</p></details>
+</section>
+
+<section id="topic-35">
+<div class="id">35 · Technical design documents</div>
+<h2>Give a reviewer a decision to inspect</h2>
+<p class="lead">A design document connects a need to a mechanism and observable evidence. Read the compact proposal below. Trace each promise to a place that enforces it, then remove a component and see which promise breaks.</p>
+<div class="panel proposal"><span class="tag">Design excerpt · illustration · proposed</span>
+<h3>Recover an interrupted expense submission</h3>
+<p><strong>Decision requested.</strong> Approve a server-side receipt constraint and atomic operation records before changing the claim screen. The existing clients share one writer database. Finance confirms stable receipt IDs. Cross-upload identity and payout delivery have separate owners.</p>
+<div class="path"><div>Mobile or web<small>Retain K1</small></div><span>Submit →</span><div>Claims API<small>Verify employee</small></div><span>Commit →</span><div>Claim store<small>Receipt + K1 binding</small></div></div>
+<p><strong>Why this design.</strong> A disabled button reduces duplicate clicks but leaves other devices and retries exposed. A read cache helps slow lookups while the duplicate effect originates at the writer. The constraint handles independent attempts and the key recovers a known result. The cost is extra storage and contention on the same receipt.</p>
+<p><strong>Safe introduction.</strong> Inventory every writer. Reconcile existing duplicate rows with finance before enforcing uniqueness. Upgrade all writers to handle conflicts. Verify index creation and its locking behaviour for the actual database. Enable client keys gradually while older clients still rely on the receipt constraint.</p>
+<p><strong>Evidence and stop conditions.</strong> Drop a reply after commit and race two keys. Verify one authorised reference and no cross-employee disclosure. Compare confirmation time and unresolved claims with baseline. Stop expansion on any duplicate, exposure or breach of the agreed threshold. Disable the new client path while retaining the protective constraint and already-issued keys.</p>
+<p><strong>Open question.</strong> Can the oldest client interpret a conflict response? The mobile owner will replay the case before rollout. If it cannot, supply a compatible response on that version.</p>
+</div>
+<p>Scope controls length. A reversible change to a local validation rule may need only the rule and examples. A shared schema change needs evidence about old writers, rollback and repair. Remove generic headings that help nobody make or verify the decision.</p>
+<details><summary>A second independently writable region is proposed. Which lines must change?</summary><p>Reopen the single-writer assumption and redraw the write boundary. Two local constraints can accept the same receipt during a partition. Consider routing each receipt to one authority or requiring coordinated writes. Update failure behaviour, latency estimates, rollout tests and recovery. The existing UI argument and user goal may still stand.</p></details>
+</section>
+</main>
+<footer class="wrap"><p>Technical references · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2">HTTP idempotent methods</a> · <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.2">201 Created</a> · <a href="https://www.rfc-editor.org/rfc/rfc9457.html">Problem details</a> · <a href="https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE-CONSTRAINTS">Unique constraints</a></p><p><a href="#top">Back to top ↑</a> &nbsp; · &nbsp; <a href="../learning-path.md">All 150 topics</a></p></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function tabs(id,show,start=0){
+ const keys=Array.from($(id).querySelectorAll('button'));
+ const set=i=>{keys.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));show(i)};
+ keys.forEach((b,i)=>b.addEventListener('click',()=>set(i)));set(start);
+}
+const quotes=[
+ ['“I pressed submit. The spinner stopped, so I pressed it again.”','Missing confirmation','Check the time between the click and a visible reference. An employee can be unsure even after a successful write.'],
+ ['“I see the same taxi receipt twice in the review list.”','Possible duplicate effect','Compare the two claim IDs and the receipt identity. Determine whether there are two records or one record returned by two matching rows.'],
+ ['“The history query is expensive. A cache would help.”','Performance hypothesis','Find the query on the actual submission trace. If it runs while rendering history after the commit, a cache cannot enforce uniqueness.']
+];
+tabs('quotes',i=>{[$('quote').textContent,$('quoteTag').textContent,$('meaning').textContent]=quotes[i]});
+function quality(){
+ const a=+$('late').value,b=+$('lost').value,n=a+b;
+ $('lateN').textContent=a;$('lostN').textContent=b;
+ $('fill').style.width=(a/3.2)+'%';$('badfill').style.width=(b/3.2)+'%';
+ $('slo').className='callout '+(n>120?'bad':'good');
+ $('slo').textContent=(12000-n).toLocaleString('en-GB')+' of 12,000 in time · '+((12000-n)/120).toFixed(3)+'%. '+(n>120?'Fails by '+(n-120)+' submissions.':'Meets the timing target. '+(120-n)+' misses remain in budget.');
+}
+$('late').oninput=$('lost').oninput=quality;quality();
+const journey=[
+ ['POST R5','C42 committed','201 received','C42 in view','A completed write and a confirmation agree. Test a subsequent lookup from another session.'],
+ ['POST R5','C42 committed','No reply','Status unknown','Resend K1. The existing reference C42 comes back. A new operation key would conflict with the existing claim because the receipt is unique.'],
+ ['POST R5','No write','No reply','Status unknown','Resend K1. With the window still open, this attempt can create the claim. If an earlier attempt is in flight the shared writer must settle the race.'],
+ ['POST R5','No write','422 received','Draft retained','Explain what evidence is missing. Let the employee fix the receipt before creating a new request.']
+];
+tabs('cases',i=>{
+ $('journey').innerHTML=journey[i].slice(0,4).map((s,k)=>'<div><span>'+['Request','Ledger','Network','Employee'][k]+'</span><b>'+s+'</b></div>').join('');
+ $('resume').textContent=journey[i][4];
+});
+const models=[
+ ['Read empty','Read empty','Insert C42','Insert C43','Two rows. Both checks were true when made. No operation decided the winner for all writers.'],
+ ['Submit','Submit','Commit C42','Constraint rejects duplicate','One row. Writer B checks the existing outcome after resolving the conflict. This example assumes a non-null, unique employee and receipt pair.'],
+ ['API saves C42','Import skips API','One primary row','Second record in legacy store','The primary constraint still holds locally. The business rule fails if finance pays from both stores. Route both through one authority or reconcile before release.']
+];
+tabs('race',i=>{
+ const m=models[i];$('writes').innerHTML='<table><thead><tr><th>Step</th><th>Writer A</th><th>Writer B</th></tr></thead><tbody><tr><td>First access</td><td>'+m[0]+'</td><td>'+m[1]+'</td></tr><tr><td>Result</td><td>'+m[2]+'</td><td>'+m[3]+'</td></tr></tbody></table>';
+ $('invariant').textContent=m[4]
+});
+let policy=0;
+function evaluateRules(){
+ const value=+$('money').value,v=$('valid').checked;
+ const rules=[['No','Any','Needs correction',!v],['Yes',policy===0?'Below £100':'At most £100','Standard',v&&(policy===0?value<10000:value<=10000)],['Yes',policy===1?'At least £100':'Above £100','Manager',v&&(policy===1?value>=10000:value>10000)]];
+ $('rules').innerHTML=rules.map(([verified,limit,act,hit],i)=>'<tr class="'+(hit?'on':'')+'"><td>'+(i+1)+(hit?' ✓':'')+'</td><td>'+verified+'</td><td>'+limit+'</td><td>'+act+'</td></tr>').join('');
+ const yes=rules.filter(r=>r[3]);
+ $('hits').className='callout '+(yes.length===1?'good':'bad');
+ $('hits').textContent=yes.length===0?'Gap. No rule covers this amount.':yes.length>1?'Conflict. Both the standard and manager routes match.':'One match. '+yes[0][2]+'. Check the other amounts before concluding that the whole table is valid.';
+}
+$('valid').onchange=$('money').onchange=evaluateRules;
+tabs('policies',i=>{policy=i;evaluateRules()});
+
+</script>
+</body></html>

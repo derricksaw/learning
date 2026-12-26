@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture boundaries · Renew a library loan</title>
+<style>
+:root{--ink:#172946;--text:#243751;--quiet:#4e6174;--accent:#244fa9;--line:#cfd9e4;--paper:#f7f9fb;--blue:#e8effd;--soft:#f0f4f8;--green:#105c48;--ok:#dcf1e8;--red:#8d3d1c;--warn:#ffebdf;--mono:ui-monospace,"Liberation Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:1.055rem/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+header,main,footer,.tabs{width:min(970px,100% - 2.4rem);margin-inline:auto}
+a{color:var(--accent);text-underline-offset:.23rem}
+:focus-visible{outline:3px solid #b14e0f;outline-offset:3px}
+p,h1,h2,h3,figure,ol,ul,dl,dd{margin:0}
+h1,h2,h3{color:var(--ink);line-height:1.15;text-wrap:balance;letter-spacing:-.033em}
+h1{font-size:clamp(2.3rem,5.8vw,4.3rem);line-height:1.03;margin:.8rem 0 1.2rem}
+h2{font-size:clamp(1.95rem,4.4vw,2.95rem);margin:.5rem 0 1.1rem}
+h3{font-size:1.22rem;line-height:1.35;letter-spacing:-.012em}
+code,.snippet,.eyebrow{font: .9em/1.5 var(--mono)}
+code{background:var(--soft);padding:.12em .25em;border-radius:.3rem}
+.eyebrow{font-size:.78rem;font-weight:bold;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
+.head,footer{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding:1.15rem 0;font-size:.92rem;border-bottom:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:2.5rem;padding:clamp(2rem,5vw,4rem) 0;align-items:center}
+.hero p,.lead{font-size:1.16rem;line-height:1.58;color:var(--ink)}
+.slip{padding:1.55rem;background:#fff;border:1px solid #c2cfd9;border-top:6px solid var(--accent);box-shadow:4px 5px 0 #dee7ee}
+.slip dl{margin:1rem 0;font-size:.935rem;display:grid;grid-template-columns:auto auto;gap:.54rem .85rem;font-variant-numeric:tabular-nums}
+.slip dt{color:var(--quiet)}
+.slip dd{text-align:right;font-weight:660}
+.slip strong{display:block;color:var(--green);background:var(--ok);padding:.7rem 1rem;font-size:1.09rem;text-align:center}
+nav{background:var(--ink);position:sticky;top:0;z-index:2}
+nav .tabs{display:grid;grid-template-columns:repeat(4,1fr)}
+nav a{text-align:center;color:white;display:block;text-decoration:none;padding:.83rem .6rem;font-weight:590;font-size:.96rem;line-height:1.4;border-bottom:4px solid transparent}
+nav a b{color:#9dbfff;font:.85rem var(--mono);margin-right:.65rem}
+nav a:hover,nav a[aria-current]{background:#253f67;border-color:#a3c8ff}
+nav a:focus-visible{outline-color:#faba83;outline-offset:-3px}
+article{width:min(100%,830px);margin:auto}
+section{padding-block:clamp(2rem,5vw,4.1rem);border-bottom:1px solid var(--line);scroll-margin-top:3.3rem}
+section>p,section>ul,section>ol{max-width:73ch;margin-top:1rem}
+section>h3{margin-top:1.6rem}
+p+p{margin-top:.7rem}
+small,figcaption,.quiet{color:var(--quiet);font-size:.9rem;line-height:1.52}
+figure{background:white;border:1px solid var(--line);padding:clamp(1rem,2.7vw,1.7rem);border-radius:.7rem;margin:1.6rem 0;box-shadow:0 3px 0 #e6ebef}
+figure p{font-size:1rem}
+figure>*+*{margin-top:1.1rem}
+.controls{display:flex;flex-wrap:wrap;gap:.55rem}
+button{min-height:44px;cursor:pointer;color:var(--ink);background:#fff;border:1px solid #9eafc2;border-radius:.43rem;font:610 .93rem/1.35 system-ui,sans-serif;padding:.66rem .9rem}
+button:hover{box-shadow:0 0 0 2px #a8c2ff}
+button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.note,.flag,.ok,.grid>div{padding:1rem 1.12rem;border-radius:.48rem;background:var(--blue);color:#143b79;font-size:1rem}
+.ok{color:var(--green);background:var(--ok)}
+.flag{color:var(--red);background:var(--warn)}
+.grid>div{background:var(--soft);color:var(--text)}
+.grid>div>b{display:block;margin-bottom:.4rem}
+.trace{display:grid;grid-template-columns:1fr 1.95fr;gap:.3rem .5rem}
+.trace dt,.trace dd{padding:.82rem .95rem;border-radius:.28rem;background:var(--soft);font-size:.97rem}
+.trace dt{font-weight:650;display:flex;align-items:baseline;gap:.6rem;background:var(--blue);color:#173c76}
+.trace dt span{font:.82rem var(--mono);white-space:nowrap}
+.trace .off{background:#f4f5f6;color:#5d6c7c}
+.trace .stop{color:var(--red);background:var(--warn)}
+.trace .win{color:var(--green);background:var(--ok)}
+.trace dd{margin:0}
+.flow{display:grid;grid-template-columns:1fr .72fr 1fr .72fr 1fr;align-items:center;text-align:center;gap:.6rem}
+.unit{border:1px solid #a8bacd;border-radius:.4rem;background:var(--soft);padding:1rem .6rem;font-size:.96rem}
+.unit b,.unit small{display:block}
+.unit.core{background:var(--blue);border:2px solid var(--accent)}
+.unit small{margin-top:.35rem}
+.edge{font-size:.85rem;font-weight:620;color:var(--accent)}
+.edge span{display:block;font-size:1.5rem;line-height:1}
+.belt{border:1px dashed #758daa;padding:1rem;border-radius:.6rem}
+.belt .flow{grid-template-columns:1fr .83fr 1fr;margin-top:.7rem}
+.bar{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.bar div{background:var(--soft);padding:.8rem;border-radius:.4rem}
+.bar b{display:block;color:var(--accent);font-size:clamp(1.25rem,3vw,2rem);font-variant-numeric:tabular-nums;line-height:1.3}
+label{display:block;font-size:1rem;font-weight:640}
+input[type=range]{width:100%;min-height:28px;accent-color:var(--accent);cursor:pointer;margin:.25rem 0 0}
+output{color:var(--accent)}
+.track{display:flex;min-height:18px;background:var(--ok);border-radius:.25rem;overflow:hidden}
+.track>span{background:var(--accent)}
+.review{border-left:3px solid var(--accent);padding:.1rem 0 .1rem 1.15rem;margin-top:1.75rem}
+.review>p{font-weight:630;line-height:1.54;color:var(--ink);margin:.42rem 0}
+summary{width:fit-content;color:var(--accent);font-size:.97rem;font-weight:650;min-height:44px;padding:.45rem 0;cursor:pointer}
+details p{font-size:1rem}
+table{width:100%;border-collapse:collapse;margin-top:1.3rem;line-height:1.45;font-size:.97rem}
+th,td{padding:.85rem .75rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{background:#e9eef4}
+tr:last-child td,tr:last-child th[scope=row]{border-bottom:none}
+footer{border-top:1px solid var(--line);border-bottom:0}
+@media(max-width:730px){
+ .hero,.grid{grid-template-columns:1fr;gap:1.25rem}
+ .head .eyebrow{letter-spacing:.04em}
+ .tabs{width:100%}
+ nav a{font-size:.85rem;padding:.7rem .3rem}
+ nav a b{display:block;margin:0 0 .2rem}
+ section{scroll-margin-top:4.5rem}
+ .flow{grid-template-columns:1fr!important}
+ .edge span{transform:rotate(90deg)}
+ .unit{padding:.7rem}
+ .unit small{margin-top:.1rem}
+ .bar{grid-template-columns:1fr}
+ .bar div{display:flex;gap:.7rem;align-items:baseline}
+ .trace{grid-template-columns:1fr}
+ .trace dt{padding:.4rem .75rem}
+ .trace dd{margin-bottom:.42rem;padding:.65rem .75rem}
+}
+@media(max-width:510px){
+ body{font-size:1rem}
+ .hero p,.lead{font-size:1.08rem}
+ .head .eyebrow{font-size:.7rem}
+ .tabs a{font-size:.74rem}
+ .slip{padding:1.12rem}
+ th,td{padding:.65rem .4rem;font-size:.9rem}
+}
+@media(max-width:380px){.tabs a{font-size:.698rem}.tabs a b{font-size:.82rem}}
+@media print{nav,.controls,input{display:none}figure,.review,tr{break-inside:avoid}}
+</style>
+</head>
+<body id="top">
+<header>
+<div class="head"><a href="../learning-path.md">← Learning path</a><span class="eyebrow">Software design / 40–43</span></div>
+<div class="hero">
+<div>
+<div class="eyebrow">Library circulation</div>
+<h1>Architecture boundaries</h1>
+<p>Sam wants another fortnight with a borrowed book. Trace the decision from a screen to a durable record. Then move part of the work into another service and see which guarantees survive.</p>
+</div>
+<div class="slip" aria-label="Example renewal request">
+<div class="eyebrow">Renewal / R51</div>
+<dl><dt>Loan</dt><dd>L30 · Copy C8</dd><dt>Current due date</dt><dd>3 June</dd><dt>Prior renewals</dt><dd>0</dd><dt>Requested extension</dt><dd>14 days</dd></dl>
+<strong>Proposed due date · 17 June</strong>
+</div>
+</div>
+</header>
+<nav aria-label="Architecture topics"><div class="tabs">
+<a href="#topic-40"><b>40</b>Layers</a>
+<a href="#topic-41"><b>41</b>Ports</a>
+<a href="#topic-42"><b>42</b>Modules</a>
+<a href="#topic-43"><b>43</b>Services</a>
+</div></nav>
+<main><article>
+<section id="topic-40">
+<div class="eyebrow">40 / Request path</div>
+<h2>Layered architecture</h2>
+<p class="lead">A layer groups work by the kind of decision it makes. A screen speaks to a user, a use case coordinates a task, a domain rule decides what is allowed, and persistence protects the stored result.</p>
+<p>In this fictional library, the borrower can renew an open loan once, before it falls due, if their membership is valid and no one is waiting for that copy. An extension adds 14 calendar days to the existing due date. Sam asks on 1 June. Issuing 14 days from today would silently take away two days.</p>
+<figure>
+<h3>Follow the request down and the result back</h3>
+<p>Use the same input in three situations. Find the first step where the correct response changes.</p>
+<div class="controls" id="renew" role="group" aria-label="Renewal scenario">
+<button type="button" aria-pressed="true" data-action="valid">Eligible</button>
+<button type="button" aria-pressed="false" data-action="hold">Another reader is waiting</button>
+<button type="button" aria-pressed="false" data-action="race">Two desks submit</button>
+</div>
+<dl class="trace" id="route"></dl>
+<p class="note" id="term" aria-live="polite"></p>
+<figcaption>This trace assumes membership has been verified for the decision. In the two-desk case, Sam makes two distinct requests. Replaying the same request ID would retrieve its recorded outcome.</figcaption>
+</figure>
+<h3>Find the work that gives a layer its purpose</h3>
+<p>Suppose an extra <code>RenewalManager</code> copies the request, calls a service and copies the response without adding checks or translating meaning. Remove it on a sketch. If every caller retains the same contract and every test still has a clear owner, the extra step buys little. A short method that starts and ends a transaction, on the other hand, controls whether an error can leave a partial result.</p>
+<p>Layers describe logical responsibilities. A single library process can contain all four. They can also be grouped inside one feature so a policy change stays near its tests. In the example the coordinator loads facts, calls a policy and then saves the change. The policy has no need to call the database.</p>
+<p>To test this split, feed the rule the same dates, member status and queue state without running a web server. Then race two real transactions against one copy. A rule test proves the calculation for the given facts. Only the storage test can expose a missing guard between reads and writes. <a href="separation-of-concerns-coupling-and-cohesion.md#topic-37">Trace another rule change through its owners</a>.</p>
+<div class="review"><div class="eyebrow">Draw the return path</div>
+<p>Two screens show the right due date. A new phone app displays it a day early. Which boundary should you inspect first?</p>
+<details><summary>Show answer</summary><p>Compare the stored calendar date, the response and the rendered value for the same loan. If the API sends 17 June but the phone converts midnight into the previous day in another time zone, fix the date representation or presentation mapping. A library due date needs a calendar and local policy. Changing the renewal rule would shift the date for every other client.</p></details></div>
+</section>
+
+<section id="topic-41">
+<div class="eyebrow">41 / Dependency direction</div>
+<h2>Hexagonal and clean architecture</h2>
+<p class="lead">A port describes how the application can be used or what it needs from the outside. An adapter translates between that contract and a particular technology. The useful question is which code must change when a supplier changes.</p>
+<p>Hexagonal architecture describes an application surrounded by ports and adapters. Clean architecture emphasises that source dependencies should point inward toward policy. Both let the library define a term such as “valid membership on 1 June” in its own language.</p>
+<figure>
+<h3>One call, two arrow conventions</h3>
+<div class="controls" id="arrows" role="group" aria-label="Diagram relationship">
+<button type="button" aria-pressed="true" data-action="run">Runtime calls</button>
+<button type="button" aria-pressed="false" data-action="source">Source dependencies</button>
+</div>
+<div class="flow">
+<div class="unit"><b>Desk adapter</b><small>Converts an HTTP request</small></div>
+<div class="edge" id="incoming">Calls RenewLoan<span>→</span></div>
+<div class="unit core"><b>Application</b><small>Owns RenewLoan and MembershipCheck</small></div>
+<div class="edge" id="outgoing">Calls membership adapter<span>→</span></div>
+<div class="unit"><b>Membership adapter</b><small>Speaks the supplier’s protocol</small></div>
+</div>
+<p id="read" class="note" aria-live="polite"></p>
+<figcaption>The centre defines both contracts. The startup code chooses a concrete implementation and supplies it to the use case. The provider sits beyond the right-hand adapter.</figcaption>
+</figure>
+<h3>What must a replacement preserve?</h3>
+<p>The inbound port <code>RenewLoan</code> accepts the authenticated member, loan and operation ID. The outbound port <code>MembershipCheck</code> needs an eligibility answer for the request date, plus the evidence reference to store. The library distinguishes valid, invalid and unknown. A network failure gives no grounds to tell Sam their membership has expired.</p>
+<figure>
+<h3>Replace the supplier without rewriting the rule</h3>
+<div class="controls" id="vendor" role="group" aria-label="Supplier behaviour">
+<button type="button" aria-pressed="true" data-action="a">A · Valid through 1 June</button>
+<button type="button" aria-pressed="false" data-action="b">B · Expires on 2 June</button>
+<button type="button" aria-pressed="false" data-action="c">C · Active flag only</button>
+<button type="button" aria-pressed="false" data-action="d">Provider timeout</button>
+</div>
+<div class="grid" aria-live="polite"><div><b>Adapter interpretation</b><p id="adapter"></p></div><div><b>Use-case decision</b><p id="policy"></p></div></div>
+<figcaption>Illustrative contracts. A’s end date is inclusive. B’s expiry date is the first invalid day. Both issue a verifiable reference and use the library calendar. C supplies no observation date or reference.</figcaption>
+</figure>
+<p>Write an example shared by all candidate adapters. A member valid through 1 June should qualify on 1 June and fail on 2 June, with a reference on both decisions. Test the mapping against realistic provider replies. A fake returning “valid” only tests the consumer. If the provider cannot substantiate a required fact, renegotiate the contract or choose another provider.</p>
+<p>Allow extra translation where vocabulary or failure semantics differ. If a private calculation has one stable implementation, another interface around it can make the route harder to follow. See <a href="https://alistair.cockburn.us/hexagonal-architecture/">Cockburn’s ports and adapters</a> and <a href="https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html">Martin’s dependency rule</a>.</p>
+<div class="review"><div class="eyebrow">Try a new entry point</div>
+<p>The library wants a nightly renewal batch. Can it call the same use case as a staffed desk?</p>
+<details><summary>Show answer</summary><p>Yes, if it can establish the same authority and obtain the required facts. A batch adapter supplies a delegated identity, a stable operation ID per loan and the policy date. If automatic renewal requires opt-in, enforce that requirement in application policy so another caller cannot skip it. Reuse the membership mapping and loan rules where they still apply.</p></details></div>
+</section>
+
+<section id="topic-42">
+<div class="eyebrow">42 / Internal ownership</div>
+<h2>Modular monoliths</h2>
+<p class="lead">A modular monolith ships as one application. Inside it, modules own distinct capabilities. Their public operations tell other modules what they may ask for. Their internal records remain private by design.</p>
+<p>Circulation owns loans and the waiting list. Putting both decisions together lets the library serialise changes for one copy. Messaging owns preferences, delivery attempts and provider details. The team can deploy one binary and use one relational database while keeping each module’s writes behind its own interface.</p>
+<figure>
+<h3>Is this a public contract or a shortcut?</h3>
+<div class="controls" id="seam" role="group" aria-label="Module integration">
+<button type="button" data-action="read" aria-pressed="true">Read a private table</button>
+<button type="button" data-action="write" aria-pressed="false">Write across modules</button>
+<button type="button" data-action="event" aria-pressed="false">Publish a fact</button>
+</div>
+<div class="belt">
+<div class="eyebrow">One deployment · Library application</div>
+<div class="flow">
+<div class="unit core"><b>Circulation</b><small>Loan, hold queue and due dates</small></div>
+<div class="edge" id="edge"></div>
+<div class="unit"><b>Messaging</b><small>Contact choices and delivery log</small></div>
+</div>
+</div>
+<p id="consequence" aria-live="polite" class="flag"></p>
+<figcaption>The arrow names the action and points at its target. Publishing a fact lets Messaging receive the agreed fields without reading the private loan table.</figcaption>
+</figure>
+<h3>Preserve the decision that was actually made</h3>
+<p>For renewal R51, Circulation records <code>LoanRenewed</code> with an event ID, loan L30, member reference, new due date of 17 June and loan version. Messaging should use those facts for a historical receipt. Re-reading the current loan tomorrow could show a later correction. If the receipt must instead show the latest date, request that explicitly through a public query.</p>
+<p>A shared process allows direct calls. If delivery can wait, a pending event record can commit alongside the renewal. A worker in the same application can deliver it later. This costs storage and retry logic, but the decision survives a crash between the database write and notification. A simple synchronous call can be enough when both modules change only local data in the same transaction.</p>
+<table>
+<thead><tr><th>Change</th><th>What would reveal a leak?</th></tr></thead>
+<tbody>
+<tr><th scope="row">Rename the private due-date column</th><td>A Messaging query fails even though the event still carries the same due date.</td></tr>
+<tr><th scope="row">Hide implementation classes</th><td>An importer outside Circulation stops compiling because it constructs private persistence objects.</td></tr>
+<tr><th scope="row">Replace the email vendor</th><td>Circulation needs a new vendor status value to decide whether the loan is renewed.</td></tr>
+</tbody>
+</table>
+<p>Use package visibility and dependency checks to catch imports. Inspect query dependencies too. An import rule cannot see every SQL string. A shared database credential may allow writes that the architecture forbids. Module-specific database permissions can enforce the restriction where the risk warrants the operational work.</p>
+<div class="review"><div class="eyebrow">Decide what stays inside</div>
+<p>Analytics needs yesterday’s renewal count. Should it import the loan repository or make a network call per loan?</p>
+<details><summary>Show answer</summary><p>Agree on the unit first. Count committed renewals by event ID and library date, excluding retries. Offer a public aggregate query or build a reporting copy from the agreed events. A simple local query contract may suffice when the modules ship together. A separate copy earns its cost if historical results or heavy reporting would interfere with circulation.</p></details>
+</div>
+</section>
+
+<section id="topic-43">
+<div class="eyebrow">43 / Network boundaries</div>
+<h2>Microservices architecture</h2>
+<p class="lead">An independently deployable service owns a capability and exposes a network contract. A team can release it separately if older and newer neighbours can continue to work with it. The network introduces a new place for calls to stall and outcomes to become uncertain.</p>
+<p>Suppose the messaging team changes its provider integrations weekly, while library terminals update quarterly. Extracting Messaging could let its team release and scale independently. Choose what the reader must wait for. Renewal needs an authoritative decision. Under this library’s policy a receipt can follow later.</p>
+<figure>
+<h3>Stop the messaging service</h3>
+<p>Circulation can commit 20 renewals each minute. Each generates one receipt. The outage starts with an empty queue. When Messaging returns it can deliver 50 receipts per minute while more renewals arrive.</p>
+<label for="down">Outage duration &nbsp; <output for="down" id="mins">6 minutes</output></label>
+<input type="range" min="0" max="18" step="3" value="6" id="down">
+<div class="bar" aria-live="polite">
+<div><b id="pending">120</b><small>Receipts waiting at recovery</small></div>
+<div><b>30/min</b><small>Spare capacity during recovery</small></div>
+<div><b id="drain">4 min</b><small>Time to clear the backlog</small></div>
+</div>
+<div class="track" role="img" aria-label="Of 50 deliveries per minute during recovery, 20 handle new work and 30 can drain the backlog."><span style="width:40%"></span></div>
+<figcaption>Blue accounts for 20 new receipts each minute. Green accounts for 30 waiting receipts. This capacity model assumes steady rates, sufficient durable storage, one successful delivery per receipt and no additional retries.</figcaption>
+<p class="note" id="answer"></p>
+</figure>
+<h3>What the request can promise</h3>
+<p><strong>Wait for a remote send.</strong> The renewal commits, then Circulation calls Messaging. A timeout leaves Sam unsure whether the date changed or the receipt was sent. Rolling back a response cannot reverse a committed renewal. A status lookup by R51 lets the client recover the date. A second send can duplicate the receipt unless the operation has a stable identity.</p>
+<p><strong>Record the obligation locally.</strong> Commit the new date and pending notification together. Return the due date with “Receipt pending”. A publisher keeps trying until Messaging acknowledges the event. If an acknowledgement is lost, the receiver can see the same event twice. Record the event ID with the delivery job and handle any ambiguous provider outcome separately. The backlog calculation assumes these controls work.</p>
+<p>The second design buys time during an outage. It also needs queue monitoring, an owner for stuck messages and a rule for receipts that become obsolete. If the business requires a receipt before a renewal counts, this design changes the promise. Model a pending renewal explicitly or refuse to start when the required evidence is unavailable.</p>
+<h3>Recognise a distributed monolith</h3>
+<p>Imagine both services still write the same loan table, each release requires a simultaneous upgrade and a slow mail call blocks every renewal. The team now operates two processes with little release independence. Synchronous calls alone do not establish that diagnosis. Test whether one side can ship and roll back while the other stays on yesterday’s version.</p>
+<p>Start with separate modules when ownership is still changing and one team operates both. Extract only when independent release, isolation or scaling solves a demonstrated problem. Rehearse a cut connection, a duplicate event and a mixed-version deployment. Compare <a href="repository-architecture-and-design-patterns.html">repository layout and deployment choices</a> or <a href="https://martinfowler.com/articles/microservices.html">Lewis and Fowler’s description of microservices</a>.</p>
+<div class="review"><div class="eyebrow">Change the constraint</div>
+<p>Messaging now processes only 20 receipts each minute after recovery. Can a bigger queue guarantee that all delayed receipts catch up?</p>
+<details><summary>Show answer</summary><p>New receipts consume all available capacity. The total backlog stays constant even though older items may be delivered. Extra storage can absorb an outage but cannot restore normal delay. Raise processing capacity, lower incoming demand or safely eliminate redundant work. Track the oldest waiting age along with queue length to detect starvation.</p></details>
+</div>
+</section>
+</article></main>
+<footer><a href="../learning-path.md">← Learning path</a><a href="#top">↑ Back to the loan</a></footer>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const tabs=[...document.querySelectorAll('nav a')];
+function current(){
+  let active=tabs[0];
+  for(const t of tabs) if(el(t.hash.slice(1)).getBoundingClientRect().top<Math.min(innerHeight*.35,210))active=t;
+  tabs.forEach(tab=>tab===active?tab.setAttribute('aria-current','location'):tab.removeAttribute('aria-current'));
+}
+current();
+addEventListener('scroll',current,{passive:true});
+addEventListener('resize',current);
+function pick(id,action){
+  const buttons=[...el(id).querySelectorAll('button')];
+  function choose(b){
+    buttons.forEach(item=>item.setAttribute('aria-pressed',String(b===item)));
+    action(b.dataset.action);
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>choose(b)));
+  choose(buttons[0]);
+}
+pick('renew',v=>{
+  const hold=v==='hold', race=v==='race';
+  const trace=[
+    ['Presentation', race?'Translate two desk requests for L30, R51 and R52. Each carries Sam’s authenticated identity.':'Translate the desk request into “renew L30 for Sam, request R51”.',''],
+    ['Application','Check the operation ID and authority to renew. Load the current loan and waiting list for copy C8.',''],
+    ['Persistence',hold?'Version 7 shows an open loan and one waiting reader.':race?'Both requests read version 7 with no prior renewal and no waiting reader.':'Read version 7. The loan is open and the queue is empty.',''],
+    ['Domain', hold?'A waiting reader blocks the extension. Keep 3 June.':race?'Both calculations propose 17 June from version 7.':'Sam qualifies. Add 14 days to 3 June and propose 17 June.',hold?'stop':''],
+    ['Persistence',hold?'Record the rejection against the same checked version. Leave the loan unchanged.':race?'R51 commits first, changing version 7 to 8. R52’s guarded write matches zero records. Reload the loan and reject a second renewal.':'Save the date and R51 outcome together only if the checked version is still current. The copy moves to version 8.',race?'stop':''],
+    ['Response',hold?'Explain the waiting-list rule and display 3 June.':race?'R51 succeeded. R52 reports an existing renewal. Both desks show 17 June.':'After commit, map the confirmed due date to the desk display. Show 17 June.',hold?'stop':'win']
+  ];
+  el('route').innerHTML=trace.map(([name,text,style],i)=>'<dt><span>0'+(i+1)+'</span>'+name+'</dt><dd class="'+style+'">'+text+'</dd>').join('');
+  el('term').textContent=hold?'The domain owns the reason for rejection. The controller chooses its wording.':race?'This works only if every writer advances the same version when the loan or hold queue changes. A version on the loan alone cannot detect a new hold in another table.':'The proposal becomes binding only after commit. Every change to this copy’s loan or waiting list must advance the version checked by the write.';
+});
+pick('arrows',v=>{
+  const run=v==='run';
+  el('incoming').innerHTML=(run?'Calls RenewLoan':'Uses RenewLoan')+'<span>→</span>';
+  el('outgoing').innerHTML=run?'Calls membership adapter<span>→</span>':'Implements MembershipCheck<span>←</span>';
+  el('read').textContent=run?'Follow the call from desk to application to adapter. A slow supplier can still delay this request.':'The adapter compiles against the application’s contract. The application can build without the provider library. Only the right-hand dependency changes direction.';
+});
+pick('vendor',v=>{
+  const [raw,result]={
+    a:['The supplier includes 1 June. Sam is eligible on the request date. Keep reference A91.','Continue to the loan and waiting-list checks.'],
+    b:['The first invalid day is 2 June. The same member is eligible on 1 June. Keep reference B55.','Continue with the same policy. The representation changed while the meaning stayed stable.'],
+    c:['“Active” carries neither a relevant date nor a record that can support this decision.','Report that verification is unavailable. Resolve the missing evidence before switching suppliers.'],
+    d:['The supplier did not respond in time. The membership status is unknown.','Leave the due date unchanged. Explain that verification could be retried within the operation’s deadline.']
+  }[v];
+  el('adapter').textContent=raw;
+  el('policy').textContent=result;
+});
+pick('seam',v=>{
+  const [edge,arrow,detail]={
+    read:['Reads loan table','←','Messaging relies on private column names. A schema change can break receipts even though the renewal decision is unchanged.'],
+    write:['Sets delivery flags','→','Circulation updates the sender’s records without respecting its retry rules. The two modules now share authority over delivery state.'],
+    event:['Publishes LoanRenewed','→','Circulation publishes an agreed fact. Messaging owns its delivery state. Both still depend on the event’s meaning, version and delivery guarantees.']
+  }[v];
+  el('edge').innerHTML=edge+'<span>'+arrow+'</span>';
+  el('consequence').textContent=detail;
+  el('consequence').className=v==='event'?'ok':'flag';
+});
+function backlog(){
+  const mins=Number(el('down').value),count=20*mins;
+  el('mins').value=mins+' minutes';
+  el('pending').textContent=count;
+  el('drain').textContent=count/30+' min';
+  el('answer').textContent=mins?count+' pending receipts divided by 30 spare deliveries per minute gives '+count/30+' minutes to catch up. The queue returns to empty '+(mins+count/30)+' minutes after the outage began.':'There is no backlog. With 20 arrivals and 50 possible deliveries per minute, 30 places remain available for a burst.';
+}
+el('down').addEventListener('input',backlog);
+backlog();
+</script>
+</body>
+</html>

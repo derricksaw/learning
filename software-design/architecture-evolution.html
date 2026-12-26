@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designing for change · Software architecture and evolution</title>
+<style>
+:root{--ink:#123538;--dark:#0c393e;--muted:#475e61;--line:#cbdad8;--teal:#006d60;--green:#dcf3e6;--paper:#f4f8f6;--amber:#964713;--warm:#fff0db;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:74px}
+body{font:17px/1.57 "Segoe UI",system-ui,sans-serif;margin:0;color:var(--ink)}
+button,input,summary{font:inherit;cursor:pointer}
+a{color:var(--teal);text-underline-offset:4px}
+a:hover{color:var(--amber)}
+:focus-visible{outline:3px solid #ca6a09;outline-offset:4px}
+h1,h2,h3,p,figure,pre{margin:0}
+h1,h2,h3{letter-spacing:-.045em;line-height:1.12;text-wrap:balance}
+h1{font-weight:660;font-size:clamp(44px,6vw,74px)}
+h2{font-size:clamp(31px,3.1vw,41px);font-weight:650;margin:9px 0 18px}
+h3{font-size:20px;letter-spacing:-.025em}
+p{margin:14px 0;text-wrap:pretty}
+b,strong{font-weight:670}
+code,pre,.micro,output,.cellnum,nav b{font-family:var(--mono)}
+code{font-size:.9em;overflow-wrap:anywhere}
+pre{font-size:14px;line-height:1.5;border-radius:9px;padding:14px;margin:12px 0;background:var(--paper);white-space:pre-wrap;overflow-wrap:anywhere}
+.wrap{width:min(1120px,91%);margin:auto}
+.micro{color:var(--teal);font-size:13px;text-transform:uppercase;letter-spacing:.07em;font-weight:600;line-height:1.4}
+.row,.picks,.lead,nav .wrap,.inline{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{background:var(--dark);color:white}
+header .row{padding:20px 0;border-bottom:1px solid #ffffff36}
+header a{color:white;text-decoration:none;font-size:15px}
+header a:hover{color:#baf1ca}
+header .micro{color:#9deaaf;text-align:right}
+.lead{padding:clamp(34px,5vw,67px) 0;gap:30px}
+.lead div{max-width:605px}
+.lead p{color:#d7eeed;font-size:clamp(17px,1.5vw,21px);line-height:1.5;margin:20px 0 0}
+.lead svg{width:41%;max-width:450px;flex:none}
+.lead em{font-family:Georgia,serif;font-weight:400;color:#adf8be}
+nav{position:sticky;z-index:4;top:0;background:white;border-bottom:1px solid var(--line)}
+nav .wrap{gap:0}
+nav a{display:flex;align-items:center;justify-content:center;gap:7px;padding:17px 5px;flex:1;font-size:15px;color:var(--ink);text-decoration:none;font-weight:580;border-bottom:3px solid transparent}
+nav b{color:var(--teal);font-size:13px}
+nav a:hover,nav a:focus-visible,nav a[aria-current]{border-bottom-color:var(--teal);color:var(--teal)}
+section{display:grid;grid-template-columns:1fr 1.09fr;grid-template-rows:auto 1fr;gap:0 clamp(24px,4vw,58px);padding:clamp(45px,5.4vw,72px) 0;border-bottom:1px solid var(--line);align-items:start}
+section>*{min-width:0}
+.intro p{font-size:18px;margin:0}
+aside{grid-area:1/2/3/3;background:var(--paper);padding:clamp(16px,2.2vw,27px);border-radius:18px}
+aside h3{margin-bottom:15px}
+button,.pill{font-size:14px;border-radius:8px;border:1px solid #b9cbc8;padding:9px 12px;line-height:1.32;font-weight:600;color:var(--ink);background:#fff;min-height:40px}
+button:hover,.pill:hover{border-color:var(--ink)}
+button[aria-pressed=true],button.cta{background:var(--teal);color:white;border-color:var(--teal)}
+button.cta:hover{background:var(--dark)}
+.picks{gap:7px;flex-wrap:wrap}
+.picks button{flex:1 1 auto}
+label{font-size:15px;cursor:pointer}
+.inline{justify-content:start;gap:9px;margin:13px 0}
+input{accent-color:var(--teal)}
+input[type=checkbox]{margin:0;width:18px;height:18px;flex:none}
+input[type=range]{width:100%;margin:0;min-height:30px}
+output{font-weight:bold;font-size:15px;color:var(--teal)}
+aside .row{margin-top:18px;flex-wrap:wrap;gap:6px}
+figure{margin:18px auto}
+figure svg{width:100%;max-width:454px;margin:auto;display:block;overflow:visible}
+figure svg text{font-size:15px;text-anchor:middle;fill:var(--ink);font-weight:580}
+figure svg .sm{font-size:13px;font-weight:450}
+figure svg .sub{fill:var(--muted)}
+figure svg .yes{fill:var(--teal)}
+figure svg .no{fill:var(--amber)}
+.small,.ref,aside p{color:var(--muted);font-size:15px;line-height:1.5}
+aside p:last-child{margin-bottom:0}
+.response{padding:13px 15px;background:var(--green);border-radius:9px;font-size:15px;line-height:1.55;color:#104939;margin-top:16px}
+.response strong{display:block;font-size:16px;margin-bottom:3px}
+.response.warn{background:var(--warm);color:#783913}
+.check{border-left:3px solid var(--teal);padding-left:16px;margin:24px 0 0}
+.check p{margin:6px 0}
+.check .micro{font-size:12px}
+summary{color:var(--teal);font-weight:640;padding:3px 0;font-size:15px}
+details p{font-size:16px;color:var(--muted)}
+.detail{margin-top:14px}
+.trace{margin:16px 0;background:white;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.trace>div{display:grid;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);grid-template-columns:minmax(2em,.82fr) 1.22fr;font-size:15px}
+.trace>div:first-child{border-top:none}
+.trace .changed{background:var(--warm);color:var(--amber)}
+.trace .fixed{background:var(--green);color:#104939}
+.track{margin:18px 0 6px;height:38px;display:flex;border-radius:6px;overflow:hidden;background:#dce8e6}
+.track div{display:grid;place-items:center;color:white;font:bold 14px var(--mono)}
+#free{background:#79cfb3;color:var(--ink)}
+#paid{background:var(--dark)}
+#quote{font-size:34px;font-weight:690;letter-spacing:-.03em}
+#formula{font-size:15px}
+#trail{font:600 14px/1.5 var(--mono);min-height:22px;margin:12px 0;overflow-wrap:anywhere}
+#ledger{width:100%;margin-top:16px;font-size:15px;border-collapse:collapse;text-align:right}
+#ledger td,#ledger th{padding:8px 4px;border-bottom:1px solid var(--line)}
+#ledger th:first-child,#ledger td:first-child{text-align:left}
+#ledger .diff td{background:var(--warm);color:#74320a}
+footer{padding:26px 0 40px;color:var(--muted);font-size:14px}
+footer .wrap{flex-wrap:wrap}
+@media(max-width:920px){
+ .wrap{max-width:680px}
+ .lead{gap:16px}
+ .lead svg{width:35%}
+ section{display:block}
+ aside{margin:20px 0}
+ nav a{display:block;text-align:center;font-size:14px;padding:9px 3px}
+ nav b{display:block;font-size:11px}
+}
+@media(max-width:650px){
+ html{scroll-padding-top:98px}
+ body{font-size:16px}
+ .lead{display:block}
+ .lead svg{display:block;width:100%;max-width:290px;margin:16px auto 0}
+ .lead h1{font-size:clamp(38px,10vw,52px)}
+ .lead p{margin-top:14px}
+ header .row{padding:14px 0}
+ header .micro{font-size:11px;letter-spacing:.055em}
+ nav .wrap{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+ nav a{padding:8px 1px 6px;font-size:13px;display:flex;gap:5px;line-height:1.3}
+ .intro p{font-size:17px}
+ .picks{gap:6px}
+ .picks button{padding-inline:8px}
+ .trace>div{padding:11px 9px;gap:6px;font-size:14px}
+ .response{padding:12px}
+ #ledger{font-size:14px}
+}
+@media(max-width:385px){
+ aside{padding:12px}
+ .picks button{padding-inline:6px;font-size:13px}
+ nav a{font-size:12px;gap:3px}
+ nav b{font-size:10px}
+ .micro{font-size:12px}
+ .trace>div{grid-template-columns:1fr;gap:2px}
+}
+@media print{
+ header{background:white;color:var(--ink)}
+ header .micro,.lead p,header a,.lead em{color:var(--ink)}
+ nav,.picks,.lead svg{display:none}
+ section{display:block;break-before:page}
+ aside{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header id="start"><div class="wrap">
+  <div class="row"><a href="../learning-path.md">← Learning path</a><span class="micro">Software architecture · 45–50</span></div>
+  <div class="lead">
+    <div><h1>Designing for <em>change</em></h1>
+    <p>Maya docks a bike after 32 minutes. The lock clicks. Her ride must end even if the fare calculator is down. Six design decisions follow from that promise.</p></div>
+    <svg viewBox="0 0 420 230" role="img" aria-label="Ride R17, 32 minutes by bike from Park to Quay">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M28 52H76Q88 52 88 40V29Q88 17 100 17H306Q319 17 319 30V184Q319 197 332 197H394" stroke="#88d9c5" stroke-width="3" stroke-dasharray="6 8"/>
+        <g stroke="#a2edd7" stroke-width="3">
+          <circle cx="147" cy="128" r="41"/><circle cx="268" cy="128" r="41"/>
+        </g>
+        <g stroke="#b4fac1" stroke-width="5">
+          <path d="M147 128L185 73L205 128H147L205 128L247 73H185M268 128L238 45H258Q273 45 266 57M205 128L179 55M165 55H190"/>
+          <circle cx="205" cy="128" r="7" fill="#0c393e"/><path d="M205 128L212 146H225" stroke-width="3"/>
+        </g>
+        <circle cx="28" cy="52" r="8" stroke="#fff" stroke-width="3" fill="#0c393e"/>
+        <circle cx="394" cy="197" r="8" stroke="#fff" stroke-width="3" fill="#adf8be"/>
+      </g>
+      <g font-size="16" font-weight="600" fill="white"><text x="6" y="84">Park</text><text x="414" y="176" text-anchor="end">Quay</text>
+      <text x="208" y="210" text-anchor="middle" fill="#adf8be" font-family="monospace">R17 · 32 MIN</text></g>
+    </svg>
+  </div>
+</div></header>
+<nav aria-label="Design decisions"><div class="wrap">
+  <a href="#topic-45"><b>45</b> Boundaries</a><a href="#topic-46"><b>46</b> Events</a><a href="#topic-47"><b>47</b> Patterns</a>
+  <a href="#topic-48"><b>48</b> Extensions</a><a href="#topic-49"><b>49</b> Evolution</a><a href="#topic-50"><b>50</b> Pitfalls</a>
+</div></nav>
+<main class="wrap">
+<section id="topic-45">
+  <div class="intro">
+    <div class="micro">45 · Service boundary design</div>
+    <h2>Which decisions must stay together?</h2>
+    <p>A service boundary gives one owner authority to change a set of facts. Find the rule that must hold at each successful commit. For this fleet, an available bike must have no open ride.</p>
+  </div>
+  <aside id="ownership" aria-label="Compare the two service boundaries">
+    <h3>Where would you split the return?</h3>
+    <div class="picks" role="group" aria-label="Split the workflow">
+      <button>Bike and trip</button><button>Rental and billing</button>
+    </div>
+    <label class="inline"><input id="outage" type="checkbox" checked> Stop the lower service</label>
+    <figure></figure>
+    <div class="response" aria-live="polite"></div>
+    <p>Arrows show who initiates the handoff. The dock has already supplied trustworthy evidence that this specific bike is locked and safe to rent again.</p>
+  </aside>
+  <div>
+    <p>Draw two cuts through the same return. <strong>Bike and Trip</strong> gives the hardware team all asset decisions. Trip ends R17 and calculates its fare. Bike must wait for Trip to confirm closure before making the bike available. A lost reply strands the bike until a lookup resolves the uncertainty.</p>
+    <p><strong>Rental and Billing</strong> puts the ride and current availability under one owner. Rental ends R17 at the recorded return time and frees the bike in one transaction. It also records work for Billing. The rider can see “Ride ended · fare pending”. That delay needs a recovery process and a visible limit.</p>
+    <p>Suppose the fare team changes tariffs weekly and dock rules change twice a year. The second cut lets these teams ship separately. With three engineers sharing one on-call rotation, two modules in one application plus a durable queue may cost less to operate. A shared process still shares crash risk.</p>
+    <p class="small">If devices need isolated releases, keep a separate gateway for the lock protocol. Let Rental decide availability. To test the boundary, stop pricing, submit the same return twice, then verify one end time, one available bike and one billable ride after recovery. See <a href="https://learn.microsoft.com/en-us/azure/architecture/microservices/model/microservice-boundaries">Microsoft’s service boundary criteria</a>.</p>
+    <div class="check">
+      <div class="micro">Change the constraint</div>
+      <p>A library can accept returns while its catalogue is offline, but another patron may have reserved the book. Which fact can the desk promise immediately?</p>
+      <details><summary>Show reasoning</summary><p>The desk can acknowledge physical receipt if it records that evidence durably. Keep the item unavailable until the reservation owner decides who is entitled to it. If immediate lending is essential, the desk needs current allocation authority or a preassigned right to lend that copy.</p></details>
+    </div>
+  </div>
+</section>
+<section id="topic-46">
+  <div class="intro">
+    <div class="micro">46 · Event-driven architecture</div>
+    <h2>What can a listener assume?</h2>
+    <p>A <strong>command</strong> asks a named owner to act. Rental can reject <code>EndRide(R17)</code> if that bike belongs to another ride. An <strong>event</strong> records something that happened. After commit, <code>RideEnded</code> describes R17 to any interested listener.</p>
+  </div>
+  <aside id="stream" aria-label="Out of order event delivery simulator">
+    <h3>Replay a correction out of order</h3>
+    <p>E3 records 32 minutes. E4 corrects R17 to 29 minutes after the dock clock is checked. Each is a complete snapshot of the ride facts these readers need.</p>
+    <div class="picks">
+      <button data-rev="3">Deliver E3</button><button data-rev="4">Deliver E4</button><button id="clear">Reset</button>
+    </div>
+    <div id="trail" aria-live="polite"></div>
+    <figure></figure>
+    <label class="inline"><input id="versions" type="checkbox"> History also checks the revision</label>
+    <div class="response" aria-live="polite"></div>
+    <p>Both readers receive the displayed sequence. Changing the check replays that sequence from scratch. The example computes a provisional duration for Billing. It never moves money.</p>
+  </aside>
+  <div>
+    <p>Rental commits a publication record alongside the ride. A worker forwards that record to a broker, which makes a copy available to each subscriber. Billing prepares a fare. Ride history updates the rider’s timeline. One can lag or fail independently of the other.</p>
+    <p>E3 and E4 carry distinct event IDs and increasing revisions for R17. An ID recognises a repeat. It cannot tell History that a <em>different</em> event is older. Store each complete snapshot and its revision in one conditional write that accepts only newer revisions for that ride.</p>
+    <p>If E4 said “subtract three minutes” instead, applying it to an empty record would be wrong. Detect the gap, recover E3 or fetch an authoritative snapshot. If E3 already caused a payment, changing a read model cannot reverse it. Billing needs an explicit adjustment policy and a stable operation ID for the correction.</p>
+    <p class="small">If Billing must respond by a deadline, give someone responsibility for tracking that outcome and chasing missing work. A broadcast alone cannot establish completion. Read <a href="https://martinfowler.com/articles/201701-event-driven.html">Martin Fowler on event semantics</a> and <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">AWS on transactional outboxes</a>.</p>
+    <div class="check">
+      <div class="micro">Try a different payload</div>
+      <p>A consumer receives “add two items” at revision 6 before revision 5. Would remembering the highest revision protect its count?</p>
+      <details><summary>Show reasoning</summary><p>No. Both changes may matter. A highest-revision rule could discard revision 5 permanently. For a sequential stream, buffer 6 and recover 5. For independent, commutative additions, apply each unique event once with a durable record of its ID in the same transaction as the increment.</p></details>
+    </div>
+  </div>
+</section>
+<section id="topic-47">
+  <div class="intro">
+    <div class="micro">47 · Design patterns and applicability</div>
+    <h2>Does a second fare need a pattern?</h2>
+    <p>A design pattern describes a recurring problem, one arrangement that solves it and the costs of that choice. Start with the pressure to change. Two prices can share one formula. Two different algorithms may need a different design.</p>
+  </div>
+  <aside id="fares" aria-label="Compare alternative fare calculations">
+    <h3>Same trip, different rules</h3>
+    <div class="picks" role="group" aria-label="Choose the fare">
+      <button>Standard</button><button>Pass</button><button>Blocks</button>
+    </div>
+    <div class="row"><label for="minutes">Whole minutes</label><output for="minutes" id="duration">32 min</output></div>
+    <input type="range" min="0" max="60" value="32" id="minutes">
+    <div class="track" role="img" aria-label="Minutes within a one-hour scale"><div id="free"></div><div id="paid"></div></div>
+    <div class="row small"><span id="included"></span><span id="billable"></span></div>
+    <div class="row"><div id="quote" aria-live="polite"></div><span id="formula"></span></div>
+    <div class="response"></div>
+    <p>The strip shows actual minutes on a fixed 60-minute scale. Try 20 and 21 on Pass, then 30 and 31 on Blocks. Taxes, currency conversion and partial minutes are outside this example.</p>
+  </aside>
+  <div>
+    <p>For the original 32-minute ride, Standard costs 32 × 15p = £4.80. Pass includes 20 minutes and charges 12p for each additional minute. One calculation with two parameters handles both.</p>
+    <details class="detail"><summary>See the direct calculation</summary>
+      <pre>minutesDue = max(0, minutes − included)
+pence = minutesDue × pricePerMinute</pre>
+      <p>Illustrative pseudocode. A data table supplies the two parameters. Keep a dated tariff revision so a later retry uses the original price. Reject an unknown revision rather than silently choosing today’s rate.</p>
+    </details>
+    <p>Now add Blocks. It charges £1 for each <em>started</em> ten-minute block. A single branch is still easy to read. Suppose several cities start testing block sizes, caps and time bands on independent schedules. A shared calculation full of interacting flags now makes one tariff risky to change.</p>
+    <p><strong>Strategy</strong> gives interchangeable algorithms the same operation. Select a calculator once from the tariff revision. Supply the ride facts and get a quote. Each algorithm can be tested separately. The cost is a selection rule and another place to look when tracing a fare.</p>
+    <details class="detail"><summary>See where the choice moves</summary>
+      <pre>rules = tariffs.require(ride.tariffRevision)
+calculate = calculators.require(rules.method)
+quote = calculate(ride.minutes, rules)</pre>
+      <p>Illustrative pseudocode. Standard and Pass select the same per-minute calculator. Blocks selects a different function. The registry still makes a choice. Keep it small enough to audit and test every supported revision.</p>
+    </details>
+    <p class="small">See the <a href="https://www.informit.com/store/design-patterns-elements-of-reusable-object-oriented-9780201633610">original Design Patterns catalogue</a> and <a href="https://refactoring.com/catalog/replaceConditionalWithPolymorphism.html">a worked conditional refactoring</a>.</p>
+    <div class="check">
+      <div class="micro">Pick a reason to change</div>
+      <p>Twenty towns set different late fees per day. One town instead charges per business day on its own holiday calendar. Where is the new algorithm?</p>
+      <details><summary>Show reasoning</summary><p>The rate is data. The definition of a chargeable day changed. Share the multiplication and isolate day counting if it varies independently. A dated calendar and a test spanning a public holiday matter more than a class for every town.</p></details>
+    </div>
+  </div>
+</section>
+<section id="topic-48">
+  <div class="intro">
+    <div class="micro">48 · Extensibility and maintainability</div>
+    <h2>What is worth exposing?</h2>
+    <p>Extensibility is the cost of adding behaviour. Maintainability also includes the cost of understanding, correcting and safely removing it. Probe an interface with two plausible changes before generalising it.</p>
+  </div>
+  <aside id="contract" aria-label="Which responsibilities change under two new requirements">
+    <h3>Which parts must change?</h3>
+    <div class="picks" role="group" aria-label="Current quote contract">
+      <button>Total only</button><button>Saved breakdown</button>
+    </div>
+    <label class="inline"><input type="checkbox" id="grace" checked> New passes include five more minutes</label>
+    <label class="inline"><input type="checkbox" id="receipt" checked> Receipts must explain the price</label>
+    <div class="trace" id="impact"></div>
+    <div class="response" aria-live="polite"></div>
+    <p>The comparison assumes the rider’s original tariff is recorded. In the second design the result also includes the price components, so the receipt already has the data it needs.</p>
+  </aside>
+  <div>
+    <p>A <code>quote(minutes, tariffRevision)</code> function returning only pence is sufficient for a simple charge. With the original pass, Maya owes 144p. Increasing the allowance to 25 minutes for <em>new</em> rides changes the result to 84p. Keep both revisions so a past quote remains reproducible.</p>
+    <p>Now a receipt must show why Maya owes £1.44. A total alone cannot identify which minutes were included. Repeating pricing logic inside the renderer invites disagreements after the next tariff change. Give the consumer a small, explained result it can display.</p>
+    <details class="detail"><summary>Inspect Maya’s stored quote</summary>
+      <pre>Ride             R17
+Tariff revision  PASS-2
+Included         20 minutes
+Charge           12 minutes × 12p
+Total            144p GBP</pre>
+      <p>For Blocks, the charge uses a count of blocks and a price per block. Store the unit explicitly. Keep translated wording and layout in the receipt renderer. A hard-coded “minutes” label would quietly misrepresent the block tariff.</p>
+    </details>
+    <p>Check that line amounts add to the total and that an old receipt renders identically after a price change. If the only credible change is the allowance, keep the simple result. Persisting unused details adds storage, compatibility and migration work.</p>
+    <p class="small">Compare <a href="separation-of-concerns-coupling-and-cohesion.md">separating a pricing decision from its callers</a> and <a href="https://martinfowler.com/bliki/Yagni.html">the cost of speculative features</a>.</p>
+    <div class="check">
+      <div class="micro">Find the smallest useful contract</div>
+      <p>A delivery estimate must support a new courier and display local time in three countries. Should every courier return a translated sentence?</p>
+      <details><summary>Show reasoning</summary><p>Keep courier-specific parsing in the adapter. Expose the delivery window and its time semantics. The display layer formats that result for the user. If one courier promises only a date, preserve the lower precision instead of inventing a midnight delivery.</p></details>
+    </div>
+  </div>
+</section>
+<section id="topic-49">
+  <div class="intro">
+    <div class="micro">49 · Evolutionary architecture</div>
+    <h2>Can the old and new designs coexist?</h2>
+    <p>Evolutionary architecture makes room for intermediate releases. Each step must keep a useful guarantee while creating evidence for the next change. Here the fare engine is moving out of the rental application. Each ride must still produce at most one original bill.</p>
+  </div>
+  <aside id="rollout" aria-label="Move fare calculations to a new service">
+    <h3>Rehearse a staged replacement</h3>
+    <div class="picks" role="group" aria-label="Deployment stage">
+      <button>Wrap</button><button>Compare</button><button>Pilot</button><button>Switch</button>
+    </div>
+    <figure></figure>
+    <label class="inline"><input type="checkbox" id="fix"> Correct the new engine’s allowance to 20 minutes</label>
+    <table id="ledger">
+      <thead><tr><th scope="col">Ride</th><th scope="col">Old</th><th scope="col">New</th><th scope="col">Use</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="response" aria-live="polite"></div>
+    <p>Illustrative replay of three Pass quotes. The candidate starts with a 19-minute allowance. Pick a later stage to see how a failed comparison keeps the old engine authoritative. Pilot sends R17 to the new engine after agreement.</p>
+  </aside>
+  <div>
+    <p><strong>Wrap.</strong> Introduce one call for pricing inside the application. Route every caller through it while the old function still produces all quotes. Record the ride’s tariff revision and the inputs required for a replay. This technique is called <a href="https://martinfowler.com/bliki/BranchByAbstraction.html">branch by abstraction</a>.</p>
+    <p><strong>Compare.</strong> Send copies to the candidate with the same immutable inputs. The candidate cannot bill anyone. Compare amounts, units and explanations at tier boundaries. Separate a timeout from a disagreement and cap the extra traffic so this rehearsal cannot starve the live path.</p>
+    <p><strong>Pilot.</strong> Select a stable set of ride IDs. Save the chosen engine with each pricing operation so retries follow the same route. Both engines calculate, but a single ledger accepts the selected result under a unique ride key. Check missing quotes, conflicting totals and the age of pending fares.</p>
+    <p><strong>Switch.</strong> Expand only when differences are explained and the service meets an agreed latency budget. The replay on the right tests amounts alone. A production rollout also needs failure tests, load evidence and a decision about pending work.</p>
+    <p class="small">To retreat, route new work back while preserving previous choices for outstanding operations. Resolve a bad posted bill with an audited adjustment. Remove the old path after old work drains and historical quotes remain reproducible. Compare the <a href="repository-architecture-and-design-patterns.html#sec-walkthrough">same feature across different architectures</a>.</p>
+    <div class="check">
+      <div class="micro">Challenge the rollback</div>
+      <p>Only the new engine understands a newly sold tariff. A defect appears. Can a single switch send every ride back to the old engine?</p>
+      <details><summary>Show reasoning</summary><p>The old engine cannot honour that tariff. Pause new sales of it, preserve the affected ride inputs and route those quotes to a corrected implementation or controlled review. Roll back the compatible subset. Introduce a new tariff only once the fallback supports it or this narrower recovery plan is ready.</p></details>
+    </div>
+  </div>
+</section>
+<section id="topic-50">
+  <div class="intro">
+    <div class="micro">50 · Architecture anti-patterns</div>
+    <h2>What made the shortcut appealing?</h2>
+    <p>An anti-pattern is a recurring response that solves an immediate problem while predictably causing others. Start with a concrete failure, uncover the original pressure and propose the least disruptive way to remove that pressure.</p>
+  </div>
+  <aside id="diagnosis" aria-label="Investigate failure reports">
+    <h3>Inspect a change incident</h3>
+    <div class="picks" role="group" aria-label="Observed symptom">
+      <button>Wrong total</button><button>Six wrappers</button><button>Joint release</button>
+    </div>
+    <figure></figure>
+    <p id="evidence"></p>
+    <label class="inline"><input id="repair" type="checkbox"> Reveal the pressure and redraw the design</label>
+    <div class="response" aria-live="polite"></div>
+  </aside>
+  <div>
+    <p><strong>Shared ownership.</strong> Support needs a fast correction. A direct edit to the original bill looks efficient. A delayed reprice now overwrites it. Trace which actor can write each amount. Give Billing one adjustment operation with a reason, actor and stable request ID. An immutable original plus signed adjustments can explain the balance.</p>
+    <p><strong>Excessive indirection.</strong> A template requires every call to pass six wrappers. Follow one field through them. Keep any layer that enforces a permission, translates a unit or isolates a volatile dependency. A wrapper that forwards identical data can be removed if its callers and behaviour remain covered. Count necessary decisions before counting files.</p>
+    <p><strong>Coordinated releases.</strong> A rename of <code>minutes</code> breaks the receipt reader, forcing a joint deployment. Supply an overlapping format, move readers and remove the old field only after older messages and consumers are gone. A change in meaning needs an explicit conversion or a new contract.</p>
+    <p class="small">A single planned release can be sensible for one team. Repeated lockstep changes undermine the case for separate deployments. Track which changes genuinely needed coordination and why. See <a href="https://martinfowler.com/articles/microservice-trade-offs.html">microservice trade-offs</a> and the <a href="repository-architecture-and-design-patterns.html#sec-cases">architecture case studies</a>.</p>
+    <div class="check">
+      <div class="micro">Avoid a false diagnosis</div>
+      <p>Two services share a database server and release together every Thursday. Does that establish shared ownership or a deployment dependency?</p>
+      <details><summary>Show reasoning</summary><p>Neither follows from the schedule or hardware alone. Check privileges and actual writes, then test one new version against the old neighbour. Separate schemas and compatible contracts can support independent releases even though a server outage still affects both.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap row"><span>Bike hire, fares and incident reports are illustrative. Calculations run locally.</span><a href="#start">Back to top ↑</a></div></footer>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const money = pennies => '£'+(pennies/100).toFixed(2);
+function show(id,title,text,warn=false){
+  const node=el(id).querySelector('.response');
+  node.classList.toggle('warn',warn);
+  node.innerHTML='<strong>'+title+'</strong>'+text;
+}
+function options(id,initial,refresh){
+  const buttons=el(id).querySelectorAll('.picks button');
+  let selected=initial;
+  const paint=()=>{
+    buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===selected)));
+    refresh(selected);
+  };
+  buttons.forEach((button,i)=>button.onclick=()=>{selected=i;paint()});
+  paint();
+  return paint;
+}
+const word=(x,y,s,c='')=>'<text x="'+x+'" y="'+y+'" class="'+c+'">'+s+'</text>';
+function node(x,y,w,title,detail,kind='plain'){
+  const [fill,line,text]={
+    plain:['white','var(--line)',''],yes:['var(--green)','var(--teal)','yes'],no:['var(--warm)','var(--amber)','no']
+  }[kind];
+  return '<rect x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="'+(detail?58:36)+'" rx="9" fill="'+fill+'" stroke="'+line+'" stroke-width="1.4"/>'+
+    word(x,y+(detail?24:23),title,text)+(detail?word(x,y+44,detail,'sm '+text):'');
+}
+function edge(id,path,optional=false){
+  return '<path d="'+path+'" fill="none" stroke="var(--muted)" stroke-width="1.7" marker-end="url(#to-'+id+')" '+(optional?'stroke-dasharray="5 4"':'')+'/>';
+}
+function figure(id,height,description,drawing){
+  el(id).querySelector('figure').innerHTML='<svg viewBox="0 0 360 '+height+'" role="img" aria-label="'+description+'"><defs><marker id="to-'+id+'" markerWidth="6" markerHeight="6" refX="5.9" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--muted)"/></marker></defs>'+drawing+'</svg>';
+}
+{
+  const id='ownership';
+  const paint=options(id,1,split=>{
+    const offline=el('outage').checked;
+    const first=split?'Rental':'Bike';
+    const second=split?'Billing':'Trip';
+    const link=split?'Publish RideEnded':'Request end of ride';
+    const drawing=node(180,2,222,'Dock · return R17','')+
+      edge(id,'M180 38V68')+node(180,69,310,first,split?'Ride and bike availability':'Bike availability','yes')+
+      edge(id,'M180 127V187',split)+word(180,150,link)+word(180,168,split?'Asynchronous handoff':'Wait for reply','sm sub')+
+      node(180,188,310,second+(offline?' · stopped':''),split?'Fare and ledger':'Ride and fare',offline?'no':'plain');
+    figure(id,250,'Dock to '+first+'. '+link+' to '+second+(offline?', which is offline.':'.'),drawing);
+    if(split)show(id,offline?'Ride closed · fare pending':'Ride closed · fare can follow','Rental can free the bike when it ends the ride. '+(offline?'Its durable publication record waits for recovery.':'Billing processes the result independently.'));
+    else show(id,offline?'No authority to end the ride':'Ride closed after Trip confirms',offline?'Bike can record the return evidence. It must hold back availability and retry closure using the original dock time.':'Trip records the end. Bike can make the asset available once it gets proof. A gap between those writes is safe but costs availability.',offline);
+  });
+  el('outage').onchange=paint;
+}
+
+{
+  const id='stream';
+  let events=[4,3];
+  function replay(){
+    const checked=el('versions').checked;
+    const billing=Math.max(0,...events);
+    const history=checked?billing:events.at(-1)||0;
+    const revision=r=>r?'E'+r+' · '+(r===3?32:29)+' minutes':'No record';
+    const conflict=history!==billing;
+    el('trail').textContent=events.length?'Delivery   '+(events.length>7?'… → ':'')+events.slice(-7).map(r=>'E'+r).join(' → '):'Waiting for a first message';
+    figure(id,162,'Billing '+revision(billing)+'. History '+revision(history),
+      node(180,2,226,'Rental · ride R17','')+
+      edge(id,'M180 38V60H88V98')+edge(id,'M180 38V60H272V98')+
+      word(88,88,'Highest revision','sm sub')+word(272,88,checked?'Highest revision':'Last arrival','sm sub')+
+      node(88,99,168,'Billing preview',revision(billing),'yes')+
+      node(272,99,168,'Ride history',revision(history),conflict?'no':'yes'));
+    if(!events.length)show(id,'Start with a delivery','Send the correction E4 first, then the original E3.');
+    else if(conflict)show(id,'The screens disagree','History replaced a newer fact with an older one. Replaying the same delivery order with a revision check prevents the regression.',true);
+    else if(checked)show(id,'The revision check holds','Both readers retain the highest revision they have seen. A duplicate or older snapshot changes neither result.');
+    else show(id,'Agreement on this delivery order','History still trusts the last arrival. Deliver E4 and then E3 to reveal the ordering assumption.');
+  }
+  el(id).querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{events.push(Number(b.dataset.rev));replay()});
+  el('clear').onclick=()=>{events=[];replay()};
+  el('versions').onchange=replay;
+  replay();
+}
+{
+  const id='fares';
+  const paint=options(id,1,plan=>{
+    const m=Number(el('minutes').value);
+    const included=plan===1?Math.min(20,m):0, paid=m-included;
+    const blocks=Math.ceil(m/10), rate=plan===1?12:15;
+    const pennies=plan===2?blocks*100:paid*rate;
+    el('duration').textContent=m+' min';
+    el('free').style.width=included/60*100+'%';
+    el('paid').style.width=paid/60*100+'%';
+    el('free').textContent=included>=10?included:'';
+    el('paid').textContent=paid>=10?paid:'';
+    el('included').textContent=included+' included';
+    el('billable').textContent=paid+' chargeable min';
+    el(id).querySelector('.track').setAttribute('aria-label',included+' included minutes and '+paid+' chargeable minutes in a 60 minute window.');
+    el('quote').textContent=money(pennies);
+    el('formula').textContent=plan===2?blocks+' × £1 per block':paid+' × '+rate+'p per minute';
+    if(plan===2)show(id,'Change the calculation','Round the number of ten-minute blocks up before multiplying. '+(m===0?'Zero minutes cost nothing.':m%10?'A partial block costs a whole pound.':'The next minute starts another block.'));
+    else show(id,'Change the parameters',plan===1?'The first 20 minutes are included. The unused allowance cannot make the price negative.':'No time is included. Each minute adds 15p to the total.');
+  });
+  el('minutes').oninput=paint;
+}
+{
+  const id='contract';
+  const paint=options(id,1,saved=>{
+    const grace=el('grace').checked, receipt=el('receipt').checked;
+    const row=(subject,impact,changes)=>'<div class="'+(changes?'changed':'fixed')+'"><b>'+subject+'</b><span>'+impact+'</span></div>';
+    el('impact').innerHTML=
+      row('Tariff data',grace?'Add PASS-3 · 25 min':'Keep PASS-2 · 20 min',grace)+
+      row('Calculator','Keep the formula',false)+
+      row('Result',receipt&&!saved?'Add units and rate':saved?'Keep saved components':'Keep total in pence',receipt&&!saved)+
+      row('Receipt',receipt?'Render line items':'Keep the current layout',receipt);
+    show(id,'32 min · '+(grace?'84p on the new pass':'144p on the original pass'),
+      receipt&&!saved?'The amount still prices the ride but cannot explain it. Extend the result or replay the exact historical rules.':
+      receipt?'The renderer already knows the included minutes, chargeable units and price per unit. It can explain both revisions.':
+      saved?'No receipt change calls for the extra fields yet. Keeping them still costs storage and compatibility work.':'The amount alone satisfies this requirement. A change to tariff data leaves the calculation untouched.',receipt&&!saved);
+  });
+  el('grace').onchange=el('receipt').onchange=paint;
+}
+{
+  const id='rollout';
+  const samples=[['R15',19],['R16',20],['R17',32]];
+  const paint=options(id,1,stage=>{
+    const correct=el('fix').checked;
+    const data=samples.map(([ride,m])=>[ride,m,Math.max(0,m-20)*12,Math.max(0,m-(correct?20:19))*12]);
+    const agrees=data.every(([, ,a,b])=>a===b);
+    const blocked=stage>=2&&!agrees;
+    const canUseNew=stage>=2&&!blocked;
+    const canUseOld=stage!==3||blocked;
+    el('ledger').querySelector('tbody').innerHTML=data.map(([ride,m,a,b])=>{
+      const newRoute=canUseNew&&(stage===3||ride==='R17');
+      return '<tr class="'+(stage>0&&a!==b?'diff':'')+'"><td>'+ride+' · '+m+'m</td><td>'+a+'p</td><td>'+(stage?b+'p':'—')+'</td><td>'+(newRoute?'New':'Old')+'</td></tr>';
+    }).join('');
+    const dual=stage>0;
+    const diagram=node(180,2,210,'One pricing interface','')+
+      edge(id,'M180 38V55H89V79')+(dual?edge(id,'M180 38V55H271V79'):'')+
+      node(89,80,166,'Old function',canUseOld?(canUseNew?'Other rides':'All rides'):'Compare only',canUseOld?'yes':'plain')+
+      node(271,80,166,'New service',!dual?'Off':!canUseNew?'Compare only':stage===3?'All rides':'R17 only',blocked?'no':canUseNew?'yes':'plain')+
+      (canUseOld?edge(id,'M89 138V159H180V180'):'')+(canUseNew?edge(id,'M271 138V159H180V180'):'')+
+      node(180,181,228,'One billing ledger','One original bill per ride');
+    figure(id,242,'One pricing interface. '+(!canUseNew?'Old route only.':canUseOld?'Pilot assigns R17 to the new service.':'New service supplies all bills.')+' One billing ledger.',diagram);
+    if(!stage)show(id,'Only the entry point changes','The old function still calculates every quote. Confirm that all callers reach it through the new interface.');
+    else if(!agrees)show(id,blocked?'Rollout stopped · old path retained':'Mismatch on two rides','R15 alone would miss the fault. At 20 and 32 minutes the candidate charges an extra 12p. Correct the allowance and replay.',true);
+    else if(stage===1)show(id,'Amounts match on this sample','The new service remains read-only. Before a pilot, test further boundaries, failed calls and historical revisions.');
+    else if(stage===2)show(id,'Only R17 uses the new result','Both engines can compute a quote. The saved routing choice tells the ledger which one can count.');
+    else show(id,'New route selected for all three','Keep the old function for comparison and compatible fallback until pending work has drained. Then retire it.');
+  });
+  el('fix').onchange=paint;
+}
+{
+  const id='diagnosis';
+  const evidence=[
+    'A support edit changed the total from 144p to 120p. A delayed refresh replaced it with 144p.',
+    'A one-field change crosses six methods. Four forward the same object without checking or translating anything.',
+    'The receipt app reads minutes. A new writer sends durationMinutes. During rollout, some receipts show zero.'
+  ];
+  const pressures=[
+    'Pressure to resolve complaints quickly gave Support a second way to overwrite the bill. Use an authorised adjustment of −24p and keep the original 144p unchanged.',
+    'A standard project template created four forwarding layers. Preserve the authorisation and unit conversion steps. Verify the same behaviour after removing the pass-throughs.',
+    'A tight release deadline encouraged a one-step rename. Emit both fields with the same meaning and verify old and new readers. Retire the old name after historical messages drain.'
+  ];
+  const tests=[
+    'Which writers can change the original bill? Check direct database grants and background jobs.',
+    'Trace one amount. Which steps change units, make decisions or limit access?',
+    'Can the previous reader process the next writer’s output? What happens when a required field is absent?'
+  ];
+  const paint=options(id,0,issue=>{
+    const fixed=el('repair').checked;
+    el('evidence').textContent=evidence[issue];
+    let drawing='',description='';
+    if(issue===0){
+      drawing=node(87,2,162,'Support',fixed?'Request −24p':'Set 120p')+node(273,2,162,'Price refresh',fixed?'Replay R17':'Set 144p')+
+        edge(id,'M87 60V79H180V103')+edge(id,'M273 60V79H180V103')+
+        node(180,104,304,fixed?'Billing · one owner':'One mutable total',fixed?'144p − 24p = 120p':'Last write wins',fixed?'yes':'no');
+      description=fixed?'Billing applies the support adjustment once.':'Support and refresh overwrite the same total.';
+    }else if(issue===1){
+      drawing=node(180,2,202,'Authorise','')+edge(id,'M180 38V64')+
+        node(180,65,270,fixed?'Direct call':'Four forwarding wrappers','',fixed?'yes':'no')+
+        edge(id,'M180 101V127')+node(180,128,202,'Convert units','');
+      description=fixed?'Authorisation calls conversion directly.':'Four forwarding methods separate authorisation and conversion.';
+    }else{
+      drawing=node(180,2,285,'Writer',fixed?'minutes + durationMinutes':'durationMinutes')+
+        edge(id,'M180 60V81H87V104')+edge(id,'M180 60V81H273V104')+
+        node(87,105,162,'Old reader',fixed?'32 minutes':'Field missing',fixed?'yes':'no')+
+        node(273,105,162,'New reader','32 minutes','yes');
+      description=fixed?'Both readers can find their fields.':'The old reader cannot find minutes.';
+    }
+    figure(id,168,description,drawing);
+    show(id,fixed?'Pressure and repair':'Test the diagnosis',fixed?pressures[issue]:tests[issue]);
+  });
+  el('repair').onchange=paint;
+}
+const sections=[...document.querySelectorAll('main section')];
+const links=document.querySelectorAll('nav a');
+function mark(){
+  let current=0;
+  sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.38)current=i});
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-3)current=sections.length-1;
+  links.forEach((link,i)=>i===current?link.setAttribute('aria-current','location'):link.removeAttribute('aria-current'));
+}
+window.addEventListener('scroll',mark,{passive:true});
+window.addEventListener('resize',mark);
+mark();
+</script>
+</body>
+</html>
