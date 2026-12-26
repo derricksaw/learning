@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { ApiError, request, shortId, sku } from './api'
 import { Badge, Product, Dialog } from './components/ui'
+import BillingReview from './pages/BillingReview'
 import ConcurrencyLab from './pages/ConcurrencyLab'
 import LearningGuide from './pages/LearningGuide'
 import OrderHistory from './pages/OrderHistory'
@@ -389,8 +390,8 @@ export default function App() {
                 value={replica}
                 onChange={(e) => setReplica(e.target.value as Replica)}
               >
-                <option value="a">A · 8080</option>
-                <option value="b">B · 8081</option>
+                <option value="a">A · /api/a</option>
+                <option value="b">B · /api/b</option>
               </select>
             </label>
             <span className="top-avatar">DS</span>
@@ -666,6 +667,7 @@ export default function App() {
                   Choose an order <ArrowRight size={16} />
                 </button>
               </div>
+              <BillingReview replica={replica} items={items} />
               <section className="panel">
                 <div className="panel-heading">
                   <div>
@@ -735,10 +737,7 @@ export default function App() {
                   <div className="empty">
                     <FileText size={30} />
                     <h3>No invoices yet</h3>
-                    <p>
-                      Create an invoice from an existing order. Exercise 005 contains the pending
-                      implementation.
-                    </p>
+                    <p>Choose an existing order and select Create invoice.</p>
                     <button className="button secondary" onClick={() => navigate('Orders')}>
                       Go to orders <ArrowRight size={16} />
                     </button>

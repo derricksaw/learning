@@ -1441,3 +1441,78 @@ dialog::backdrop {
 .order-history form .history-actions { padding: 16px 0 0; }
 .history-actions span { font-size: 13px; color: var(--muted, #667085); }
 .history-error { color: #a12626; padding: 12px 24px; }
+
+.billing-review {
+  margin-bottom: 22px;
+}
+.billing-review .panel-heading p {
+  color: #51624e;
+  font-size: 12px;
+}
+.billing-review .table-tools,
+.billing-review .review-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.billing-review .field {
+  flex-direction: row;
+  align-items: center;
+  margin: 0;
+  min-width: 0;
+}
+.billing-review select {
+  min-width: 0;
+}
+.billing-review .review-actions,
+.billing-review .review-empty {
+  padding: 15px 23px;
+  font-size: 12px;
+  color: #52624c;
+  background: #f8faf6;
+}
+.billing-review .error-banner {
+  overflow-wrap: anywhere;
+  margin: 0 18px 16px;
+}
+.billing-review thead th {
+  color: #4f6251;
+  font-size: 11px;
+}
+@media (max-width: 680px) {
+  .billing-review thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .billing-review tr {
+    display: grid;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .billing-review td {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: space-between;
+    border: 0;
+    padding: 4px 0;
+  }
+  .billing-review td::before {
+    content: attr(data-label);
+    font-family: 'DM Sans', sans-serif;
+    color: #51624e;
+  }
+  .billing-review td small {
+    text-align: right;
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 400px) {
+  .topbar .breadcrumb {
+    display: none;
+  }
+  .topbar-right {
+    margin-left: auto;
+  }
+}

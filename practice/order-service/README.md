@@ -1,6 +1,6 @@
 # Order Lab
 
-A working operations workspace for learning transactions, concurrency, and durable idempotency. The React console talks to two Spring Boot instances sharing PostgreSQL and Redis. Your completed implementations are preserved; exercises 005 and 006 leave focused implementation TODOs.
+A working operations workspace for learning transactions, concurrency, and durable idempotency. The React console talks to two Spring Boot instances sharing PostgreSQL and Redis. For logical thinking, open [015 — Can finance file this batch?](requirements/015-billing-review.md).
 
 ## Run with Docker Compose
 
@@ -56,11 +56,11 @@ The bootstrap installs pinned pgAdmin into its own Python environment. An existi
 - **Overview:** live stock, order and invoice totals, recent orders, and this browser's action feed.
 - **Inventory:** search products and record signed stock adjustments with a reason.
 - **Orders:** place an order through the real reservation transaction; request a simulated shipping label or an invoice.
-- **Invoices:** inspect stored invoices and generate/open simulated text documents after exercise 005 is implemented.
+- **Invoices:** trace recent orders to their invoices and documents for [exercise 015](requirements/015-billing-review.md), or generate a simulated document from the register.
 - **Concurrency lab:** capture inventory through A and B, save A's correction, then observe B's stale-version conflict. These actions change local stock.
-- **Learning guide:** find the six exercises and their implementation targets.
+- **Learning guide:** find the exercises and their implementation targets.
 
-The instance selector routes requests explicitly through A or B. Both see the same database. All inventory/order mutations use the existing exercise services; the frontend does not simulate a successful save or hide server failures. Exercise 005 returns `501 / EXERCISE_INCOMPLETE` until its TODOs are solved. No real postage, billing, or legal invoice generation occurs.
+The instance selector routes requests explicitly through A or B. Both see the same database. All inventory/order mutations use the existing exercise services; the frontend does not simulate a successful save or hide server failures. Exercise 015 exposes the evidence immediately. Its decision returns `501 BILLING_REVIEW_UNFINISHED` until you implement the policy. No real postage, billing, or legal invoice generation occurs.
 
 The development profile seeds a four-product catalog once. Existing stock and orders survive restarts; no startup script silently clears learner data.
 
@@ -100,7 +100,7 @@ To develop against containerized dependencies only, start `docker compose up -d 
 
 ## Design and exercises
 
-Read the [design document](docs/design.md), [API contract](docs/api.md), and [runbook](docs/runbook.md). Follow the [requirements index](requirements/README.md); start with [005 — Invoice idempotency and Redis ownership](requirements/005-invoice-idempotency-and-redis-lease.md) for the current unfinished exercise.
+Read the [design document](docs/design.md), [API contract](docs/api.md), and [runbook](docs/runbook.md). The [requirements index](requirements/README.md) lists each exercise and its review status. Exercise 015 includes [an optional development fixture](requirements/015-billing-review.md#optional-sample-data).
 
 This is a loopback-only development workspace. Before exposing it publicly, add authentication, authorization, TLS, and deployment-specific secret management. Those are not supplied by the local UI.
 

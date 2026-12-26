@@ -47,11 +47,15 @@ erDiagram
 | Adjustment audit describes exact before/after values | Row locking through the complete adjustment transaction |
 | A stale absolute correction cannot overwrite a newer write | Version predicate and version advancement by all application writers |
 | At most two active simulated carrier calls per instance | One local capacity object, atomic claims, release on all exits |
-| One invoice for an order | Unique order business identity and idempotent creation; exercise 005 TODO |
-| Document requests avoid overlapping expensive work while ownership is valid | Shared expiring Redis lease; exercise 005 acquisition/release TODOs |
+| One invoice for an order | Unique order business identity and idempotent creation (exercise 005) |
+| Document requests avoid overlapping expensive work while ownership is valid | Shared expiring Redis lease (exercise 005) |
 | A late renderer cannot replace an existing document | Immutable database publication with a unique invoice key |
 
 V1–V6 are schema migrations. V2 and V7 are development-profile fixtures and are not applied in a production profile. The catalog migration extends inventory metadata without changing the learner's stock/version algorithms. Order timestamps support recent-order read models.
+
+## Finance review
+
+The Invoices screen reads a snapshot of one product’s newest five orders independently of the latest 100 invoices shown in the register. A single PostgreSQL statement links orders to their own invoices and documents. The policy receives an immutable, ordered list and returns one recommendation. A recommendation cannot reserve the batch. New activity can change the next read. The screen keeps the evidence visible while the learner reasons about it and provides an explicit refresh.
 
 ## Request boundaries
 
@@ -67,7 +71,7 @@ Invoice creation has a short database transaction that returns the durable winne
 
 The visual hierarchy is an operational workspace: persistent navigation, instance selection, four summary metrics, a live inventory table, and recent orders. Green denotes normal state, amber attention or unfinished work, and red failures; text labels carry the same meaning. Empty states lead to meaningful actions rather than seeded fake activity.
 
-The inventory and order screens have real search, forms, and server-side results. Native dialogs support keyboard dismissal and focus containment. Layouts collapse from a full sidebar into compact navigation on narrow screens. Form errors are surfaced without discarding input. The guide clearly separates implemented mechanisms from pending exercise 005. Local fonts and icons require no runtime asset service.
+The inventory and order screens have real search, forms, and server-side results. Native dialogs support keyboard dismissal and focus containment. Layouts collapse from a full sidebar into compact navigation on narrow screens. Form errors are surfaced without discarding input. The guide shows each exercise and its current status. Local fonts and icons require no runtime asset service.
 
 ## Runtime and delivery
 

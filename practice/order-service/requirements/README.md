@@ -18,6 +18,7 @@ Each requirement is a focused exercise linked to what you learned. Supporting ap
 | 012 | [Materialize product order reports](012-materialize-product-order-reports.md) | Stored report results, freshness, refresh concurrency and cost | ready |
 | 013 | [Cache product order reports in Redis](013-cache-product-order-reports.md) | Cache-aside, TTL, invalidation, stampedes and recovery | ready |
 | 014 | [Model packing progress](014-model-packing-progress.md) | Bounded contexts, aggregate invariants and ports and adapters | ready |
+| 015 | [Review a batch for finance](015-billing-review.md) | [Logical thinking](../../../software-design/finding-the-question.html#topic-151) applied to order identity, batch scope and priority. Invoices supplies the facts. Complete `BillingReviewPolicy.decide` using existing order and invoice data. | ready |
 
 004 is complete by code review: the guarded SQL and participating writers were inspected; its optional two-process demonstration was not run.
 

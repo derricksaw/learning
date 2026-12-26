@@ -84,3 +84,14 @@ Exercise [014](../requirements/014-model-packing-progress.md) exposes
 The PUT body contains `packedQuantity`, the absolute number of units packed.
 Both return `orderId`, `orderedQuantity`, `packedQuantity` and `complete` on success.
 The command returns 501 `PACKING_UNFINISHED` until the domain exercise is implemented.
+
+## Finance review for exercise 015
+
+Both `/api/a` and `/api/b` proxy these read-only requests. A missing product returns `404 NOT_FOUND` on either route.
+
+| Request | Response |
+|---|---|
+| `GET /workspace/billing-review/{productId}/facts` | A JSON array of `{orderId, createdAt, invoiceId, documentId}` records. The last two fields are nullable UUIDs. An existing product without orders returns `[]`. |
+| `GET /workspace/billing-review/{productId}` | `501 BILLING_REVIEW_UNFINISHED` while the policy is pending. Once implemented, returns `{facts, decision}`, where `decision` contains an `action` and nullable `orderId`. |
+
+The selected product’s newest five orders by descending creation time and UUID form the window. Responses list that window in ascending time and UUID order. Each request takes its own snapshot. The [finance policy](../requirements/015-billing-review.md#finance-policy) defines the action values and which decisions carry an order ID.
