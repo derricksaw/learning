@@ -6,8 +6,6 @@
   <meta name="artifact-type" content="narrative">
   <meta name="design-style" content="carbon">
   <title>Database Design &amp; SQL Optimization — PostgreSQL &amp; Java/Spring Guide</title>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -39,9 +37,9 @@
       --data-4: #9f1853;
       --data-context: #8d8d8d;
 
-      --font-headline: 'IBM Plex Sans', sans-serif;
-      --font-body: 'IBM Plex Sans', sans-serif;
-      --font-label: 'IBM Plex Mono', monospace;
+      --font-headline: var(--font-body);
+      --font-body: 'IBM Plex Sans', system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-label: 'IBM Plex Mono', ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 
       --rounded: 0.125rem;
       --rounded-lg: 0.25rem;
@@ -113,6 +111,8 @@
       overflow: hidden;
     }
     .page-grid * { min-width: 0; }
+    .page-grid { overflow-wrap: anywhere; }
+    .page-grid table { overflow-wrap: normal; }
 
     /* Focus rings */
     :focus-visible {
@@ -559,6 +559,9 @@
       display: grid;
       gap: var(--space-sm);
     }
+    .viz-box .tag { white-space: normal; }
+    .chart-scroll { overflow-x: auto; }
+    .chart-scroll svg { display: block; min-width: 460px; }
 
     /* Flashcards */
     .flashcard-stage {
@@ -948,6 +951,7 @@ CREATE TABLE order_items (
           <h3 class="subhead">Partitioning Speedup &amp; Vacuum Reduction</h3>
           <p class="muted">Measured latency (seconds, lower is better) on monthly SELECT and Aggregate workloads across PostgreSQL 15 strategies:</p>
           <div class="viz-box" style="min-height: 260px;">
+            <div class="chart-scroll" tabindex="0" role="region" aria-label="Query latency chart">
             <svg viewBox="0 0 460 220" width="100%" height="220" role="img" aria-label="Bar chart comparing PostgreSQL query latency across no partitioning, range, list, and hash partitioning">
               <line x1="50" y1="20" x2="50" y2="180" stroke="var(--outline-variant)" stroke-width="1"/>
               <line x1="50" y1="180" x2="445" y2="180" stroke="var(--on-surface)" stroke-width="1"/>
@@ -990,6 +994,7 @@ CREATE TABLE order_items (
               <text x="396" y="134" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--data-2)">5.0</text>
               <text x="382" y="198" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface)">Hash</text>
             </svg>
+            </div>
             <div class="btn-row" style="gap: var(--space-md);">
               <span class="tag">Blue / Gray = Monthly SELECT (s)</span>
               <span class="tag">Purple / Red = Aggregate Query (s)</span>
@@ -1275,15 +1280,15 @@ CREATE TABLE order_items (
             </tr>
             <tr>
               <td><strong>Concurrency &amp; Locks</strong></td>
-              <td>MVCC readers never block writers</td>
-              <td>Non-concurrent refresh acquires exclusive locks on dependencies (can trigger OOM). Use <code class="inline">CONCURRENTLY</code> on high-dependency MVs.</td>
+              <td>Plain reads and ordinary row updates can proceed together under MVCC.</td>
+              <td>A normal refresh takes <code class="inline">ACCESS EXCLUSIVE</code> on the materialized view, blocking reads of that view. <code class="inline">CONCURRENTLY</code> uses <code class="inline">EXCLUSIVE</code>, which allows plain reads. Only one refresh per view can run at a time.</td>
               <td>Must guard against cache stampedes and racing stale fills after invalidation; fall back to DB on <code class="inline">RedisError</code>.</td>
             </tr>
             <tr>
-              <td><strong>Hard Prerequisites</strong></td>
-              <td>Composite/covering indexes + <code class="inline">pg_stat_statements</code></td>
-              <td><code class="inline">CONCURRENTLY</code> requires an already-populated MV + a <code class="inline">UNIQUE</code> index on plain columns; periodic <code class="inline">REINDEX CONCURRENTLY</code>.</td>
-              <td>Namespaced/versioned keys (<code class="inline">user:profile:{id}</code>), bounded TTLs, <code class="inline">allkeys-lru</code>, <code class="inline">appendonly yes</code>.</td>
+              <td><strong>Setup checks</strong></td>
+              <td>Inspect query plans and check whether indexes match the workload.</td>
+              <td><code class="inline">CONCURRENTLY</code> requires a populated view and a <code class="inline">UNIQUE</code> index on plain columns covering every row. Expression and partial indexes do not qualify.</td>
+              <td>Choose a key namespace, expiration policy and memory limit. Check whether the database can handle a cold cache.</td>
             </tr>
             <tr>
               <td><strong>Best Pattern</strong></td>
@@ -1294,6 +1299,8 @@ CREATE TABLE order_items (
           </tbody>
         </table>
       </div>
+
+      <p class="muted">For the exact rules, see PostgreSQL 15 on <a href="https://www.postgresql.org/docs/15/explicit-locking.html#LOCKING-TABLES">table locks</a> and <a href="https://www.postgresql.org/docs/15/sql-refreshmaterializedview.html">materialized view refreshes</a>.</p>
 
       <!-- High-Signal Production Failure Modes -->
       <div class="layer">
@@ -1967,15 +1974,15 @@ Set<UUID> invoiced = new HashSet<>(jdbc.queryForList(
         rationale: `Joining two independent 1:N child tables produces a Cartesian product at the order grain (charges × tags). Pre-aggregate each child at its own grain first.`
       },
       {
-        q: `What happens if you run REFRESH MATERIALIZED VIEW (non-concurrent) on a high-dependency view that depends on 90% of other views?`,
+        q: `A normal REFRESH MATERIALIZED VIEW sales_totals is running. One report reads sales_totals and another reads the underlying orders table directly. Which plain SELECT must wait for the refresh lock?`,
         opts: [
-          `PostgreSQL acquires exclusive locks on dependencies, stalling queries, exhausting connection slots, and risking OOM crashes.`,
-          `PostgreSQL silently upgrades it to CONCURRENTLY.`,
-          `It only locks the Cache DB and never affects Trans DB.`,
-          `It skips rows modified in the last 24 hours.`
+          `The report reading sales_totals.`,
+          `Both reports because the refresh locks all dependencies against reads.`,
+          `Only the report reading orders.`,
+          `Neither report because the refresh always runs concurrently.`
         ],
         correct: 0,
-        rationale: `Non-concurrent refreshes acquire exclusive locks on base relations, causing lock queues and connection/RAM spikes. Use REFRESH MATERIALIZED VIEW CONCURRENTLY (with an already-populated view and UNIQUE index).`
+        rationale: `The refresh holds ACCESS EXCLUSIVE on sales_totals. Its ordinary read of orders permits other readers of orders. Use CONCURRENTLY to keep sales_totals readable if the view is populated and has a qualifying UNIQUE index on plain columns covering all rows.`
       }
     ];
 
@@ -2190,11 +2197,13 @@ SELECT * FROM orders WHERE order_date >= '2024-08-01';`
       }).join(``);
 
       svgWrap.innerHTML = `
+        <div class="chart-scroll" tabindex="0" role="region" aria-label="Partition pruning chart">
         <svg viewBox="0 0 460 192" width="100%" height="192" role="img" aria-label="Declarative partition pruning diagram">
           <rect x="75" y="14" width="310" height="40" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1"/>
           <text x="230" y="38" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--on-surface)">${cfg.parent}</text>
           ${boxes}
         </svg>
+        </div>
         <p class="muted">${pruned ? `Partition pruning eliminated 75% of partitions before execution.` : `Predicate omitted the partition key, forcing PostgreSQL to scan every child partition.`}</p>
       `;
     }
@@ -2540,9 +2549,6 @@ SELECT * FROM orders WHERE order_date >= '2024-08-01';`
       renderFlashcard();
       renderQuiz();
 
-      if (window.lucide && typeof window.lucide.createIcons === `function`) {
-        window.lucide.createIcons();
-      }
       try {
         if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
           window.notebookAppApi.notifyAppReady();

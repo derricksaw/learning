@@ -45,6 +45,45 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 @media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}body{font-size:16px}.grid{gap:13px}section{padding:32px 0}.top{padding:14px 0}nav a{font-size:13px;padding:7px 10px}td,th{padding:9px;font-size:14px}.lead{font-size:17px}button{font-size:14px;padding:9px 10px}.tools{gap:7px}.panel,figure{padding:14px}details{padding:13px}.callout{padding:15px}}
 @media print{header,.top a,.hero p,header em,nav a,nav b,.top span{color:var(--ink);background:white}figure,.panel,details{break-inside:avoid}section{padding:20px 0}}
 .bike .key{font-size:20px}.bike,#map,#redraw{margin-top:18px}.bike text{font-family:Arial,sans-serif}.pair h3{margin-top:10px}#sTry{font-size:16px}#evidence{margin-bottom:12px}
+.sketch{background-color:#f8faff;background-image:radial-gradient(#d4dcf1 1px,transparent 1px);background-size:17px 17px;border-radius:12px;display:grid;grid-template-columns:1fr 1.18fr 1fr;align-items:center;gap:7px;padding:23px 16px;margin:16px 0}
+.sketch label{display:grid;min-width:0;gap:6px;text-align:center;color:var(--sub);font:600 13px/1.5 var(--mono)}
+.sketch select{width:100%;text-align:center;font:600 16px/1.4 system-ui,sans-serif;min-height:48px;min-width:0;padding:10px 8px;color:var(--ink)}
+.sketch label:first-child select,.sketch label:last-child select{border:2px solid #667ca6}
+.sketch label:nth-child(2){position:relative}
+.sketch label:nth-child(2) select{color:var(--blue);border-color:var(--line)}
+.sketch label:nth-child(2)::before{content:"";position:absolute;bottom:-10px;left:-7px;right:-6px;border-top:2px solid var(--blue)}
+.sketch label:nth-child(2)::after{content:"";position:absolute;bottom:-15px;right:-7px;border-left:10px solid var(--blue);border-block:6px solid transparent}
+@media(min-width:781px){
+ .sketch label:first-child,.sketch label:last-child{padding-top:30px}
+ .sketch label:nth-child(2){margin-top:-20px}
+}
+#strokeCase{font-size:18px;margin-top:14px;max-width:70ch}
+#strokeResult{margin:0}
+#strokeResult p{max-width:84ch}
+#strokes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#receiptCases{margin-top:13px}
+#reads{margin-top:12px}
+#receiptCases[hidden]{display:none}
+#record{font-size:15px}
+#eMap .viz,#thumb .viz,#redraw .viz{max-width:505px;margin:auto}
+.focusText{font-weight:650;color:var(--blue)}
+@media(max-width:780px){
+ .sketch{grid-template-columns:1fr;justify-items:center;padding:14px;gap:0}
+ .sketch label{width:min(245px,100%);position:relative;align-items:center}
+ .sketch label:nth-child(2){padding:24px 0}
+ .sketch label:nth-child(2)::before{left:50%;top:0;bottom:0;right:auto;border-left:2px solid var(--blue);border-top:0}
+ .sketch label:nth-child(2)::after{left:calc(50% - 5px);bottom:0;right:auto;border-inline:6px solid transparent;border-top:9px solid var(--blue);border-bottom:0}
+ .sketch label:nth-child(2) span,.sketch label:nth-child(2) select,.sketch label:last-child span{position:relative;background:#fff}
+ .sketch label:last-child span{order:1}
+ .sketch select{min-height:40px;padding:7px}
+}
+@media(max-width:500px){
+ #strokeCases{display:grid;grid-template-columns:1fr 1fr}
+ #strokeCases button,#strokes button{padding:8px 6px}
+ #record{font-size:14px;padding:12px}
+ .bike,#map,#thumb .viz,#redraw .viz,#eMap .viz{width:calc(100% + 14px);margin-inline:-7px}
+ .bike .key{font-size:22px}.bike text:not(.key),#redraw text,#map text,#thumb text,#eMap .viz[viewBox^="0 0 460"] text{font-size:20px}
+}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -56,16 +95,31 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <section id="topic-09">
 <div class="id">09 &nbsp; / &nbsp; Diagram fundamentals</div>
 <h2>Who can say the ride ended?</h2>
-<p class="lead">A rider pushes a shared bike into a dock. The lock clicks. The screen still shows a running fare. Before drawing a network of services, write down the one question a support engineer needs answered.</p>
+<p class="lead">A rider pushes a shared bike into a dock. The lock clicks. The app still shows a running fare. Support asks, “Did the return go through?” That could mean the bike locked, the ride closed or the screen caught up.</p>
+<h3>Start with one arrow</h3>
+<p>Write “Did the operator record the return?” above your sketch. Start with the system that reports the lock. Put the listener at the other end of the arrow. Give the line a verb and read it as a sentence.</p>
+<figure>
+<div id="strokeCases" class="tools" role="group" aria-label="Relationship to draw"><button>Return call</button><button>Ledger write</button><button>Fare request</button><button>Fare reply</button></div>
+<p id="strokeCase" aria-live="polite"></p>
+<div class="sketch" role="group" aria-label="Build one arrow from its start through its label to its tip">
+<label><span>Start box</span><select id="arrowFrom"></select></label>
+<label><span>Arrow label</span><select id="arrowVerb"></select></label>
+<label><span>Target box</span><select id="arrowTo"></select></label>
+</div>
+<div class="callout" id="strokeResult" role="status"><b id="strokeVerdict"></b><p id="strokeTip"></p></div>
+<figcaption>Each prompt describes one part of the proposed design. Switch between the fare request and its reply. Why do the same two boxes need opposite arrows?</figcaption>
+</figure>
+<h3>Turn the sentence into a system sketch</h3>
+<p>Now use a blank sheet. Draw the two boxes for the return call. Try adding the next line on paper before revealing it. Use the ride number 42 to identify the trip and R8 to identify the return request.</p>
 <div class="pair"><figure>
 <div class="tools" id="strokes"><button>1 · Roles</button><button>2 · Action</button><button>3 · Record</button><button>4 · Scope</button></div>
-<svg class="bike" viewBox="0 0 470 450" role="img" aria-label="Dock sends a signed return to the Ride API. The API closes the ride in the ride ledger, which shares the operator boundary with the API.">
+<svg class="bike" viewBox="0 0 470 450" role="img" aria-label="The dock and Ride API">
 <defs>
 <marker id="ink-arrow" viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#3247b3"/></marker>
 <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1" fill="#d3dcfa"/></pattern>
 </defs>
 <rect width="470" height="450" rx="12" fill="url(#dots)"/>
-<g data-stage="3"><rect x="27" y="158" width="416" height="277" rx="17" fill="#edf1ff" stroke="#5366ad" stroke-dasharray="7 6" stroke-width="2"/><text x="43" y="183" fill="#384c99" font-size="15" font-weight="bold">Ride operator</text></g>
+<g data-stage="3"><rect x="20" y="158" width="430" height="277" rx="17" fill="#edf1ff" stroke="#5366ad" stroke-dasharray="7 6" stroke-width="2"/><text x="33" y="185" fill="#384c99" font-size="18" font-weight="bold">Ride operator</text></g>
 <g text-anchor="middle">
 <rect x="100" y="12" width="270" height="72" rx="10" fill="white" stroke="#667ca6"/>
 <text x="235" y="42" class="key">Dock controller</text><text x="235" y="65" font-size="17">Reports the lock sensor</text>
@@ -79,11 +133,10 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 </figure>
 <div><div aria-live="polite"><span class="tag" id="sTag"></span><h3 id="sHead"></h3><p id="sText"></p></div>
 <div class="callout"><b>Pencil test</b><p id="sTry"></p></div>
-<p class="small">Use the four buttons to build the drawing. Try each change on paper before revealing it.</p></div></div>
+<p class="small">The dock controller detects the lock. The Ride API is the service that receives its requests. The ledger is the durable record of rides.</p></div></div>
 <h3>Read the line out loud</h3>
-<p>In this design the dock starts a call, the API checks the evidence and the ledger stores the decision. You can read a useful relationship as a sentence with a subject, verb and object. “Dock → API” says very little. “Dock submits return R8 to Ride API” names a particular commitment. The protocol matters when the question concerns a failed connection.</p>
-<div class="grid"><div><h3>Which way does it point?</h3><p>For a <strong>call</strong>, an app requesting ride status points to the API. For a <strong>data flow</strong>, the returned fare points from the API to the app. Both are accurate. Title the view and make one convention visible in its key.</p></div>
-<div><h3>What does the box mean?</h3><p>A box may stand for a role, an application, a data store or a host. Add a type and one responsibility when the name could mean several things. A box called “Payments” could otherwise describe a team, its application or an external supplier.</p></div></div>
+<p>“Dock submits return R8 to Ride API” describes a call. “Ride API sends the fare to the app” describes a reply. In a picture of <strong>calls</strong>, leave replies out and say so in the key. To reason about a lost reply, <a href="#topic-11">switch to a sequence</a> and draw both directions.</p>
+<p>Keep the role of each box explicit. A label such as “Payments” could refer to a team, its application or an external supplier. A short responsibility under the name helps a reader challenge the right part of the drawing.</p>
 <p>Suppose the lock sensor fires while a cellular link is down. The dock has physical evidence. Only an accepted ledger write settles the fare under our example policy. A diagram of calls shows where to look. It cannot show whether R8 reached the ledger on Tuesday.</p>
 <details><summary>A gate opens before a ticket check reaches the server. Which box owns admission?</summary><p>Ask which fact you are modelling. The gate controller owns the physical act of opening. A local validator may authorise it offline, and a central ledger may later record it. Draw distinct roles when they have different evidence or decision rights. An arrow from the gate to a ledger alone cannot establish who authorised entry.</p></details>
 </section>
@@ -91,7 +144,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <section id="topic-10">
 <div class="id">10 &nbsp; / &nbsp; Visual hierarchy and layout</div>
 <h2>Make one path easy to follow</h2>
-<p class="lead">The rider also wants a receipt. Keep the same four relationships and vary the placement. Try tracing the return from the dock without reading the captions.</p>
+<p class="lead">The rider also wants a receipt. Find the two calls that close the ride and the two that retrieve the receipt. Compare two layouts, then hide the receipt calls. Which question can the smaller picture still answer?</p>
 <div class="pair">
 <figure><div id="layout" class="tools"><button>Crossed</button><button>Aligned</button><button>Focused</button></div>
 <svg id="map" viewBox="0 0 460 396" role="img" aria-label="Four numbered interactions among the dock, the app, the Ride API and its ledger."></svg>
@@ -120,11 +173,11 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <section id="topic-24">
 <div class="id">24 &nbsp; / &nbsp; Architecture diagram review</div>
 <h2>Try to disprove the picture</h2>
-<p class="lead">A teammate draws the system below to explain an incident. A contractor runs the docks. Riders contact support through the app. There is a proposal to add a queue next quarter. What can you safely infer?</p>
+<p class="lead">A teammate draws the system below to explain an incident. A contractor runs the docks. Riders check their fares in the app. There is a proposal to add a queue next quarter. What can you safely infer?</p>
 <div class="pair">
 <figure>
 <div id="audit" class="tools"><button>Submitted sketch</button><button>Revised sketch</button></div>
-<div id="redraw"></div>
+<div id="redraw" role="img"></div>
 <figcaption id="reviewKey"></figcaption></figure>
 <div><h3>Trace a specific claim</h3>
 <p>Start at the actual caller. Point at the line that takes return R8 to its owner. Read the verb, then point to where the state changes. Walk back to the rider’s screen. If you need to quietly invent a missing edge, write a question on the drawing.</p>
@@ -140,8 +193,10 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <h2>Draw what you can establish</h2>
 <p class="lead">There is no up-to-date diagram. Reconstruct a single request using these synthetic incident records. The evidence describes a particular release and environment.</p>
 <div class="panel">
-<div id="evidence" class="tools"><button>1 · Route</button><button>2 · Configuration</button><button>3 · Trace</button><button>4 · Stored record</button></div>
-<div class="pair"><div><pre id="record"></pre><h3 id="eHead"></h3><p id="eResult" aria-live="polite"></p></div><div><div id="eMap"></div><p class="small">Solid lines have direct evidence here. A dotted line shows a configured possibility awaiting runtime confirmation.</p></div></div>
+<div id="evidence" class="tools" role="group" aria-label="Evidence available for ride 42"><button>1 · Route</button><button>2 · Configuration</button><button>3 · Trace</button><button>4 · Stored record</button><button>5 · Screen</button></div>
+<div id="receiptCases" hidden><p>The rider refreshes after the primary commits version 8. In both histories the screen shows the old fare. Which arrow would you investigate first?</p>
+<div class="tools" id="reads" role="group" aria-label="Evidence for the fare read"><button>Trace A</button><button>Trace B</button></div></div>
+<div class="pair"><div><pre id="record"></pre><h3 id="eHead"></h3><p id="eResult" aria-live="polite"></p></div><div><div id="eMap"></div><p class="small" id="eLegend">Solid lines have direct evidence here. A dashed line shows a configured possibility awaiting runtime confirmation.</p></div></div>
 </div>
 <h3>Keep a trail another person can repeat</h3>
 <p>Start with one anonymised business ID, the deployed version, environment and time window. Follow the route to its handler, then inspect the active configuration. Search correlated telemetry across boundaries. Look for a durable outcome using authorised read-only evidence. Check expected and actual behaviour against the same release. Never put credentials or personal payloads on the page.</p>
@@ -151,7 +206,8 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <tr><td>Trace and logs</td><td>Observed calls for sampled work</td><td>Were spans dropped or clocks skewed?</td></tr>
 <tr><td>Stored row</td><td>Outcome visible when inspected</td><td>Did the caller ever see the response?</td></tr>
 </tbody></table></div>
-<p>A complete investigation of the running fare still needs the receipt read. Follow its request ID from app to backend and compare the ride version returned with the write. If you find a delayed read replica, add it to a dated deployment view. Keep the proposed queue out of that view until there is deployment evidence.</p>
+<p>End the sketch where the person experiences the problem. An accepted return settles the stored ride state. To explain a screen that still shows an open ride, compare the version read by the service, the version received by the app and the one the screen actually rendered. A version number only helps when it refers to the same ride.</p>
+<p><strong>Try it without the picture.</strong> A tool depot submits loan Q17 and sees a timeout. Draw a request that never arrived and a committed grant whose reply disappeared. Which line can the attendant vouch for in both stories? Try <a href="design-review-practice.html#topic-150">the depot review</a> and compare the two histories in question 2.</p>
 <details><summary>A trace ends at the API. Can you remove the ledger arrow?</summary><p>Absence of a span may reflect sampling or missing instrumentation. Keep a configured path marked as unverified until independent records resolve it. If you find a commit but no matching client response, the safe conclusion is “stored, delivery unknown.” Repeat with several cases before claiming the behaviour is universal.</p></details>
 </section>
 </main>
@@ -164,6 +220,47 @@ function tabs(id,show,start=0){
  const set=i=>{keys.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));show(i)};
  keys.forEach((b,i)=>b.addEventListener('click',()=>set(i)));set(start);
 }
+const actors=['Dock controller','Ride API','Ride ledger','Rider app'];
+const actions=['Requests fare','Closes ride 42','Returns fare','Submits return R8'];
+const strokes=[
+ ['The dock detects the lock and sends return R8 to the operator’s Ride API. Which two boxes and which label show that call?',[0,3,1],'Start at the hardware that detected the lock.','Show what the controller submits when the lock engages.','The API checks the request before touching the ledger.','The call carries physical evidence. Add the ledger write to show who records the outcome.'],
+ ['The Ride API accepts R8 and records the closure of ride 42 in the ledger. Draw the database operation.',[1,1,2],'The service that accepted R8 starts the write.','The change affects ride 42. Use a verb that describes that change.','Find the box that keeps the result after the API restarts.','This is the intended write. A stored record would establish whether it actually committed.'],
+ ['The rider refreshes the screen. The app calls the Ride API for the current fare. Draw only the request.',[3,0,1],'Who needs the information? Start at the caller.','The app wants a value. Its request does not change the ride.','The app reaches the API before any database read.','The app asks for a value. Switch to Fare reply and follow the value itself.'],
+ ['The Ride API answers that same request with the fare. Draw only the reply that supplies the screen.',[1,2,3],'Start at the component that already has the answer.','Choose the verb that delivers the value.','Follow the value to the component that will display it.','The arrow reverses because the value travels back. A diagram that shows callers only would omit this reply.']
+];
+const arrowInputs=['arrowFrom','arrowVerb','arrowTo'].map((id,i)=>{
+ const input=$(id);
+ input.add(new Option(i===1?'Choose a verb':'Choose a box','-1'));
+ (i===1?actions:actors).forEach((name,k)=>input.add(new Option(name,String(k))));
+ return input;
+});
+const attempts=strokes.map(()=>[-1,-1,-1]);
+let stroke=0;
+function checkArrow(){
+ const [source,verb,target]=attempts[stroke], [,correct,fromHint,verbHint,toHint,why]=strokes[stroke];
+ const done=!attempts[stroke].includes(-1);
+ let title='Build the sentence',tip='Choose the two boxes and the arrow label. The arrow points from the start to the target.',kind='';
+ if(done){
+  title='Check the line';
+  kind='bad';
+  if(source===target)tip='This would point back to the same participant. Which other participant is involved?';
+  else if(source===correct[2]&&target===correct[0])tip='The right boxes are present, but this arrow goes the other way. '+fromHint;
+  else if(source!==correct[0])tip=fromHint;
+  else if(target!==correct[2])tip=toHint;
+  else if(verb!==correct[1])tip='The endpoints fit. '+verbHint;
+  else{title='The arrow fits';tip=why;kind='good'}
+ }
+ $('strokeVerdict').textContent=title;
+ $('strokeTip').textContent=tip;
+ $('strokeResult').className='callout '+kind;
+}
+arrowInputs.forEach((input,i)=>input.addEventListener('change',()=>{attempts[stroke][i]=Number(input.value);checkArrow()}));
+tabs('strokeCases',i=>{
+ stroke=i;
+ $('strokeCase').textContent=strokes[i][0];
+ arrowInputs.forEach((input,k)=>input.value=String(attempts[i][k]));
+ checkArrow();
+});
 const steps=[
 ['Start with two nouns','Underline the participant that acts and the system that decides. Give each a job in one line. Keep the rider in the question, since the dock initiates this particular call.','If the screen also submits returns, should it share the dock’s box? Compare how the two callers authenticate.'],
 ['Name the operation','Choose one direction convention. Draw the call from the dock to the Ride API. The arrow label identifies what crosses the boundary and gives you a handle for tracing a retry.','Cover the arrowhead and read the caption. Can you tell which participant initiates the call?'],
@@ -172,6 +269,9 @@ const steps=[
 ];
 tabs('strokes',i=>{
  document.querySelectorAll('[data-stage]').forEach(g=>g.style.display=+g.dataset.stage<=i?'':'none');
+ const bike=document.querySelector('.bike');
+ bike.setAttribute('viewBox',i<2?'15 0 440 294':'15 0 440 450');
+ bike.setAttribute('aria-label',['Dock controller and Ride API.','Dock submits R8 to the Ride API.','API closes ride 42 in the ledger.','The operator runs the API and ledger. The dock is outside that boundary.'].slice(0,i+1).join(' '));
  $('sTag').textContent='Stroke '+(i+1)+' of 4';
  [$('sHead').textContent,$('sText').textContent,$('sTry').textContent]=steps[i]
 });
@@ -190,6 +290,7 @@ const layouts=[
 ['Ask only how a ride closes','Filter out the receipt. The drawing now fits one question. A separate receipt view can retain the same names, IDs and orientation.']
 ];
 tabs('layout',i=>{
+ $('map').setAttribute('aria-label',['The dock call crosses the app path twice. The API calls the ledger above it.','Dock and app call the API below them. The API calls the ledger below it.','Return path only. The dock calls the API, which closes the ride in the ledger.'][i]);
  $('map').innerHTML=i===0?box(93,54,'Dock')+box(368,54,'Ledger',145,2)+box(93,344,'App')+box(368,344,'Ride API',145,1)+edge('M93 80L340 317')+edge('M93 318V148H277V344H292')+edge('M341 317V82')+edge('M391 317V82')+number(216,198,1)+number(237,148,2)+number(341,201,3)+number(391,201,4)
  :i===1?box(106,54,'Dock')+box(354,54,'App')+box(230,196,'Ride API',200,1)+box(230,344,'Ledger',200,2)+edge('M106 80V118H180V168')+edge('M354 80V118H280V168')+edge('M180 222V316')+edge('M280 222V316')+number(139,118,1)+number(321,118,2)+number(180,263,3)+number(280,263,4)
  :box(230,54,'Dock')+box(230,196,'Ride API',200,1)+box(230,344,'Ledger',200,2)+edge('M230 80V168')+edge('M230 222V316')+number(230,120,1)+number(230,263,3)+text(310,126,'Submits')+text(310,268,'Closes');
@@ -209,17 +310,37 @@ const questions=[
 tabs('views',i=>{const [t,q,a,b,d]=questions[i];$('vType').textContent=t;$('vTitle').textContent=q;$('vUse').textContent=a;$('vMiss').textContent=b;$('thumb').innerHTML=svg(326,d)});
 tabs('audit',i=>{
  const rough=box(83,50,'App')+box(365,50,'Service',150,1)+edge('M158 45H286')+edge('M289 56H159')+box(83,200,'close()',145,3)+box(365,200,'Queue')+edge('M365 76V171')+edge('M83 76V171')+box(228,326,'Ledger',200,2)+edge('M83 226V326H124');
- const fixed=box(99,45,'Dock')+box(359,45,'App')+box(228,198,'Ride API',250,1)+box(228,326,'Ledger',200,2)+edge('M99 71V135H175V170')+edge('M359 71V135H284V170')+edge('M228 225V298')+text(189,105,'Sends return',16)+text(276,125,'Asks for fare',16)+text(324,264,'Writes / reads',16);
+ const fixed=box(99,45,'Dock')+box(359,45,'App')+box(228,198,'Ride API',250,1)+box(228,326,'Ledger',200,2)+edge('M99 71V135H175V170')+edge('M359 71V135H284V170')+edge('M228 225V298')+text(181,94,'Sends return',18)+text(276,122,'Asks for fare',18)+text(324,264,'Writes / reads',18);
  $('redraw').innerHTML=svg(369,i?fixed:rough);
- $('reviewKey').textContent=i?'Current design · Calls point to their target. The contractor operates the dock. Storage topology is omitted.':'Submitted drawing · Unspecified arrows and an unlabelled mix of scopes.';
+ $('redraw').setAttribute('aria-label',i?'The dock submits a return. The app asks for the fare. Both call the Ride API, which reads and writes the ledger.':'App and service have unlabelled arrows in both directions. The app points to a close method, which points to a ledger. The service points to a queue.');
+ $('reviewKey').textContent=i?'Release B17 · Calls point to their target. The contractor operates the dock. Storage topology is omitted.':'Submitted drawing · Unspecified arrows and an unlabelled mix of scopes.';
 });
 const evidence=[
  ['Deployment B17 · routes\nPOST /returns\n→ returns.accept','A route is a possibility','This version maps a request to a handler. It tells us neither which device used it nor whether it wrote anything.'],
  ['B17 · active configuration\nreturns.store = rides-main\nreturn-queue = disabled','Make the uncertain edge visible','The API can write to rides-main. Mark that connection as configured. The inactive queue should not appear as a working dependency.'],
  ['Trace t34 · release B17\nclient = dock D6\nPOST /returns · R8\nDB UPDATE · rides-main\nresponse write interrupted','Capture a single execution','The dock did call the API. The API issued an update. An update span alone gives no commit guarantee. The response interruption leaves caller knowledge uncertain.'],
- ['Primary · rides-main\nride 42 · closed\naccepted_return = R8\nrecorded_by = t34','Attach the outcome','A committed read on the primary ties the stored result to R8 and t34. Label the confirmed write. Whether the dock recorded success needs independent client evidence.']
+ ['Primary · rides-main\nride 42 · v8 · closed\naccepted_return = R8\nrecorded_by = t34','Attach the outcome','A committed read on the primary ties the stored result to R8 and t34. Whether the dock recorded success needs independent client evidence. Predict where the display could still get an older value.']
 ];
+const readCases=[
+ ['Trace A · GET /rides/42\nAPI reads replica · v7\napp receives v7 · active\nscreen renders v7','The first old value is at the replica','The copy still returns version 7 after version 8 committed on the primary. Check how this read was routed and when the replica applied the change. Retrying the return would leave the read path unexplained.'],
+ ['Trace B · GET /rides/42\nAPI reads primary · v8\napp receives v8 · closed\nscreen renders v7','The display keeps an old value','The app received the closed ride but rendered version 7. Trace the state used by the screen. An earlier response arriving late could explain the mismatch. You would need the response order to prove it.']
+];
+let readCase=0;
+function showRead(){
+ const i=readCase;
+ [$('record').textContent,$('eHead').textContent,$('eResult').textContent]=readCases[i];
+ const store=i?'Primary · v8':'Replica · v7',version=i?'v8':'v7';
+ const map=box(133,37,store,190,2)+vert(133,63,49,'Returns '+version)+box(133,140,'Ride API',190,1)
+   +vert(133,166,49,'Sends '+version)+box(133,243,'App receives '+version,190,2)
+   +vert(133,269,49,'Renders v7')+box(133,346,'Screen shows v7',190,3);
+ $('eMap').innerHTML='<svg viewBox="0 0 343 385" class="viz" aria-hidden="true">'+map+'</svg>';
+ $('eLegend').textContent='Data flow · Follow the returned value down to the screen. The latest stored state is v8, closed. The earlier state is v7, active.';
+}
+tabs('reads',i=>{readCase=i;if(!$('receiptCases').hidden)showRead()});
 tabs('evidence',i=>{
+ $('receiptCases').hidden=i!==4;
+ if(i===4){showRead();return}
+ $('eLegend').textContent='Calls · Solid lines have direct evidence here. A dashed line shows a configured possibility awaiting runtime confirmation.';
  [$('record').textContent,$('eHead').textContent,$('eResult').textContent]=evidence[i];
  const d=box(147,142,'Ride API · B17',208,1)+(i>0?box(147,269,'rides-main',208,2)+edge('M147 168V241',i===1)+text(267,211,['','Configured','Update issued','R8 persisted'][i]):'')+(i>1?box(147,33,'Dock D6',205)+vert(147,59,55,'POST return'):text(147,69,'Caller unknown',17,'#6a728a'));
  $('eMap').innerHTML=svg(310,d);

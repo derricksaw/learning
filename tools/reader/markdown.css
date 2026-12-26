@@ -1,0 +1,135 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: 15px;
+}
+body {
+  color: #152342;
+  font:
+    17px/1.65 system-ui,
+    sans-serif;
+  margin: auto;
+  padding: 36px 0 72px;
+  width: min(92%, 900px);
+  overflow-wrap: anywhere;
+}
+h1,
+h2 {
+  line-height: 1.07;
+  font-family: Georgia, serif;
+  letter-spacing: -0.035em;
+  font-weight: 400;
+}
+h1 {
+  font-size: clamp(38px, 5vw, 60px);
+}
+h2 {
+  font-size: clamp(30px, 4vw, 40px);
+  margin-top: 44px;
+}
+h3 {
+  font-size: 23px;
+  line-height: 1.24;
+  margin-top: 35px;
+}
+pre,
+blockquote,
+details {
+  padding: 15px 18px;
+  border-radius: 10px;
+  background: #f3f6fb;
+  border: 1px solid #d8dfee;
+}
+details {
+  margin: 12px 0;
+}
+summary {
+  color: #3048a6;
+  cursor: pointer;
+  font-weight: 600;
+}
+pre {
+  overflow: auto;
+  font-size: 0.91em;
+  line-height: 1.45;
+}
+pre code {
+  overflow-wrap: normal;
+}
+figure {
+  margin: 28px 0;
+  text-align: center;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+figure img {
+  display: block;
+  margin: auto;
+  width: auto;
+  max-height: 870px;
+}
+figure details {
+  text-align: left;
+  font-size: 14px;
+}
+table {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  border: 1px solid #d8dfee;
+  padding: 10px;
+  min-width: 110px;
+}
+th {
+  background: #14203f;
+  color: #fff;
+}
+a {
+  color: #2d47b7;
+  text-underline-offset: 3px;
+}
+li + li {
+  margin-top: 9px;
+}
+a[id]:empty {
+  display: block;
+}
+figure img {
+  cursor: zoom-in;
+}
+.zoom-toggle {
+  border: 1px solid #3048a6;
+  background: white;
+  color: #3048a6;
+  padding: 9px 14px;
+  font:
+    600 15px system-ui,
+    sans-serif;
+  border-radius: 8px;
+  margin: 0 0 14px;
+  cursor: pointer;
+}
+.zoom-toggle[aria-pressed='true'] {
+  background: #3048a6;
+  color: white;
+}
+.diagram-scroll {
+  overflow: auto;
+  max-height: 80vh;
+}
+figure img.zoom {
+  max-width: none;
+  max-height: none;
+  width: max(1250px, 165%);
+  cursor: zoom-out;
+}

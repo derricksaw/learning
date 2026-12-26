@@ -79,6 +79,24 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 .reviewInput #challenge{margin-top:0}
 #factPrompt{margin:10px 0 18px;color:var(--sub)}
 .reviewInput #response{margin-bottom:0}
+#lineHelp{margin:0 0 17px}
+#lineHelp .tools{margin-top:10px}
+#lineHelp button{flex:1 1 126px;padding:8px;line-height:1.4}
+#lineHelp .tag{display:block;margin-top:16px;color:var(--green)}
+#lineHelp .uncertain .tag{color:var(--bad)}
+#lineHelp .relation{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center;text-align:center;margin:8px 0 12px;font-size:15px;line-height:1.35}
+.relation b{border:1px solid #919cc1;border-radius:8px;background:var(--bg);padding:12px 3px}
+.relation span{position:relative;color:var(--green);font-weight:600;margin-top:-10px;padding:0 5px 6px;border-bottom:2px solid}
+.relation span::after{content:"";position:absolute;bottom:-6px;right:0;border-left:8px solid;border-block:5px solid transparent}
+.uncertain .relation span{color:var(--bad);border-bottom-style:dashed}
+@media(max-width:445px){
+ #loanMap [font-size="16"]{font-size:18px}
+ #lineHelp .relation{grid-template-columns:1fr;justify-items:center}
+ .relation b{width:100%;padding:8px}
+ .relation span{margin:0;padding:9px 0 9px 12px;border-left:2px solid;border-bottom:0}
+ .uncertain .relation span{border-left-style:dashed;border-bottom-style:none}
+ .relation span::after{left:-6px;right:auto;bottom:0;border-inline:5px solid transparent;border-top:8px solid;border-bottom:0}
+}
 .historyLine{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0;font-weight:600}
 .historyLine div{padding:12px;border:1px solid var(--line);border-radius:10px;position:relative;font-size:15px;background:#f9fafc}
 .historyLine div:not(:last-child)::after{position:absolute;top:50%;right:-15px;transform:translateY(-50%);content:'→'}
@@ -148,7 +166,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <p class="lead">Use the <a href="operational-risk.html#topic-115">risk model for a stalled export</a>. Assume one stall per 10,000 jobs, 1,000 jobs per day, an automatic alert and a safe ten-minute restart. A permanent fix takes two engineering days.</p>
 <div class="pair">
 <div><h3>A defensible recommendation</h3>
-<blockquote>“I’d ship Friday with monitored recovery. At today’s volume we expect about three restarts a month, and support has confirmed it can cover them. I’d reassess before the tenfold ramp, and I’d stop earlier if a restart repeats delivery or a customer misses a committed cutoff.”</blockquote></div>
+<blockquote>“I’d ship Friday with monitored recovery if support can cover the busiest hour. At today’s volume we expect about three restarts a month. I’d reassess before the tenfold ramp, and I’d stop earlier if a restart repeats delivery or a customer misses a committed cutoff.”</blockquote></div>
 <div><h3>The strongest objection</h3>
 <p>“The manual minutes are small, but incidents may arrive together when finance closes the month. Who covers the last hour before the cutoff?”</p>
 <p><strong>Response.</strong> “That could change the call. I’d compare the busiest hour with support coverage and run a recovery rehearsal before sign-off. If nobody can recover a deadline-sensitive job in time, we need a guard or a limited release.”</p></div></div>
@@ -195,7 +213,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <p class="lead">A community tool library lends equipment across two depots. Each numbered drill has one home depot. Staff need to know whether they can hand over a drill. The central service alone can grant a loan in this design. North is the home depot for drill D4. Treat the five questions as separate cases about this design. The last case asks whether to change it.</p>
 <div class="panel sim">
 <div class="lane"><span id="round" class="tag"></span><button id="start">Start again</button></div>
-<blockquote id="question" aria-live="polite"></blockquote>
+<blockquote id="question" tabindex="-1"></blockquote>
 <div class="reviewLayout">
 <div class="reviewDrawing">
 <svg class="viz" id="loanMap" role="img" viewBox="0 0 380 267" aria-label="North and South connect to the central loan service">
@@ -221,11 +239,23 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <div class="reviewInput">
 <div id="challenge" class="callout"></div>
 <p id="factPrompt"></p>
+<details id="lineHelp">
+<summary>Help me sketch one line</summary>
+<p id="lineQuestion"></p>
+<div class="tools" id="lineChoices" role="group" aria-labelledby="lineQuestion"><button></button><button></button></div>
+<div id="lineAnswer" role="status" aria-atomic="true">
+<div id="lineDrawing" hidden>
+<strong class="tag" id="lineStatus"></strong>
+<div class="relation"><b id="lineStart"></b><span id="lineAction"></span><b id="lineEnd"></b></div>
+<p id="lineWhy"></p>
+</div>
+</div>
+</details>
 <label for="response">Your response or rough arrows</label>
 <textarea id="response" placeholder="Take a breath. One useful question or a short answer is enough."></textarea>
 </div>
 </div>
-<div class="tools"><button id="compare">Compare reasoning</button><button id="next">Next constraint →</button><button id="back">Previous</button></div>
+<div class="tools"><button id="compare" aria-controls="model">Compare reasoning</button><button id="next">Next constraint →</button><button id="back">Previous</button></div>
 <div id="model" hidden><h3>One defensible response</h3><p id="modelText"></p><div class="grid"><div><b>Technical check</b><p id="technical"></p></div><div><b>Expression check</b><p id="expression"></p></div></div></div>
 <div id="branchCase" hidden>
 <h3>Which history fits the timeout?</h3>
@@ -237,6 +267,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <details id="summary" hidden><summary>Review all your answers</summary><div id="recap"></div></details>
 <p class="small">Compare after speaking or writing. There is no automatic score. Drafts remain in this tab until you restart or reload. Use fictional data.</p>
 </div>
+<p>If the page stayed blank, try <a href="drawing-systems.html#topic-09">drawing one call and its reply</a>. Return here and mark exactly where the facts stop in question 2.</p>
 <p><strong>Review your progress.</strong> Mark where a sketch helped you reason, where missing knowledge blocked the answer and where you had a sound decision but needed a clearer first sentence. Revisit only the weak part. Try the case again with a different scarce resource and check whether the same guarantee is still required.</p>
 <p>Did a change make you lose an earlier fact? Try <a href="real-time-reasoning-drills.html#topic-160">updating one relationship at a time</a>, then come back to the return at South.</p>
 <details><summary>How do I know whether the simulation went well?</summary><p>Someone else should be able to locate the decision owner, tell what remains unknown after a lost reply, predict the behaviour during a partition and explain why your recommendation changed or stayed stable. If your answer sounded polished but the diagrams allow two valid owners, repair the design first.</p></details>
@@ -252,7 +283,7 @@ function tabs(id,show,start=0){
  keys.forEach((b,i)=>b.addEventListener('click',()=>set(i)));set(start);
 }
 const first=[
- ['“Do we ship, yes or no?”','Find the decision','“Is the restart safe, and who covers Friday’s cutoff?”','If both facts are known, state a provisional recommendation directly. If one is missing, say which decision it blocks.'],
+ ['“Do we ship, yes or no?”','Find the decision','“I’d hold the release until support demonstrates a safe restart before Friday’s cutoff.”','Name the decision first. If the team has already tested the recovery, say how that changes the recommendation.'],
  ['“If support restarts the export, how could the customer get two emails?”','Find the mechanism','“An email could leave before we record that we sent it. Let’s trace one restart at that boundary.”','Name the last durable fact and the next thing a caller might repeat.'],
  ['“How many restarts will my team have to fit into the busiest hour?”','Find the units','“I’ll count stalls in comparable peak hours, then use minutes per restart to estimate the cover we need.”','A monthly average can hide a queue of work just before a deadline.']
 ];
@@ -348,25 +379,65 @@ function drawDesks(i){
 }
 tabs('history',i=>{
  $('serviceEvent').textContent=i?'Service receives Q17':'Q17 never arrives';
- $('recordEvent').textContent=i?'Loan for Mina committed':'No loan from Q17';
+ $('recordEvent').textContent=i?'Loan for Mina committed. Reply lost.':'No loan from Q17';
 });
+const lines=[
+ ['Which reply would let North hand over D4?',1,
+  ['Available now','Local list','Shows D4 free','North','Estimate only','A list can be stale. Even a fresh read leaves time for another loan before North acts.'],
+  ['Loan granted','Loan service','Grants D4','North','Required before handover','The service checks and records the loan atomically. North checks that the grant covers this drill and this borrower.']],
+ ['Which line survives every history that fits the timeout?',0,
+  ['North sent Q17','North','Sends Q17','Network','Known at North','Stop at the send. Put a question mark at the service. You still need to find out whether it received Q17 or recorded a loan.'],
+  ['Loan recorded','Loan service','Writes loan','Loan record','One possible history','The service could have committed and lost the reply. If Q17 never arrived, this line disappears. Keep it dashed until you check.']],
+ ['What would the service need to transfer before North loses its connection?',1,
+  ['A fresh list','Loan service','Copies list','North','Insufficient proposal','This copy says what was free when it was sent. The central service could still make a competing grant.'],
+  ['Exclusive authority','Loan service','Delegates D4','North','Proposed design change','First settle existing loans and block competing grants. North must record loans durably and surrender authority before anyone else can grant again. Reconnecting alone cannot do that.']],
+ ['Which handoff can South attest to during this outage?',0,
+  ['Drill received','Borrower','Returns D4','South','Physical custody','Record the handoff locally and give a receipt. South can hold the drill while the central loan remains open.'],
+  ['Loan closed','Loan service','Confirms return','South','Confirmation still needed','South cannot get this reply while disconnected. Retain the return details until the central record can be reconciled.']]
+];
+const choices=Array.from($('lineChoices').children),picks=lines.map(()=>-1);
+function drawLine(i){
+ const row=lines[i];
+ $('lineHelp').hidden=!row;
+ if(!row)return;
+ const selected=picks[i];
+ $('lineQuestion').textContent=row[0];
+ choices.forEach((button,k)=>{button.textContent=row[k+2][0];button.setAttribute('aria-pressed',String(k===selected))});
+ $('lineDrawing').hidden=selected<0;
+ if(selected<0)return;
+ $('lineDrawing').classList.toggle('uncertain',selected!==row[1]);
+ const [,from,verb,to,status,why]=row[selected+2];
+ $('lineStatus').textContent=status;
+ $('lineStart').textContent=from;
+ $('lineAction').textContent=verb;
+ $('lineEnd').textContent=to;
+ $('lineWhy').textContent=why;
+}
 let index=0;const answers=prompts.map(()=>''),seen=new Set();
-function show(i){
- index=i;drawDesks(i);$('branchCase').hidden=i!==1||!seen.has(1);const v=prompts[i];$('round').textContent='Question '+(i+1)+' of '+prompts.length;
+choices.forEach((button,k)=>button.onclick=()=>{picks[index]=k;drawLine(index)});
+function show(i,move=false){
+ index=i;drawDesks(i);drawLine(i);$('branchCase').hidden=i!==1||!seen.has(1);const v=prompts[i];$('round').textContent='Question '+(i+1)+' of '+prompts.length;
  [$('question').textContent,$('challenge').textContent,$('modelText').textContent,$('technical').textContent,$('expression').textContent]=v;
  $('response').value=answers[i];$('back').disabled=i===0;$('next').hidden=i===prompts.length-1;
  $('model').hidden=!seen.has(i);$('compare').textContent=seen.has(i)?'Hide comparison':'Compare reasoning';
+ $('compare').setAttribute('aria-expanded',String(seen.has(i)));
+ $('compare').setAttribute('aria-controls',i===1?'model branchCase':'model');
  $('summary').hidden=i!==prompts.length-1;$('summary').open=false;
+ if(move){
+  $('lineHelp').open=picks[i]>=0;
+  $('question').focus({preventScroll:true});
+  $('round').scrollIntoView({block:'start'});
+ }
 }
 function recap(){
  $('recap').replaceChildren();
  prompts.forEach((v,i)=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=v[0]+' ';p.append(b,document.createElement('br'),answers[i]||'No written answer.');$('recap').append(p)});
 }
 $('summary').ontoggle=recap;$('response').oninput=()=>{answers[index]=$('response').value;if($('summary').open)recap()};
-$('next').onclick=()=>show(Math.min(prompts.length-1,index+1));
-$('back').onclick=()=>show(Math.max(0,index-1));
+$('next').onclick=()=>show(Math.min(prompts.length-1,index+1),true);
+$('back').onclick=()=>show(Math.max(0,index-1),true);
 $('compare').onclick=()=>{if(seen.has(index)){seen.delete(index)}else{seen.add(index)}show(index)};
-$('start').onclick=()=>{if(answers.some(Boolean)&&!window.confirm('Clear all five drafts and restart?'))return;answers.fill('');seen.clear();$('history').firstElementChild.click();show(0)};
+$('start').onclick=()=>{if(answers.some(Boolean)&&!window.confirm('Clear all five drafts and restart?'))return;answers.fill('');picks.fill(-1);seen.clear();$('history').firstElementChild.click();show(0,true)};
 show(0);
 
 </script>

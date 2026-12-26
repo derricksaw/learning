@@ -6,8 +6,6 @@
   <meta name="artifact-type" content="narrative">
   <meta name="design-style" content="carbon">
   <title>File Systems, NAS, OSS &amp; Production File Handling</title>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -53,9 +51,9 @@
       --data-context: #8d8d8d;
 
       /* Fonts */
-      --font-headline: 'IBM Plex Sans', sans-serif;
-      --font-body: 'IBM Plex Sans', sans-serif;
-      --font-label: 'IBM Plex Mono', monospace;
+      --font-headline: var(--font-body);
+      --font-body: 'IBM Plex Sans', system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-label: 'IBM Plex Mono', ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 
       /* Shape */
       --rounded: 0.125rem;
@@ -121,6 +119,8 @@
       margin: 0 auto;
     }
     .page-grid * { min-width: 0; }
+    .page-grid { overflow-wrap: anywhere; }
+    .page-grid table { overflow-wrap: normal; }
 
     /* Focus rings */
     :focus-visible {
@@ -532,6 +532,7 @@
       cursor: pointer;
       min-height: 48px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: var(--space-md);
@@ -551,12 +552,17 @@
       background: var(--background);
       border: var(--rule);
       padding: var(--space-md);
+      overflow-x: auto;
     }
     .diagram-box svg {
       width: 100%;
+      min-width: 560px;
       height: auto;
       display: block;
     }
+    #link-svg-box svg { min-width: 460px; }
+    .diagram-box text[font-family="IBM Plex Sans"] { font-family: "IBM Plex Sans", Arial, sans-serif; }
+    .diagram-box text[font-family="IBM Plex Mono"] { font-family: var(--font-label); }
 
     /* Multipart Part Simulator */
     .parts-grid {
@@ -642,6 +648,8 @@
       background: var(--tertiary);
       border-color: var(--tertiary);
       color: var(--on-primary);
+      font-size: 22px;
+      font-weight: 700;
     }
     .progress-track {
       width: 100%;
@@ -784,6 +792,7 @@
         gap: var(--space-xl);
       }
       .layer { padding: var(--space-md); }
+      .tag { white-space: normal; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -1047,7 +1056,7 @@
             </div>
           </div>
           <div class="grid-asymmetric-rev">
-            <div class="diagram-box" id="link-svg-box"></div>
+            <div class="diagram-box" id="link-svg-box" tabindex="0" role="region" aria-label="File link diagram"></div>
             <div id="link-desc-box" style="display: grid; gap: var(--space-sm);"></div>
           </div>
         </div>
@@ -1059,7 +1068,7 @@
         <div class="layer">
           <span class="label">2B / Shared NAS (NFSv4, Amazon EFS, SMB)</span>
           <h3 class="sub-title" style="margin-top: var(--space-xs);">Multi-Host Mount Architecture &amp; Bottlenecks</h3>
-          <div class="diagram-box" style="margin-bottom: var(--space-md);">
+          <div class="diagram-box" tabindex="0" role="region" aria-label="Shared storage diagram" style="margin-bottom: var(--space-md);">
             <svg viewBox="0 0 540 230" role="img" aria-label="Amazon EFS multi-AZ and on-premises mount architecture">
               <rect x="8" y="8" width="160" height="58" fill="var(--surface-container)" stroke="var(--outline-variant)" />
               <text x="18" y="28" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">AVAILABILITY ZONE A</text>
@@ -1142,7 +1151,7 @@
           </div>
         </div>
         <div class="grid-asymmetric">
-          <div class="diagram-box" id="arch-svg-box"></div>
+          <div class="diagram-box" id="arch-svg-box" tabindex="0" role="region" aria-label="Upload architecture diagram"></div>
           <div class="layer-white" id="arch-detail-box"></div>
         </div>
       </div>
@@ -1209,6 +1218,7 @@
           <div class="layer-white" id="state-detail-panel"></div>
           <div class="layer-white">
             <span class="label">Relational Metadata Record Schema</span>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Metadata record fields">
             <table class="carbon-table" style="margin-top: var(--space-sm);">
               <tbody>
                 <tr><td><strong>object_key</strong></td><td class="mono-cell">quarantine/{userId}/{uuid}</td></tr>
@@ -1219,6 +1229,7 @@
                 <tr><td><strong>status</strong></td><td class="mono-cell" id="schema-status-cell">PENDING</td></tr>
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       </div>
@@ -1230,7 +1241,7 @@
         <span class="label">04 / Defense-in-Depth Security</span>
         <h2 class="section-title">OWASP Production <strong>File Security Checklist</strong></h2>
         <p>
-          No single validation technique stops malicious uploads. Track your implementation across all nine OWASP and cloud-upload defense layers—progress saves automatically across sessions.
+          No single validation technique stops malicious uploads. Check all nine OWASP and cloud-upload defenses. When you open this file offline, reloading clears the check marks.
         </p>
       </div>
 
@@ -1933,6 +1944,7 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
       if (view === `flat`) {
         box.innerHTML = `
           <span class="label">Actual Storage Layout (Bucket + Flat Object Keys)</span>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Bucket and object keys">
           <table class="carbon-table" style="margin-top: var(--space-sm);">
             <thead><tr><th>Bucket</th><th>Full Object Key</th><th>Storage Role</th></tr></thead>
             <tbody>
@@ -1940,11 +1952,11 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
               <tr><td class="mono-cell">prod-uploads</td><td class="mono-cell">approved/2026/11/a90d31.png</td><td>Verified asset</td></tr>
               <tr><td class="mono-cell">prod-uploads</td><td class="mono-cell">/.resource/manifest.json</td><td>Slash is part of key</td></tr>
             </tbody>
-          </table>`;
+          </table></div>`;
       } else {
         box.innerHTML = `
           <span class="label">Console UI Simulation (Key Delimiter "/" Grouping)</span>
-          <div style="font-family: IBM Plex Mono; font-size: 0.85rem; margin-top: var(--space-sm); line-height: 1.7;">
+          <div style="font-family: var(--font-label); font-size: 0.85rem; margin-top: var(--space-sm); line-height: 1.7;">
             <div>prod-uploads/</div>
             <div style="padding-left: var(--space-md);">├─ quarantine/ &rarr; u481/ &rarr; 7f9c2a1e.pdf <span class="muted">(virtual prefix)</span></div>
             <div style="padding-left: var(--space-md);">├─ approved/ &rarr; 2026/ &rarr; 11/ &rarr; a90d31.png <span class="muted">(virtual prefix)</span></div>
@@ -2114,8 +2126,8 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
       container.innerHTML = OWASP_CHECKS.map(function (item) {
         const isChecked = checkedSet.has(item.id);
         return `<div class="check-item ${isChecked ? `is-checked` : ``}">
-          <button type="button" class="check-box-btn" aria-pressed="${isChecked}" aria-label="Toggle ${item.badge}" onclick="toggleCheck('${item.id}')">
-            ${isChecked ? `<i data-lucide="check" width="18" height="18"></i>` : ``}
+          <button type="button" class="check-box-btn" aria-pressed="${isChecked}" aria-label="${item.title}" onclick="toggleCheck('${item.id}')">
+            ${isChecked ? `<span aria-hidden="true">✓</span>` : ``}
           </button>
           <div>
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xs);">
@@ -2131,11 +2143,11 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
       const total = OWASP_CHECKS.length;
       summary.textContent = `${count} of ${total} controls verified`;
       bar.style.width = `${Math.round((count / total) * 100)}%`;
-
-      if (window.lucide) window.lucide.createIcons();
     }
 
     function toggleCheck(id) {
+      const buttons = document.querySelectorAll('.check-box-btn');
+      const focused = Array.from(buttons).indexOf(document.activeElement);
       const idx = appState.checkedIds.indexOf(id);
       if (idx === -1) {
         appState.checkedIds.push(id);
@@ -2143,6 +2155,7 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
         appState.checkedIds.splice(idx, 1);
       }
       renderChecklist();
+      if (focused >= 0) document.querySelectorAll('.check-box-btn')[focused].focus({ preventScroll: true });
       persistState();
     }
 
@@ -2434,7 +2447,6 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
       renderFlashcard();
       renderQuiz();
 
-      if (window.lucide) window.lucide.createIcons();
       if (window.notebookAppApi) {
         window.notebookAppApi.notifyAppReady();
       }

@@ -1,10 +1,10 @@
 # Software engineering and system design
 
-Choose a topic by the question you want to answer. The numbers are stable references, so you can jump between subjects. For a visual start, try **09 → 13 → 14 → 16 → 24**. For a decision about a rare failure, try **114 → 115 → 121 → 125**. For a question that catches you off guard, start with [151](software-design/finding-the-question.html#topic-151) or [pick a route by where you get stuck](#pick-a-route-by-where-you-get-stuck).
+Start with a question you want to answer. Pick a [short route](#short-routes), [browse by subject](#browse-by-subject) or [find a related Order Lab exercise](#order-lab-practice). The [offline reader](learning-path.html) contains the lessons for topics 01–160. The [48 planned topics](#planned-paths) are outlines.
 
-Use `/learn path 09` to extend a lesson or `/learn-deep path 09` for a separate NotebookLM research pass. **Linked titles open the lesson for that topic.** Links in descriptions offer related reading. See the [full note index](README.md#note-index) for more material.
+## Browse by subject
 
-Topics 01–160 have lessons. [Planned paths](#planned-paths) outline possible next topics, starting with how to keep your place when a question changes halfway through a discussion.
+Topic numbers are stable references. The title opens the source lesson. Links inside a description offer related reading. For a deeper look, try `/learn path 09` or `/learn-deep path 09`. See the [full note index](README.md#note-index) for more material.
 
 | Area | Topics | Area | Topics |
 |---|---|---|---|
@@ -14,6 +14,16 @@ Topics 01–160 have lessons. [Planned paths](#planned-paths) outline possible n
 | [Performance](#performance-and-scalability) | 80–92 | [Production](#production-engineering-and-operational-design) | 93–106 |
 | [Engineering judgement](#engineering-judgement-and-decision-making) | 107–127 | [Applied design](#applied-system-design) | 128–139 |
 | [Communication](#technical-communication-and-real-time-reasoning) | 140–150 | [Logical thinking](#logical-thinking-in-real-time) | 151–160 |
+
+## Short routes
+
+Choose a route by the result you want. Keep one example throughout. If you have ten minutes, take the first topic, make a prediction and check it. With more time, follow the remaining topics and try the final change without looking back.
+
+| Route | Topics in order | What to produce | Change the case |
+|---|---|---|---|
+| Find the question | 151 → 152 → 154 → 159 → 160 | Write one sentence naming the decision, then draw just the relationships that could change it. | Someone corrects one fact halfway through your answer. Which part still holds? |
+| Draw a system | 09 → 13 → 14 → 16 → 24 | Sketch a return at a bike dock. Trace the request from the rider to the record that ends the rental. | The receipt never arrives. Mark what the rider knows and what only the server can confirm. |
+| Weigh a risk | 114 → 115 → 121 → 125 | Recommend whether to release with one stalled export per 10,000. Name the recovery owner and a reason to reconsider. | Keep the rate fixed. Support can restart the job, but the customer may receive the wrong file. What changes? |
 
 ## Technical modelling fundamentals
 
@@ -32,7 +42,7 @@ Topics 01–160 have lessons. [Planned paths](#planned-paths) outline possible n
 
 | ID | Topic | Description |
 |---|---|---|
-| 09 | [Diagram fundamentals](software-design/drawing-systems.html#topic-09) | Start with a blank page and one question. Give each box a role, each arrow a direction and a verb, and each boundary a meaning. |
+| 09 | [Diagram fundamentals](software-design/drawing-systems.html#topic-09) | Before revealing the bike return diagram, draw one arrow. Name its sender, action and receiver, then add the boundary that matters to the question. |
 | 10 | [Visual hierarchy and layout](software-design/drawing-systems.html#topic-10) | Arrange one request so the eye can follow it. Redraw a crowded diagram using alignment, grouping and a second view. |
 | 11 | [Choosing the right diagram](software-design/drawing-systems.html#topic-11) | Match the question to structure, order, state, data or physical placement. Recognise what each view leaves unanswered. |
 | 12 | [C4 model](software-design/c4-system-views.html#topic-12) | Zoom from system context to containers, components and code. Keep names consistent and stop when the question is answered. |
@@ -48,7 +58,7 @@ Topics 01–160 have lessons. [Planned paths](#planned-paths) outline possible n
 | 22 | [Timing and concurrency diagrams](software-design/behaviour-diagrams.html#topic-22) | Align two timelines to reveal overlap, ordering and contention. Mark the exact point where a race changes the outcome. |
 | 23 | [Business process modelling](software-design/data-deployment-process-diagrams.html#topic-23) | Use swimlanes and Business Process Model and Notation (BPMN) to show handoffs, human tasks, messages and deadlines. |
 | 24 | [Architecture diagram review](software-design/drawing-systems.html#topic-24) | Check a drawing against a concrete request. Find missing actors, ambiguous arrows, mixed levels and assumptions presented as facts. |
-| 25 | [Reverse engineering diagrams](software-design/drawing-systems.html#topic-25) | Reconstruct an existing system from routes, configuration, traces and schemas. Mark unverified links and draw proposed changes separately. |
+| 25 | [Reverse engineering diagrams](software-design/drawing-systems.html#topic-25) | Reconstruct a bike return from routes, traces and stored records. The same rider sees a stale fare in two scenarios. Find where each trace first shows the wrong version. |
 
 ## Requirements and technical specification
 
@@ -171,18 +181,18 @@ Topics 01–160 have lessons. [Planned paths](#planned-paths) outline possible n
 | 110 | [Critical thinking](software-design/engineering-reasoning.html#topic-110) | Check the source, denominator and selection of evidence. Distinguish a plausible story from a supported causal claim. |
 | 111 | [Hypothesis-driven investigation](software-design/engineering-reasoning.html#topic-111) | List competing explanations, predict what each implies and select a measurement that distinguishes them. |
 | 112 | [Second-order thinking](software-design/engineering-reasoning.html#topic-112) | Follow a change past its immediate benefit. Predict how users, downstream demand and operational work might respond. |
-| 113 | [Probabilistic thinking](software-design/engineering-reasoning.html#topic-113) | Convert a rate per attempt into expected incidents over a period. Question the estimate when failures cluster or the sample is small. |
+| 113 | [Probabilistic thinking](software-design/engineering-reasoning.html#topic-113) | Estimate how many jobs will fail at a given rate. Group failures into incidents and predict how that changes the incident count and minutes of support work. |
 | 114 | [Risk assessment](software-design/operational-risk.html#topic-114) | Combine exposure, severity, detectability and reversibility. Compare a delayed report with a duplicate payout at the same failure rate. |
-| 115 | [Edge case prioritisation](software-design/operational-risk.html#topic-115) | Decide whether one stuck export in 10,000 warrants a release delay. Vary traffic, recovery time and harm, then set a trigger for reconsideration. |
+| 115 | [Edge case prioritisation](software-design/operational-risk.html#topic-115) | Decide whether one stalled export per 10,000 warrants a release delay. Test a traffic spike, slower support and an unverified restart against the same deadline. |
 | 116 | [Failure mode and effects analysis](software-design/operational-risk.html#topic-116) | Walk through each step of a workflow. Connect failure modes to local effects, user impact, existing controls and missing safeguards. |
-| 117 | [Blast radius analysis](software-design/operational-risk.html#topic-117) | Trace how a fault spreads across users, tenants or regions. Compare isolation options against the cost of maintaining them. |
+| 117 | [Blast radius analysis](software-design/operational-risk.html#topic-117) | Follow a blocked worker to the shared connection pool. Decide which tenants lose service and where isolation would stop the failure spreading. |
 | 118 | [Trade-off analysis](software-design/engineering-decisions.html#topic-118) | Compare two credible options against the same constraints. Identify the assumption under which the other option wins. |
 | 119 | [Cost-benefit analysis](software-design/engineering-decisions.html#topic-119) | Weigh build time and ongoing maintenance against avoided incidents, saved effort and customer impact. Make uncertainty visible. |
 | 120 | [Opportunity cost](software-design/engineering-decisions.html#topic-120) | Identify the feature, safeguard or investigation a proposed fix would displace. Compare the consequences of delaying each. |
 | 121 | [Reversible and irreversible decisions](software-design/engineering-decisions.html#topic-121) | Locate the point of commitment. Choose how much evidence to gather based on the cost and feasibility of changing course. |
 | 122 | [Overengineering vs underengineering](software-design/engineering-decisions.html#topic-122) | Compare a manual recovery, a small guard and full automation. Identify the simplest option that still meets the required guarantees. |
 | 123 | [Future-proofing](software-design/engineering-decisions.html#topic-123) | Distinguish observed growth from conjecture. Decide which future change needs a seam today and which can wait for evidence. |
-| 124 | [Technical debt management](software-design/engineering-decisions.html#topic-124) | Record what a shortcut saves, who pays for it later and how to recognise when repayment is worthwhile. |
+| 124 | [Technical debt management](software-design/engineering-decisions.html#topic-124) | Compare the remaining cost of a manual workaround with the time to fix it. Change the retirement date and find when the fix would pay for itself. |
 | 125 | [Decision-making under uncertainty](software-design/engineering-decisions.html#topic-125) | Make a provisional choice by a deadline. Name the missing fact, its possible effect and the cheapest way to check it. |
 | 126 | [Cognitive biases](software-design/engineering-decisions.html#topic-126) | Find anchoring, confirmation bias, availability bias and sunk-cost reasoning in a design review. Seek evidence against the favoured option. |
 | 127 | [Decision records and retrospective analysis](software-design/engineering-decisions.html#topic-127) | Compare a past choice with what was knowable at the time. Separate a sound decision from a lucky outcome. |
@@ -218,7 +228,7 @@ Topics 01–160 have lessons. [Planned paths](#planned-paths) outline possible n
 | 147 | [Defending technical decisions](software-design/design-review-practice.html#topic-147) | Explain the chosen trade-off, make the strongest case for the alternative and identify what would change your mind. |
 | 148 | [Challenging technical proposals](software-design/design-review-practice.html#topic-148) | Crash an export worker at three points and compare what survives. Find the exact event that would break a promise to a customer. |
 | 149 | [Handling uncertainty](software-design/design-review-practice.html#topic-149) | State what remains unknown, how it affects the recommendation and when the team can expect evidence. |
-| 150 | [Design review simulation](software-design/design-review-practice.html#topic-150) | Track a drill across two depots. Compare two histories behind a timeout and explain who can authorise a handover during an outage. |
+| 150 | [Design review simulation](software-design/design-review-practice.html#topic-150) | Track a drill across two depots. Draw the relationship that supports each handover decision and challenge it with a lost reply or a change of authority. |
 
 ## Logical thinking in real time
 
@@ -241,7 +251,29 @@ Topics 01–160 have lessons. [Planned paths](#planned-paths) outline possible n
 - **“I lost track of what belongs to what.”** Try [152](software-design/finding-the-question.html#topic-152) and [154](software-design/relationship-reasoning.html#topic-154). Draw only the relevant arrows. Change one fact in [160](software-design/real-time-reasoning-drills.html#topic-160) and redraw only what changed.
 - **“I can see the risk but cannot decide.”** Use [153](software-design/finding-the-question.html#topic-153) to separate unknowns from failures, [115](software-design/operational-risk.html#topic-115) to weigh the exposure and [125](software-design/engineering-decisions.html#topic-125) to set a condition for revisiting the call.
 
-### Planned paths
+## Order Lab practice
+
+Pick the question first. The topic numbers point to background reading. The exercise links open the requirements, including prerequisites, target files and review criteria. Check the [exercise index](practice/order-service/requirements/README.md) for current status. You can trace an existing implementation even when its original TODO is complete.
+
+| Exercise | Related topics | Question to answer before coding |
+|---|---|---|
+| [015 · Review a batch for finance](practice/order-service/requirements/015-billing-review.md) | 151, 154, 156, 160 | Which order needs attention first, and what proves its document belongs to it? |
+| [014 · Model packing progress](practice/order-service/requirements/014-model-packing-progress.md) | 18, 32, 44 | Which state changes can packing accept without changing the sales order? |
+| [001 · Reserve stock](practice/order-service/requirements/001-place-orders.md) | 56, 57, 130 | If the order insert fails after stock changes, what must the next buyer see? |
+| [002 · Lock inventory](practice/order-service/requirements/002-lock-inventory-adjustments.md) | 22, 58 | Which read must be protected for the audit record to describe the actual change? |
+| [003 · Bound carrier calls](practice/order-service/requirements/003-claim-local-capacity.md) | 84, 88 | When should a failing request give up its slot, and which other requests share that limit? |
+| [004 · Reject stale edits](practice/order-service/requirements/004-distributed-stock-corrections.md) | 58, 74 | How could a correction from a second instance overwrite a newer value? |
+| [005 · Create one invoice](practice/order-service/requirements/005-invoice-idempotency-and-redis-lease.md) | 68, 74, 78 | What can still happen after a lease expires, and which record settles the result? |
+| [006 · Normalise suppliers](practice/order-service/requirements/006-normalise-suppliers-and-optimise-orders.md) | 19, 51, 52 | Which supplier facts must change together, and which existing reads must stay stable? |
+| [007 · Interpret query plans](practice/order-service/requirements/007-explain-production-order-queries.md) | 54, 55, 90 | Where does the database do the most work to return a single page? |
+| [008 · Optimise order filters](practice/order-service/requirements/008-optimise-order-filters-and-indexes.md) | 55, 83 | Which filter and sort combinations benefit from the index, and what does it cost writers? |
+| [009 · Paginate changing data](practice/order-service/requirements/009-paginate-order-history.md) | 34, 55, 59 | What happens to an order tied at the page boundary when a new order arrives? |
+| [010 · Retrieve related records](practice/order-service/requirements/010-retrieve-related-order-data.md) | 45, 55, 59 | What changes if invoice data moves behind a separate service between the two reads? |
+| [011 · Optimise reports](practice/order-service/requirements/011-optimise-product-order-reports.md) | 51, 55, 133 | How could adding a join count an order twice or drop a product with no sales? |
+| [012 · Materialize reports](practice/order-service/requirements/012-materialize-product-order-reports.md) | 59, 89, 133 | How old can the result be when a refresh runs late, and what do concurrent readers see? |
+| [013 · Cache reports](practice/order-service/requirements/013-cache-product-order-reports.md) | 77, 87, 133 | Can an older read refill the cache after invalidation? What should happen if Redis is unavailable? |
+
+## Planned paths
 
 Topics 161–208 are proposals. If a sudden question makes you lose the thread, start with **161 → 162 → 164 → 165**. If the relationships get tangled, try **166 → 169 → 172 → 178**. For a small risk before a release, try **197 → 199 → 200 → 202**.
 
@@ -254,7 +286,7 @@ Topics 161–208 are proposals. If a sudden question makes you lose the thread, 
 - [Choosing which risks to cover](#choosing-which-risks-to-cover) · 197–203
 - [Systems that handle late or corrected facts](#systems-that-handle-late-or-corrected-facts) · 204–208
 
-#### Following a question as it changes
+### Following a question as it changes
 
 - **161 · Hidden premises.** Hear “Why did the retry charge them twice?” and identify what would establish two settled charges before looking for a cause.
 - **162 · Questions inside questions.** Separate “Can we ship, and if we do, can we undo it?” into decisions. Identify which answer the other depends on.
@@ -262,7 +294,7 @@ Topics 161–208 are proposals. If a sudden question makes you lose the thread, 
 - **164 · Switching the question midstream.** Notice when a discussion moves from whether a failure is possible to whether it warrants a fix. Keep the relevant evidence and identify what the new decision needs.
 - **165 · Recovering after an interruption.** Reconstruct the last agreed fact, the branch still under discussion and the pending decision from a short scratch note. Resume without replaying the whole story.
 
-#### Reasoning about rules that interact
+### Reasoning about rules that interact
 
 Build on [necessary and sufficient conditions](software-design/relationship-reasoning.html#topic-157) when several rules apply at once.
 
@@ -273,7 +305,7 @@ Build on [necessary and sufficient conditions](software-design/relationship-reas
 - **170 · Minimal conflicts.** When no assignment works, isolate a set of requirements that cannot all hold together. Test whether removing any one of them resolves that conflict.
 - **171 · Restoring feasibility.** Compare relaxing a requirement, adding capacity and changing a deadline. Identify which changes make a workable assignment possible and what each one costs.
 
-#### Drawing complicated dependencies
+### Drawing complicated dependencies
 
 - **172 · Sketching a dependency chain live.** Start from one blocked outcome and work backwards. Use named arrows to distinguish “needs approval from”, “reads from” and “must finish before”.
 - **173 · Dependency matrices.** Replace a tangle of arrows with rows and columns. Read across for prerequisites and down for affected consumers, using an explicit direction convention.
@@ -283,7 +315,7 @@ Build on [necessary and sufficient conditions](software-design/relationship-reas
 - **177 · Fault trees.** Start with “neither recovery path works”. Use AND and OR branches to identify the smallest combinations of failures, including one dependency shared by both paths.
 - **178 · Consistency across diagrams.** Follow one request ID across a sequence diagram, a state machine and a deployment view. Locate a promised transition that no deployed component can perform.
 
-#### Checking whether a design can keep its promises
+### Checking whether a design can keep its promises
 
 - **179 · Safety and liveness.** Separate “a seat is never sold twice” from “every paid customer eventually gets a seat or a refund”. State the conditions each promise needs.
 - **180 · Reachable states.** Model two buyers, one seat and a payment timeout. Separate combinations the system can reach from combinations that merely fit the data fields.
@@ -292,7 +324,7 @@ Build on [necessary and sufficient conditions](software-design/relationship-reas
 - **183 · Starvation and fairness.** Explain how the queue can keep moving while one booking waits forever. Identify the scheduling assumption that would allow that booking to progress.
 - **184 · Checking the model against reality.** Compare the model with a production trace that includes a manual override or a late callback. Decide whether the implementation broke a rule or the model omitted a permitted action.
 
-#### Quantitative judgement
+### Quantitative judgement
 
 Extend [probabilistic thinking](software-design/engineering-reasoning.html#topic-113) from estimating frequency to deciding how much confidence to place in a number.
 
@@ -303,7 +335,7 @@ Extend [probabilistic thinking](software-design/engineering-reasoning.html#topic
 - **189 · Ranges and sensitivity.** Estimate recovery effort using plausible ranges for volume, frequency and handling time. Find which uncertain input could reverse the staffing decision.
 - **190 · Decision thresholds.** Compare the costs of missing a genuine incident and intervening unnecessarily. Find when a noisy warning warrants automatic action, manual review or observation.
 
-#### Causal reasoning
+### Causal reasoning
 
 Build on [hypothesis-driven investigation](software-design/engineering-reasoning.html#topic-111) when a clean experiment is difficult.
 
@@ -314,7 +346,7 @@ Build on [hypothesis-driven investigation](software-design/engineering-reasoning
 - **195 · Rollouts without random assignment.** Compare the before-and-after changes at upgraded and unchanged sites. Check whether their earlier trends support using one group to estimate what would have happened to the other.
 - **196 · Spillover between groups.** A faster client increases pressure on a database shared with the comparison group. Choose an experiment boundary that makes this interference visible.
 
-#### Choosing which risks to cover
+### Choosing which risks to cover
 
 - **197 · Mandatory safeguards.** Separate cases where policy or irreversible harm sets a minimum protection level from cases where cost and frequency can guide prioritisation.
 - **198 · Overlapping safeguards.** Map candidate fixes to the incident IDs each would have prevented. Count the additional cases covered by a second fix when the first is already in place.
@@ -324,7 +356,7 @@ Build on [hypothesis-driven investigation](software-design/engineering-reasoning
 - **202 · Choosing a set of fixes on a budget.** With two engineering days available, weigh combinations of prevention, detection and recovery. Account for overlapping coverage, implementation dependencies and the risks left exposed.
 - **203 · When to reopen a decision.** Compare a single severe event with a gradual rise in routine failures. Choose a trigger for each and decide how much evidence would justify lifting a temporary restriction.
 
-#### Systems that handle late or corrected facts
+### Systems that handle late or corrected facts
 
 - **204 · Effective time and recorded time.** Draw two timelines for a contract correction. Distinguish what was valid on the billing date from what the system knew when it issued the invoice.
 - **205 · Late events and closing a reporting period.** Define when a daily total becomes usable, which late arrivals can revise it and how readers learn that the total changed.

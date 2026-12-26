@@ -138,9 +138,9 @@ input[type=range]{accent-color:var(--blue)}
 <g fill="#e6efff" font-family="monospace" font-size="13"><text x="10" y="26">Where did the minute go?</text><text x="12" y="72">A</text><text x="12" y="112">B</text><text x="12" y="152">C</text></g>
 <path stroke="#506380" stroke-dasharray="4" d="M37 46V169M191 46V169M345 46V169"/>
 <g fill="none" stroke-width="19">
-<path d="M37 67h245M37 107h34M37 147h34" stroke="#97b8ff"/>
-<path d="M282 67h40M71 107h251M71 147h40" stroke="#95e8cf"/>
-<path d="M322 67h23M322 107h23M111 147h234" stroke="#ffc39a"/></g>
+<path d="M37 67H283.4M37 107H72.93M37 147H72.93" stroke="#97b8ff"/>
+<path d="M283.4 67H324.47M72.93 107H324.47M72.93 147H114" stroke="#95e8cf"/>
+<path d="M324.47 67H345M324.47 107H345M114 147H345" stroke="#ffc39a"/></g>
 <g font-family="monospace" font-size="13"><g fill="#e6efff" text-anchor="middle"><text x="37" y="185">0 s</text><text x="191" y="185">30 s</text><text x="345" y="185">60 s</text></g><text x="37" y="214" fill="#97b8ff">Wait</text><text x="140" y="214" fill="#95e8cf">Render</text><text x="260" y="214" fill="#ffc39a">Discover</text></g></svg>
 </div><nav><a href="#topic-107"><span>107</span>Frame</a><a href="#topic-108"><span>108</span>Derive</a><a href="#topic-109"><span>109</span>Test logic</a><a href="#topic-110"><span>110</span>Check evidence</a><a href="#topic-111"><span>111</span>Investigate</a><a href="#topic-112"><span>112</span>Follow effects</a><a href="#topic-113"><span>113</span>Estimate</a></nav>
 </div></header>
@@ -222,7 +222,7 @@ input[type=range]{accent-color:var(--blue)}
 </section>
 <section id="topic-111"><div class="kicker">111 / Hypothesis-driven investigation</div>
 <h2>Choose a measurement that splits the explanations</h2>
-<p class="intro">Job C reached ready at second 15. Its customer first saw a link at second 60. Which part of those 45 seconds can a faster status check recover?</p>
+<p class="intro">Report C was ready at second 15. Its customer first saw a link at second 60. Would checking more often have recovered those 45 seconds?</p>
 <div class="split">
 <figure><div class="micro">Inspect a single failing session</div>
 <div class="steps" id="evidence"><button>Job record</button><button>Browser requests</button><button>Paired revisions</button></div>
@@ -231,7 +231,7 @@ input[type=range]{accent-color:var(--blue)}
 <figcaption>All times use the same elapsed clock. Revision 7 is pending. Revision 8 is ready. No other writes occur during the trace.</figcaption></figure>
 <div>
 <h3>Make predictions before looking</h3>
-<p><b>Long polling interval.</b> No request reaches the status endpoint between readiness and the first link. Shortening the interval should bring discovery forward.</p>
+<p><b>Checks too far apart.</b> The browser makes no status request between readiness and the first link. With fresh responses, checking sooner should bring discovery forward.</p>
 <p><b>Stale response.</b> Requests continue, but the response still describes a pending job. Expect a gap between the revision returned to the browser and the current job revision.</p>
 <p><b>Display bug.</b> The browser receives the ready revision promptly but fails to show the link. Look for a discrepancy between the response and the rendered component.</p>
 <p>Start where predictions diverge. A job record alone fits all three. One browser trace can show request times, response revisions and rendering times together. If delivery lags, compare intermediaries against the authority using the same job and account. A stale response alone cannot identify which cache or replica produced it.</p>
@@ -259,7 +259,7 @@ input[type=range]{accent-color:var(--blue)}
 <figcaption>Offered load assumes fixed polling independent of responses and no retries. The comparison uses the same viewers at a ten-second interval. Spare capacity is illustrative.</figcaption>
 </figure>
 </div>
-<div class="check"><div class="micro">Trace another feedback loop</div><p>A free preview makes users more willing to try exports. Each preview builds a full report. What cost could rise even if each preview is now cheaper?</p><details><summary>Follow the changed behaviour</summary><p>Total computation rises if usage grows faster than cost per preview falls. A 40% saving per render and twice the traffic still cost 1.2 times as much. Check the effect on paid exports, storage, abandoned files and support load before expanding access.</p></details></div>
+<div class="check"><div class="micro">Trace another feedback loop</div><p>A free preview makes users more willing to try exports. Each preview takes 40% less computation than before. Would 50% more previews erase the saving? What if demand doubles?</p><details><summary>Follow the changed behaviour</summary><p>Multiply the remaining cost per render by the new volume. At 50% more previews, <code>0.6 × 1.5 = 0.9</code>, so total computation still falls by 10%. At twice the traffic, <code>0.6 × 2 = 1.2</code>, a 20% increase. Measure both cost per preview and total preview traffic before expanding access.</p></details></div>
 </section>
 <section id="topic-113"><div class="kicker">113 / Probabilistic thinking</div>
 <h2>One in ten thousand, over how many jobs?</h2>
@@ -269,13 +269,15 @@ input[type=range]{accent-color:var(--blue)}
 <div class="steps" id="pattern"><button>Independent jobs</button><button>Groups of ten</button></div>
 <label for="jobs">Jobs per day · <output id="jcount" for="jobs"></output></label><input type="range" id="jobs" min="100" max="10000" step="100" value="1000">
 <label for="days">Days · <output id="dcount" for="days"></output></label><input type="range" id="days" min="1" max="90" value="30">
+<label class="switch"><input type="checkbox" id="oneRepair">One ten-minute repair clears every job in the incident</label>
 <div id="chance"></div>
 <div class="hint" id="cluster" aria-live="polite"></div>
-<figcaption>In the second model, groups fail independently, each with probability 0.0001. Within a failed group all ten jobs get stuck at once. The model is illustrative.</figcaption></figure>
+<figcaption>Each independent job or group has a 0.0001 chance of failing. In a failed group all ten jobs stall together. By default, every affected job needs ten minutes of work. The estimates are illustrative.</figcaption></figure>
 <div><h3>Two questions, two calculations</h3>
 <p><b>How much work should we expect?</b> Across 30 days at 1,000 jobs per day, <code>30,000 × 0.0001 = 3</code> affected jobs on average. This expected count sums each job’s chance of failure. It works even if failures are linked, provided the per-job probabilities stay the same.</p>
 <p><b>What is the chance we see any?</b> For independent jobs at constant risk, the chance of none is <code>(1 − 0.0001)³⁰⁰⁰⁰</code>. Subtract that from one for about 95%. One day alone gives about 9.5%. An expectation of three is neither a schedule nor a maximum.</p>
-<p>Now let ten jobs share a failing worker. Only 3,000 independent groups remain in the month. The chance of seeing any failure falls to about 26%, yet each incident brings ten simultaneous jobs. Counting one page to support and ten delayed reports answers two different questions.</p>
+<p>Now let ten jobs share a failing worker. Only 3,000 independent groups remain in the month. The chance of seeing any failure falls to about 26%, yet each incident brings ten simultaneous jobs. If each needs a separate restart, one incident creates 100 minutes of work. If one worker restart reliably clears all ten, that same incident costs ten minutes.</p>
+<p><b>Check the unit before staffing.</b> Look at one incident record. How many job IDs were affected, and how many repairs did the operator actually perform? Include any per-job verification before assuming that one restart settles the whole group.</p>
 </div></div>
 <h3>How much evidence supports the rate?</h3>
 <div class="cols"><div><b>One failure in a pilot of 10,000</b><p>A single extra failure would double the estimate. Even if the true rate were twice as high, an independent pilot this size would still see zero failures about 13.5% of the time. Keep the denominator and observation window visible.</p></div><div><b>One hundred in a million</b><p>The observed rate is the same, but one extra case changes it by only 1%. Check whether those observations span representative regions, busy periods and deployments. A million jobs behind one shared outage can tell you little about the next outage.</p></div></div>
@@ -329,9 +331,9 @@ choose('mix',i=>{
  say('why',['9.8 percentage points worse','Lower within both sizes','3 percentage points better'][i],['This comparison uses different job mixes. Break it down before making a causal claim.','Large jobs made up 90% of the new group and only 10% of the old group.','This comparison holds size mix fixed. Other differences may remain.'][i],i===0);
 });
 choose('evidence',i=>{
- const records=[[['15 s','Job 82 ready · revision 8'],['60 s','Link appears']],[['15 s','Job 82 ready'],['20 s','Browser requests status'],['40 s','Browser requests status'],['60 s','Browser requests status and shows link']],[['20 s','Browser gets 7 · authority has 8'],['40 s','Browser gets 7 · authority has 8'],['60 s','Browser gets 8 · link appears immediately']]];
+ const records=[[['15 s','Report C ready · revision 8'],['60 s','Link appears']],[['15 s','Report C ready'],['20 s','Browser requests status'],['40 s','Browser requests status'],['60 s','Browser requests status and shows link']],[['20 s','Browser gets 7 · authority has 8'],['40 s','Browser gets 7 · authority has 8'],['60 s','Browser gets 8 · link appears immediately']]];
  $('clues').innerHTML=records[i].map(([a,b])=>node(a,b,'new')).join('');
- say('inference',['All three remain possible','The browser already polls','Responses were stale'][i],['A 45 s gap tells us where to look. It cannot identify the mechanism.','Two earlier calls weaken the long-interval explanation. Did either response include the ready revision?','A display bug alone cannot explain two old responses. Compare response paths to locate the stale read.'][i]);
+ say('inference',['All three remain possible','The browser already polls','Responses were stale'][i],['A 45 s gap tells us where to look. It cannot identify the mechanism.','The browser asked just five seconds after readiness. Did that response include the ready revision?','At 20 and 40 seconds the browser got old data. A display bug alone cannot explain this. We cannot tell when a fresh read first became possible or how much faster polling would save.'][i]);
 });
 function demand(){
  const seconds=Number($('interval').value),pages=Number($('people').value),requests=pages/seconds;
@@ -345,7 +347,8 @@ choose('pattern',i=>{
  $('jcount').textContent=fmt(jobs);$('dcount').textContent=days;
  const pct=any>=99.95?'&gt;99.9%':any<.1?fmt(any)+'%':any.toFixed(1)+'%';
  $('chance').innerHTML=pair(figure(fmt(count/10000),'Expected affected jobs'),figure(fmt(groups/10000),'Expected incidents'))+gauge('Any event',pct,any)+'<p class="tiny">Chance of at least one incident in '+days+' day'+(days>1?'s':'')+'. Each incident affects '+(i?'ten jobs':'one job')+'.</p>';
- say('cluster',fmt(groups)+' independent '+(i?'groups':'jobs'),fmt(count)+' total jobs × 0.0001 = '+fmt(count/10000)+' expected affected jobs. '+(i?'Fewer independent opportunities, more simultaneous recoveries.':'Switch to groups of ten. Watch which numbers change.'));
+ const repairs=$('oneRepair').checked?1:i?10:1,minutes=repairs*10;
+ say('cluster',fmt(minutes)+' staff minutes per incident',fmt(groups/10000)+' expected incidents × '+minutes+' minutes = '+fmt(groups*minutes/10000)+' expected staff minutes over this period. '+(i?'Change the repair policy. The number of affected jobs stays the same.':'Switch to groups of ten to see what the repair assumption changes.'));
 });
 })();
 </script></body></html>

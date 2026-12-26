@@ -4,7 +4,11 @@ Visual notes on software engineering, system design and technical decisions. Bro
 
 ## [Software engineering learning path](learning-path.md)
 
-**[160 available topics](learning-path.md)** span 36 lessons. To read them offline, open the [HTML reader](learning-path.html), choose **Download raw file** on GitHub and open the saved file in a browser. Use the topic numbers to search or choose a route on the home screen.
+**[160 available topics](learning-path.md)** span 36 lessons. To read them offline, open the [HTML reader](learning-path.html), choose **Download raw file** on GitHub and open the saved file in a browser. Choose a [short route](learning-path.md#short-routes) or search by topic number. Each route gives you something to draw or decide, then changes one fact so you can test your answer.
+
+**Try this in ten minutes.** Open topic **115** and decide whether to delay a release for one stalled export in 10,000. Choose **Tenfold traffic**. Does your recommendation change? Explain which limit you reached and who could recover the failed jobs.
+
+Use **Saved** to bookmark topics in this browser. In **Practice**, search `015` for an exercise or `topic 151` for related exercises. Questions and lessons work offline. Full exercise briefs on GitHub need a connection.
 
 | What you want to practise | Route in the reader | Topics |
 |---|---|---|
@@ -14,7 +18,7 @@ Visual notes on software engineering, system design and technical decisions. Bro
 
 ### [48 planned topics](learning-path.md#planned-paths)
 
-Topics 161–208 are outlines for eight future paths. The offline reader covers topics 01–160.
+The reader’s **Planned** tab lists topics 161–208 as outlines for eight future paths. **Topics** contains the lessons available now.
 
 | Topic IDs | Planned path | Topic IDs | Planned path |
 |---|---|---|---|
@@ -29,9 +33,11 @@ Topics 161–208 are outlines for eight future paths. The offline reader covers 
 - `/learn path 115 — focus on when manual recovery is enough` narrows the decision to study.
 - `/learn-deep path 16` uses NotebookLM to research sequence diagrams and build an interactive site.
 
-See [how to capture a topic](#capture-a-topic) or the [learning queue](#learning-queue) for other work.
+See [how to capture a topic](#capture-a-topic) or the [learning queue](#learning-queue) for other work. After editing a numbered lesson or the path, [rebuild the reader](tools/reader/README.md) and run `python3 tools/reader/build.py --check` to catch stale content and broken links.
 
 ## Practice workspace
+
+Use the [practice map](learning-path.md#order-lab-practice) to pair any of the 15 exercises with relevant topics and a question to answer before coding.
 
 For hands-on reasoning, try [015 — Can finance file this batch?](practice/order-service/requirements/015-billing-review.md). In **Invoices**, follow each order to its own invoice and document, then decide which order needs attention first. The exercise includes optional sample data and one policy method to complete.
 
@@ -57,7 +63,7 @@ Use this index to find likely matches, then search the relevant notes for detail
 | Database | [Database design and SQL optimization (interactive site)](database/database-design-and-sql-optimization.html) | Interactive deep-research site covering normalization (1NF–BCNF), expand/contract migrations, partitioning vs sharding, EXPLAIN (ANALYZE, BUFFERS), B-tree indexes, production SQL + JdbcTemplate patterns, keyset pagination, materialized views, Redis cache-aside, flashcards, and scored quiz. | 1NF, 2NF, 3NF, BCNF, functional dependency, partitioning, sharding, Citus, EXPLAIN, BUFFERS, sargability, composite index, keyset pagination, EXISTS, fan-out, materialized view, Redis cache-aside, N+1 |
 | Database | [Database design and SQL optimisation · Visual Notes](database/database-design-and-sql-optimization-native.html) | Trace an index lookup, change the data and compare measured PostgreSQL plans for the same five library loans. | Normalisation, B-trees, EXPLAIN, joins, keyset pagination, sharding, cache races, quiz |
 | Software design | [Technical modelling fundamentals](software-design/technical-modelling-fundamentals.html) | Model a darkroom booking, from retry feedback to a stale calendar and competing claims. | 01–08, systems thinking, abstraction, domains, dependencies |
-| Software design | [Drawing systems from a blank page](software-design/drawing-systems.html) | Build a bike return diagram, choose the right view and test it against incident evidence. | 09–11, 24–25, layout, notation, review, reverse engineering |
+| Software design | [Drawing systems from a blank page](software-design/drawing-systems.html) | Draw the first arrow of a bike return, then use two traces to locate a stale fare. | 09–11, 24–25, layout, notation, review, reverse engineering |
 | Software design | [C4 system views](software-design/c4-system-views.html) | Zoom from the people using a report service to the components that publish a private file. | 12–15, context, containers, components, C4 |
 | Software design | [Behaviour diagrams](software-design/behaviour-diagrams.html) | Draw one seat booking four ways to explain a lost reply, a waiting branch and two competing buyers. | 16–18, 22, sequence, activity, state, timing |
 | Software design | [Data, deployment and process diagrams](software-design/data-deployment-process-diagrams.html) | Trace a camera pickup through historical records, personal data, deployment failures and a carrier deadline. | 19–21, 23, ERD, data flow, deployment, BPMN |
@@ -74,12 +80,12 @@ Use this index to find likely matches, then search the relevant notes for detail
 | Production | [Performance and capacity](production/performance-and-capacity.html) | Size a race gallery, predict its bottlenecks and trace resource use as demand grows. | 80–86, latency, throughput, queueing, scaling, load balancing |
 | Production | [Security and release readiness](production/operational-readiness.html) | Trace a payslip through access checks, data copies, test boundaries and recovery decisions. | 103–106, authorisation, privacy, testing strategy, incident handoff |
 | Production | [Performance in practice](production/performance-in-practice.html) | Choose caching, overload and processing policies, investigate a slowdown and compare costs under load. | 87–92, cache, backpressure, stream, profiling, test, infrastructure cost |
-| Software design | [Engineering reasoning](software-design/engineering-reasoning.html) | Test explanations with counterexamples, measurements, group comparisons and probability. | 107–113, first principles, causality, selection bias, frequency |
-| Software design | [Risk and rare failures](software-design/operational-risk.html) | Vary the impact of a stalled export, estimate recovery load and isolate failure effects. | 114–117, prioritisation, FMEA, blast radius |
-| Software design | [Decisions under uncertainty](software-design/engineering-decisions.html) | Compare options for a lost admission reply using staff capacity, opportunity cost and review evidence. | 118–127, trade-offs, bias, technical debt, reversibility |
+| Software design | [Engineering reasoning](software-design/engineering-reasoning.html) | Test competing explanations and measure how clustered failures affect incident counts and recovery work. | 107–113, first principles, causality, selection bias, frequency |
+| Software design | [Risk and rare failures](software-design/operational-risk.html) | Test a release against support capacity and deadlines. Follow the effect of a blocked worker through a shared pool. | 114–117, prioritisation, FMEA, blast radius |
+| Software design | [Decisions under uncertainty](software-design/engineering-decisions.html) | Compare responses to a lost admission reply and decide when future savings justify fixing a workaround. | 118–127, trade-offs, bias, technical debt, reversibility |
 | Software design | [Transactional system design](software-design/transactional-system-design.html) | Design repair shop workflows from private exports and stock changes to refunds and delegated approvals. | 128–134, applied design, booking, inventory, payment, reporting |
 | Software design | [Technical explanations and design records](software-design/technical-writing.html) | Present a stale sensor reading, trace it across views and specify the decision precisely. | 140–143, walkthrough, ADR, audience, writing |
-| Software design | [Thinking under pressure in a design review](software-design/design-review-practice.html) | Trace conflicting evidence, test a crash and use a changing depot map to defend five lending decisions. | 144–150, clarifying questions, uncertainty, design review |
+| Software design | [Thinking under pressure in a design review](software-design/design-review-practice.html) | Sketch who can authorise a handover and defend five lending decisions as evidence changes across two depots. | 144–150, clarifying questions, uncertainty, design review |
 | Software design | [Platform system design](software-design/platform-system-design.html) | Design a search index, tenant boundaries, external adapters and audit history while replacing a legacy system. | 135–139, search, multi-tenancy, integration, audit, modernisation |
 | Software design | [Finding the real question](software-design/finding-the-question.html) | Trace a last-minute equipment swap and decide whether a rehearsal can start. | 151–153, scope, relevance, time, missing evidence |
 | Software design | [Reasoning about relationships](software-design/relationship-reasoning.html) | Test claims about prints at an art fair by tracing identity, direction, rules and order. | 154–158, quantifiers, necessary and sufficient conditions, dependencies |

@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- Generated from learning-path.md and its linked lessons. See tools/reader/README.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Notes · Software engineering and system design</title>
+<style>@@style@@</style>
+</head>
+<body>
+<div id="shelf">
+  <header>
+    <div class="wrap">
+      <div class="top">
+        <strong><svg aria-hidden="true" width="30" height="28" viewBox="0 0 30 28"><path fill="#a7bcff" d="M0 2h9v24H0z"/><path fill="#d9ff93" d="M12 2h6v24h-6zM19 3l6-1 5 23-6 1z"/></svg> Visual Notes</strong>
+        <span class="eyebrow">Offline edition</span>
+      </div>
+      <div class="intro">
+        <div><h1>Software engineering<br><em>&amp; system design</em></h1>
+          <p id="volume"></p>
+        </div>
+        <div id="routes" role="group" aria-label="Short routes"></div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav id="views" aria-label="Library">
+      <button data-view="topics">Topics <span></span></button>
+      <button data-view="saved">Saved <span></span></button>
+      <button data-view="practice">Practice <span></span></button>
+      <button data-view="planned">Planned <span></span></button>
+    </nav>
+    <div class="layout">
+      <aside id="subjects">
+        <div class="eyebrow">Browse by subject</div>
+        <div id="filters" role="group" aria-label="Subject"></div>
+        <select id="subject" aria-label="Choose a subject"></select>
+      </aside>
+      <div id="collection">
+        <div class="tools">
+          <label class="search">
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg>
+            <input id="search" type="search" autocomplete="off" placeholder="Search topics or IDs" aria-label="Search this view">
+          </label>
+          <small id="count" role="status"></small>
+          <button id="reset" class="link">Reset</button>
+        </div>
+        <div id="guide"></div>
+        <div id="results"></div>
+        <p id="empty" hidden></p>
+        <footer>Lessons open offline. References and Order Lab requirements on GitHub need a connection.</footer>
+      </div>
+    </div>
+  </main>
+</div>
+<noscript>Enable JavaScript to open the bundled lessons, or browse the individual files from learning-path.md.</noscript>
+<div id="reader" hidden>
+  <div id="toolbar">
+    <button id="library">← Topics</button>
+    <div id="context"><span id="position"></span><strong id="trail"></strong></div>
+    <button id="save" aria-pressed="false">Save</button>
+    <button id="prior" aria-label="Previous topic">←</button>
+    <button id="later" aria-label="Next topic">→</button>
+  </div>
+  <iframe title="Open lesson" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads"></iframe>
+  <aside id="msg" hidden role="status"><span></span> <a hidden target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a> <button>Dismiss</button></aside>
+</div>
+<script id="catalog" type="application/json">@@catalog@@</script>
+<script id="pages" type="application/json">@@pages@@</script>
+<script>@@code@@</script>
+</body>
+</html>

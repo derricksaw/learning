@@ -190,7 +190,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <p>Both options assume the register can arbitrate attempts for the same ticket. A scanner-local flag cannot protect two doors. <a href="distributed-concurrency.md">See how a shared authority protects competing writers</a>.</p>
 <div class="review"><div class="eyebrow">Change one assumption</div>
 <p>A pop-up exhibition has one entrance, two exceptions a day and a two-week run. Which option would you defend?</p>
-<details><summary>Show answer</summary><p>The existing staff lookup is credible if staff can verify entry and the peak fits the available time. The short run limits the value of building tooling. Reverse that choice if the temporary venue lacks access to the register. A cheaper workflow that cannot verify admission fails the first constraint.</p></details>
+<details><summary>Show answer</summary><p>The existing staff lookup is credible if staff can verify entry and the peak fits the available time. The short run limits the value of building tooling. If the desk lacks access but the scanner can reach the register, assisted lookup may be worth the cost. If neither can reach it, both proposals fail. Keep the gate closed until staff can verify the decision.</p></details>
 </div>
 </section>
 
@@ -204,16 +204,16 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <label for="daily">Average exceptions per open day &nbsp; <output id="dailyVal" for="daily"></output></label>
 <input type="range" min="1" max="36" value="18" id="daily">
 <label for="saved">Staff minutes saved per case &nbsp; <output id="savedVal" for="saved"></output></label>
-<input type="range" min="1" max="4" step=".5" value="3" id="saved">
+<input type="range" min="1" max="3.5" step=".5" value="3" id="saved">
 <div class="measures" aria-live="polite">
 <div><b id="hours"></b><small>Hours made available</small></div>
 <div><b id="benefit"></b><small>Value of that time</small></div>
 <div><b id="net"></b><small>Year-one net value</small></div>
 </div>
-<p id="breakEven" class="note"></p>
+<p id="breakEven" class="note" aria-live="polite"></p>
 <figcaption>Net value equals open days × daily cases × minutes saved ÷ 60 × £24, less £4,320. The model excludes financing, taxes, incident costs and any change in visitor demand. Adjustments to this estimate leave the other examples unchanged.</figcaption>
 </figure>
-<p>The baseline saves 270 staff hours valued at £6,480, giving £2,160 of net value. Break-even is 12 exceptions per day. If the true saving is only two minutes, 18 cases per day merely break even. Time released creates capacity for visitor assistance. It becomes a cash saving only if spending actually falls.</p>
+<p>The baseline saves 270 staff hours valued at £6,480, giving £2,160 of net value. Break-even is 12 exceptions per day. If the true saving is only two minutes, 18 cases per day merely break even. The remaining two minutes per case still fit the six-case peak. Time released creates capacity for visitor assistance. It becomes a cash saving only if spending actually falls.</p>
 <p>Keep other outcomes visible. If the change avoids two investigations worth £300 each in separate overtime, add £600 only when there is credible evidence and that time is excluded from the first calculation. Measure repeat complaints and missed entry times independently. Averages can look attractive while visitors requiring assistance face worse delays.</p>
 <div class="review"><div class="eyebrow">Challenge a forecast</div>
 <p>The proposal includes £6,480 in staff capacity plus £6,480 in payroll savings for the same minutes. What belongs in the decision?</p>
@@ -317,13 +317,15 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <p>The pilot can export a weekly exception report using a manually maintained mapping of venue codes. This saves eight engineering hours before opening. Each week, keeping the mapping current costs 20 minutes of engineering time. The report is for analysis only and never authorises entry.</p>
 <figure>
 <h3>Keep the workaround for how long?</h3>
-<label for="weeks">Weeks in use &nbsp; <output id="weeksVal" for="weeks"></output></label>
+<label for="weeks">Weeks already in use &nbsp; <output id="weeksVal" for="weeks"></output></label>
 <input type="range" min="1" max="52" step="1" id="weeks" value="12">
 <label for="minutes">Weekly maintenance &nbsp; <output id="minutesVal" for="minutes"></output></label>
 <input type="range" min="10" max="60" step="5" id="minutes" value="20">
-<div class="measures"><div><b>8 h</b><small>Build effort deferred</small></div><div><b id="paid"></b><small>Upkeep so far</small></div><div><b id="recover"></b><small>Future weeks to recover an eight-hour fix</small></div></div>
+<label for="remaining">Weekly reports still due &nbsp; <output id="remainingVal" for="remaining"></output></label>
+<input type="range" min="0" max="52" step="1" id="remaining" value="12">
+<div class="measures"><div><b id="paid"></b><small>Upkeep already spent</small></div><div><b id="future"></b><small>Upkeep still avoidable</small></div><div><b id="recover"></b><small>Future reports to cover an eight-hour fix</small></div></div>
 <p class="note" id="debtCall" aria-live="polite"></p>
-<figcaption>Like-for-like engineering hours. The repair is assumed to remove the entire weekly task. Errors, migration work and changes in staffing would alter the comparison.</figcaption>
+<figcaption>Vary only the weeks already spent. Does the decision change? The repair takes eight hours now and removes all future upkeep. Each weekly report incurs the full maintenance task. Errors, migration work and staffing changes could alter the comparison.</figcaption>
 </figure>
 <p>Record a decision with a named owner. The integrations lead will review after six weeks or at the first unmapped venue. Log time spent correcting reports and count missed mappings. At the baseline, 24 weeks of future upkeep equal eight hours. A past total above eight hours alone cannot justify a repair if the report retires next week.</p>
 <p>A small recurring expense can be acceptable while the pilot is uncertain. A mapping error that leaks a visitor’s data to another venue is a different category of harm. Stop the unsafe export and repair the access boundary immediately.</p>
@@ -348,7 +350,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <p class="note" id="next" aria-live="polite"></p>
 <figcaption>Use test tickets, a non-operating gate and controlled simulated interruptions. Inspect both the device’s saved identity and the independent register record.</figcaption>
 </figure>
-<p>Before looking at results, agree that any mismatched identity or unexplained second admission blocks expansion. A clean result allows a supervised second-door pilot on the tested device version. Confirm the same behaviour under two simultaneous readers and verify the fallback route. Track exceptions per hour and stop expansion if staff exceed their capacity.</p>
+<p>Before looking at results, agree that any mismatched identity or unexplained second admission blocks expansion. Even if the device retains its scan ID, test two simultaneous readers and verify the fallback route before opening the second door. A clean rehearsal of all three checks supports a supervised pilot on that device version. Track exceptions per hour and stop expansion if staff exceed their capacity.</p>
 <p>If the rehearsal cannot run by noon, retain the existing staffed workflow with enough supervision or reduce admissions. Record who can revisit the decision and when results are due. A missed deadline does not turn an untested assumption into evidence.</p>
 <div class="review"><div class="eyebrow">Choose the next measurement</div>
 <p>You learn that both scanner models persist IDs correctly, but one queues requests offline. What would you check before approving that model?</p>
@@ -391,12 +393,13 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 </div>
 <figure>
 <h3>Open the retrospective</h3>
+<p>Before opening a result, name one risk D14 controls and one prediction it still needs to test.</p>
 <div class="controls" id="outcome" role="group" aria-label="Later evidence">
-<button type="button" aria-pressed="true" data-action="bad">D14 · A bad day</button>
+<button type="button" aria-pressed="false" data-action="bad">D14 · A bad day</button>
 <button type="button" aria-pressed="false" data-action="good">D14 · A quiet fortnight</button>
 <button type="button" aria-pressed="false" data-action="lucky">Alternative · A lucky launch</button>
 </div>
-<div id="judge" class="note" aria-live="polite"></div>
+<div id="judge" class="note" aria-live="polite">Select a history to compare the evidence with the original prediction.</div>
 <figcaption>These are alternative fictional histories. The third changes both the decision and its result. Compare each decision with the evidence available on Thursday.</figcaption>
 </figure>
 <p>Keep D14 intact. Append observed outcomes, surprises, comparable workloads and the new decision with its owner. If a duplicate occurs despite the agreed safeguards, investigate the missed mechanism and follow the stop rule. If the team ignored known evidence, repair the review process too. A single successful pilot cannot establish the absence of rare failures.</p>
@@ -427,7 +430,8 @@ function pick(id,action){
     action(b.dataset.action);
   }
   buttons.forEach(b=>b.addEventListener('click',()=>choose(b)));
-  choose(buttons[0]);
+  const initial=buttons.find(b=>b.getAttribute('aria-pressed')==='true');
+  if(initial)choose(initial);
   return ()=>action(el(id).querySelector('[aria-pressed=true]').dataset.action);
 }
 function watch(ids,f){ids.forEach(id=>el(id).addEventListener('input',f));f();}
@@ -435,13 +439,14 @@ function compact(n){return Number(n.toFixed(2)).toLocaleString('en-GB');}
 watch(['peak'],()=>{
  const n=Number(el('peak').value);el('peakText').value=n;
  el('staffBars').innerHTML=[['Available',15],['Manual',4*n],['Assisted',n]].map(([label,m])=>'<div class="tick"><span>'+label+'</span><span class="rail"><span class="pulse '+(m>15?'problem':'')+'" style="--w:'+100*m/72+'%;--left:0"></span></span><span>'+m+' min</span></div>').join('');
- el('staffCall').textContent=n>15?'Neither option fits. Add capacity or change the workflow before opening.':4*n>15?'Only scanner lookup fits the workload budget. Verify the assumed handling time under a real burst.':'Both workflows fit. Retaining the current process avoids a build if the other benefits are small.';
+ el('staffCall').textContent=n>15?'Neither option fits. Add capacity or change the workflow before opening.':n===15?'Assisted lookup uses all 15 minutes. One slower case can take it over budget. Rehearse a burst before relying on it.':4*n>15?'Only scanner lookup fits the workload budget. Verify the assumed handling time under a real burst.':'Both workflows fit. Retaining the current process avoids a build if the other benefits are small.';
 });
 watch(['daily','saved'],()=>{
  const n=Number(el('daily').value),m=Number(el('saved').value),hours=n*m*5,value=hours*24,net=value-4320;
  el('dailyVal').value=n;el('savedVal').value=m;
  el('hours').textContent=compact(hours)+' h';el('benefit').textContent='£'+compact(value);el('net').textContent=(net<0?'−':'')+'£'+compact(Math.abs(net));
- el('breakEven').textContent='Break-even is about '+compact(36/m)+' exceptions per open day. '+(net>0?'The estimated value of freed time exceeds first-year cost.':net===0?'The estimated savings just cover the cost.':'Time savings alone fall short of the cost.');
+ const peakMinutes=6*(4-m);
+ el('breakEven').textContent='Break-even is about '+compact(36/m)+' exceptions per open day. '+(net>0?'The estimated value of freed time exceeds first-year cost.':net===0?'The estimated savings just cover the cost.':'Time savings alone fall short of the cost.')+' At the original six-case peak, the remaining checks take '+compact(peakMinutes)+' of 15 available staff minutes.'+(peakMinutes>15?' The workflow still exceeds peak capacity.':peakMinutes===15?' That leaves no spare time.':'');
 });
 pick('allocate',v=>{
  const [labels,consequence]={
@@ -468,11 +473,11 @@ pick('identity',v=>{
  const scoped=v==='scoped';el('museum').textContent=scoped?'City · 1042 · used':'1042 · used';el('gallery').textContent=scoped?'Harbour · 1042 · unused':'1042 · unused';
  el('identityResult').textContent=scoped?'The register can now distinguish the two tickets. Verify the issuer from trusted data when reading the code.':'A lookup of 1042 alone cannot establish whether this visitor has an unused entitlement.';
 });
-watch(['weeks','minutes'],()=>{
- const w=Number(el('weeks').value),m=Number(el('minutes').value);
- el('weeksVal').value=w;el('minutesVal').value=m+' min';
- el('paid').textContent=compact(w*m/60)+' h';el('recover').textContent=compact(480/m)+' weeks';
- el('debtCall').textContent='If the report will run for another 12 weeks, maintenance costs '+compact(12*m/60)+' additional hours. '+(m>40?'The repair saves effort over that remaining period.':m===40?'The options tie on future effort.':'Maintenance takes less time than the repair over that remaining period.');
+watch(['weeks','minutes','remaining'],()=>{
+ const w=Number(el('weeks').value),m=Number(el('minutes').value),n=Number(el('remaining').value),saved=n*m-480;
+ el('weeksVal').value=w;el('minutesVal').value=m+' min';el('remainingVal').value=n;
+ el('paid').textContent=compact(w*m/60)+' h';el('future').textContent=compact(n*m/60)+' h';el('recover').textContent=Math.ceil(480/m);
+ el('debtCall').textContent=saved>0?'Repairing now saves '+compact(saved/60)+' h over the remaining reports.':saved===0?'The options tie on future effort. Check the risk of a mapping error.':'Repairing now would cost an extra '+compact(-saved/60)+' h over the remaining reports. Past upkeep is unchanged either way.';
 });
 pick('probe',v=>{
  el('next').textContent={happy:'The ordinary path works in this sample. The disputed restart window remains untested. Keep the current pilot limits.',survive:'The original ID and one matching admission survive the interruption. Check concurrent door behaviour and retain supervision during a limited extension.',lost:'The scanner forgets the original ID. Pause expansion. Restore the identity before sending or introduce a verified recovery lookup, then rerun the test.'}[v];
@@ -488,7 +493,7 @@ pick('remark',v=>{
 });
 pick('outcome',v=>{
  el('judge').textContent={
-  bad:'One coach brings 19 exceptions in an hour. The pilot exceeds its staffing budget. Review whether coach schedules were knowable, adjust staffing and restrict admissions until capacity is verified. The adverse outcome exposes a workload assumption.',
+  bad:'One coach brings 19 exceptions in an hour. Staff log 21 minutes against the 15-minute budget. Review whether coach schedules were knowable, adjust staffing and restrict admissions until capacity is verified. The adverse outcome exposes a workload assumption.',
   good:'No duplicate admissions occurred, but the busiest hour had only two exceptions. D14 preserved the safeguard. The quiet period provides little evidence for a six-case peak. Repeat the trial under representative demand.',
   lucky:'Both doors went live without testing concurrent scans. No duplicate appeared because no one used a ticket twice. The outcome was favourable. The team still accepted an unexamined risk it could have tested cheaply.'
  }[v];

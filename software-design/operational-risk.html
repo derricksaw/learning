@@ -140,6 +140,9 @@ input[type=range]{accent-color:var(--blue)}
 .threshold i{display:block;background:var(--teal);border-radius:5px;height:100%}
 .threshold em{position:absolute;height:28px;top:-5px;border-left:2px dashed #18223b}
 .case-panel label{margin:8px 0}
+.scenario-picker{margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.scenario-picker .steps{margin-bottom:5px}
+.scenario-picker button{min-height:42px}
 .compare{display:grid;gap:11px;margin-top:16px;grid-template-columns:1fr 1fr}
 .compare .node{padding:12px}
 .blast{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
@@ -150,6 +153,9 @@ input[type=range]{accent-color:var(--blue)}
 .region .pool i.hit{background:#ffe0cf;color:#8a3116}
 .region .pool i.origin{background:#a5351d;color:#fff}
 .pool.full{border-color:#efa37f}
+.region.global{grid-column:1/-1}
+.region.global .pool{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:480px){.region.global .pool{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .small{font-size:15px}
 @media(max-width:888px){.case-panel{grid-template-columns:1fr;gap:12px}}
 @media(max-width:560px){.cases{gap:7px}.cases .big{font-size:29px}.cases .held{padding:9px}.blast{gap:5px}.region{padding:6px}.region .pool{gap:4px;padding:4px}.compare{grid-template-columns:1fr}.cases .tiny{font-size:12px}}
@@ -178,7 +184,7 @@ input[type=range]{accent-color:var(--blue)}
 <label class="switch"><input type="checkbox" id="detect" checked>Support sees an alert after 5 minutes</label>
 <div id="exposure"></div>
 <div class="hint" id="outcome" aria-live="polite"></div>
-<figcaption>Each example assumes the harmful condition starts on 1 in 10,000 jobs. Without an alert, a customer reports the problem after 45 minutes. The payout has already left the service when detection starts.</figcaption></figure>
+<figcaption>Each condition occurs in an estimated 1 in 10,000 jobs. Support starts work on detection, either at the alert or after a customer reports the problem at 45 minutes. For payouts the second transfer has already left the service.</figcaption></figure>
 <div>
 <h3>Ask four questions separately</h3>
 <p><b>Exposure.</b> How many opportunities for this fault occur? At 1,000 jobs daily for 30 days and a rate of 0.0001, expect three affected jobs. If the defect only applies to month-end exports, use the volume and rate for that group.</p>
@@ -186,7 +192,7 @@ input[type=range]{accent-color:var(--blue)}
 <p><b>Detection.</b> A failed job may be silent. Measure the time until someone with authority can act, including nights and weekends. Alerting helps if that person can still prevent or limit harm.</p>
 <p><b>Reversibility.</b> Restarting a verified read-only export can deliver the file. It cannot restore a missed deadline. An extra payout may require cooperation from the recipient or provider and may never be fully recovered.</p>
 </div></div>
-<p class="note">A common unit can help compare like harms. Three affected jobs × ten support minutes estimates labour. It leaves out customer delay, financial loss and trust. Keep a hard rule such as “no duplicate debit” visible alongside any cost estimate.</p>
+<p class="note">A common unit helps compare like harms. Three late exports × ten support minutes estimates labour. It leaves out customer delay, financial loss and trust. Keep a hard rule such as “one payout per obligation” visible alongside any cost estimate.</p>
 <div class="check"><div class="micro">Compare equal rates</div><p>A profile image and an access revocation each get delayed once in 10,000 changes. Which signal would tell you more than the failure count?</p><details><summary>Identify the exposure window</summary><p>For revocation, measure how long the old credential remains usable and which protected actions occur during that interval. For an image, measure visible staleness and whether the old content is sensitive. Both duration and what remains possible determine harm.</p></details></div>
 <div class="refs"><a href="engineering-reasoning.html#topic-113">How clustering changes incident counts</a><a href="../production/alerts-and-incidents.html#topic-94">Actionable alerts</a></div>
 </section>
@@ -198,10 +204,17 @@ input[type=range]{accent-color:var(--blue)}
 <div><h3>What we need to agree locally</h3><p>For this example, support can respond around the clock within five minutes of the stall and budgets one hour per 30 days for restarts. Ordinary reports allow 30 extra minutes. A report tied to a firm cutoff allows ten. These are illustrative limits a real team would set with its users.</p></div>
 </div>
 <figure style="margin-top:24px">
+<div class="scenario-picker">
+<div class="micro">Predict which assumption will fail, then load a case</div>
+<div class="steps" id="examples" role="group" aria-label="Load an example">
+<button type="button">Baseline</button><button type="button">Tenfold traffic</button><button type="button">Slower response</button><button type="button">Unverified restart</button>
+</div>
+<p class="tiny">Each case resets the controls to the ordinary report and changes at most one assumption. Then try the firm cutoff with the same numbers.</p>
+</div>
 <div class="case-panel">
 <div>
 <div class="micro">Try the release review</div>
-<div class="steps" id="harm"><button>Ordinary report</button><button>Firm cutoff</button></div>
+<div class="steps" id="harm" role="group" aria-label="Allowed delay"><button>Ordinary report</button><button>Firm cutoff</button></div>
 <label for="load">Jobs per day · <output for="load" id="traffic"></output></label>
 <input type="range" id="load" min="100" max="10000" step="100" value="1000">
 <label for="restart">Hands-on restart · <output for="restart" id="work"></output></label>
@@ -216,12 +229,12 @@ input[type=range]{accent-color:var(--blue)}
 <div id="budgets"></div>
 <div class="hint" id="release" aria-live="polite"></div>
 </div></div>
-<figcaption>Move volume to 10,000, then change only the deadline. Dashed marks are the agreed limits. The bars rescale to fit. The time model assumes one isolated stall, no competing calls and a usable file immediately after restart.</figcaption>
+<figcaption>Dashed marks are the limits. Each bar rescales independently. The delay assumes an isolated stall with no competing calls and a usable file immediately after restart. Treat all estimates as hypothetical until the restart is proven safe.</figcaption>
 </figure>
 <div class="cols">
 <div><h3>Locate the trigger</h3>
 <p>At baseline the expected work is <code>1,000 × 30 × 0.0001 × 10 = 30 minutes</code>. One incident takes 15 extra minutes including response. At tenfold volume the same fault costs about <b>five support hours per month</b>. Daily volume of 2,000 already consumes the whole one-hour budget in expectation.</p>
-<p>Begin the next review at 1,500 jobs per day, while there is still a quarter of the expected budget left. Use the actual minutes per incident and slowest recoveries from that period. Trigger an earlier review if observed work reaches 45 minutes in a rolling 30 days, a deadline is missed or a restart creates a second result.</p></div>
+<p>With ten-minute restarts, begin the next review at 1,500 jobs per day. That leaves a quarter of the support budget in reserve. Track actual restart minutes and the slowest recoveries. Review sooner if work reaches 45 minutes in a rolling 30 days. A missed deadline or duplicate result calls for an immediate check of the affected flow.</p></div>
 <div><h3>Try to break the recommendation</h3>
 <p>At the current volume, three expected jobs do not guarantee at most six. Seven restarts would exceed the budget. Two concurrent failures with one operator could cost the second customer 25 minutes. A third could wait 35. Check busy periods and whether one shared outage can strand many jobs.</p>
 <p>Before release, have the on-call operator find a deliberately stuck job, confirm ownership and existing output, resume it once and verify the customer can open the correct result. If this fails, keep the affected flow closed. Name the support lead as owner of the review and record the next volume milestone.</p></div>
@@ -266,7 +279,7 @@ input[type=range]{accent-color:var(--blue)}
 <div id="layout" class="steps"><button>Shared pool</button><button>Per region</button><button>Three tenants</button></div>
 <label class="switch"><input type="checkbox" id="shared">Stalled jobs also exhaust a global database pool</label>
 <div id="tenants" class="blast"></div>
-<div class="tiny">A1 starts the fault. × means exports can stall. ✓ means capacity remains available for this fault. A pool may span regions in the shared configuration.</div>
+<div class="tiny">A1 starts the fault. Each inner outline is a worker pool. × means exports can stall. ✓ means capacity remains available for this fault. A database bottleneck can cross every outline.</div>
 <div class="hint" id="scope" aria-live="polite"></div>
 <figcaption>Worst-case exposure with 100 active users per tenant. Expected failures and actual user impact require traffic and time measurements.</figcaption>
 </figure>
@@ -284,7 +297,7 @@ function say(id,title,body,warn=false){
   $(id).innerHTML='<b>'+title+'</b>'+body;
 }
 function choose(id,render,initial=0){
-  const group=$(id).closest('figure'),buttons=Array.from(group.querySelectorAll('button'));
+  const group=$(id).closest('figure'),buttons=Array.from($(id).querySelectorAll('button'));
   let selected=initial;
   function update(){
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
@@ -309,16 +322,21 @@ function budget(label,value,limit){
 }
 choose('harm',i=>{
  const load=Number($('load').value),restart=Number($('restart').value),wait=Number($('response').value),safe=$('safe').checked;
- const jobs=load*30/10000,work=jobs*restart,elapsed=wait+restart,limit=i?10:30;
+ const jobs=load*30/10000,work=load*30*restart/10000,elapsed=wait+restart,limit=i?10:30;
  $('traffic').textContent=fmt(load);$('work').textContent=restart+' min';$('wait').textContent=wait+' min';
  $('monthly').innerHTML=figure(fmt(jobs),'Expected stalls')+figure(fmt(work),'Support minutes')+figure(elapsed,'Minutes of delay per stall');
  $('budgets').innerHTML=budget('Monthly support',work,60)+budget('One customer’s delay',elapsed,limit);
- let result=['Allow a limited rollout','Confirm coverage, watch observed delays and record every recovery. Revisit at 45 expected or observed support minutes.',false];
- if(work>=45 || elapsed===limit)result=['Review before expanding','There is little margin for a slower response, extra incidents or concurrent work. Check the slowest recent recoveries and arrange coverage.',true];
- if(work>=60)result=['Hold expansion','Restarts consume the full support budget or more. Reduce the rate or effort, or arrange additional coverage before growing.',true];
- if(elapsed>limit)result=['Hold this flow','One isolated stall already exceeds the allowed delay by '+(elapsed-limit)+' minutes. Lower volume alone cannot protect that deadline.',true];
- if(!safe)result=['Stop and verify recovery','The times are hypothetical until replay is safe. Inspect any existing result and prove that retrying the same job cannot create a second effect.',true];
- say('release',...result);
+ const support=work>=60?'Expected work consumes the full support budget or more. Reduce restart effort or add coverage.':work>=45?'Expected work has reached the 45-minute review point. Check actual support logs.':'Expected work stays below the 45-minute review point.';
+ const timing=elapsed>limit?'Even one stall misses the deadline by '+(elapsed-limit)+' minutes. Lower volume alone cannot fix that.':elapsed===limit?'Recovery uses every allowed minute. Rehearse a slower response before growing.':'An isolated recovery leaves '+(limit-elapsed)+' minutes of margin.';
+ const decision=!safe?'Stop and verify recovery':elapsed>limit?'Hold this flow':work>=60?'Hold expansion':work>=45||elapsed===limit?'Review before expanding':'Allow a limited rollout';
+ say('release',decision,safe?support+' '+timing:'A quick restart could repeat a side effect. Inspect any existing result and verify that replay under the same job ID cannot produce a second effect. Recheck both limits after that test.',!safe||elapsed>=limit||work>=45);
+});
+$('examples').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+ $('load').value=i===1?10000:1000;
+ $('restart').value=10;
+ $('response').value=i===2?45:5;
+ $('safe').checked=i!==3;
+ $('harm').querySelector('button').click();
 });
 const analysis=[
  ['Accept one report','The commit succeeds and its reply is lost. A customer submits again.','Two job IDs can describe one request.','The customer may receive conflicting reports.','The row survives but has no shared request identity.','API owner · Guard one request ID and its inputs. Drop the response after commit and verify one job exists.'],
@@ -333,14 +351,14 @@ choose('stage',i=>{
  say('control','Action and evidence',action);
 },2);
 choose('layout',i=>{
- const shared=$('shared').checked,n=shared?12:[12,6,3][i],size=i===2?3:6;
- $('tenants').innerHTML=['A','B'].map((name,index)=>{
-  let result='<div class="region"><b>Region '+name+'</b>';
-  for(let start=0;start<6;start+=size){
-    result+='<div class="pool '+(index*6+start<n?'full':'')+'">';
+ const shared=$('shared').checked,n=shared?12:[12,6,3][i],size=[12,6,3][i];
+ $('tenants').innerHTML=(i===0?['Regions A and B']:['Region A','Region B']).map((name,index)=>{
+  let result='<div class="region '+(i===0?'global':'')+'"><b>'+name+'</b>';
+  for(let start=0;start<(i===0?12:6);start+=size){
+    result+='<div class="pool '+(index===0&&start===0?'full':'')+'">';
     for(let k=start;k<start+size;k++){
       const position=6*index+k,hit=position<n;
-      result+='<i class="'+(!position?'origin':hit?'hit':'')+'">'+name+(k+1)+(hit?'×':'✓')+'</i>';
+      result+='<i class="'+(!position?'origin':hit?'hit':'')+'">'+(position<6?'A':'B')+(position%6+1)+(hit?'×':'✓')+'</i>';
     }
     result+='</div>';
   }
