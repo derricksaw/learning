@@ -1009,3 +1009,148 @@ iframe {
     font-size: 13px;
   }
 }
+
+/* Exercise quick start. Leave the underlying iframe and its answers in place. */
+#toolbar #lesson-practice {
+  color: var(--lime);
+  border-color: #9fb881;
+  font-weight: 650;
+}
+.quick-start {
+  margin-right: 12px;
+  font-weight: 650;
+}
+#task {
+  color: var(--ink);
+  width: min(600px, 95vw);
+  max-width: none;
+  max-height: 92dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 20px 90px #101f423d;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+#task::backdrop {
+  background: #0b1435a6;
+}
+.task-top,
+.task-progress,
+.task-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.task-top {
+  position: sticky;
+  top: 0;
+  background: var(--navy);
+  color: var(--lime);
+  font-size: 14px;
+  padding: 11px 5%;
+}
+#close-task {
+  font-size: 14px;
+  color: white;
+  padding: 6px 9px;
+  border: 1px solid #7887ae;
+  border-radius: 6px;
+}
+.task-body {
+  padding: 4% 5%;
+}
+#task h2 {
+  margin: 0;
+  font-size: clamp(21px, 4vw, 28px);
+  line-height: 1.2;
+  letter-spacing: -.03em;
+}
+#task h3 {
+  margin: 16px 0 0;
+}
+#task p {
+  margin: 7px 0;
+}
+#task-goal {
+  color: var(--blue);
+  font-weight: 620;
+}
+#task-options,
+#task small {
+  font-size: 14px;
+  color: var(--muted);
+  display: block;
+}
+#choose-task {
+  display: block;
+  width: 100%;
+  margin: 5px 0 18px;
+  padding: 8px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+}
+#task-review {
+  margin: 18px 0;
+  background: var(--paper);
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+#task-review summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.task-links {
+  justify-content: start;
+  margin-bottom: 10px;
+}
+.task-links a {
+  padding: 10px 12px;
+  color: var(--blue);
+  background: var(--tint);
+  font-size: 14px;
+  font-weight: 650;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.task-links a::after {
+  content: '→';
+  display: inline-block;
+  margin-left: 5px;
+  transform: rotate(-45deg);
+}
+.task-links a:hover {
+  text-decoration: underline;
+}
+#task-brief {
+  color: white;
+  background: var(--blue);
+}
+.task-progress {
+  font-size: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 16px;
+}
+@media (max-width: 730px) {
+  #toolbar:has(#lesson-practice:not([hidden])) #context {
+    width: auto;
+    grid-column: 1/-1;
+    margin-inline: 109px 77px;
+    justify-self: stretch;
+    text-align: left;
+  }
+  #toolbar #lesson-practice {
+    grid-row: 1;
+    grid-column: 3/-1;
+    justify-self: end;
+    padding: 6px 8px;
+  }
+  #task {
+    font-size: 15px;
+  }
+}

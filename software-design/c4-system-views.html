@@ -94,6 +94,11 @@ footer{padding:30px 0 52px}
  .check{padding:14px}
 }
 @media print{.split,.cols,.zoom{display:block}figure,.check{break-inside:avoid}button[aria-pressed=false]{display:none}header,header a,.hero p,.kicker,.hero .kicker,nav span{background:white;color:var(--ink)}.hero svg{display:none}}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body>
@@ -122,6 +127,7 @@ footer{padding:30px 0 52px}
 <div class="kicker">12 &nbsp; / &nbsp; C4 model</div>
 <h2>How far should you zoom?</h2>
 <p class="intro">C4 describes the same software at four scales. A system delivers a capability. Inside it, applications and data stores form containers. Inside one application, components group related behaviour. Code shows how one component works.</p>
+<div class="order-lab" data-topic="12"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <p><b>The case.</b> Imagine a Report service that exports a monthly account statement from a separate Ledger system. Customers see their own reports. Support can restart a stuck export but may never read its contents. The team needs to diagnose job E17 without weakening that rule.</p>
 <h3>Choose the question</h3>
 <p style="margin-bottom:16px">Each selection opens one box from the preceding view. These are small extracts. The complete drawings below add the surrounding dependencies.</p>
@@ -148,6 +154,7 @@ footer{padding:30px 0 52px}
 <div class="kicker">13 &nbsp; / &nbsp; System context diagrams</div>
 <h2>Who depends on whom?</h2>
 <p class="intro">A system context diagram puts a single software system among the people and other systems that interact with it directly. The audience should be able to explain its purpose without knowing how it runs.</p>
+<div class="order-lab" data-topic="13"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <div class="split">
 <figure>
 <div class="micro">Report service &nbsp; / &nbsp; System context</div>
@@ -176,6 +183,7 @@ footer{padding:30px 0 52px}
 <div class="kicker">14 &nbsp; / &nbsp; Container diagrams</div>
 <h2>Where can the two writes disagree?</h2>
 <p class="intro">A C4 container is an application that runs code or a store that holds data. Draw one box for each such responsibility inside the chosen system. Two instances of the same worker share one box here. Instance counts and hosts belong on a deployment diagram.</p>
+<div class="order-lab" data-topic="14"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <div class="split">
 <figure>
 <div class="micro">Report service &nbsp; / &nbsp; Containers</div>
@@ -207,6 +215,7 @@ footer{padding:30px 0 52px}
 <div class="kicker">15 &nbsp; / &nbsp; Component diagrams</div>
 <h2>Where does the retry decision live?</h2>
 <p class="intro">A component groups related behaviour behind an interface inside one application. Draw this view when you need to locate a rule or change a dependency. All four components here run inside the Export worker and ship together.</p>
+<div class="order-lab" data-topic="15"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/019-carrier-boundary.md" target="_blank" rel="noopener noreferrer">019 · Replace the demo carrier →</a></div>
 <div class="split">
 <figure>
 <div class="micro">Export worker &nbsp; / &nbsp; Components</div>

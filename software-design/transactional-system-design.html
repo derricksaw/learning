@@ -99,6 +99,11 @@ figure h3{margin-top:16px}
 .stock .res{background:#ffe4d5}
 .stock .sold{background:#e5e5ea}
 @media(max-width:515px){.stock{grid-template-columns:repeat(2,1fr)}}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body>
@@ -116,6 +121,7 @@ figure h3{margin-top:16px}
 <div class="tag">128 / File upload and export</div>
 <h2>The ZIP exists. May we share it?</h2>
 <p>A customer uploads damage photos. A technician later requests a private ZIP for repair R8. The ZIP takes minutes to generate and can include only the photos approved at request time that the technician is still allowed to download.</p>
+<div class="order-lab" data-topic="128"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/033-report-delivery.md" target="_blank" rel="noopener noreferrer">033 · Resume a private export →</a></div>
 <div class="grid2">
 <div><h3>Ingest the originals</h3><p>Authorise R8, reserve an opaque upload key and enforce size limits. Upload to private quarantine. Verify the actual file format, size, integrity and scan result against one immutable object version. Bind that version to R8. Replacing the bytes requires a new review.</p></div>
 <div><h3>Define one export</h3><p>In a short transaction create job J7, store a manifest of approved version IDs and record work for a worker. Retry the same submission under the same job ID. A worker can rebuild exactly that set even after another photo arrives.</p></div>
@@ -136,6 +142,7 @@ figure h3{margin-top:16px}
 <div class="tag">129 / Appointment booking</div>
 <h2>Two people saw the same free slot</h2>
 <p>The booking screen shows availability from a read model. A single authoritative slot row for mechanic M4 decides who can reserve the next 30 minutes. A five-minute hold lets a customer finish checkout without keeping a database transaction open.</p>
+<div class="order-lab" data-topic="129"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/035-pickup-slot.md" target="_blank" rel="noopener noreferrer">035 · Allocate the last pickup slot →</a></div>
 <figure>
 <figcaption>Replay the last slot under different arrival orders</figcaption>
 <div class="controls" id="bookingModes"><button>A confirms first</button><button>B takes over</button><button>Exactly at expiry</button></div>
@@ -152,6 +159,7 @@ figure h3{margin-top:16px}
 <div class="tag">130 / Inventory management</div>
 <h2>Cancellation meets the dispatch scanner</h2>
 <p>A depot received five batteries. Two have shipped, two are free and one is reserved for R8. Treat these five units as a closed example with no returns or losses. The shop calls a unit sold when it ships. <strong>Available + reserved + sold = five.</strong> A cancellation request alone tells us nothing about what left the depot.</p>
+<div class="order-lab" data-topic="130"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/001-place-orders.md" target="_blank" rel="noopener noreferrer">001 · Reserve stock →</a></div>
 <figure>
 <figcaption>Inspect the units after the shop asks to cancel R8</figcaption>
 <div class="controls" id="stockModes"><button>Awaiting reply</button><button>Stop confirmed</button><button>Late dispatch</button><button>Conflicting records</button></div>
@@ -166,6 +174,7 @@ figure h3{margin-top:16px}
 <div class="tag">131 / Payments and refunds</div>
 <h2>How much is safe to refund?</h2>
 <p>The provider confirms a £100 capture for R8. The shop issues £30 for an unused part and then requests another £50 after a dispute. A timeout leaves the second refund uncertain. Reserving the pending amount prevents two operators promising the same money.</p>
+<div class="order-lab" data-topic="131"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/032-refund-preview.md" target="_blank" rel="noopener noreferrer">032 · Preview a partial refund →</a></div>
 <figure>
 <figcaption>Compare the shop ledger with independent provider evidence</figcaption>
 <div class="controls" id="moneyModes"><button>Timeout</button><button>Duplicate success</button><button>Definitive failure</button><button>Statement differs</button></div>
@@ -181,6 +190,7 @@ figure h3{margin-top:16px}
 <div class="tag">132 / Notifications</div>
 <h2>Should the shop send a second text?</h2>
 <p>A repair is ready at 17:30. A reminder is useful only until collection. An optional service offer is useful only while the customer wants it. The SMS provider occasionally accepts a message but loses the reply. A fallback email could be either helpful or an unwanted duplicate.</p>
+<div class="order-lab" data-topic="132"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/033-report-delivery.md" target="_blank" rel="noopener noreferrer">033 · Resume a private export →</a></div>
 <figure>
 <figcaption>The SMS submission timed out. There is no provider status query.</figcaption>
 <div class="controls" id="messageModes"><button>Collection reminder</button><button>Service offer</button></div>
@@ -198,6 +208,7 @@ figure h3{margin-top:16px}
 <div class="tag">133 / Reporting and analytics</div>
 <h2>Two correct totals on the same day</h2>
 <p>The service desk wants a dashboard no more than one minute behind. Finance needs to reproduce the report it signed at closing. First define the unit. A repair can have several payments, and one payment can have several refunds. Counting rows after joining those tables can multiply the repair total and the captured amount.</p>
+<div class="order-lab" data-topic="133"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/011-optimise-product-order-reports.md" target="_blank" rel="noopener noreferrer">011 · Optimise reports →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/012-materialize-product-order-reports.md" target="_blank" rel="noopener noreferrer">012 · Materialize reports →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/013-cache-product-order-reports.md" target="_blank" rel="noopener noreferrer">013 · Cache reports →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/024-report-rollout.md" target="_blank" rel="noopener noreferrer">024 · Check a report rollout →</a></div>
 <figure>
 <figcaption>Replay a late refund across the 18:00 close</figcaption>
 <div class="controls" id="reportModes"><button>At close</button><button>After delayed event</button><button>After restatement</button></div>
@@ -213,6 +224,7 @@ figure h3{margin-top:16px}
 <div class="tag">134 / Workflow approval</div>
 <h2>Whose authority did the decision use?</h2>
 <p>Repair R9 needs a £480 goodwill credit. Policy 4 requires one supervisor below £500 and two at or above it. Policy 5 moves the threshold to £400. Supervisor Kai delegates credits up to £500 to Jo for the morning. The requester cannot approve their own request.</p>
+<div class="order-lab" data-topic="134"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/027-assign-independent-reviewers.md" target="_blank" rel="noopener noreferrer">027 · Assign independent reviewers →</a></div>
 <figure>
 <figcaption>Jo and supervisor Rae act on revision 7 of the same request</figcaption>
 <div class="controls" id="policyModes"><button>Keep policy 4</button><button>Reassess under policy 5</button></div>

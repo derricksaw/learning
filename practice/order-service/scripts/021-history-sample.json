@@ -1,0 +1,15 @@
+{
+  "log": {
+    "entries": [
+      {"request":{"method":"GET","url":"http://localhost:5173/api/a/workspace/order-history?mode=offset&limit=25"},"response":{"status":200},"time":148.5},
+      {"request":{"method":"GET","url":"http://localhost:5173/api/a/workspace/summary"},"response":{"status":200},"time":18},
+      {"request":{"method":"GET","url":"http://localhost:5173/api/b/workspace/order-history?version=v1&offset=25"},"response":{"status":200},"time":500},
+      {"request":{"method":"GET","url":"http://localhost:5173/api/b/workspace/order-history?version=v1&offset=50"},"response":{"status":200},"time":500.5},
+      {"request":{"method":"GET","url":"http://localhost:5173/api/b/workspace/order-history?version=v2&mode=cursor"},"response":{"status":501},"time":20},
+      {"request":{"method":"GET","url":"http://localhost:5173/api/a/workspace/order-history?offset=75"},"response":{"status":500},"time":-1},
+      {"request":{"method":"GET","url":"http://localhost:5173/api/b/workspace/order-history?offset=75"},"response":{"status":0},"time":20000},
+      {"request":{"method":"GET","url":"http://localhost:5173/api/a/workspace/order-history?offset=75"},"response":{"status":200},"time":-1},
+      {"request":{"method":"GET","url":"http://localhost:5173/api/a/workspace/order-history?offset=75"},"response":{"status":200},"time":110}
+    ]
+  }
+}

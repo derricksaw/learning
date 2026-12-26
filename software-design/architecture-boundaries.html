@@ -113,6 +113,11 @@ footer{border-top:1px solid var(--line);border-bottom:0}
 }
 @media(max-width:380px){.tabs a{font-size:.698rem}.tabs a b{font-size:.82rem}}
 @media print{nav,.controls,input{display:none}figure,.review,tr{break-inside:avoid}}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body id="top">
@@ -142,6 +147,7 @@ footer{border-top:1px solid var(--line);border-bottom:0}
 <div class="eyebrow">40 / Request path</div>
 <h2>Layered architecture</h2>
 <p class="lead">A layer groups work by the kind of decision it makes. A screen speaks to a user, a use case coordinates a task, a domain rule decides what is allowed, and persistence protects the stored result.</p>
+<div class="order-lab" data-topic="40"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/019-carrier-boundary.md" target="_blank" rel="noopener noreferrer">019 · Replace the demo carrier →</a></div>
 <p>In this fictional library, the borrower can renew an open loan once, before it falls due, if their membership is valid and no one is waiting for that copy. An extension adds 14 calendar days to the existing due date. Sam asks on 1 June, two days before the current due date of 3 June. Issuing 14 days from today would silently take away two days.</p>
 <figure>
 <h3>Follow the request down and the result back</h3>
@@ -168,6 +174,7 @@ footer{border-top:1px solid var(--line);border-bottom:0}
 <div class="eyebrow">41 / Dependency direction</div>
 <h2>Hexagonal and clean architecture</h2>
 <p class="lead">A port describes how the application can be used or what it needs from the outside. An adapter translates between that contract and a particular technology. The useful question is which code must change when a supplier changes.</p>
+<div class="order-lab" data-topic="41"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/019-carrier-boundary.md" target="_blank" rel="noopener noreferrer">019 · Replace the demo carrier →</a></div>
 <p>Hexagonal architecture describes an application surrounded by ports and adapters. Clean architecture emphasises that source dependencies should point inward toward policy. Both let the library define a term such as “valid membership on 1 June” in its own language.</p>
 <figure>
 <h3>One call, two arrow conventions</h3>
@@ -209,6 +216,7 @@ footer{border-top:1px solid var(--line);border-bottom:0}
 <div class="eyebrow">42 / Internal ownership</div>
 <h2>Modular monoliths</h2>
 <p class="lead">A modular monolith ships as one application. Inside it, modules own distinct capabilities. Their public operations tell other modules what they may ask for. Their internal records remain private by design.</p>
+<div class="order-lab" data-topic="42"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/019-carrier-boundary.md" target="_blank" rel="noopener noreferrer">019 · Replace the demo carrier →</a></div>
 <p>Circulation owns loans and the waiting list. Putting both decisions together lets the library serialise changes for one copy. Messaging owns preferences, delivery attempts and provider details. The team can deploy one binary and use one relational database while keeping each module’s writes behind its own interface.</p>
 <figure>
 <h3>Is this a public contract or a shortcut?</h3>
@@ -250,6 +258,7 @@ footer{border-top:1px solid var(--line);border-bottom:0}
 <div class="eyebrow">43 / Network boundaries</div>
 <h2>Microservices architecture</h2>
 <p class="lead">An independently deployable service owns a capability and exposes a network contract. A team can release it separately if older and newer neighbours can continue to work with it. The network introduces a new place for calls to stall and outcomes to become uncertain.</p>
+<div class="order-lab" data-topic="43"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/020-supplier-cutover.md" target="_blank" rel="noopener noreferrer">020 · Plan a supplier cutover →</a></div>
 <p>Suppose the messaging team changes its provider integrations weekly, while library terminals update quarterly. Extracting Messaging could let its team release and scale independently. Choose what the reader must wait for. Renewal needs an authoritative decision. Under this library’s policy a receipt can follow later.</p>
 <figure>
 <h3>Stop the messaging service</h3>

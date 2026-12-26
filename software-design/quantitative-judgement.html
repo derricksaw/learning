@@ -91,6 +91,11 @@ td{text-align:right}
 @media(max-width:795px){.hero,.side{grid-template-columns:1fr;gap:16px}.hero{padding:29px 0 34px}.hero svg{max-width:384px}.hero h1{max-width:17ch}.hero p{max-width:none}nav{grid-template-columns:repeat(3,1fr)}section{padding:38px 0}figure{margin:17px 0}}
 @media(max-width:520px){body{font-size:16px}.pair{grid-template-columns:1fr}.answer{padding:14px}.small{font-size:14px}nav{grid-template-columns:1fr 1fr;gap:7px}nav a{padding:8px 10px}th,td{padding:8px 5px;font-size:13px}button{font-size:14px;padding:8px 10px}.result,.panel{padding:12px 13px}.top{padding:15px 0;gap:5px}h3{font-size:19px}}
 @media print{body{background:white}.hero{padding:1em 0}header,.hero p,header a{color:var(--ink)}nav,.top,.hero svg{display:none}section{padding:1em 0}figure,.answer{break-inside:avoid}}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body id="top">
@@ -107,6 +112,7 @@ td{text-align:right}
 <nav aria-label="Topics"><a href="#topic-185"><b>185</b>Base rates</a><a href="#topic-186"><b>186</b>Updating</a><a href="#topic-187"><b>187</b>Rare targets</a><a href="#topic-188"><b>188</b>Exposure</a><a href="#topic-189"><b>189</b>Sensitivity</a><a href="#topic-190"><b>190</b>Thresholds</a></nav>
 <section id="topic-185"><div class="tag">185 / Base rates and false alarms</div>
 <h2>Ask which group is in the denominator</h2><p class="lead">A courier service checks 20,000 deliveries. A late scan triggers a warning. The monitor flags 90% of deliveries with a real incident and 5% of ordinary deliveries. You receive a warning. Is an incident more likely than a false alarm?</p>
+<div class="order-lab" data-topic="185"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/028-price-a-missed-document.md" target="_blank" rel="noopener noreferrer">028 · Price a missed document →</a></div>
 <p>The <b>base rate</b> is the proportion with an incident before you see the warning. Suppose it is 1%. There are 200 real incidents to find and 19,800 ordinary deliveries that could trigger false alarms. Even a small fraction of the larger group can dominate the inbox.</p>
 <figure><h3>Count the two ways into the inbox</h3><p>Predict what happens to the share of genuine warnings when you move from ordinary traffic to a high-risk route. Both detection rates stay fixed.</p>
 <div class="controls" role="group" aria-label="Incident rate" id="base"><button>1% ordinary</button><button>0.2% quiet</button><button>10% high risk</button></div>
@@ -123,6 +129,7 @@ td{text-align:right}
 </section>
 <section id="topic-186"><div class="tag">186 / Updating a belief with evidence</div>
 <h2>Did a second warning add information?</h2><p class="lead">Start again with ordinary traffic. The first warning narrows the field to 180 genuine incidents and 990 false alarms. Now a second check also fires. Use the first inbox as the population for this update.</p>
+<div class="order-lab" data-topic="186"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/028-price-a-missed-document.md" target="_blank" rel="noopener noreferrer">028 · Price a missed document →</a></div>
 <p>On a separate test set, a driver confirmation signal fired for 80% of incidents and 10% of ordinary deliveries. Applying those rates inside the inbox assumes the checks are <b>conditionally independent</b>. Among actual incidents, the first alert must leave the second signal’s firing rate unchanged. The same must hold separately among ordinary deliveries.</p>
 <figure><h3>Pass the inbox through another check</h3><p>Which would change your mind more, a driver confirmation or a second dashboard reading from the same scanner?</p>
 <div class="controls" role="group" aria-label="Second check" id="signal"><button>Separate evidence</button><button>Shared scanner fault</button><button>Same alert repeated</button></div>
@@ -135,6 +142,7 @@ td{text-align:right}
 </section>
 <section id="topic-187"><div class="tag">187 / Evidence for a rare-event target</div>
 <h2>How reassuring is zero?</h2><p class="lead">A dispatch update should lose at most one handoff in 10,000. A pilot sees zero losses. If the real loss rate were exactly at the limit, how surprising would a clean pilot be?</p>
+<div class="order-lab" data-topic="187"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/028-price-a-missed-document.md" target="_blank" rel="noopener noreferrer">028 · Price a missed document →</a></div>
 <p>Each independent trial at the limit succeeds with probability 0.9999. Multiply this chance once per trial. For 1,000 trials a clean run is still about 90.5% likely. A poor system can also get lucky. Decide in advance what amount of evidence would count.</p>
 <figure>
 <h3>Plan a fixed, clean pilot</h3><p>Try 10,000 trials first. Predict whether this rules out the target rate at a one-sided 5% significance level. Then test the exact boundary.</p>
@@ -155,6 +163,7 @@ td{text-align:right}
 </section>
 <section id="topic-188"><div class="tag">188 / Risk over repeated exposure</div>
 <h2>Who will experience a failure?</h2><p class="lead">Suppose each request has a 0.05% chance of failing. One customer makes the same number of requests every day for 90 days. What is their chance of at least one failure? What if a bad day takes every request with it?</p>
+<div class="order-lab" data-topic="188"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/028-price-a-missed-document.md" target="_blank" rel="noopener noreferrer">028 · Price a missed document →</a></div>
 <p>Count opportunities to escape harm. For independent calls, each call is a new opportunity for failure. For a daily outage model, each day gets one draw. A bad day fails every call. Both models have the same per-request risk and expected number of failed requests.</p>
 <figure><h3>Compare 100 similar customers</h3>
 <label class="row" for="calls">Calls per customer each day<output id="callsOut" for="calls"></output></label><input type="range" id="calls" min="1" max="100" step="1" value="40">
@@ -167,6 +176,7 @@ td{text-align:right}
 </section>
 <section id="topic-189"><div class="tag">189 / Ranges and sensitivity</div>
 <h2>Which estimate would change staffing?</h2><p class="lead">Support has 180 staff minutes a month for manual recovery. The estimate is 30,000 jobs, four failures per 10,000 and ten minutes per failure. That is 120 minutes. Which assumption deserves a better measurement?</p>
+<div class="order-lab" data-topic="189"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/028-price-a-missed-document.md" target="_blank" rel="noopener noreferrer">028 · Price a missed document →</a></div>
 <p>A <b>sensitivity analysis</b> varies inputs and checks whether the recommendation changes. First move one input at a time while holding the others at their central estimates. Then try a combination. Each failure here requires a separate repair.</p>
 <figure><h3>What can cross the line alone?</h3>
 <div class="analysis"><div>
@@ -185,6 +195,7 @@ td{text-align:right}
 </section>
 <section id="topic-190"><div class="tag">190 / Decision thresholds</div>
 <h2>When should the service intervene?</h2><p class="lead">A missed delivery incident costs £200. An unnecessary automatic hold costs £50. A correct immediate decision has zero extra loss in this model. A manual review costs £10 for every warning. Start by assuming the reviewer is always right and responds in time.</p>
+<div class="order-lab" data-topic="190"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/028-price-a-missed-document.md" target="_blank" rel="noopener noreferrer">028 · Price a missed document →</a></div>
 <p>Let <b>p</b> be the estimated incident probability <em>after</em> seeing the evidence. Observing without intervention costs £200 × p on average. Acting automatically costs £50 × (1 − p). The simplified review costs £10. Compare all three at the same probability.</p>
 <figure><h3>Move the warning across the cutoffs</h3><p>Predict the action for an ordinary warning at 15.4%, then try the double warning at 59.3%. Would imperfect review change it?</p>
 <label class="row" for="belief">Incident probability after evidence<output id="beliefOut" for="belief"></output></label><input type="range" id="belief" min="0" max="1000" step="1" value="154">

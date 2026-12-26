@@ -45,6 +45,11 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 @media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}body{font-size:16px}.grid{gap:13px}section{padding:32px 0}.top{padding:14px 0}nav a{font-size:13px;padding:7px 10px}td,th{padding:9px;font-size:14px}.lead{font-size:17px}button{font-size:14px;padding:9px 10px}.tools{gap:7px}.panel,figure{padding:14px}details{padding:13px}.callout{padding:15px}}
 @media print{header,.top a,.hero p,header em,nav a,nav b,.top span{color:var(--ink);background:white}figure,.panel,details{break-inside:avoid}section{padding:20px 0}}
 #gates label{display:flex;gap:13px;align-items:flex-start;margin:14px 0}#gates input{width:19px;height:19px;flex-shrink:0}.tools{margin-top:8px}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -57,6 +62,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="id">103 · Security architecture</div>
 <h2>A valid login answers only one question</h2>
 <p class="lead">A payroll administrator wants to publish payslips to an employee portal. The most important line in the drawing sits between an authenticated person and a particular document.</p>
+<div class="order-lab" data-topic="103"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a></div>
 <div class="pair">
 <figure><svg viewBox="0 0 420 434" role="img" aria-label="The browser requests a payslip at a portal API. The API checks policy using the document index and reads the allowed object through its service identity.">
 <defs><marker id="arrow" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#345473"/></marker></defs>
@@ -88,6 +94,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="id">104 · Data protection and privacy</div>
 <h2>Follow one number into every copy</h2>
 <p>A payroll calculation needs a gross amount. An email delivery worker rarely does. Data minimisation starts by asking which decision a recipient must make. Encryption protects data against some forms of disclosure, but a process allowed to decrypt the entire record can still use unnecessary fields.</p>
+<div class="order-lab" data-topic="104"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/033-report-delivery.md" target="_blank" rel="noopener noreferrer">033 · Resume a private export →</a></div>
 <div class="panel">
 <div class="tools" id="data"><button>Gross amount</button><button>Delivery address</button><button>Signed link</button></div>
 <div class="scroll"><table><thead><tr><th>Location</th><th>Minimum information</th><th>Reason</th></tr></thead><tbody id="copies"></tbody></table></div>
@@ -102,6 +109,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="id">105 · Testing strategy</div>
 <h2>Which defect would this test miss?</h2>
 <p class="lead">Choose the cheapest test that can observe the failure you fear. Running the entire browser flow for a rounding rule makes diagnosis expensive. Testing only a policy function misses a controller that never calls it.</p>
+<div class="order-lab" data-topic="105"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/024-report-rollout.md" target="_blank" rel="noopener noreferrer">024 · Check a report rollout →</a></div>
 <div class="panel"><div id="fault" class="tools"><button>Rounding error</button><button>Tenant filter</button><button>Schema change</button><button>Expired session</button></div>
 <div class="pair"><div><div class="tag">Smallest useful boundary here</div><h3 id="level"></h3><p id="setup"></p></div>
 <div aria-live="polite"><b>What to assert</b><p id="assertion"></p><div class="callout" id="miss"></div></div></div></div>
@@ -115,6 +123,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="id">106 · Operational readiness</div>
 <h2>The last check belongs to the responder</h2>
 <p>Imagine a restricted pilot of the payroll portal. Salary day is tomorrow. The release owner has one operator available overnight. Work through the evidence below before proposing a wider rollout. The decisions reflect this example’s release policy.</p>
+<div class="order-lab" data-topic="106"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/024-report-rollout.md" target="_blank" rel="noopener noreferrer">024 · Check a report rollout →</a></div>
 <div class="panel">
 <div id="gates">
 <label><input type="checkbox" checked> Tenant isolation and ownership tests pass using two synthetic organisations.</label>

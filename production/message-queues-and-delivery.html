@@ -140,6 +140,11 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
  .measures{grid-template-columns:1fr}.measures div{display:flex;align-items:baseline;gap:.55rem}
  table{font-size:.92rem}.edge span{display:inline-block;min-width:1.5rem;margin-left:.2rem}
 }
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body id="top">
@@ -160,6 +165,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <div class="eyebrow">70 / Message queues and brokers</div>
 <h2>Who has the work now?</h2>
 <p class="lead">A queue stores work until a consumer can handle it. A broker accepts messages from producers, routes them and tracks delivery according to its configuration. The broker can know where a message went without knowing what the consumer did.</p>
+<div class="order-lab" data-topic="70"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/023-shipping-recovery.md" target="_blank" rel="noopener noreferrer">023 · Recover a missing label reply →</a></div>
 <p>A campus cafeteria credits a meal account when an authorised voucher is issued. Follow message M8 for voucher V4 worth £5. The example assumes one durable work queue, publisher confirmation of successful routing and storage under the chosen broker policy, manual consumer acknowledgements and requeue after a failed consumer connection.</p>
 <figure>
 <h3>Move a voucher through the queue</h3>
@@ -197,6 +203,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <div class="eyebrow">71 / Delivery guarantees</div>
 <h2>A delivery and a credit are different facts</h2>
 <p class="lead">At-most-once delivery allows a message to be lost. At-least-once delivery can repeat a message while pursuing eventual delivery. A claim about exactly one effect has to name the resource and the operation being protected.</p>
+<div class="order-lab" data-topic="71"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/023-shipping-recovery.md" target="_blank" rel="noopener noreferrer">023 · Recover a missing label reply →</a></div>
 <p>Start with an empty credit ledger and one V4 voucher. In each history the first worker stops abruptly. Assume recovery succeeds, the message is retained when unacknowledged, the broker sends one replacement delivery if needed, and the producer submits only once.</p>
 <figure>
 <h3>Choose the crash point</h3>

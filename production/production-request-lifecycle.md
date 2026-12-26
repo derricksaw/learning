@@ -6,6 +6,8 @@ A request can be slow even when the Java business logic runs quickly. Understand
 
 ## Request lifecycle
 
+**Order Lab** · [021 — Measure order history reliability](../practice/order-service/requirements/021-history-sli.md)
+
 ```mermaid
 sequenceDiagram
     participant C as Client
@@ -390,6 +392,8 @@ Make requests to an endpoint that accesses a database or downstream service. Ope
 <a id="topic-93"></a>
 
 ## Logs, metrics, and traces
+
+**Order Lab** · [021 — Measure order history reliability](../practice/order-service/requirements/021-history-sli.md)
 
 | Signal | Question | Example |
 |---|---|---|

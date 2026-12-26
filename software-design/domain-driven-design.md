@@ -37,6 +37,8 @@ When a customer orders three units, the order service reserves three units and i
 
 ## Domain-driven design in Fulfillment
 
+**Order Lab** · [014 — Model packing progress](../practice/order-service/requirements/014-model-packing-progress.md)
+
 An order for three units can be **placed** in Sales, **partially packed** in Fulfillment and **invoiced** in Billing at the same time. A shared `Order.status` would force those independent facts into one field. Domain-driven design (DDD) builds software around the language and rules people use to make business decisions.
 
 ### Strategic design

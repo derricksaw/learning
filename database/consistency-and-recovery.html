@@ -121,6 +121,11 @@ fieldset label{margin:0}
 .threads label{font-size:14px;background:var(--paper);padding:6px;border-radius:6px;display:flex;align-items:center}
 .threads input{margin:0 5px 0 0}
 .split>*{min-width:0}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style></head>
 <body>
 <header><div class="wrap">
@@ -142,6 +147,7 @@ fieldset label{margin:0}
 <section id="topic-57"><div class="kicker">57 / Isolation and concurrency anomalies</div>
 <h2>Can both commits be right?</h2>
 <p class="intro">An isolation level limits the histories a database allows when transactions overlap. To test a guarantee, write down the initial state and a rule that every complete transaction preserves when run alone. Then interleave the reads and writes.</p>
+<div class="order-lab" data-topic="57"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/001-place-orders.md" target="_blank" rel="noopener noreferrer">001 · Reserve stock →</a></div>
 <div class="split">
 <figure>
 <div class="micro">Two sessions · PostgreSQL 17</div>
@@ -169,6 +175,7 @@ fieldset label{margin:0}
 <section id="topic-58"><div class="kicker">58 / Locking and concurrency control</div>
 <h2>Put the decision where the write happens</h2>
 <p class="intro">Locker 07 is free at version 8. Two customers choose it from the same screen. A claims it first. Should B wait, retry or choose another locker?</p>
+<div class="order-lab" data-topic="58"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/002-lock-inventory-adjustments.md" target="_blank" rel="noopener noreferrer">002 · Lock inventory →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/004-distributed-stock-corrections.md" target="_blank" rel="noopener noreferrer">004 · Reject stale edits →</a></div>
 <div class="split"><div>
 <h3>Start with a conditional update</h3>
 <pre>UPDATE locker
@@ -197,6 +204,7 @@ RETURNING id, version;</pre>
 <section id="topic-59"><div class="kicker">59 / Consistency models</div>
 <h2>What may the next reader see?</h2>
 <p class="intro">A’s reservation changes one key from free to held. The write completes at 20 ms. Assume there are no later writes. Place a read on the timeline and ask whether a reply of “free” is allowed.</p>
+<div class="order-lab" data-topic="59"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/009-paginate-order-history.md" target="_blank" rel="noopener noreferrer">009 · Paginate changing data →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/010-retrieve-related-order-data.md" target="_blank" rel="noopener noreferrer">010 · Retrieve related records →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/012-materialize-product-order-reports.md" target="_blank" rel="noopener noreferrer">012 · Materialize reports →</a></div>
 <div class="split">
 <figure><div class="micro">One write · one read · no failures</div>
 <div id="reader" class="steps"><button>A’s session</button><button>Another session</button></div>
@@ -224,6 +232,7 @@ RETURNING id, version;</pre>
 <section id="topic-60"><div class="kicker">60 / Replication and partitioning</div>
 <h2>Draw keys across, copies down</h2>
 <p class="intro">Start with six depots A–F. Each reservation belongs to one depot. Partitioning assigns different keys to different owners. Replication keeps additional copies of each owner’s data. A diagram can show both without confusing their jobs.</p>
+<div class="order-lab" data-topic="60"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a></div>
 <div class="split">
 <figure>
 <div class="micro">Two partitions · two copies each</div>
@@ -245,6 +254,7 @@ RETURNING id, version;</pre>
 <section id="topic-61"><div class="kicker">61 / Distributed transactions</div>
 <h2>Who can promise one outcome?</h2>
 <p class="intro">A customer must reserve a locker and fund a deposit. First ask whether both facts can live in a single transaction. If that boundary is fixed elsewhere, find out what each participant can promise before choosing a protocol.</p>
+<div class="order-lab" data-topic="61"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/023-shipping-recovery.md" target="_blank" rel="noopener noreferrer">023 · Recover a missing label reply →</a></div>
 <div class="split"><div>
 <h3>Two databases can prepare</h3>
 <p>Imagine an internal balance ledger and a reservation database. In <b>two-phase commit</b> each participant first checks its own change and durably prepares. A yes vote promises it can still commit after a crash. Only after all vote yes may the coordinator durably decide commit. A no vote forces abort. The coordinator distributes its decision until participants finish.</p>

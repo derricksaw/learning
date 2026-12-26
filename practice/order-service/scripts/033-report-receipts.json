@@ -1,0 +1,16 @@
+{
+  "report": {
+    "source": "live", "version": "v1", "generatedAt": "2026-05-07T09:15:00Z", "cacheStatus": "bypass",
+    "items": [{"productId": 17, "productName": "Paper", "orders": 3, "units": 5, "invoices": 2, "billedMinor": 4000}]
+  },
+  "cases": {
+    "cold start": {"snapshot": "r7", "stored_snapshot": null, "recorded": false, "preference": "mail", "delivery": "none", "attempts": 0},
+    "upload reply lost": {"snapshot": "r7", "stored_snapshot": "r7", "recorded": false, "preference": "mail", "delivery": "none", "attempts": 0},
+    "wrong revision": {"snapshot": "r7", "stored_snapshot": "r6", "recorded": true, "preference": "mail", "delivery": "none", "attempts": 0},
+    "mail timeout": {"snapshot": "r7", "stored_snapshot": "r7", "recorded": true, "preference": "mail", "delivery": "unknown", "attempts": 1},
+    "one retry left": {"snapshot": "r7", "stored_snapshot": "r7", "recorded": true, "preference": "mail", "delivery": "failed", "attempts": 1},
+    "last failure": {"snapshot": "r7", "stored_snapshot": "r7", "recorded": true, "preference": "mail", "delivery": "failed", "attempts": 2},
+    "opt out": {"snapshot": "r7", "stored_snapshot": "r7", "recorded": true, "preference": "silent", "delivery": "failed", "attempts": 1},
+    "accepted": {"snapshot": "r7", "stored_snapshot": "r7", "recorded": true, "preference": "mail", "delivery": "accepted", "attempts": 1}
+  }
+}

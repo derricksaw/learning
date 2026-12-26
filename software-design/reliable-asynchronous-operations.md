@@ -179,6 +179,8 @@ Retry temporary errors with bounded attempts/time and capped backoff plus jitter
 
 ## Operation identities and worker generations
 
+**Order Lab** · [005 — Create one invoice](../practice/order-service/requirements/005-invoice-idempotency-and-redis-lease.md) · [023 — Recover a missing label reply](../practice/order-service/requirements/023-shipping-recovery.md)
+
 Use each identity for the boundary it protects. A single field called `version` is easy to misinterpret when it mixes business revisions, payment identity, and execution ownership.
 
 | Identifier | Stable across | Protects against |
@@ -372,6 +374,8 @@ A retryable response does not authorize every later retry. Recheck the current r
 
 ### The boundary no local marker can remove
 
+**Order Lab** · [023 — Recover a missing label reply](../practice/order-service/requirements/023-shipping-recovery.md)
+
 In a **partial failure** one participant can finish even though another cannot observe its result. Compare a request lost before reaching the provider with a committed charge whose reply disappears. In both histories the caller sees a timeout. A trace showing “send started” narrows the investigation but cannot prove either result.
 
 Consider two histories:
@@ -429,6 +433,8 @@ If no query, safe replay, event recovery, or authoritative records exist, automa
 
 ## Recover durable work after a crash
 
+**Order Lab** · [023 — Recover a missing label reply](../practice/order-service/requirements/023-shipping-recovery.md)
+
 A database rollback cannot undo a completed external charge. The refund is **compensation**: a new business operation with its own uncertain outcomes.
 
 ```mermaid
@@ -473,6 +479,8 @@ The earlier diagram uses a two-stage inbox instead. Its first commit stores reco
 <a id="topic-78"></a>
 
 ## Failure recovery and reconciliation
+
+**Order Lab** · [005 — Create one invoice](../practice/order-service/requirements/005-invoice-idempotency-and-redis-lease.md) · [023 — Recover a missing label reply](../practice/order-service/requirements/023-shipping-recovery.md) · [033 — Resume a private export](../practice/order-service/requirements/033-report-delivery.md)
 
 **Recovery** restarts incomplete work. **Reconciliation** compares independent records of what happened. A clean local queue can coexist with missing external results, so include both local operations and provider records in the comparison.
 

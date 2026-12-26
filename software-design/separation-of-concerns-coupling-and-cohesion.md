@@ -34,6 +34,8 @@ A **concern** is an aspect of the problem; a **responsibility** gives behavior o
 
 ## Cohesion: zoom inside the boundary
 
+**Order Lab** · [019 — Replace the demo carrier](../practice/order-service/requirements/019-carrier-boundary.md)
+
 Trace two changes through the same feature. A new discount rate tests which calculations belong together. A replacement email provider tests which outside details have leaked in. Look for the decisions that change together and who else must learn about each change.
 
 A class is cohesive when its behavior and data serve one meaningful purpose. Compare a miscellaneous utility class with a pricing policy:
@@ -145,6 +147,8 @@ Coupling is dependence between parts. Collaboration requires some coupling; the 
 
 ### Replace an email provider
 
+**Order Lab** · [019 — Replace the demo carrier](../practice/order-service/requirements/019-carrier-boundary.md)
+
 **Information hiding** starts by picking a design decision likely to change. Write down what must remain true for callers if that decision changes. The email template identifier can stay private. The meaning of a successful send cannot, because it determines whether checkout should try again.
 
 Suppose provider A returns a tracking ID when it accepts a message. Provider B confirms acceptance but issues its tracking ID later. Both can satisfy a contract promising acceptance. A caller that immediately needs a provider tracking ID cannot use B unchanged. Inventing a tracking ID would hide a difference the caller needs to know.
@@ -239,6 +243,8 @@ A queue can reduce a synchronous availability dependency, but introduces message
 
 ## Put the boundaries together: order placement
 
+**Order Lab** · [019 — Replace the demo carrier](../practice/order-service/requirements/019-carrier-boundary.md)
+
 A single handler that parses HTTP, computes discounts, builds SQL, and assembles vendor requests mixes four sources of change. One possible decomposition is:
 
 ```mermaid
@@ -302,6 +308,8 @@ sequenceDiagram
 <a id="topic-39"></a>
 
 ## Dependency management across modules
+
+**Order Lab** · [019 — Replace the demo carrier](../practice/order-service/requirements/019-carrier-boundary.md)
 
 A **source dependency** exists when code needs another component’s types or declarations to build. A **runtime call** is an action taken during execution. Draw these separately. The two pictures can point in different directions.
 

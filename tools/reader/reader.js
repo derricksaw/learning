@@ -107,7 +107,50 @@ function syncToolbar() {
   )
 }
 
+const taskDialog = el('task')
+const taskStatus = el('task-status')
+taskStatus.innerHTML = statusOptions('new')
+function syncTask() {
+  taskStatus.value = taskStatus.dataset.state = study.status(exerciseKey(taskDialog.dataset.id))
+  el('task-warning').hidden = !study.memoryOnly
+}
+
+function showTask(lab) {
+  taskDialog.dataset.id = lab.id
+  const sheet = lab.target.endsWith('.md')
+  const label = sheet ? 'Worksheet' : lab.target.endsWith('.py') ? 'Python' : 'Java'
+  el('task-label').textContent = 'Order Lab · ' + lab.id + ' / ' + label
+  el('task-title').textContent = lab.title
+  el('task-goal').textContent = lab.goal
+  el('task-before').textContent = lab.before
+  el('task-work').textContent = lab.task
+  el('task-review').open = false
+  el('task-check').textContent = lab.check
+  el('task-brief').href = github(lab.href)
+  el('task-source').href = github(lab.target)
+  el('task-source').textContent = sheet ? 'Worksheet' : 'Source file'
+  el('task-file').textContent = lab.target.replace('practice/order-service/', '')
+  syncTask()
+  if (!taskDialog.open) taskDialog.showModal()
+  taskDialog.scrollTop = 0
+}
+
+function openTasks(choices, selected = choices[0]) {
+  if (!selected) return
+  const menu = el('choose-task')
+  el('task-options').hidden = choices.length < 2
+  menu.replaceChildren(...choices.map((lab) => new Option(lab.id + ' · ' + lab.title, lab.id)))
+  menu.value = selected.id
+  menu.onchange = () => showTask(choices[menu.selectedIndex])
+  showTask(selected)
+}
+
+el('lesson-practice').onclick = () => openTasks(labs.filter((lab) => lab.ids.includes(active)))
+el('close-task').onclick = () => taskDialog.close()
+taskStatus.onchange = () => markProgress(exerciseKey(taskDialog.dataset.id), taskStatus.value)
+
 function progressChanged() {
+  if (taskDialog.open) syncTask()
   if (!active) return refresh()
   shelfStale = true
   syncToolbar()
@@ -354,11 +397,13 @@ function exerciseCard(lab) {
     escapeText(lab.goal) +
     '</p><div>Read ' +
     links +
-    '</div><a target="_blank" rel="noopener noreferrer" href="' +
+    '</div><button class="link quick-start" aria-haspopup="dialog" data-start="' +
+    lab.id +
+    '">Quick start</button> <a target="_blank" rel="noopener noreferrer" href="' +
     github(lab.href) +
     '">Exercise ' +
     lab.id +
-    ' on GitHub ↗</a></div><div class="actions">' +
+    ' on GitHub</a></div><div class="actions">' +
     statusPicker(exerciseKey(lab.id), 'exercise ' + lab.id) +
     '</div></article>'
   )
@@ -454,7 +499,7 @@ function refresh() {
     }
   } else if (view === 'practice') {
     guide =
-      '<p>Predict the outcome first. The numbered buttons open related lessons offline. The full tasks and starter code live in Order Lab.</p>'
+      '<p>Open a quick start for an offline prompt, or choose a topic number to read the lesson. Full briefs and starter files open on GitHub.</p>'
     const byTopic = /^(?:topic|path) \d+$/.test(query)
     group(
       'Order Lab',
@@ -615,6 +660,8 @@ el('reset').onclick = () => {
 }
 el('collection').onclick = (e) => {
   if (e.target.closest('select')) return
+  const start = e.target.closest('[data-start]')
+  if (start) return openTasks(labs.filter((lab) => lab.id === start.dataset.start))
   const lab = e.target.closest('[data-lab]')
   if (lab) return change('practice', '', null, lab.dataset.lab)
   const practice = e.target.closest('[data-practice]')
@@ -670,6 +717,12 @@ function lessonBridge() {
       const link = e.target.closest('a[href]')
       if (!link || link.hasAttribute('download')) return
       const href = link.getAttribute('href')
+      if (link.closest('.order-lab')) {
+        e.preventDefault()
+        const row = link.closest('.order-lab')
+        send({ exercise: href, topic: Number(row.dataset.topic) })
+        return
+      }
       if (/^(https?:|mailto:)/i.test(href)) {
         link.target = '_blank'
         link.rel = 'noopener noreferrer'
@@ -716,6 +769,7 @@ function jump() {
 }
 
 function fromHash() {
+  if (taskDialog.open) taskDialog.close()
   const hit = location.hash.match(/^#lesson-(\d+)(?:\/(.+))?$/)
   active = hit ? Number(hit[1]) : 0
   if (!topics[active]) {
@@ -757,6 +811,10 @@ function fromHash() {
     : ''
   el('trail').textContent = number(active) + ' · ' + topics[active].title
   el('trail').title = el('trail').textContent
+  const count = labs.filter((lab) => lab.ids.includes(active)).length
+  el('lesson-practice').hidden = count === 0
+  el('lesson-practice').title = 'Practice topic ' + number(active) + ' · ' + count +
+    (count === 1 ? ' exercise' : ' exercises')
   el('library').textContent =
     '← ' +
     {
@@ -803,6 +861,18 @@ window.addEventListener('message', (e) => {
     if (!data.ok) hint('This section could not be found. Open the original lesson.', currentFile)
     return
   }
+  // A reader can scroll to a different section without changing the toolbar topic.
+  // Accept only known exercises associated with the visible document.
+  if (typeof data.exercise === 'string') {
+    const id = data.topic
+    if (!ids.includes(id) || topics[id].href.split('#')[0] !== currentFile) return
+    const choices = labs.filter((lab) => lab.ids.includes(id))
+    const selected = choices.find(
+      (lab) => github(lab.href) === data.exercise || '../' + lab.href === data.exercise,
+    )
+    if (selected) openTasks(choices, selected)
+    return
+  }
   if (typeof data.href !== 'string') return
   let file, section
   try {
@@ -812,6 +882,11 @@ window.addEventListener('message', (e) => {
     section = decodeURIComponent(url.hash.slice(1))
   } catch {
     return hint('This link is invalid. Open the source lesson.', currentFile)
+  }
+  const task = labs.find((lab) => lab.href === file)
+  if (task) {
+    const choices = labs.filter((lab) => lab.ids.includes(active))
+    return openTasks(choices.includes(task) ? choices : [task], task)
   }
   if (file === 'learning-path.md' || file === 'README.md') return routeTo(0)
   const related = ids.filter((id) => topics[id].href.split('#')[0] === file)
@@ -828,7 +903,7 @@ el('library').onclick = () => {
 el('prior').onclick = () => routeTo(steps[steps.indexOf(active) - 1])
 el('later').onclick = () => routeTo(steps[steps.indexOf(active) + 1])
 window.addEventListener('keydown', (e) => {
-  if (active && e.key === 'Escape') routeTo(0)
+  if (active && !taskDialog.open && e.key === 'Escape') routeTo(0)
 })
 window.addEventListener('hashchange', fromHash)
 refresh()

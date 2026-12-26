@@ -379,6 +379,8 @@ The business model and execution mechanisms play different roles. These terms de
 
 ### Saga and compensation
 
+**Order Lab** · [023 — Recover a missing label reply](../practice/order-service/requirements/023-shipping-recovery.md)
+
 A **saga** links local transactions into a longer business operation. Other users can observe intermediate states between commits. Each step needs a forward result, a way to track uncertainty and a response if the remaining goal becomes impossible.
 
 | Local commitment | If cancellation wins before dispatch |

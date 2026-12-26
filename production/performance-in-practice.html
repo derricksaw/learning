@@ -85,6 +85,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 .storage{background:#526273!important}
 .network{background:var(--green)!important}
 @media(max-width:650px){.model .bar{grid-template-columns:1fr auto}.model .track{grid-area:2/1/3/3}}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body>
@@ -102,6 +107,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 <div class="tag">87 / Caching strategies</div>
 <h2>Which work can we reuse?</h2>
 <p>A cache stores a result so that later requests can reuse it. Here the application checks the cache first. On a miss it renders a tile, stores it and returns it. This is <strong>cache-aside</strong>. Include everything that changes the result in the key, such as coordinates, zoom, weather layer and forecast revision. Keep private results isolated by the relevant access boundary.</p>
+<div class="order-lab" data-topic="87"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/013-cache-product-order-reports.md" target="_blank" rel="noopener noreferrer">013 · Cache reports →</a></div>
 <figure>
 <figcaption>Follow eight reads through an empty cache</figcaption>
 <div class="controls" id="patterns"><button>Repeated area</button><button>Scanning the map</button></div>
@@ -123,6 +129,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 <div class="tag">88 / Rate limiting and backpressure</div>
 <h2>Who waits when demand exceeds supply?</h2>
 <p>A rate limiter sets a budget for starts over time. A bounded queue lets some callers wait. Backpressure allows a consumer to tell a cooperative producer when it can send more work. The right choice depends on who can safely hold the extra work and how long it stays useful.</p>
+<div class="order-lab" data-topic="88"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/003-claim-local-capacity.md" target="_blank" rel="noopener noreferrer">003 · Bound carrier calls →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/022-carrier-burst.md" target="_blank" rel="noopener noreferrer">022 · Route a burst of label requests →</a></div>
 <figure>
 <figcaption>Sixteen tiles requested together, four render slots</figcaption>
 <div class="controls" id="admission"><button>Reject excess</button><button>Queue eight</button><button>Pull on demand</button></div>
@@ -138,6 +145,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 <div class="tag">89 / Batch and stream processing</div>
 <h2>When is a minute over?</h2>
 <p>A batch job works on a bounded input, such as a snapshot of yesterday’s view records. A stream processor keeps accepting events and periodically publishes results. Both must define which events belong in a count and what happens when new evidence arrives.</p>
+<div class="order-lab" data-topic="89"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/012-materialize-product-order-reports.md" target="_blank" rel="noopener noreferrer">012 · Materialize reports →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a></div>
 <p>Count unique views that happened from 12:00 inclusive to 12:01 exclusive. <strong>Event time</strong> is when the view happened. The server observes a separate arrival time. A <strong>watermark</strong> estimates how far event time has progressed. A disconnected phone can still send older data later.</p>
 <figure>
 <figcaption>Move the processing clock</figcaption>
@@ -154,6 +162,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 <div class="tag">90 / Performance investigation</div>
 <h2>Did the database get slower?</h2>
 <p>Tile requests rose from 180 ms to 900 ms at the 95th percentile. Traffic was flat. One group suspects an expensive geographic query, another suspects the connection pool, and a third points to new labels drawn on the image.</p>
+<div class="order-lab" data-topic="90"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/007-explain-production-order-queries.md" target="_blank" rel="noopener noreferrer">007 · Interpret query plans →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/021-history-sli.md" target="_blank" rel="noopener noreferrer">021 · Measure order history reliability →</a></div>
 <p>Compare compatible samples first. Use the same region, zoom level, result size, cache status and success definition before and after the change. Choose slow and typical requests from each group. These are individual traces with sequential phases, so their durations add up within each request.</p>
 <figure>
 <figcaption>Three possible incidents with the same 900 ms symptom</figcaption>
@@ -172,6 +181,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 <div class="tag">91 / Load and stress testing</div>
 <h2>Can the test reveal a growing queue?</h2>
 <p>A load test checks expected traffic against a target. A stress test deliberately goes beyond it to find a limit and see how the system fails and recovers. In both, specify the mix and the rate you intend to <strong>offer</strong>. Completions alone cannot tell you how hard the generator tried.</p>
+<div class="order-lab" data-topic="91"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/022-carrier-burst.md" target="_blank" rel="noopener noreferrer">022 · Route a burst of label requests →</a></div>
 <figure>
 <figcaption>A replay after the system reaches steady load</figcaption>
 <div class="controls" id="traffic"><button>Steady</button><button>Three-second burst</button><button>Cold area burst</button></div>
@@ -188,6 +198,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 <div class="tag">92 / Infrastructure cost modelling</div>
 <h2>What does a successful tile cost?</h2>
 <p>Compare costs for the same useful outcome and reliability target. A logical request may take several paid attempts. A reserved fleet costs money even when idle. A metered option can be cheaper at low volume despite a higher price per attempt.</p>
+<div class="order-lab" data-topic="92"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/022-carrier-burst.md" target="_blank" rel="noopener noreferrer">022 · Route a burst of label requests →</a></div>
 <figure>
 <figcaption>Estimate a month of successful tile delivery</figcaption>
 <div class="cols">

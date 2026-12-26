@@ -84,6 +84,11 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
  .bike,#map,#thumb .viz,#redraw .viz,#eMap .viz{width:calc(100% + 14px);margin-inline:-7px}
  .bike .key{font-size:22px}.bike text:not(.key),#redraw text,#map text,#thumb text,#eMap .viz[viewBox^="0 0 460"] text{font-size:20px}
 }
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -96,6 +101,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="id">09 &nbsp; / &nbsp; Diagram fundamentals</div>
 <h2>Who can say the ride ended?</h2>
 <p class="lead">A rider pushes a shared bike into a dock. The lock clicks. The app still shows a running fare. Support asks, “Did the return go through?” That could mean the bike locked, the ride closed or the screen caught up.</p>
+<div class="order-lab" data-topic="9"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <h3>Start with one arrow</h3>
 <p>Write “Did the operator record the return?” above your sketch. Start with the system that reports the lock. Put the listener at the other end of the arrow. Give the line a verb and read it as a sentence.</p>
 <figure>
@@ -145,6 +151,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="id">10 &nbsp; / &nbsp; Visual hierarchy and layout</div>
 <h2>Make one path easy to follow</h2>
 <p class="lead">The rider also wants a receipt. Find the two calls that close the ride and the two that retrieve the receipt. Compare two layouts, then hide the receipt calls. Which question can the smaller picture still answer?</p>
+<div class="order-lab" data-topic="10"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <div class="pair">
 <figure><div id="layout" class="tools"><button>Crossed</button><button>Aligned</button><button>Focused</button></div>
 <svg id="map" viewBox="0 0 460 396" role="img" aria-label="Four numbered interactions among the dock, the app, the Ride API and its ledger."></svg>
@@ -161,6 +168,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="id">11 &nbsp; / &nbsp; Choosing the right diagram</div>
 <h2>Change the question. Change the view.</h2>
 <p class="lead">A support ticket says “Still being charged.” Select the information you need next. Each sketch deliberately discards some evidence.</p>
+<div class="order-lab" data-topic="11"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <div class="panel">
 <div id="views" class="tools"><button>Who owns it?</button><button>Which came first?</button><button>What is legal?</button><button>How many?</button><button>What could fail together?</button></div>
 <div class="pair"><div id="thumb"></div><div aria-live="polite"><div id="vType" class="tag"></div><h3 id="vTitle"></h3><p id="vUse"></p><div class="callout"><b>Blind spot</b><p id="vMiss"></p></div></div></div></div>
@@ -174,6 +182,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="id">24 &nbsp; / &nbsp; Architecture diagram review</div>
 <h2>Try to disprove the picture</h2>
 <p class="lead">A teammate draws the system below to explain an incident. A contractor runs the docks. Riders check their fares in the app. There is a proposal to add a queue next quarter. What can you safely infer?</p>
+<div class="order-lab" data-topic="24"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <div class="pair">
 <figure>
 <div id="audit" class="tools"><button>Submitted sketch</button><button>Revised sketch</button></div>
@@ -192,6 +201,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="id">25 &nbsp; / &nbsp; Reverse engineering diagrams</div>
 <h2>Draw what you can establish</h2>
 <p class="lead">There is no up-to-date diagram. Reconstruct a single request using these synthetic incident records. The evidence describes a particular release and environment.</p>
+<div class="order-lab" data-topic="25"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <div class="panel">
 <div id="evidence" class="tools" role="group" aria-label="Evidence available for ride 42"><button>1 · Route</button><button>2 · Configuration</button><button>3 · Trace</button><button>4 · Stored record</button><button>5 · Screen</button></div>
 <div id="receiptCases" hidden><p>The rider refreshes after the primary commits version 8. In both histories the screen shows the old fare. Which arrow would you investigate first?</p>

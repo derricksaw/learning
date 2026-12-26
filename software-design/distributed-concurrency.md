@@ -165,6 +165,8 @@ Practise the separation in [005 — Create an invoice once and coordinate render
 
 ## Failures make ownership different from a local lock
 
+**Order Lab** · [004 — Reject stale edits](../practice/order-service/requirements/004-distributed-stock-corrections.md) · [005 — Create one invoice](../practice/order-service/requirements/005-invoice-idempotency-and-redis-lease.md)
+
 **Leader election** chooses which participant should coordinate a task, such as publishing a daily catalogue. A candidate can acquire a lease through a coordination service and renew it while healthy. A replacement must win the election through the same authority. Missing a heartbeat is a reason to check ownership, since a network partition can make two healthy processes unable to see one another.
 
 Give each elected leader a strictly increasing term. Before a new leader publishes, register its term with the protected store. Registration must reject any term below the value already recorded, even if an earlier leader’s request arrives late. Every publication must atomically check the current term and write the data. Protect ordering within one term separately if the leader can have several outstanding writes. A lease improves recovery after failure, while the store enforces which writer it accepts. [etcd election API](https://etcd.io/docs/v3.5/dev-guide/api_concurrency_reference_v3/#service-election)

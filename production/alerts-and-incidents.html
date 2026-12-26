@@ -50,6 +50,11 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 .chain{display:flex;gap:10px;align-items:center;margin:25px 0}.chain div{border:1px solid var(--line);padding:17px;font-size:15px;flex:1;align-self:stretch;background:#fff;border-radius:13px}.chain b{color:var(--blue)}.chain p{margin-top:8px}
 @media(max-width:800px){.chain{flex-direction:column}.chain span{transform:rotate(90deg)}.bars{gap:2px}.panel figure{margin:18px -10px;padding:7px}.bars span{font-size:12px}}
 
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -61,6 +66,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <section id="topic-94"><div class="id">94 · Monitoring and alerting</div>
 <h2>Would you wake someone up?</h2>
 <p class="lead">A parcel service promises a printable label within 30 seconds. Its API accepts every request. A worker can still fail after acceptance, so an HTTP success counter misses a broken promise.</p>
+<div class="order-lab" data-topic="94"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/021-history-sli.md" target="_blank" rel="noopener noreferrer">021 · Measure order history reliability →</a></div>
 <p><strong>Monitoring</strong> collects measurements to answer questions about behaviour. An <strong>alert</strong> asks a specific person or system to act. Work backwards from the harm. A depot cannot dispatch parcels when confirmed labels fail to appear. The dispatch on-call engineer can pause a bad release, restore worker capacity or route the depot to an alternate printer.</p>
 <div class="panel">
 <div class="tag">Illustrative alert replay · each column is five minutes</div>
@@ -77,6 +83,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 </section>
 <section id="topic-95"><div class="id">95 · SLI, SLO and SLA</div>
 <h2>Measure the promise before setting the alarm</h2>
+<div class="order-lab" data-topic="95"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/021-history-sli.md" target="_blank" rel="noopener noreferrer">021 · Measure order history reliability →</a></div>
 <div class="three"><div><div class="tag">SLI · indicator</div><h3>What happened?</h3><p>For each eligible shipment, did the correct authorised label become printable within 30 seconds? The fraction of good events is the observed indicator.</p></div>
 <div><div class="tag">SLO · objective</div><h3>What do we aim for?</h3><p>Our internal target is 99.9% over a rolling 30 days. A small allowed fraction of bad events gives the team a way to reason about reliability work.</p></div>
 <div><div class="tag">SLA · agreement</div><h3>What did we commit to?</h3><p>A customer agreement might offer credits below 99.5% in a calendar month with defined exclusions. Check the signed terms and their own measurement window.</p></div></div>
@@ -94,6 +101,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <section id="topic-96"><div class="id">96 · Production troubleshooting</div>
 <h2>What would distinguish two causes?</h2>
 <p class="lead">At 10:08 two depots report missing labels. An engineer suspects a carrier outage. Another points to this morning’s deployment. Inspect the evidence in order, pausing to make a prediction.</p>
+<div class="order-lab" data-topic="96"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/021-history-sli.md" target="_blank" rel="noopener noreferrer">021 · Measure order history reliability →</a></div>
 <div class="panel"><div id="probes" class="tools"><button>10:08 · Scope</button><button>10:10 · Compare</button><button>10:12 · Timing</button><button>10:16 · Intervention</button></div>
 <div class="pair"><div><div class="tag">Observed · synthetic case</div><pre id="facts"></pre></div><div aria-live="polite"><h3 id="hypothesis"></h3><p id="probe"></p></div></div><p id="caution" class="callout"></p></div>
 <p>Start with impact, then choose a comparison group that differs in as few ways as possible. If only one worker build is affected, separate a build change from a difference in traffic mix or placement. Prefer read-only evidence first. Use <a href="production-request-lifecycle.md#investigation-workflow">request traces, pool metrics and logs</a> for the same cohort and time. Record observations and hypotheses separately.</p>
@@ -103,6 +111,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <section id="topic-97"><div class="id">97 · Root cause analysis</div>
 <h2>Why did 43 seconds last a day?</h2>
 <p>GitHub reported that on 21 October 2018 a network interruption during maintenance lasted <strong>43 seconds</strong>. Service remained degraded for <strong>24 hours and 11 minutes</strong>. Some information was stale or inconsistent. This case uses the engineering team’s <a href="https://github.blog/news-insights/company-news/oct21-post-incident-analysis/">published incident analysis</a>. The earlier parcel examples are fictional.</p>
+<div class="order-lab" data-topic="97"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/021-history-sli.md" target="_blank" rel="noopener noreferrer">021 · Measure order history reliability →</a></div>
 <div class="chain"><div><b>Trigger</b><p>Network maintenance breaks connectivity between sites.</p></div><span>→</span><div><b>Propagation</b><p>Database leadership changes. Writes and replication histories need reconciliation.</p></div><span>→</span><div><b>Containment</b><p>GitHub pauses webhooks and Pages builds to protect data.</p></div><span>→</span><div><b>Recovery</b><p>Restore, rebuild replication, catch up and work through queues.</p></div></div>
 <p>Restored connectivity allowed machines to talk again. It could not decide which writes each site had already accepted. Promoting an older copy without reconciling those histories could discard valid changes. Recovery time depended on transfer capacity, replication lag and queued work. An explanation that stops at the failed link cannot account for the duration.</p>
 <h3>Convert the causal story into an experiment</h3>

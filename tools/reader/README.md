@@ -7,7 +7,12 @@ Open [learning-path.html](../../learning-path.html) directly in a browser with J
 - [learning-path.md](../../learning-path.md) owns the subjects, topics, short routes, exercise links and future outlines. The first link in each topic title identifies the source lesson and its section. Keep the IDs stable. Each route’s last cell holds a plain-text prompt and a sample response in `<details><summary>Compare a reply</summary><p>…</p></details>`. The reader reveals the response only on request.
 - Edit the linked lesson for its content. HTML lessons include their own styles, scripts and diagrams. Markdown lessons use Pandoc, [markdown.css](markdown.css) and embedded images.
 - [reader.html](reader.html), [reader.css](reader.css) and [reader.js](reader.js) control browsing and navigation. Lessons run in a sandboxed frame. The parent handles history and bookmarks. No server is required.
-- The practice map refers to the [requirements index](../../practice/order-service/requirements/README.md). The reader includes the questions and links to the full briefs on GitHub. Exercise code, formal review statuses and learner answers stay outside the book.
+- The practice map refers to the [requirements index](../../practice/order-service/requirements/README.md). Each mapped topic has a visible **Order Lab** row just below its heading or introduction. HTML links use the full GitHub URL so a separately downloaded note works. Markdown uses a relative link to the same brief. In the reader the links open an offline quick start in a dialog. The Practice button in the toolbar uses the numbered topic. A link further down the page follows the section containing the link.
+- [practice.json](../../practice/order-service/frontend/src/practice.json) supplies short prompts, the starting file and checks shared with the application guide. Keep one row per exercise. The builder verifies its ID, title, brief and target against the map and checks every inline link. It never includes the contents of an implementation or a filled worksheet. GitHub links need a connection. Closing the dialog leaves the lesson frame in place.
+
+### Connect another exercise
+
+Add the requirement to the application index, the practice map and the quick starts. In each mapped HTML section, copy the adjacent lesson’s `div.order-lab` pattern. Use the integer topic number in `data-topic`. In Markdown, start the first paragraph after the heading with `**Order Lab**`. Use the three-digit exercise number first in each link label and keep links in practice map order. The first exercise is the default when opening Practice from the toolbar.
 
 ## Personal progress
 
@@ -46,4 +51,4 @@ python tools/reader/build.py --check
 python tools/reader/smoke.py
 ```
 
-[smoke.py](smoke.py) needs only Python Playwright and Chromium alongside the built file. It uses an isolated browser context, serves the file from memory at a test URL and rejects other requests. It checks navigation to every topic, route order, cross-tab bookmarks, mobile topic menus, diagram enlargement and returning to an unfinished answer. It does not contact GitHub or start Order Lab. Both scripts prefer a system `chromium` executable when one is available.
+[smoke.py](smoke.py) needs only Python Playwright and Chromium alongside the built file. It uses an isolated browser context, serves the file from memory at a test URL and rejects other requests. It checks navigation to every topic, route order, cross-tab bookmarks, mobile topic menus, diagram enlargement opening each exercise, separate progress, and returning to an unfinished answer. It does not contact GitHub or start Order Lab. Both scripts prefer a system `chromium` executable when one is available.

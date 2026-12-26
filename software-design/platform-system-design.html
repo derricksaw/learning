@@ -102,6 +102,11 @@ figure h3{margin-top:16px}
 .scores small{display:block}
 .scores .excluded{text-decoration:line-through;text-decoration-color:var(--gold);text-decoration-thickness:2px}
 @media(max-width:560px){.scores li{grid-template-columns:1fr}.lanes{grid-template-columns:repeat(4,1fr)}}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body>
@@ -119,6 +124,7 @@ figure h3{margin-top:16px}
 <div class="tag">135 / Search</div>
 <h2>The best match was withdrawn</h2>
 <p>Merchant A sells 200,000 items. A buyer searches for “8 mm drill bit”. A product table owns item status and visibility. A text index proposes candidates. It can keep an old copy for a few seconds, but an unpublished item must disappear from the buyer’s results as soon as the authoritative read sees its withdrawal.</p>
+<div class="order-lab" data-topic="135"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/034-catalog-rebuild.md" target="_blank" rel="noopener noreferrer">034 · Rebuild supplier search →</a></div>
 <figure>
 <figcaption>Inspect retrieval, ranking and the final permission check</figcaption>
 <div class="controls" id="searchModes"><button>Before withdrawal</button><button>Index behind</button><button>Index caught up</button></div>
@@ -143,6 +149,7 @@ figure h3{margin-top:16px}
 <div class="tag">136 / Multi-tenant SaaS</div>
 <h2>Two merchants both use item 42</h2>
 <p>A tenant is a customer organisation with its own membership and data. The same employee may work for both shops. Establish the active merchant from an authenticated session and verified membership. A requested merchant ID selects a scope only after authorisation. Enforce that scope again where the data is read.</p>
+<div class="order-lab" data-topic="136"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/034-catalog-rebuild.md" target="_blank" rel="noopener noreferrer">034 · Rebuild supplier search →</a></div>
 <figure>
 <figcaption>Follow a shared cache lookup for merchant B</figcaption>
 <div class="controls" id="scopeModes"><button>Item ID only</button><button>Include tenant</button><button>Include buyer terms</button></div>
@@ -164,6 +171,7 @@ figure h3{margin-top:16px}
 <div class="tag">137 / Third-party integration</div>
 <h2>Can checkout still quote delivery?</h2>
 <p>The merchant receives a 2.5 kg drill order. Courier Red takes integer grams and returns pence. Courier Blue has an older contract using decimal kilograms and pounds, plus a new one using grams and pence. Each account upgrades on its own schedule. The buyer needs a final price and delivery window before accepting a paid delivery.</p>
+<div class="order-lab" data-topic="137"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/019-carrier-boundary.md" target="_blank" rel="noopener noreferrer">019 · Replace the demo carrier →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/023-shipping-recovery.md" target="_blank" rel="noopener noreferrer">023 · Recover a missing label reply →</a></div>
 <figure>
 <figcaption>Send the same request through different adapters</figcaption>
 <div class="controls" id="providerModes"><button>Red</button><button>Blue v1</button><button>Blue v2</button></div>
@@ -180,6 +188,7 @@ figure h3{margin-top:16px}
 <div class="tag">138 / Audit and activity history</div>
 <h2>Who changed the price before checkout?</h2>
 <p>A buyer remembers £50, but the order shows £45. Support sees “discount updated” in the activity feed. To resolve a dispute, an investigator needs the actual revision used for the quote, the authority for the change and whether the order accepted those terms before expiry.</p>
+<div class="order-lab" data-topic="138"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a></div>
 <figure>
 <figcaption>Reconstruct order O7 from three views of one history</figcaption>
 <div class="controls" id="auditModes"><button>Activity feed</button><button>Restricted audit</button><button>After identity expiry</button></div>
@@ -199,6 +208,7 @@ figure h3{margin-top:16px}
 <div class="tag">139 / Legacy system modernisation</div>
 <h2>The totals disagree by one penny</h2>
 <p>The merchant wants to retire an old quoting application. Its written contract says “10% off”. A month-end invoice differs from the replacement quote. Before replacing checkout, map the actual consumers and compare one calculation with identical inputs.</p>
+<div class="order-lab" data-topic="139"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/020-supplier-cutover.md" target="_blank" rel="noopener noreferrer">020 · Plan a supplier cutover →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/024-report-rollout.md" target="_blank" rel="noopener noreferrer">024 · Check a report rollout →</a></div>
 <figure>
 <figcaption>Price two or more identical items with a 10% discount</figcaption>
 <div class="cols">

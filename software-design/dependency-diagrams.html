@@ -31,6 +31,11 @@ button:hover,.toggle:hover{background:var(--mint)}button[aria-pressed=true],.pri
 .tools{gap:.5rem}.tools+p{margin-top:1rem}.rowgap{display:grid;gap:1rem}
 svg{display:block;width:100%;max-width:460px;margin:auto;height:auto;overflow:visible}svg text{fill:var(--ink);font:600 15px system-ui,sans-serif;text-anchor:middle}svg .verb{font:600 14px system-ui,sans-serif;fill:var(--sea)}svg rect{fill:var(--mint);stroke:var(--sea);rx:8}svg path[marker-end]{stroke:var(--sea);stroke-width:2;fill:none}
 [hidden]{display:none!important}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 <style>
 .line{display:grid;grid-template-columns:1fr minmax(78px,1.5fr) 1fr;align-items:center;gap:.45rem;text-align:center}
@@ -73,6 +78,7 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 <div class="tag">172 / Sketching a dependency chain live</div>
 <h2>Start with the blocked outcome</h2>
 <p class="lead">A curator says, “The scan finished. Why can’t you open the gallery?” Write the specific result they expected. Ask what the component responsible for that result still needs.</p>
+<div class="order-lab" data-topic="172"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/020-supplier-cutover.md" target="_blank" rel="noopener noreferrer">020 · Plan a supplier cutover →</a></div>
 <div class="split">
 <div><h3>Draw along on paper</h3>
 <ol>
@@ -100,6 +106,7 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 <div class="tag">173 / Dependency matrices</div>
 <h2>Who would notice a broken reader?</h2>
 <p class="lead">For a rollout, switch to one kind of arrow. A mark at row X, column Y means “X directly requires Y’s new interface before X can upgrade”. A blank means no such direct requirement in this plan.</p>
+<div class="order-lab" data-topic="173"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/020-supplier-cutover.md" target="_blank" rel="noopener noreferrer">020 · Plan a supplier cutover →</a></div>
 <div class="split">
 <figure>
 <figcaption>Upgrade requirements · consumer → provider</figcaption>
@@ -133,6 +140,7 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 <div class="tag">174 / Cycles and release groups</div>
 <h2>Find the upgrade with no first move</h2>
 <p class="lead">One change to the plan. Import v2 now requires a rights code from Desk v2. Keep every arrow pointing towards the required upgrade. Can any one of Desk, Manifest or Import safely go first?</p>
+<div class="order-lab" data-topic="174"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/020-supplier-cutover.md" target="_blank" rel="noopener noreferrer">020 · Plan a supplier cutover →</a></div>
 <div class="split">
 <figure>
 <figcaption>Each arrow means “requires v2 of”</figcaption>
@@ -173,6 +181,7 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 <div class="tag">175 / Critical paths and slack</div>
 <h2>How late can repairs start?</h2>
 <p class="lead">On opening day, the files are ready at 08:00. Rights checks take three hours. Image repairs take two. Publishing takes one hour and needs both results. Start with separate operators. These are illustrative durations with no handoff cost.</p>
+<div class="order-lab" data-topic="175"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/020-supplier-cutover.md" target="_blank" rel="noopener noreferrer">020 · Plan a supplier cutover →</a></div>
 <figure>
 <figcaption>Plan in hours · dashed line at the deadline</figcaption>
 <div class="tools"><label for="due">Deadline</label>
@@ -198,6 +207,7 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 <div class="tag">176 / Shared resource constraints</div>
 <h2>Put a name on each bar</h2>
 <p class="lead">Only Jo can perform either manual task today. Each needs the operator’s full attention. Keep the 08:00 start, three hours of Rights, two of Repairs, then one automated hour to publish. Can rearranging Jo’s work save noon?</p>
+<div class="order-lab" data-topic="176"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/020-supplier-cutover.md" target="_blank" rel="noopener noreferrer">020 · Plan a supplier cutover →</a></div>
 <figure>
 <figcaption>Staff rota · dashed line at noon</figcaption>
 <div class="tools" id="staff" role="group" aria-label="Staffing options">
@@ -214,6 +224,7 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 <div class="tag">177 / Fault trees</div>
 <h2>Which single failure defeats both routes?</h2>
 <p class="lead">Visitors can use a live gallery or a static mirror. Both addresses rely on one name service. For a new visitor with no cached address, draw the unwanted event “neither route works” at the top. What must fail together?</p>
+<div class="order-lab" data-topic="177"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <figure>
 <figcaption>Read from failures at the leaves to the event above</figcaption>
 <div class="tree" aria-hidden="true">
@@ -244,6 +255,7 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 <div class="tag">178 / Consistency across diagrams</div>
 <h2>Who actually makes the page public?</h2>
 <p class="lead">A curator submits request R41 to publish collection 42, list 7. The API promises asynchronous completion. Trace one ID through three drawings. For each state change, point to an event, a running process and permission to write the result.</p>
+<div class="order-lab" data-topic="178"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/017-lost-correction.md" target="_blank" rel="noopener noreferrer">017 · Which stock correction landed? →</a></div>
 <figure>
 <figcaption>R41 · the design beside a deployment inventory</figcaption>
 <div class="views">

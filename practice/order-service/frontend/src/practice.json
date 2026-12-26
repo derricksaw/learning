@@ -1,0 +1,352 @@
+[
+  {
+    "id": "001",
+    "title": "Reserve stock",
+    "panel": "orders",
+    "before": "Two buyers each want two of the same three units. The first order insert fails after the reservation.",
+    "target": "src/main/java/dev/learning/orders/service/OrderService.java",
+    "task": "Trace the reservation and insert through the same transaction. Mark the first point where the other buyer can observe the result.",
+    "check": "Account for both balances, both responses and the orders that survive a restart.",
+    "brief": "001-place-orders.md"
+  },
+  {
+    "id": "002",
+    "title": "Lock inventory",
+    "panel": "stock",
+    "before": "Two counters read 10, then add 3 and subtract 2. Each adjustment must carry the correct starting balance.",
+    "target": "src/main/java/dev/learning/orders/repository/InventoryRepository.java",
+    "task": "Follow the read in findForAdjustment and mark when its protection ends. Draw both audit entries.",
+    "check": "Reverse the writers. The recorded chain must explain the final stock in either order.",
+    "brief": "002-lock-inventory-adjustments.md"
+  },
+  {
+    "id": "003",
+    "title": "Bound carrier calls",
+    "panel": "orders",
+    "before": "A has two requests inside the carrier. A third arrives on A while B is idle.",
+    "target": "src/main/java/dev/learning/orders/shipping/ShippingLabelService.java",
+    "task": "Trace the lifetime of a capacity claim from admission through a carrier failure. Locate the decision that rejects a competing request.",
+    "check": "Explain which caller may enter after release and what two instances can promise together.",
+    "brief": "003-claim-local-capacity.md"
+  },
+  {
+    "id": "004",
+    "title": "Reject stale edits",
+    "panel": "lab",
+    "before": "Both operators see stock 12 at version 7. One saves 9. The other tries to save 15 based on the old count.",
+    "target": "src/main/java/dev/learning/orders/repository/InventoryRepository.java",
+    "task": "Capture both snapshots in the Concurrency lab. Predict the response for each writer before saving development stock.",
+    "check": "Locate the rejecting condition and explain how a reservation between capture and save affects the result.",
+    "brief": "004-distributed-stock-corrections.md"
+  },
+  {
+    "id": "005",
+    "title": "Create one invoice",
+    "panel": "invoices",
+    "before": "Two APIs invoice one order. Rendering takes longer than the first worker’s lease.",
+    "target": "src/main/java/dev/learning/orders/invoicing/InvoiceRepository.java",
+    "task": "Trace the invoice identity and the document publication separately. Mark every point where two owners could be active.",
+    "check": "Identify which record survives a repeated insert and how a late owner can release only its own lease.",
+    "brief": "005-invoice-idempotency-and-redis-lease.md"
+  },
+  {
+    "id": "006",
+    "title": "Normalise suppliers",
+    "panel": "stock",
+    "before": "Three products share one contact. A new email arrives while operators load Inventory.",
+    "target": "src/main/java/dev/learning/orders/workspace/WorkspaceController.java",
+    "task": "Trace one supplier from V9 through the inventory query. Identify fields that must survive in the API.",
+    "check": "Check a shared supplier, a new product and the latest 100 orders. Keep applied migrations intact.",
+    "brief": "006-normalise-suppliers-and-optimise-orders.md"
+  },
+  {
+    "id": "007",
+    "title": "Interpret query plans",
+    "panel": "history",
+    "before": "Two calls return 25 rows. One starts at offset zero, the other at 20,000.",
+    "target": "src/main/java/dev/learning/orders/workspace/OrderHistoryRepository.java",
+    "task": "At TODO 007, capture comparable plans and annotate the V1 baseline without changing the SQL.",
+    "check": "Explain differences in rows visited, loops, buffers and sorting. Separate database work from HTTP time.",
+    "brief": "007-explain-production-order-queries.md"
+  },
+  {
+    "id": "008",
+    "title": "Optimise order filters",
+    "panel": "history",
+    "before": "Orders are filtered on product, a UTC date window and a literal search term. A term may contain % or _.",
+    "target": "src/main/java/dev/learning/orders/workspace/OrderHistoryRepository.java",
+    "task": "Save V1 plans first. At TODO 008, work on the V2 offset query. Include rare and common inputs.",
+    "check": "Compare IDs and order at midnight and with literal punctuation. Include index write and storage costs.",
+    "brief": "008-optimise-order-filters-and-indexes.md"
+  },
+  {
+    "id": "009",
+    "title": "Paginate changing data",
+    "panel": "history",
+    "before": "Two orders tie on time at the page boundary. A newer order is inserted between page requests.",
+    "target": "src/main/java/dev/learning/orders/workspace/OrderHistoryRepository.java",
+    "task": "Write the two expected pages before implementing cursorPage at TODO 009. Retain the V1 offset path.",
+    "check": "Check a tie, a changed dataset, the final page and a repeated request with the same cursor.",
+    "brief": "009-paginate-order-history.md"
+  },
+  {
+    "id": "010",
+    "title": "Retrieve related records",
+    "panel": "history",
+    "before": "An invoice appears between reading an order page and looking up related records.",
+    "target": "src/main/java/dev/learning/orders/workspace/OrderHistoryRepository.java",
+    "task": "At TODO 010, compare three ways to fetch invoice flags on a bounded page. Keep the parent order stable.",
+    "check": "Count queries and compare IDs, flags and consistency claims as the invoice arrives.",
+    "brief": "010-retrieve-related-order-data.md"
+  },
+  {
+    "id": "011",
+    "title": "Optimise reports",
+    "panel": "report",
+    "before": "One product has no orders. Another has three orders but only two invoices.",
+    "target": "src/main/java/dev/learning/orders/workspace/OrderHistoryRepository.java",
+    "task": "Trace the report grain through each join. Save V1 evidence before working on productReportV2 at TODO 011.",
+    "check": "Compare totals including zeroes and measure repeated work on the same data.",
+    "brief": "011-optimise-product-order-reports.md"
+  },
+  {
+    "id": "012",
+    "title": "Materialize reports",
+    "panel": "report",
+    "before": "An operator opens a report while refresh is running. The refresh then fails.",
+    "target": "src/main/java/dev/learning/orders/workspace/OrderReportReadService.java",
+    "task": "At TODO 012, identify the dataset and time each reader should see. Plan the forward migration and the refresh path.",
+    "check": "Compare a reader during refresh with a reader after failure. Verify both numbers and generation time.",
+    "brief": "012-materialize-product-order-reports.md"
+  },
+  {
+    "id": "013",
+    "title": "Cache reports",
+    "panel": "report",
+    "before": "A cache miss starts a slow fill. Another worker invalidates the report before that fill completes.",
+    "target": "src/main/java/dev/learning/orders/workspace/OrderReportReadService.java",
+    "task": "At TODO 013, draw the race and specify the result key, allowed age and ownership of a fill.",
+    "check": "Trace miss, hit, expiry, simultaneous requests and a Redis outage against the live source.",
+    "brief": "013-cache-product-order-reports.md"
+  },
+  {
+    "id": "014",
+    "title": "Model packing progress",
+    "panel": "packing",
+    "before": "An operator reports two packed units twice for an order of three. Another screen still shows one.",
+    "target": "src/main/java/dev/learning/orders/packing/PackingOrder.java",
+    "task": "At TODO 014, trace the aggregate through a repeat, a lower total and the final unit. Keep storage concerns outside the rule.",
+    "check": "Demonstrate a rejected change and a competing save. Explain what remains true about the original order.",
+    "brief": "014-model-packing-progress.md"
+  },
+  {
+    "id": "015",
+    "title": "Review a batch for finance",
+    "panel": "finance",
+    "before": "The oldest order has an invoice without a document. A newer order has both. A third has no invoice.",
+    "target": "src/main/java/dev/learning/orders/workspace/BillingReviewPolicy.java",
+    "task": "Draw each order, its own invoice and its own document. At TODO 015, decide what finance should do first.",
+    "check": "Check an empty batch, a missing link and a tie in creation times. Change one fact and predict which action changes.",
+    "brief": "015-billing-review.md"
+  },
+  {
+    "id": "016",
+    "title": "Trace the supplier email",
+    "panel": "stock",
+    "before": "A handover says the browser chooses the fastest API and each instance owns a separate supplier table. The operator actually selects A or B. Both instances use one database. Sketch how to check the rest of the claim.",
+    "target": "docs/workshop/016-supplier-trace.md",
+    "task": "Repair the inherited sketch. Follow one contact across a context view, the running applications and the stored rows. Change the view to answer a failure question.",
+    "check": "Cite the route and join behind each claim. Show the smallest failures that block both paths and name one failure that leaves a way through.",
+    "brief": "016-supplier-trace.md"
+  },
+  {
+    "id": "017",
+    "title": "Which stock correction landed?",
+    "panel": "lab",
+    "before": "Two operators read 12 units at version 7. Both try to save 9, both lose their replies, and the next read shows 9 at version 8. Draw one possible history per winner.",
+    "target": "docs/workshop/017-lost-correction.md",
+    "task": "Draw competing corrections, separate observation from inference and test the histories against a late receipt. Add a proposed evidence path.",
+    "check": "Account for each clock, version and reply. Identify the observer who can now distinguish the histories and show the cost of repeated retries.",
+    "brief": "017-lost-correction.md"
+  },
+  {
+    "id": "018",
+    "title": "Specify a cancellation cutoff",
+    "panel": "orders",
+    "before": "Support can cancel an unpacked, uninvoiced order for five minutes. A request arrives at 04:59 after creation. The protected decision happens at 05:00. Decide which observation counts and what to do after a lost response.",
+    "target": "docs/workshop/018-cancellation-contract.md",
+    "task": "Write a one-page contract. Fill the decision table, draw the human handoff and specify what repeated requests do after a timeout.",
+    "check": "A reviewer must be able to decide the exact deadline, both race orders and a replay after the deadline. Verify stock is restored at most once.",
+    "brief": "018-cancellation-contract.md"
+  },
+  {
+    "id": "019",
+    "title": "Replace the demo carrier",
+    "panel": "orders",
+    "before": "The label service looks up the order, claims local capacity and calls a carrier. One carrier changes its units while the warehouse changes a shipping rule. Sketch which parts should change together.",
+    "target": "docs/workshop/019-carrier-boundary.md",
+    "task": "Separate the runtime call path from source dependencies. Design a narrow interface and test where two independent changes would land.",
+    "check": "Show the owner of each decision, prevent a proposed dependency cycle and explain how an uncertain carrier purchase would reach the operator.",
+    "brief": "019-carrier-boundary.md"
+  },
+  {
+    "id": "020",
+    "title": "Plan a supplier cutover",
+    "panel": "stock",
+    "before": "Inventory v2 needs a versioned contact from Directory v2. Directory v2 needs Inventory v2 to validate supplier codes. Neither is active. Draw both activation conditions before scheduling the teams.",
+    "target": "docs/workshop/020-supplier-cutover.md",
+    "task": "Find the release cycle, compare two ownership choices and price a staged cutover against the actual operator schedule.",
+    "check": "Show a safe first move, one authority per stage, a recovery decision and a schedule with explicit slack and staff constraints.",
+    "brief": "020-supplier-cutover.md"
+  },
+  {
+    "id": "021",
+    "title": "Measure order history reliability",
+    "panel": "history",
+    "before": "No server needed. From practice/order-service, run python3 scripts/021-history-sli.py --inspect to see the eligible attempts in the synthetic browser capture.",
+    "target": "scripts/021-history-sli.py",
+    "task": "Complete classify at TODO 021. Predict the service indicator bounds and account for the gap between the browser and the server.",
+    "check": "Run the script without --inspect. Explain how a missing duration changes the verdict for different statuses and when you would page the responder.",
+    "brief": "021-history-sli.md"
+  },
+  {
+    "id": "022",
+    "title": "Route a burst of label requests",
+    "panel": "orders",
+    "before": "A and B each have two slots. Two one-second calls reach A together. A third arrives on A after 250 ms while B is idle. Predict its outcome, then try a different routing rule.",
+    "target": "docs/workshop/022-carrier-burst.md",
+    "task": "At TODO 022, replay the same burst under two routing rules, then compare sustainable output and cost under the carrier limit.",
+    "check": "Trace a release at exactly the next arrival. Explain which calls wait, which fail, how one caller can starve, and how to detect recovery.",
+    "brief": "022-carrier-burst.md"
+  },
+  {
+    "id": "023",
+    "title": "Recover a missing label reply",
+    "panel": "orders",
+    "before": "A provider sells a label, but its reply is lost. It recognises the purchase key for 24 hours. Compare a retry after 30 seconds with one after 25 hours.",
+    "target": "docs/workshop/023-shipping-recovery.md",
+    "task": "At TODO 023, separate the purchase from its delivery attempts. Mark commits, crash points and the actions available to a second operator.",
+    "check": "Reconcile the delayed callback with the supervisor’s action. Revisit the guarantee when the provider forgets old purchase keys.",
+    "brief": "023-shipping-recovery.md"
+  },
+  {
+    "id": "024",
+    "title": "Check a report rollout",
+    "panel": "report",
+    "before": "Use the supplied response files. Run python3 scripts/024-report-gate.py --inspect from practice/order-service. No live V2 query is required.",
+    "target": "scripts/024-report-gate.py",
+    "task": "Complete differences at TODO 024 and plan a staged release for old and new clients.",
+    "check": "Run with --stable on the supplied fixtures. Show which rows disagree and rehearse a rollback after a spreadsheet has escaped.",
+    "brief": "024-report-rollout.md"
+  },
+  {
+    "id": "025",
+    "title": "Restore a corrected supplier directory",
+    "panel": "stock",
+    "before": "A warehouse sent to A at 08:45. At 09:06, a signed correction made B effective from 08:10. Reconstruct what was known at dispatch and what the corrected report should say.",
+    "target": "docs/workshop/025-supplier-recovery.md",
+    "task": "At TODO 025, reconstruct the original decision and the corrected history. Plan a restart while a backfill races with live changes.",
+    "check": "Verify the loss and downtime limits separately. Show how an operator detects a missed correction and prevents a retired address from reappearing.",
+    "brief": "025-supplier-recovery.md"
+  },
+  {
+    "id": "026",
+    "title": "Recover the stock question",
+    "panel": "stock",
+    "before": "At 09:00 two products were low. Now only one is. A buyer needs nine units of product 42 at 09:08 to cancel rush replenishment. What would you ask before answering?",
+    "target": "docs/workshop/026-recover-the-stock-question.md",
+    "task": "Give a short first reply. Leave yourself a scratch note, handle an interruption and update your recommendation when a new reservation appears.",
+    "check": "Track products and order IDs separately. Show what a summary count can prove, what evidence would change each decision and what still needs checking.",
+    "brief": "026-recover-the-stock-question.md"
+  },
+  {
+    "id": "027",
+    "title": "Assign independent reviewers",
+    "panel": "finance",
+    "before": "Three invoices need independent reviews in the same ten minutes. Nia can review 71 or 73, Mo can review 71 or 72, and Sol can review only 72. Each person can finish one. Now Sol calls in sick.",
+    "target": "docs/workshop/027-assign-independent-reviewers.md",
+    "task": "Trace reviewer eligibility, resolve a policy ambiguity, then rebuild the review schedule after one absence.",
+    "check": "Demonstrate a minimal conflict. Test each proposed repair against independence, account-specific deadlines and the pickup time.",
+    "brief": "027-assign-independent-reviewers.md"
+  },
+  {
+    "id": "028",
+    "title": "Price a missed document",
+    "panel": "invoices",
+    "before": "The release lead asks whether to spend two days on a fix before Friday. A pilot had zero misses in 12,000 invoices. Four misses just before close could leave one responder with 20 minutes. Give your first two sentences.",
+    "target": "docs/workshop/028-price-a-missed-document.md",
+    "task": "Give a release recommendation, then test it against a clean pilot, a burst near close and a noisy warning.",
+    "check": "Distinguish a failed response from a missing record. Account for repeated exposure, staff minutes, alert denominators and decision thresholds.",
+    "brief": "028-price-a-missed-document.md"
+  },
+  {
+    "id": "029",
+    "title": "Buy label safeguards",
+    "panel": "orders",
+    "before": "Two APIs share a prepaid account with two purchases left. One more attempt after credit runs out freezes every depot. Both APIs have two local slots. Draw a failure even if each uses just one slot at a time.",
+    "target": "docs/workshop/029-buy-label-safeguards.md",
+    "task": "Test the safety promise, fund a compliant bundle and choose the pilot scope. Revisit a manual workaround when the integration lifetime changes.",
+    "check": "Show unique coverage, the opportunity cost, break-even time, worst regret, value of a forecast and explicit reasons to reopen your choice.",
+    "brief": "029-buy-label-safeguards.md"
+  },
+  {
+    "id": "030",
+    "title": "Audit a history rollout",
+    "panel": "history",
+    "before": "North reports a drop from 720 to 400 ms after a query change. The mean excludes timeouts. South still uses V1 but shares the database. Which comparison would actually answer the release question?",
+    "target": "docs/workshop/030-audit-history-rollout.md",
+    "task": "Reconstruct the means, standardise the workload and challenge the comparison group with a shared database.",
+    "check": "Count attempts and timeouts, check earlier trends and show how to separate query effects from extra client traffic.",
+    "brief": "030-audit-history-rollout.md"
+  },
+  {
+    "id": "031",
+    "title": "Hand off a report pilot",
+    "panel": "report",
+    "before": "A sponsor asks for both depots by Friday. East needs a demo by 16:00. West wants a 16:30 briefing that can move. State the decisions separately and ask a question that would change the plan.",
+    "target": "docs/workshop/031-handoff-the-report-pilot.md",
+    "task": "Clarify the sponsor’s need, negotiate staffed scope, correct a forwarded promise and hand the decision to the next shift.",
+    "check": "Demonstrate both schedules and the evidence required at dispatch. Identify who can approve an exception and what the operator still needs to verify.",
+    "brief": "031-handoff-the-report-pilot.md"
+  },
+  {
+    "id": "032",
+    "title": "Preview a partial refund",
+    "panel": "invoices",
+    "before": "A MYR 30 invoice has two identical MYR 7 settlement receipts for refund A. A different invoice also uses A. The preview has four ready-made scenarios.",
+    "target": "src/main/java/dev/learning/orders/workspace/RefundReviewPolicy.java",
+    "task": "Draw the invoice and operation identities. At TODO 032, classify each request against the remaining balance, hold and approval policy.",
+    "check": "Reorder the receipts, introduce conflicting evidence and try a request at the approval boundary. Explain what a preview cannot guarantee to two operators.",
+    "brief": "032-refund-preview.md"
+  },
+  {
+    "id": "033",
+    "title": "Resume a private export",
+    "panel": "report",
+    "before": "The 09:15 report is frozen. The upload may have completed, a correction reached live SQL at 09:16 and the recipient may now have opted out.",
+    "target": "scripts/033-report-delivery.py",
+    "task": "Run the script to inspect eight histories. Complete next_action at TODO 033 to decide what can safely happen next.",
+    "check": "Trace a crash after each side effect. Distinguish a conflicting object from a missing receipt and account for a mail timeout.",
+    "brief": "033-report-delivery.md"
+  },
+  {
+    "id": "034",
+    "title": "Rebuild supplier search",
+    "panel": "stock",
+    "before": "One product moves to a new supplier at revision 3. A backfill then delivers revision 2. A second product is deleted and replayed.",
+    "target": "scripts/034-catalog.py",
+    "task": "Trace the feed in the script. Complete project at TODO 034 for two suppliers, including removal and ranked results.",
+    "check": "Change arrival order and check the three-result limit. Explain how to protect a read when the newest change has yet to reach the index.",
+    "brief": "034-catalog-rebuild.md"
+  },
+  {
+    "id": "035",
+    "title": "Allocate the last pickup slot",
+    "panel": "packing",
+    "before": "One slot is held for A until 05:05 UTC. B claims it at 05:05. A’s pending confirmation reaches the store one second later.",
+    "target": "docs/workshop/035-pickup-slot.md",
+    "task": "Start with the two 01:30 pickup windows. Place each on a UTC axis and replay each desk receipt at TODO 035.",
+    "check": "Replace the late confirmation with an earlier commit and a lost reply. Identify the first log entry that can no longer be true.",
+    "brief": "035-pickup-slot.md"
+  }
+]

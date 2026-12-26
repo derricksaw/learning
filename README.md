@@ -12,7 +12,9 @@ Visual notes on software engineering, system design and technical decisions. Bro
 
 Progress stays in this browser. Use **Progress → Export progress** before replacing the file or moving devices, then **Import** in the new copy. The backup keeps the most recent status per item. Bookmarks and answers stay out of the backup.
 
-Use **Saved** to bookmark topics in this browser. In **Practice**, search `015` for an exercise or `topic 151` for related exercises. Questions and lessons work offline. Full exercise briefs on GitHub need a connection.
+**Practise from a note.** Click a numbered **Order Lab** link under the introduction. In the reader, **Practice** in the toolbar also opens the exercises for the selected topic. Try the prompt, expand **Check your reasoning**, then choose **Full brief** or the linked worksheet or source file. Close the panel to continue with your work intact. The prompt works offline. The external files open on GitHub.
+
+Use **Saved** for bookmarks. On the **Practice** tab, search `026` for an exercise or `topic 165` for all exercises related to a topic. Topic and exercise progress are independent.
 
 | What you want to practise | Route in the reader | Topics |
 |---|---|---|
@@ -39,7 +41,15 @@ See [how to capture a topic](#capture-a-topic) or the [learning queue](#learning
 
 ## Practice workspace
 
-Use the [practice map](learning-path.md#order-lab-practice) to pair any of the 15 exercises with relevant topics and a question to answer before coding.
+All 220 topics link to at least one of the [35 Order Lab exercises](learning-path.md#order-lab-practice). A scenario can test several skills. Pick the part that matches the topic you’re working on. Exercises 016–035 add 15 worksheets, four Python tasks with sample inputs and one Java decision policy.
+
+| Try this | Open the exercise | What to produce |
+|---|---|---|
+| Recover after an interruption | [026 · Recover the stock question](practice/order-service/requirements/026-recover-the-stock-question.md) | Answer a buyer, take a twelve-word note, then handle a new dispatch question. |
+| Draw from evidence | [017 · Which stock correction landed?](practice/order-service/requirements/017-lost-correction.md) | Draw two possible timelines, then check a late receipt. |
+| Decide whether a rare risk warrants a delay | [028 · Price a missed document](practice/order-service/requirements/028-price-a-missed-document.md) | Give a recommendation and test it against the finance cutoff. |
+| Investigate slow pages | [021 · Measure order history reliability](practice/order-service/requirements/021-history-sli.md) | Classify the supplied browser evidence and compare it with a server trace. |
+| Implement a business rule | [032 · Preview a partial refund](practice/order-service/requirements/032-refund-preview.md) | Reconcile duplicate provider events before promising a refund. |
 
 For hands-on reasoning, try [015 — Can finance file this batch?](practice/order-service/requirements/015-billing-review.md). In **Invoices**, follow each order to its own invoice and document, then decide which order needs attention first. The exercise includes optional sample data and one policy method to complete.
 

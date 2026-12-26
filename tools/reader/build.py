@@ -134,6 +134,7 @@ def catalog():
             sorted((lab["id"], lab["href"]) for lab in labs) == sorted(expected),
             "Practice map and requirements index differ")
 
+    attach_practice(topics, labs)
     next_id = len(topics) + 1
     outline = heading("planned-paths").xpath("following-sibling::ul[1]/li")
     for section in heading("planned-paths").itersiblings():
@@ -161,6 +162,49 @@ def catalog():
         plans.append(dict(title=text(section), items=items))
     require(len(plans) == len(outline), "Check planned paths index")
     return dict(areas=areas, topics=topics, routes=routes, labs=labs, plans=plans)
+
+
+def attach_practice(topics, labs):
+    """Use only the public prompts. Never bundle a learner's source or filled-in worksheet."""
+    app = "practice/order-service/"
+    entries = json.loads(source(app + "frontend/src/practice.json").read_text(encoding="utf-8"))
+    starts = {entry["id"]: entry for entry in entries}
+    require(len(starts) == len(entries) and set(starts) == {lab["id"] for lab in labs},
+            "Exercise quick starts and practice map differ")
+    for lab in labs:
+        entry = starts[lab["id"]]
+        require(entry["brief"] == Path(lab["href"]).name and entry["title"] == lab["title"],
+                f"Wrong brief or title for exercise {lab['id']}")
+        target = app + entry["target"]
+        require(source(target).is_relative_to(ROOT / app), f"Invalid starter target: {target}")
+        lab["target"] = target
+        for key in ("before", "task", "check"):
+            require(entry[key].strip(), f"Missing {key} for exercise {lab['id']}")
+            lab[key] = entry[key]
+
+    # Standalone HTML can be downloaded without the checkout. Markdown stays repository-relative.
+    for num, topic in topics.items():
+        path, anchor = topic["href"].split("#")
+        section = document(path).xpath("//*[@id=$anchor]", anchor=anchor)
+        require(len(section) == 1, f"Missing section for topic {num}")
+        node = section[0]
+        if path.endswith(".md"):
+            if node.tag == "a":
+                node = node.getparent() if node.getparent().tag == "p" else node
+                node = node.getnext()
+            links = node.xpath("following-sibling::p[1][strong[1]='Order Lab']//a")
+            prefix = "../"
+        else:
+            links = node.xpath(".//div[@class='order-lab' and @data-topic=$num]//a", num=str(num))
+            prefix = "https://github.com/derricksaw/learning/blob/master/"
+        expected = [(lab["id"], prefix + lab["href"]) for lab in labs if num in lab["ids"]]
+        actual = [(text(link).split()[0], link.get("href")) for link in links]
+        require(actual == expected, f"{path}#{anchor}: update the in-note links to match {expected}")
+        if path.endswith(".md") and links:
+            # Give the embedded Markdown the same click and scroll semantics as HTML.
+            row = links[0].getparent()
+            row.set("class", "order-lab")
+            row.set("data-topic", str(num))
 
 
 def embed(path):

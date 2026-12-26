@@ -85,3 +85,7 @@ Both runtime setups pin Redis 8.4.8. `.redis-version` selects the rootless build
 For Compose, run `docker compose pull redis` followed by `docker compose up -d --wait redis`. The Redis service stores only transient coordination keys; replacing it can lose current ownership. Do this with rendering work stopped, and restart the APIs normally afterward. Do not delete the PostgreSQL volume.
 
 `StringRedisTemplate.compareAndDelete` uses Redis `DELEX ... IFEQ ...`, available since 8.4. Older Redis servers require atomic token-check-and-delete via Lua, or a same-connection `WATCH`/`MULTI`/`EXEC` transaction with abort handling. Do not replace it with separate Java `GET`/`DELETE` calls. The archive checksum comes from [Redis's published hashes](https://github.com/redis/redis-hashes/blob/master/README); command behavior is documented in the [Redis locking guidance](https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/).
+
+## Try a refund preview
+
+After a backend restart, open [the sample evidence](http://localhost:8080/workspace/refund-preview/sample/repeat/facts) or request the same suffix through `/api/a` and `/api/b` on port 5173. Removing `/facts` calls the unfinished [032](../requirements/032-refund-preview.md) policy. A 501 with `REFUND_REVIEW_UNFINISHED` is expected in the starter. The sample needs no seed or provider account.

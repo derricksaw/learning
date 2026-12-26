@@ -130,6 +130,11 @@ footer a{white-space:nowrap}
  .board{break-inside:avoid;box-shadow:none;margin:12px 0}
  .plot{max-width:320px}
 }
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body>
@@ -165,6 +170,7 @@ footer a{white-space:nowrap}
       <div class="label">16 · Sequence diagrams</div>
       <h2>Did the reply arrive?</h2>
       <p>A sequence diagram follows messages between participants. The booking service may know it saved a hold while the app still shows a spinner. Draw the point at which their knowledge diverges.</p>
+      <div class="order-lab" data-topic="16"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/017-lost-correction.md" target="_blank" rel="noopener noreferrer">017 · Which stock correction landed? →</a></div>
     </div>
     <figure class="board" id="sequence">
       <div class="tools" role="group" aria-label="First reply">
@@ -202,6 +208,7 @@ footer a{white-space:nowrap}
       <div class="label">17 · Activity diagrams</div>
       <h2>Can this path finish?</h2>
       <p>An activity diagram follows work through choices, repetition and parallel branches. Once the booking is confirmed, the theatre must publish a pass. An email receipt is optional. Does a customer who declines email ever see the completion screen?</p>
+      <div class="order-lab" data-topic="17"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
     </div>
     <figure class="board" id="activity">
       <div class="tools" role="group" aria-label="Route when no email is requested">
@@ -231,6 +238,7 @@ footer a{white-space:nowrap}
       <div class="label">18 · State machine diagrams</div>
       <h2>Is this event legal now?</h2>
       <p>A state machine shows the situations one thing can be in and the events that can change it. Follow hold <strong>H2</strong> for seat B7. Another buyer could hold B7 later under a different ID. That would be a different machine.</p>
+      <div class="order-lab" data-topic="18"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/014-model-packing-progress.md" target="_blank" rel="noopener noreferrer">014 · Model packing progress →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
     </div>
     <figure class="board" id="machine">
       <div class="row"><span class="mono">Hold H2 · 60 s window</span><button class="reset">Reset hold ↺</button></div>
@@ -260,6 +268,7 @@ footer a{white-space:nowrap}
       <div class="label">22 · Timing and concurrency diagrams</div>
       <h2>When does a race start to matter?</h2>
       <p>Go back to the moment two buyers try to hold B7. A timing diagram lines up their actions on one clock. A <strong>race</strong> occurs when changing the order of competing operations can change the result. Here a bad order lets both buyers see success.</p>
+      <div class="order-lab" data-topic="22"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/002-lock-inventory-adjustments.md" target="_blank" rel="noopener noreferrer">002 · Lock inventory →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/017-lost-correction.md" target="_blank" rel="noopener noreferrer">017 · Which stock correction landed? →</a></div>
     </div>
     <figure class="board" id="race">
       <div class="tools" role="group" aria-label="Rule used to write the seat">

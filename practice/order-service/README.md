@@ -2,6 +2,14 @@
 
 A working operations workspace for learning transactions, concurrency, and durable idempotency. The React console talks to two Spring Boot instances sharing PostgreSQL and Redis. For logical thinking, open [015 — Can finance file this batch?](requirements/015-billing-review.md).
 
+## Practice from a lesson
+
+Choose a numbered **Order Lab** link in the [reader](../../learning-path.html) or open the [35 exercise briefs](requirements/README.md). Each new brief links to its starter. In a worksheet, copy the file before adding your diagrams or replies. The cases use fictional evidence and the app’s real boundaries. No running services are needed for the worksheets.
+
+- For a diagram repair, start with [016](requirements/016-supplier-trace.md). For real-time reasoning, try [026](requirements/026-recover-the-stock-question.md). Use [028](requirements/028-price-a-missed-document.md) for the risk of a release delay.
+- For Python, run `python3 scripts/021-history-sli.py --inspect` from this directory with Python 3.11 or newer. The supplied capture works offline. Exercises 024, 033 and 034 also supply data. The decision paths stay explicitly unfinished until you implement the numbered TODOs.
+- For Java, start the development stack and open [032’s sample facts](http://localhost:8080/workspace/refund-preview/sample/repeat/facts). The [preview](requirements/032-refund-preview.md) issues no real refunds.
+
 ## Run with Docker Compose
 
 Requires Docker Engine with Compose, and Python 3 to generate a local password. From this directory:

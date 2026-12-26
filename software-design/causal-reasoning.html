@@ -127,6 +127,11 @@ svg .label{font-weight:700}
  #jobs ol{gap:4px}
  #jobs li{font-size:14px}
 }
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body id="top">
@@ -148,6 +153,7 @@ svg .label{font-weight:700}
 <div class="id">191 · Counterfactuals</div>
 <h2>The number you need is missing</h2>
 <p class="lead">A photo service rolled out a new preview engine at noon. You want the average time it saved on this afternoon’s incoming photos. Hold the incoming work and starting conditions fixed. Let the engine change everything downstream.</p>
+<div class="order-lab" data-topic="191"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/030-audit-history-rollout.md" target="_blank" rel="noopener noreferrer">030 · Audit a history rollout →</a></div>
 <figure>
 <div class="row"><span class="tag">One site · Upload accepted to preview ready</span><button class="reset" id="resetWorld">Reset comparison</button></div>
 <div class="trio">
@@ -173,6 +179,7 @@ svg .label{font-weight:700}
 <div class="id">192 · Common causes</div>
 <h2>Who got the new engine first?</h2>
 <p class="lead">Larger customers received an earlier upgrade and submit heavier photo batches. Customer size can therefore change both the version you observe and the latency you measure. Trace the two paths connecting the version to latency.</p>
+<div class="order-lab" data-topic="192"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/030-audit-history-rollout.md" target="_blank" rel="noopener noreferrer">030 · Audit a history rollout →</a></div>
 <figure>
 <div class="row"><span class="tag">Each request is one observation</span><button id="resetMix" class="reset">Reset groups</button></div>
 <div class="pair" id="fork">
@@ -215,6 +222,7 @@ svg .label{font-weight:700}
 <div class="id">193 · Mediators</div>
 <h2>What if the queue is how it works?</h2>
 <p class="lead">The release changes batching. That changes the time spent in the queue, which changes the time to a preview. A variable on a path from the release to the outcome is a <strong>mediator</strong>. Holding it fixed removes that route from the question.</p>
+<div class="order-lab" data-topic="193"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/030-audit-history-rollout.md" target="_blank" rel="noopener noreferrer">030 · Audit a history rollout →</a></div>
 <figure>
 <div class="row"><span class="tag">One request · Two stages in sequence</span><button id="resetQueue" class="reset">Reset stages</button></div>
 <div class="flow">
@@ -238,6 +246,7 @@ svg .label{font-weight:700}
 <div class="id">194 · Selection effects</div>
 <h2>The fastest dashboard can hide the worst service</h2>
 <p class="lead">The dashboard averages completed previews. The same five photos enter each version. Suppose the new engine struggles with two large photos. What happens to their times if the service cancels slow jobs?</p>
+<div class="order-lab" data-topic="194"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/030-audit-history-rollout.md" target="_blank" rel="noopener noreferrer">030 · Audit a history rollout →</a></div>
 <figure>
 <div class="row"><span class="tag">Photo IDs A–E · Service time in ms</span><button class="reset" id="resetJobs">Reset jobs</button></div>
 <div id="deadline" class="tools" role="group" aria-label="Stop unfinished jobs at"><button>400 ms deadline</button><button>700 ms deadline</button></div>
@@ -256,6 +265,7 @@ svg .label{font-weight:700}
 <div class="id">195 · Rollouts without random assignment</div>
 <h2>Compare changes, then challenge the assumption</h2>
 <p class="lead">East upgrades after week 3. West keeps the old version. A regional network improvement reaches both sites in week 4. You cannot randomise a change that has already happened. Can West tell us how East would have changed anyway?</p>
+<div class="order-lab" data-topic="195"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/030-audit-history-rollout.md" target="_blank" rel="noopener noreferrer">030 · Audit a history rollout →</a></div>
 <figure>
 <div class="row"><span class="tag">Site averages · Lower is faster</span><button class="reset" id="resetSites">Reset sites</button></div>
 <div class="tools" id="history" role="group" aria-label="Earlier site trends"><button>Similar earlier trends</button><button>East already improving</button></div>
@@ -274,6 +284,7 @@ svg .label{font-weight:700}
 <div class="id">196 · Spillover between groups</div>
 <h2>The control group shares your database</h2>
 <p class="lead">A faster uploader submits more work each second. The comparison clients keep their old software, but their requests join the same queue. When one group’s treatment changes another group’s outcome, the groups interfere.</p>
+<div class="order-lab" data-topic="196"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/030-audit-history-rollout.md" target="_blank" rel="noopener noreferrer">030 · Audit a history rollout →</a></div>
 <figure>
 <div class="row"><span class="tag">One database request per upload</span><button id="resetSpill" class="reset">Reset load</button></div>
 <label for="pilotLoad">Pilot rate · <output id="rate">70</output> requests per second</label>

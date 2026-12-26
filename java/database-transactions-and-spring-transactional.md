@@ -41,6 +41,8 @@ Use `ROLLBACK` instead of committing when the operation cannot complete. This sk
 
 ## 2. ACID: from guarantees to production mechanisms
 
+**Order Lab** · [001 — Reserve stock](../practice/order-service/requirements/001-place-orders.md)
+
 Use one production scenario below: **request R1 buys 2 units from stock 3**. Success records an order, deducts stock, and saves an event for later delivery.
 
 | Guarantee | What must hold for R1? |

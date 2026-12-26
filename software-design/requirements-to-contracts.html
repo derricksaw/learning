@@ -57,6 +57,11 @@ output{color:var(--blue);float:right}
 #rules .on{background:#e1f4e9}.proposal{border-top:5px solid var(--blue)}
 @media(max-width:760px){.journey,.path{flex-direction:column}.journey div,.path div{padding:10px 14px}.path span{transform:none}.path span::after{content:' ↓'}.path span{font-size:0}.path span:after{font-size:18px}}
 
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -69,6 +74,7 @@ output{color:var(--blue);float:right}
 <div class="id">26 · Requirement analysis</div>
 <h2>“Can we cache the claim screen?”</h2>
 <p class="lead">It is the last day to submit expenses. Employees say the page hangs. Finance sees two submissions for one receipt. An engineer has already proposed a cache. What is the problem you are being asked to solve?</p>
+<div class="order-lab" data-topic="26"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="panel"><div class="tools" id="quotes"><button>Employee</button><button>Finance</button><button>Engineer</button></div>
 <div class="pair"><blockquote id="quote"></blockquote><div aria-live="polite"><b id="quoteTag"></b><p id="meaning"></p></div></div></div>
 <p>A <strong>requirement</strong> says what outcome matters and under which conditions. A proposed design is one way to achieve it. Ask what someone was trying to accomplish, what they observed and how they would recognise success. The answers here separate two outcomes. Employees want to know whether the claim exists. Finance needs one canonical submission.</p>
@@ -81,6 +87,7 @@ output{color:var(--blue);float:right}
 <div class="id">27 · Functional requirements</div>
 <h2>Specify the change a caller can observe</h2>
 <p>A functional requirement describes a behaviour. Anchor it in a starting state, a stimulus, an observable response and a checkable result. The following policy is fictional. It permits one claim per employee and verified receipt. A correction amends that same claim.</p>
+<div class="order-lab" data-topic="27"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="three">
 <div><div class="tag">Given</div><h3>Before</h3><p>E7 owns verified receipt R5 for £48.00. No claim exists. The submission window is open.</p></div>
 <div><div class="tag">When</div><h3>Request</h3><p>E7 submits R5 for 4,800 pence using operation K1. The server derives the employee from the authenticated session.</p></div>
@@ -96,6 +103,7 @@ output{color:var(--blue);float:right}
 <div class="id">28 · Non-functional requirements</div>
 <h2>Can “fast enough” fail a test?</h2>
 <p class="lead">A quality requirement constrains how well a behaviour works. Define the population, start and stop events, workload, time window, threshold and allowed misses. Decide how to count errors before inspecting the results.</p>
+<div class="order-lab" data-topic="28"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="pair">
 <div><h3>A proposed acceptance condition</h3>
 <p>At a steady 20 eligible submissions per second for ten minutes, at least 99% must show a correct reference within two seconds of the first click. Count one logical submission once. Keep errors, timeouts and missing confirmations in the denominator.</p>
@@ -116,6 +124,7 @@ output{color:var(--blue);float:right}
 <section id="topic-29">
 <div class="id">29 · Constraints and assumptions</div>
 <h2>Which belief could invalidate the design?</h2>
+<div class="order-lab" data-topic="29"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="scroll"><table><thead><tr><th>Statement</th><th>Kind</th><th>How to check it</th></tr></thead>
 <tbody><tr><td>Finance permits one claim for each employee and receipt.</td><td>Business rule</td><td>Confirm how corrections and cancellations work with the policy owner.</td></tr>
 <tr><td>Mobile versions in use cannot all be upgraded by Friday.</td><td>Delivery constraint</td><td>Check active versions and the actual release process.</td></tr>
@@ -129,6 +138,7 @@ output{color:var(--blue);float:right}
 <div class="id">30 · Use cases and scenarios</div>
 <h2>Follow the employee past the error</h2>
 <p>A use case follows one actor’s goal. A scenario is one path through it. Split paths where a decision or an interruption changes what can happen next. Track both stored facts and what the person can observe.</p>
+<div class="order-lab" data-topic="30"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="panel"><div class="tools" id="cases"><button>Accepted</button><button>Reply lost</button><button>Request lost</button><button>Receipt unverified</button></div>
 <div id="journey" class="journey" aria-live="polite"></div><p id="resume" class="callout"></p></div>
 <p>The “reply lost” and “request lost” paths look identical at first. A client may check status, but a missing record from a stale replica cannot prove the first request failed. Reuse the same operation identity against a writer that can settle the outcome, or tell the employee it remains pending.</p>
@@ -139,6 +149,7 @@ output{color:var(--blue);float:right}
 <div class="id">31 · Edge case discovery</div>
 <h2>Change one fact at a time</h2>
 <p class="lead">Start with the valid £48 submission. Perturb one dimension so you know what caused a different result. Combine dimensions when the first change affects the rule for a second one.</p>
+<div class="order-lab" data-topic="31"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="grid">
 <div><h3>Boundary</h3><p>For an automatic review threshold of £100, try £99.99, £100 and £100.01. Specify who gets the equal case. Use integer pence here so the comparison is exact.</p></div>
 <div><h3>Identity</h3><p>Same receipt, different request key. Same request key, different amount. Same key, different employee. These probe three different promises.</p></div>
@@ -153,6 +164,7 @@ output{color:var(--blue);float:right}
 <div class="id">32 · Business rules and invariants</div>
 <h2>Can every writer keep the promise?</h2>
 <p>A business rule guides behaviour. An invariant is a condition required to hold in every valid state, here at every transaction boundary. For each pair of employee and verified receipt IDs, the number of canonical claim records must remain at most one. Zero is legal before submission.</p>
+<div class="order-lab" data-topic="32"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/014-model-packing-progress.md" target="_blank" rel="noopener noreferrer">014 · Model packing progress →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <figure>
 <div class="tools" id="race"><button>Check then insert</button><button>Shared constraint</button><button>Bypass writer</button></div>
 <div id="writes" class="scroll"></div><p id="invariant" aria-live="polite"></p>
@@ -166,6 +178,7 @@ output{color:var(--blue);float:right}
 <div class="id">33 · Decision tables</div>
 <h2>Make an omitted case visible</h2>
 <p>After identity, authorisation, amount validation and deduplication, a new claim follows the policy below. Unverified evidence needs correction. For verified receipts, amounts up to and including £100 enter the standard queue. Larger amounts require a manager.</p>
+<div class="order-lab" data-topic="33"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="panel">
 <div class="tools" id="policies"><button>Missing equality</button><button>Overlapping equality</button><button>Correct policy</button></div>
 <div class="scroll"><table><thead><tr><th>Rule</th><th>Verified?</th><th>Amount</th><th>Outcome</th></tr></thead><tbody id="rules"></tbody></table></div>
@@ -179,6 +192,7 @@ output{color:var(--blue);float:right}
 <div class="id">34 · API contract design</div>
 <h2>Make retries part of the agreement</h2>
 <p>A contract describes what callers can depend on across implementations. This illustrative HTTP contract accepts only authenticated employees and checks receipt ownership on every attempt. The server owns both the effective employee and initial status.</p>
+<div class="order-lab" data-topic="34"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/009-paginate-order-history.md" target="_blank" rel="noopener noreferrer">009 · Paginate changing data →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="grid"><div><div class="tag">First attempt</div><pre>POST /claims
 Content-Type: application/json
 Idempotency-Key: K1
@@ -206,6 +220,7 @@ Content-Type: application/json
 <div class="id">35 · Technical design documents</div>
 <h2>Give a reviewer a decision to inspect</h2>
 <p class="lead">A design document connects a need to a mechanism and observable evidence. Read the compact proposal below. Trace each promise to a place that enforces it, then remove a component and see which promise breaks.</p>
+<div class="order-lab" data-topic="35"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="panel proposal"><span class="tag">Design excerpt · illustration · proposed</span>
 <h3>Recover an interrupted expense submission</h3>
 <p><strong>Decision requested.</strong> Approve a server-side receipt constraint and atomic operation records before changing the claim screen. The existing clients share one writer database. Finance confirms stable receipt IDs. Cross-upload identity and payout delivery have separate owners.</p>

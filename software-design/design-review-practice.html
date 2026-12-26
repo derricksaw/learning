@@ -106,6 +106,11 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
  .historyLine{grid-template-columns:1fr}
  .historyLine div:not(:last-child)::after{top:auto;bottom:-20px;left:20px;transform:none;content:'↓'}
 }
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -118,6 +123,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <div class="id">144 · Real-time problem decomposition</div>
 <h2>Find the first useful sentence</h2>
 <p class="lead">“Everyone agrees this can happen. Are we really going to delay Friday for it?” The room might need a release decision, an explanation of a failure or an estimate of future work. Listen for the answer that would let the speaker act.</p>
+<div class="order-lab" data-topic="144"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="panel">
 <div id="questions" class="tools"><button>Release lead</button><button>Engineer</button><button>Support lead</button></div>
 <blockquote id="interruption" aria-live="polite"></blockquote>
@@ -134,6 +140,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <div class="id">145 · Thinking aloud</div>
 <h2>Say what changed your mind</h2>
 <p class="lead">“My export still says waiting. Has the worker crashed?” Start with the receipt. Before opening each new record, say what you suspect and what evidence would change your answer.</p>
+<div class="order-lab" data-topic="145"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="panel">
 <div class="tools" id="evidence" role="group" aria-label="Evidence available so far"><button>1 · Receipt</button><button>2 · Storage</button><button>3 · Job record</button><button>4 · Worker log</button></div>
 <div class="pair" aria-live="polite">
@@ -153,6 +160,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <div class="id">146 · Clarifying questions</div>
 <h2>Ask something that can change the answer</h2>
 <p>The fastest question often separates two different decisions. Before spending time on it, imagine two plausible replies. If neither affects what you would recommend, move to a more consequential uncertainty.</p>
+<div class="order-lab" data-topic="146"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="panel"><h3>“Support can just rerun it. Are we done?”</h3>
 <div id="ask" class="tools"><button>What can repeat?</button><button>How long does it take?</button><button>Which queue product?</button></div>
 <div class="grid"><div><div class="tag">Possible answer A</div><h3 id="a"></h3><p id="aStep"></p></div><div><div class="tag">Possible answer B</div><h3 id="b"></h3><p id="bStep"></p></div></div>
@@ -164,6 +172,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <div class="id">147 · Defending technical decisions</div>
 <h2>Give the other option a fair hearing</h2>
 <p class="lead">Use the <a href="operational-risk.html#topic-115">risk model for a stalled export</a>. Assume one stall per 10,000 jobs, 1,000 jobs per day, an automatic alert and a safe ten-minute restart. A permanent fix takes two engineering days.</p>
+<div class="order-lab" data-topic="147"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <div class="pair">
 <div><h3>A defensible recommendation</h3>
 <blockquote>“I’d ship Friday with monitored recovery if support can cover the busiest hour. At today’s volume we expect about three restarts a month. I’d reassess before the tenfold ramp, and I’d stop earlier if a restart repeats delivery or a customer misses a committed cutoff.”</blockquote></div>
@@ -177,6 +186,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <div class="id">148 · Challenging technical proposals</div>
 <h2>Test the claim where it could break</h2>
 <p class="lead">“We always need a queue” states a preference. To challenge the design, agree on a promise and look for one case where it fails.</p>
+<div class="order-lab" data-topic="148"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <blockquote>“Once a customer sees ‘Accepted’, a restart must leave us either the export request or its completed file.”</blockquote>
 <figure>
 <div class="tag">Export J7 · One app process</div>
@@ -202,6 +212,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <div class="id">149 · Handling uncertainty</div>
 <h2>Make a useful commitment with incomplete evidence</h2>
 <p>Avoid a bare “it depends”. Name the dependency and draw a boundary around the decision you can make now. A time commitment should describe a check you can actually perform.</p>
+<div class="order-lab" data-topic="149"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="panel"><div class="tools" id="known"><button>No data</button><button>Limited sample</button><button>Conflicting evidence</button></div>
 <div class="pair"><div><span class="tag">Evidence available</span><h3 id="obs"></h3><p id="limit"></p></div><blockquote id="commitment" aria-live="polite"></blockquote></div></div>
 <p>When you promise a follow-up, write down the decision owner, the observation you need, a realistic checkpoint and the safe default if it remains unknown. Return with the result even if it is inconclusive. Distinguish “we have seen no failures” from “our measurements would have captured a failure”.</p>
@@ -211,6 +222,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <div class="id">150 · Design review simulation</div>
 <h2>Take the next question as it comes</h2>
 <p class="lead">A community tool library lends equipment across two depots. Each numbered drill has one home depot. Staff need to know whether they can hand over a drill. The central service alone can grant a loan in this design. North is the home depot for drill D4. Treat the five questions as separate cases about this design. The last case asks whether to change it.</p>
+<div class="order-lab" data-topic="150"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/031-handoff-the-report-pilot.md" target="_blank" rel="noopener noreferrer">031 · Hand off a report pilot →</a></div>
 <div class="panel sim">
 <div class="lane"><span id="round" class="tag"></span><button id="start">Start again</button></div>
 <blockquote id="question" tabindex="-1"></blockquote>

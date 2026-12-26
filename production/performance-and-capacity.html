@@ -78,6 +78,11 @@ body{font-size:16px}
 .hold .taken{background:var(--gold)}
 .hold .idle{background:#e3ecea;color:#366459}
 @media(max-width:520px){.hold{grid-template-columns:repeat(6,1fr)}.axis,.timeline{grid-template-columns:27px 1fr 46px;font-size:.8rem}}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body>
@@ -95,6 +100,7 @@ body{font-size:16px}
 <div class="tag">80 / Capacity estimation</div>
 <h2>One upload per second sounds easy</h2>
 <p>A daily total sizes retained data. To size the work that must happen immediately, find <strong>how concentrated the arrivals are</strong>. With 86,400 photos per day, the average is 1 photo/s. Just 3,000 photos in the busiest minute takes that minute to 50/s. Even this average could hide a rush in the final second.</p>
+<div class="order-lab" data-topic="80"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/022-carrier-burst.md" target="_blank" rel="noopener noreferrer">022 · Route a burst of label requests →</a></div>
 <figure>
 <figcaption>Change the busiest minute while keeping the daily total fixed</figcaption>
 <div class="cols">
@@ -112,6 +118,7 @@ body{font-size:16px}
 <div class="tag">81 / Latency and throughput</div>
 <h2>Same finish rate, different experience</h2>
 <p><strong>Latency</strong> is the elapsed time for one request across a stated boundary. <strong>Throughput</strong> counts completions per unit time. <strong>Concurrency</strong> counts requests inside the boundary at an instant. A pool can finish requests every 100 ms while each one occupies a slot for 200 ms because work overlaps.</p>
+<div class="order-lab" data-topic="81"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/022-carrier-burst.md" target="_blank" rel="noopener noreferrer">022 · Route a burst of label requests →</a></div>
 <figure>
 <figcaption>100 successful preview reads over a repeating 10-second interval</figcaption>
 <div class="controls" id="tailChoices"><button>Uniform service</button><button>Slow reads</button><button>One extreme delay</button></div>
@@ -126,6 +133,7 @@ body{font-size:16px}
 <div class="tag">82 / Queueing theory</div>
 <h2>Where did the waiting come from?</h2>
 <p>Follow a single worker serving photos in arrival order. A photo starts when both it and the worker are ready. Its wait equals that start time minus arrival time. The worker does eight seconds of work in every twelve-second cycle below, even when the waits change.</p>
+<div class="order-lab" data-topic="82"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/022-carrier-burst.md" target="_blank" rel="noopener noreferrer">022 · Route a burst of label requests →</a></div>
 <figure>
 <figcaption>Four photos arrive in each cycle</figcaption>
 <div id="queueChoices" class="controls"><button>Even spacing</button><button>One burst</button><button>Slow first job</button></div>
@@ -141,6 +149,7 @@ body{font-size:16px}
 <div class="tag">83 / Bottleneck analysis</div>
 <h2>Which upgrade changes output?</h2>
 <p>Once a photo arrives, workers read its original, encode a preview and publish the result. Different photos can occupy different stages at the same time. For each resource, divide the available amount per second by the amount consumed per photo. <strong>The smallest ceiling bounds sustained throughput.</strong></p>
+<div class="order-lab" data-topic="83"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/008-optimise-order-filters-and-indexes.md" target="_blank" rel="noopener noreferrer">008 · Optimise order filters →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/022-carrier-burst.md" target="_blank" rel="noopener noreferrer">022 · Route a burst of label requests →</a></div>
 <figure>
 <figcaption>Can the workers sustain 50 photos/s?</figcaption>
 <label><input type="checkbox" id="io">Raise shared storage bandwidth from 100 to 300 MB/s</label>
@@ -156,6 +165,7 @@ body{font-size:16px}
 <div class="tag">84 / Resource management</div>
 <h2>A blocked job still has a footprint</h2>
 <p>Consider a synchronous implementation with 12 worker threads and six database connections. Each active job reserves an 8 MiB image buffer before it attempts any I/O. The storage device stalls while reading images. CPU usage drops, yet requests for unrelated work start waiting.</p>
+<div class="order-lab" data-topic="84"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/003-claim-local-capacity.md" target="_blank" rel="noopener noreferrer">003 · Bound carrier calls →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/022-carrier-burst.md" target="_blank" rel="noopener noreferrer">022 · Route a burst of label requests →</a></div>
 <figure>
 <figcaption>Inspect one instant during the storage stall</figcaption>
 <div class="controls" id="holdChoices"><button>Check out first</button><button>Read before checkout</button><button>Limit reads first</button></div>
@@ -170,6 +180,7 @@ body{font-size:16px}
 <div class="tag">85 / Vertical and horizontal scaling</div>
 <h2>More cores or more machines?</h2>
 <p>Scaling <strong>up</strong> gives one machine more resources. Scaling <strong>out</strong> spreads work across machines. Independent photos can use separate cores. One serial decoder still uses only one core per photo. Splitting its work would require a different algorithm.</p>
+<div class="order-lab" data-topic="85"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/022-carrier-burst.md" target="_blank" rel="noopener noreferrer">022 · Route a burst of label requests →</a></div>
 <figure>
 <figcaption>Compare 16 cores against a 4-core starting point</figcaption>
 <label class="range"><span>Shared store · <output for="bandwidth" id="bandText"></output> MB/s</span><input type="range" id="bandwidth" min="84" max="840" step="42" value="420"></label>
@@ -185,6 +196,7 @@ body{font-size:16px}
 <div class="tag">86 / Load balancing</div>
 <h2>Equal counts can produce unequal waits</h2>
 <p>First decide which backends can safely accept new work. Then choose how to divide that work. Round robin rotates through eligible hosts. Least outstanding chooses a host with the fewest unfinished requests. Affinity keeps related requests together to reuse local state.</p>
+<div class="order-lab" data-topic="86"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/022-carrier-burst.md" target="_blank" rel="noopener noreferrer">022 · Route a burst of label requests →</a></div>
 <figure>
 <figcaption>Route 12 new requests, one every 50 ms</figcaption>
 <div class="controls" id="routeChoices"><button>Round robin</button><button>Least outstanding</button><button>Session affinity</button></div>

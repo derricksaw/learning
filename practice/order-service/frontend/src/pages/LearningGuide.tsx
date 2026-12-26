@@ -1,90 +1,90 @@
 import { Sparkles } from 'lucide-react'
 import { Badge } from '../components/ui'
+import practice from '../practice.json'
+
+const repository = 'https://github.com/derricksaw/learning/blob/master/practice/order-service/'
+
+const review: Record<string, string> = {
+  '001': 'In review',
+  '002': 'In review',
+  '003': 'In review',
+  '004': 'Done',
+  '005': 'Done',
+  '006': 'Done',
+}
 
 export default function LearningGuide() {
-  const lessons = [
-    [
-      '001',
-      'Place orders without overselling',
-      'Conditional stock deduction and a transaction around the complete order.',
-      'Implemented',
-    ],
-    [
-      '002',
-      'Protect inventory adjustments',
-      'Read, decide, write and audit while holding the database row lock.',
-      'Implemented',
-    ],
-    [
-      '003',
-      'Bound local carrier capacity',
-      'A CAS counter admits work, and a claim releases capacity on every exit.',
-      'Implemented',
-    ],
-    [
-      '004',
-      'Reject stale edits across instances',
-      'A shared database version check detects competing writers.',
-      'Reviewed',
-    ],
-    [
-      '005',
-      'Idempotency and Redis ownership',
-      'Persist one invoice, acquire an expiring lease, and release only your own token.',
-      'Reviewed',
-    ],
-    [
-      '006',
-      'Normalise suppliers and preserve order reads',
-      'Keep Inventory supplier details consistent and preserve existing reads.',
-      'Reviewed',
-    ],
-    ['007', 'Read and explain production query plans', 'Capture real plans and locate scan, sort and repeated lookup work.', 'Ready'],
-    ['008', 'Tune filtering, search and indexes', 'Preserve filter results while measuring useful access paths and write costs.', 'Ready'],
-    ['009', 'Paginate a changing order history', 'Implement cursor continuation, timestamp ties and bounded retrieval.', 'Ready'],
-    ['010', 'Retrieve related data efficiently', 'Compare indexed probes, joins and bounded batches under an explicit consistency contract.', 'Ready'],
-    ['011', 'Optimise product reports', 'Preserve zero rows and correct sums while reducing repeated work.', 'Ready'],
-    ['012', 'Materialize product reports', 'Measure refresh cost, reader concurrency and data freshness.', 'Ready'],
-    ['013', 'Cache product reports in Redis', 'Implement versioned cache-aside, expiry, invalidation and failure recovery.', 'Ready'],
-    ['014', 'Model packing progress', 'Decide what a packing update can change within one order.', 'Ready'],
-    ['015', 'Review a batch for finance', 'Follow each order to its invoice and document, then decide what needs attention first.', 'Ready'],
-  ]
   return (
     <>
       <div className="info-strip">
         <Sparkles size={22} />
         <div>
-          <strong>Learn the rule. Implement the mechanism. Review the behavior.</strong>
+          <strong>Pick a question. Predict the outcome. Check your reasoning.</strong>
           <p>
-            Exercises leave focused TODOs in the backend. This console uses those actual endpoints.
+            Open the brief for the full task. Find the starter in your checkout under
+            practice/order-service/.
           </p>
         </div>
       </div>
       <div className="lesson-list">
-        {lessons.map(([id, title, detail, state]) => (
-          <section className="panel lesson" key={id}>
-            <span className="lesson-number">{id}</span>
-            <div>
-              <h2>{title}</h2>
-              <p>{detail}</p>
-            </div>
-            <Badge tone={state === 'Ready' ? 'amber' : 'green'}>{state}</Badge>
-          </section>
-        ))}
+        {practice.map(({ id, title, target, before, task, check, brief }) => {
+          const type = target.endsWith('.md')
+            ? 'Worksheet'
+            : target.endsWith('.py')
+              ? 'Python'
+              : 'Java'
+          return (
+            <section className="panel lesson" key={id} id={'exercise-' + id}>
+              <span className="lesson-number">{id}</span>
+              <div>
+                <h2>{title}</h2>
+                <p style={{ color: 'var(--ink)' }}>
+                  {type} · {before}
+                </p>
+                <details>
+                  <summary style={{ cursor: 'pointer', marginTop: 8 }}>Start here</summary>
+                  <p style={{ color: 'var(--ink)' }}>{task}</p>
+                  <p style={{ color: 'var(--ink)' }}>
+                    <strong>Check your work</strong> · {check}
+                  </p>
+                  <p>
+                    <code style={{ overflowWrap: 'anywhere', color: 'var(--ink)' }}>{target}</code>
+                  </p>
+                </details>
+                <p>
+                  <a
+                    href={repository + 'requirements/' + brief}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Full brief
+                  </a>
+                  {' · '}
+                  <a href={repository + target} target="_blank" rel="noopener noreferrer">
+                    Open file
+                  </a>
+                </p>
+              </div>
+              <Badge tone={review[id] === 'Done' ? 'green' : 'amber'}>
+                {review[id] ?? 'Ready'}
+              </Badge>
+            </section>
+          )
+        })}
       </div>
       <section className="panel guide-note">
         <h2>Where to work</h2>
         <p>
-          Open <code>practice/order-service/requirements/</code> for the acceptance criteria and
-          target files. Exercises 007–011 start in <code>OrderHistoryRepository</code> and the
-          Orders history/report panels—keep V1 for EXPLAIN comments and implement improvements in
-          V2. Exercises 012–013 live in <code>OrderReportReadService</code> (materialized-view and
-          Redis cache gaps). For 014, open <code>PackingOrder</code>. For 015, start under
-          Invoices and implement <code>BillingReviewPolicy.decide</code>.
+          For 007–011, keep the original V1 query and compare your V2 on the same data. For 016–020
+          and 026–031, make a copy of the worksheet and answer each numbered TODO. The Python
+          starters include sample data. For 032, start with the simulated refund preview.
         </p>
         <p>
-          This is a local learning environment. Shipping labels and invoice documents are simulated;
-          no paid services are called.
+          Find prerequisites, review status and acceptance criteria in the{' '}
+          <a href={repository + 'requirements/README.md'} target="_blank" rel="noopener noreferrer">
+            requirements index
+          </a>
+          . Work only with development data. Shipping labels, invoices and refunds are simulated.
         </p>
       </section>
     </>

@@ -140,6 +140,11 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
  .measures{grid-template-columns:1fr}.measures div{display:flex;align-items:baseline;gap:.55rem}
  table{font-size:.92rem}.edge span{display:inline-block;min-width:1.5rem;margin-left:.2rem}
 }
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body id="top">
@@ -160,6 +165,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <div class="eyebrow">64 / Networking fundamentals</div>
 <h2>How far did the request get?</h2>
 <p class="lead">A college portal needs an address, a connection and an agreed way to speak to the transcript service. A single “request failed” message can hide a different problem at each step.</p>
+<div class="order-lab" data-topic="64"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/021-history-sli.md" target="_blank" rel="noopener noreferrer">021 · Measure order history reliability →</a></div>
 <p>Follow one new HTTPS connection using HTTP/1.1, TCP and TLS. The client asks a DNS resolver for an address for <code>records.example</code>. On a cache miss the resolver can follow referrals from the DNS root through the relevant domain servers to an authoritative answer. The client chooses an address and tries to reach the server on port 443.</p>
 <figure>
 <h3>Read the network timeline</h3>
@@ -192,6 +198,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <div class="eyebrow">66 / Synchronous vs asynchronous communication</div>
 <h2>What does the caller need before leaving?</h2>
 <p class="lead">In a synchronous interaction the caller waits for the result it needs. With an asynchronous operation, the caller can proceed after acceptance while another step finishes later. Decide exactly which result makes it safe to proceed.</p>
+<div class="order-lab" data-topic="66"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/023-shipping-recovery.md" target="_blank" rel="noopener noreferrer">023 · Recover a missing label reply →</a></div>
 <p>A transcript request must pass access checks before the portal acknowledges it. Rendering a signed document can take 12 seconds. A student may close the browser while that work continues. A clerk printing a certificate at the counter needs the finished file to complete the handover.</p>
 <figure>
 <h3>Move the waiting point</h3>
@@ -218,6 +225,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <div class="eyebrow">69 / Retry strategies</div>
 <h2>Share one deadline across attempts</h2>
 <p class="lead">A retry spends time and capacity to get another chance at a result. It makes sense when the failure may be temporary, repetition is safe and the caller can still use the answer.</p>
+<div class="order-lab" data-topic="69"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/023-shipping-recovery.md" target="_blank" rel="noopener noreferrer">023 · Recover a missing label reply →</a></div>
 <p>The portal has 1,000 ms for a status read. It reserves 100 ms to finish the response. A proposed policy caps each downstream attempt at 250 ms including connection setup. One possible schedule gives the first retry up to 50 ms of backoff and the second up to 100 ms.</p>
 <p>Check the cap against the <a href="#topic-64">network timeline</a>. A 170 ms read on an existing connection fits. A healthy 350 ms read that opens a new connection would time out. Repeating it on another new connection could waste the entire budget. Measure cold and reused connections separately before setting a limit.</p>
 <figure>

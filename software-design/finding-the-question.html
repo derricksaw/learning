@@ -52,6 +52,11 @@ blockquote{font:clamp(23px,2.45vw,32px)/1.4 Georgia,serif;margin:14px 0 22px;max
 .result.halt{background:#ffe7dc}.result.maybe{background:#fff1c9}.result.pass{background:#d7f6e7}#assign{margin:15px auto 0;max-width:510px}
 @media(max-width:560px){.result{grid-template-columns:1fr;gap:18px}.choices button{width:100%}}
 
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -64,6 +69,7 @@ blockquote{font:clamp(23px,2.45vw,32px)/1.4 Georgia,serif;margin:14px 0 22px;max
 <div class="id">151 · Hear the question inside the story</div>
 <h2>Finish one sentence first</h2>
 <p class="lead">Someone gives you a minute of background, changes pronouns halfway through and asks “So are we good?” Before you try to solve it, finish this sentence in your head. <strong>They need me to decide whether ___ can ___ by ___.</strong> Leave a blank if you do not know.</p>
+<div class="order-lab" data-topic="151"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/015-billing-review.md" target="_blank" rel="noopener noreferrer">015 · Review a batch for finance →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="panel">
 <div class="tag">A meeting at the community centre</div>
 <blockquote>“The group was in <span data-part="3">Room A yesterday</span>. <span data-part="2">IT checked a projector</span> this morning. <span data-part="1">Jules wants to move the rehearsal into Room B at two.</span> <span data-part="3">The director is already here.</span> <span data-part="1">Can I let them in?</span>”</blockquote>
@@ -84,6 +90,7 @@ blockquote{font:clamp(23px,2.45vw,32px)/1.4 Georgia,serif;margin:14px 0 22px;max
 <div class="id">152 · Pin each fact to a subject and time</div>
 <h2>Two true facts can describe different things</h2>
 <p class="lead">For this fictional rehearsal, a room is ready exactly when the room has clearance and the projector assigned to it has passed its check. Each room has one projector at a time. The rooms exchange projectors at 13:30. Your task is to check Room B at 14:00.</p>
+<div class="order-lab" data-topic="152"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="pair">
 <figure>
 <div class="tools" id="time"><button>13:00 · Before swap</button><button>14:00 · After swap</button></div>
@@ -121,6 +128,7 @@ blockquote{font:clamp(23px,2.45vw,32px)/1.4 Georgia,serif;margin:14px 0 22px;max
 <div class="id">153 · Answer only as far as the evidence goes</div>
 <h2>What can you say before you know everything?</h2>
 <p class="lead">Go back to 13:00, half an hour before the swap. P9 is assigned. Use the two controls to see what follows from the facts and what a cautious host should do. At this centre, only a confirmed pass on both checks authorises a start.</p>
+<div class="order-lab" data-topic="153"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="panel"><div class="controls"><label>Room B clearance<select id="room"><option value="yes">Cleared</option><option value="no">Refused</option><option value="unknown">Unknown</option></select></label>
 <label>Projector P9<select id="device"><option value="unknown">Unknown</option><option value="yes">Passed</option><option value="no">Failed</option></select></label></div>
 <div class="result" id="out" aria-live="polite"><div><span>What follows</span><b id="truth"></b></div><div><span>Action under this policy</span><b id="action"></b></div></div>

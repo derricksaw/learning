@@ -95,3 +95,13 @@ Both `/api/a` and `/api/b` proxy these read-only requests. A missing product ret
 | `GET /workspace/billing-review/{productId}` | `501 BILLING_REVIEW_UNFINISHED` while the policy is pending. Once implemented, returns `{facts, decision}`, where `decision` contains an `action` and nullable `orderId`. |
 
 The selected product’s newest five orders by descending creation time and UUID form the window. Responses list that window in ascending time and UUID order. Each request takes its own snapshot. The [finance policy](../requirements/015-billing-review.md#finance-policy) defines the action values and which decisions carry an order ID.
+
+## Refund preview for exercise 032
+
+Read-only endpoints under `/workspace/refund-preview` work through either API. The provider events and paid-in-full assumption are simulated. No refunds are issued.
+
+| GET suffix | Response |
+|---|---|
+| `/sample/{scenario}/facts` | One simulated invoice, proposed amount in minor units, finance hold and provider events. Choose `repeat`, `waiting`, `conflict` or `held`. Unknown scenario returns 404. |
+| `/{orderId}/facts` | The same structure using an existing invoice and synthetic events. A missing order or invoice returns 404. |
+| Either path without `/facts` | HTTP 501 `REFUND_REVIEW_UNFINISHED` until [032](../requirements/032-refund-preview.md) is implemented. Then a single JSON action name. |

@@ -107,6 +107,11 @@ ul{padding-left:22px}li+li{margin-top:7px}
 .comment{font-size:14px;font-weight:600;color:#6b6286;margin:12px 0 6px}
 input[type=range]{accent-color:var(--blue)}
 @media(max-width:440px){.node,.tiles .node{padding:10px;font-size:14px}.node b{font-size:14px}.tiles .node{grid-template-columns:90px 1fr}}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -132,6 +137,7 @@ input[type=range]{accent-color:var(--blue)}
 <div class="kicker">52 &nbsp; / &nbsp; Data ownership</div>
 <h2>Which record can settle a dispute?</h2>
 <p class="intro">A data owner has authority to accept changes to a fact and settle disputes about it. A copy may be easier to reach, faster to query or newer on the clock. None of those properties grants it authority.</p>
+<div class="order-lab" data-topic="52"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/006-normalise-suppliers-and-optimise-orders.md" target="_blank" rel="noopener noreferrer">006 · Normalise suppliers →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a></div>
 <div class="split">
 <figure>
 <div class="micro">Follow a correction to P42</div>
@@ -159,6 +165,7 @@ input[type=range]{accent-color:var(--blue)}
 <div class="kicker">53 &nbsp; / &nbsp; Database selection</div>
 <h2>Start with the operation</h2>
 <p class="intro">A storage model determines how you locate a value, what you can change together and how much work each request may require. Compare real operations against the same requirements before choosing a product.</p>
+<div class="order-lab" data-topic="53"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a></div>
 <div class="split">
 <figure>
 <div class="micro">Choose the workload</div>
@@ -185,6 +192,7 @@ input[type=range]{accent-color:var(--blue)}
 <div class="kicker">54 &nbsp; / &nbsp; Database internals</div>
 <h2>Why does one row touch several pages?</h2>
 <p class="intro">A database moves blocks of data called pages. An index directs the search to a page containing the requested key. A buffer holds a page in memory for reuse. A recovery log records changes that would otherwise disappear with that memory.</p>
+<div class="order-lab" data-topic="54"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/007-explain-production-order-queries.md" target="_blank" rel="noopener noreferrer">007 · Interpret query plans →</a></div>
 <div class="split">
 <figure>
 <div class="micro">Trace an indexed read of P42</div>
@@ -215,6 +223,7 @@ input[type=range]{accent-color:var(--blue)}
 <div class="kicker">62 &nbsp; / &nbsp; Data lifecycle management</div>
 <h2>What remains when the file disappears?</h2>
 <p class="intro">A lifecycle policy names the purpose, owner and end condition of each copy. Begin with a single identifier and trace where it was copied. Removing the original can still leave a readable preview, an old version or a backup that restores it next week.</p>
+<div class="order-lab" data-topic="62"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a></div>
 <div class="split">
 <figure>
 <div class="micro">Illustrative policy &nbsp; / &nbsp; Artwork V7</div>
@@ -240,6 +249,7 @@ input[type=range]{accent-color:var(--blue)}
 <div class="kicker">63 &nbsp; / &nbsp; Schema evolution and migration</div>
 <h2>When does rollback stop being safe?</h2>
 <p class="intro">A schema is the contract that writers and readers use to interpret stored values. A rolling release temporarily has several generations of both. Test every combination that can actually coexist, including delayed jobs and rollback versions.</p>
+<div class="order-lab" data-topic="63"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a></div>
 <div class="split">
 <figure>
 <div class="micro">From pounds only to several currencies</div>

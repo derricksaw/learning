@@ -130,6 +130,11 @@ input[type=range]{accent-color:var(--blue)}
 .strata{padding:5px 0;border-bottom:1px solid var(--line)}
 .strata b{font-size:14px}
 @media(max-width:390px){.hero h1{font-size:42px}.ledger .node{gap:7px}.gauge b{font-size:12px;min-width:58px}.gauge span{font-size:12px}}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style></head><body>
 <header><div class="wrap">
 <div class="bar"><b>Visual Notes / Decisions</b><a href="../learning-path.md">← Learning path</a></div>
@@ -148,6 +153,7 @@ input[type=range]{accent-color:var(--blue)}
 <section id="topic-107"><div class="kicker">107 / Problem framing</div>
 <h2>What decision is due today?</h2>
 <p class="intro">“Reports are slow” could mean a worker started late, the renderer took too long, or the browser showed yesterday’s status. A useful frame names the affected person, the promise that failed, the choice still open and the deadline.</p>
+<div class="order-lab" data-topic="107"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="split">
 <figure>
 <div class="micro">One complaint, three records</div>
@@ -169,6 +175,7 @@ input[type=range]{accent-color:var(--blue)}
 <section id="topic-108"><div class="kicker">108 / First-principles reasoning</div>
 <h2>Erase the broker. Keep the promise.</h2>
 <p class="intro">Start from a guarantee that someone can observe. A customer who receives “accepted” can close the browser. After one process crashes, the service must still account for the report and eventually show a file or an explicit failure.</p>
+<div class="order-lab" data-topic="108"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <div class="split">
 <div>
 <h3>Derive obligations from a crash</h3>
@@ -189,6 +196,7 @@ input[type=range]{accent-color:var(--blue)}
 <section id="topic-109"><div class="kicker">109 / Structured logical reasoning</div>
 <h2>Find the missing premise</h2>
 <p class="intro">“Every ready job has a file. Job 82 has a file. So job 82 is ready.” This argument quietly reverses the rule. A single possible history with both premises true and the conclusion false disproves the inference.</p>
+<div class="order-lab" data-topic="109"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="split">
 <figure><div class="micro">Look for a counterexample</div>
 <label for="crash">Stop after <output id="stop" for="crash"></output></label>
@@ -206,6 +214,7 @@ input[type=range]{accent-color:var(--blue)}
 <section id="topic-110"><div class="kicker">110 / Critical thinking</div>
 <h2>The total points the wrong way</h2>
 <p class="intro">A rollout review reports more late deliveries on the new renderer. The raw data cover 1,000 completed jobs on each version. Before attributing harm, check which jobs were assigned to each version and which jobs the report omitted.</p>
+<div class="order-lab" data-topic="110"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/030-audit-history-rollout.md" target="_blank" rel="noopener noreferrer">030 · Audit a history rollout →</a></div>
 <div class="split"><div>
 <h3>Rebuild the comparison</h3>
 <p>The old renderer handled mostly small jobs. The new one handled mostly large jobs during a month-end pilot. Large jobs are more likely to miss the deadline on either version. Counting totals mixes a change in performance with a change in workload.</p>
@@ -223,6 +232,7 @@ input[type=range]{accent-color:var(--blue)}
 <section id="topic-111"><div class="kicker">111 / Hypothesis-driven investigation</div>
 <h2>Choose a measurement that splits the explanations</h2>
 <p class="intro">Report C was ready at second 15. Its customer first saw a link at second 60. Would checking more often have recovered those 45 seconds?</p>
+<div class="order-lab" data-topic="111"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="split">
 <figure><div class="micro">Inspect a single failing session</div>
 <div class="steps" id="evidence"><button>Job record</button><button>Browser requests</button><button>Paired revisions</button></div>
@@ -243,6 +253,7 @@ input[type=range]{accent-color:var(--blue)}
 <section id="topic-112"><div class="kicker">112 / Second-order thinking</div>
 <h2>What happens after the first improvement?</h2>
 <p class="intro">Suppose the cause really is a long polling interval. The team wants to check once a second. Customers may see results sooner, so more people may keep the status page open. That changes the load on the very service they need.</p>
+<div class="order-lab" data-topic="112"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <div class="split"><div>
 <h3>Follow the feedback</h3>
 <p>With fresh responses, evenly spread polling and readiness at a random point between checks, discovery takes half an interval on average, plus request time. Halving that interval roughly halves the polling delay and doubles demand from a fixed audience.</p>
@@ -264,6 +275,7 @@ input[type=range]{accent-color:var(--blue)}
 <section id="topic-113"><div class="kicker">113 / Probabilistic thinking</div>
 <h2>One in ten thousand, over how many jobs?</h2>
 <p class="intro">Suppose the chance that a newly accepted export gets stuck is 1 in 10,000. Count each logical job once. If a measured rate is per attempt instead, count attempts and examine retries before translating that rate into affected customers.</p>
+<div class="order-lab" data-topic="113"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/028-price-a-missed-document.md" target="_blank" rel="noopener noreferrer">028 · Price a missed document →</a></div>
 <div class="split">
 <figure><div class="micro">Same risk per job · different clustering</div>
 <div class="steps" id="pattern"><button>Independent jobs</button><button>Groups of ten</button></div>

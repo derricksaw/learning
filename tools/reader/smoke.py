@@ -142,6 +142,61 @@ def check_progress(new_context, home, catalog):
         expect(find("#trail")).to_contain_text("13 ·")
 
 
+def check_exercises(reader, catalog, arrived):
+    find = reader.locator
+    frame = reader.frame_locator("iframe")
+    modal = find("#task")
+    seen = set()
+    for lab in catalog["labs"]:
+        n = lab["ids"][0]
+        reader.evaluate("id => routeTo(id)", n)
+        arrived(n)
+        row = frame.locator(f'.order-lab[data-topic="{n}"]')
+        link = row.locator(f'a[href$="/{lab["href"]}"]')
+        link.press("Enter")
+        expect(modal).to_be_visible()
+        expect(find("#task-title")).to_have_text(lab["title"])
+        for selector, key in (("#task-brief", "href"), ("#task-source", "target")):
+            assert find(selector).get_attribute("href").endswith("/" + lab[key])
+        expect(find("#task-check")).to_be_hidden()
+        find("#task-review summary").click()
+        expect(find("#task-check")).to_have_text(lab["check"])
+        assert modal.evaluate("d => d.scrollWidth <= d.clientWidth")
+        reader.keyboard.press("Escape")
+        expect(modal).to_be_hidden()
+        expect(find("#reader")).to_be_visible()
+        seen.add(lab["id"])
+
+    # An inline link in a later section must use that section, even before a toolbar jump.
+    reader.evaluate("routeTo(161)")
+    arrived(161)
+    frame.locator('.order-lab[data-topic="162"] a').first.click()
+    expect(find("#task-title")).to_have_text(
+        next(l["title"] for l in catalog["labs"] if 162 in l["ids"])
+    )
+    pos = frame.locator("body").evaluate("() => scrollY")
+    find("#close-task").click()
+    assert frame.locator("body").evaluate("() => scrollY") == pos
+    reader.evaluate("routeTo(55)")
+    arrived(55)
+    find("#lesson-practice").click()
+    choices = [l for l in catalog["labs"] if 55 in l["ids"]]
+    expect(find("#choose-task option")).to_have_count(len(choices))
+    selected = choices[-1]
+    find("#choose-task").select_option(selected["id"])
+    expect(find("#task-title")).to_have_text(selected["title"])
+    find("#task-status").select_option("review")
+    find("#close-task").click()
+    expect(find("#topic-progress")).to_have_value("new")
+    find("#library").click()
+    find("[data-view=practice]").click()
+    find('[data-start="' + selected["id"] + '"]').click()
+    expect(find("#task-status")).to_have_value("review")
+    find("#close-task").click()
+    find("[data-view=topics]").click()
+    print(f"Opened {len(seen)} exercise prompts in place and verified separate exercise progress.")
+
+
 def run(browser):
     errors, network = [], []
     home = "https://reader.invalid/"
@@ -262,6 +317,7 @@ def run(browser):
         arrived(origin)
         assert frame.locator(menu).input_value() == f"#topic-{origin:02}"
 
+    check_exercises(reader, catalog, arrived)
     reader.evaluate("routeTo(36)")
     arrived(36)
     zoom = frame.locator(".zoom-toggle").first
@@ -286,6 +342,9 @@ def run(browser):
     frame.locator("#response").fill("Wait for confirmation.")
     frame.locator("#next").click()
     frame.locator("#back").click()
+    assert frame.locator("#response").input_value() == "Wait for confirmation."
+    find("#lesson-practice").click()
+    find("#close-task").click()
     assert frame.locator("#response").input_value() == "Wait for confirmation."
     frame.locator("#response").press("Escape")
     find("#reader").wait_for(state="hidden")

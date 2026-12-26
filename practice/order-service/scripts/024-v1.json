@@ -1,0 +1,11 @@
+{
+  "items": [
+    {"productId": 17, "productName": "Tray", "orders": 3, "units": 8, "invoices": 2, "billedMinor": 5000},
+    {"productId": 21, "productName": "Folder", "orders": 0, "units": 0, "invoices": 0, "billedMinor": 0},
+    {"productId": 34, "productName": "Clips", "orders": 2, "units": 6, "invoices": 2, "billedMinor": 6000}
+  ],
+  "source": "live",
+  "version": "v1",
+  "generatedAt": "2026-02-18T10:36:04Z",
+  "cacheStatus": "bypass"
+}

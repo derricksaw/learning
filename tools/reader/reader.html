@@ -92,14 +92,41 @@
   <div id="toolbar">
     <button id="library">← Topics</button>
     <div id="context"><span id="position"></span><strong id="trail"></strong></div>
+    <button id="lesson-practice" aria-haspopup="dialog" aria-controls="task" hidden>Practice</button>
     <select id="topic-progress" class="study-status" aria-label="Topic progress"></select>
     <button id="save" aria-pressed="false">Save</button>
     <button id="prior" aria-label="Previous topic">←</button>
     <button id="later" aria-label="Next topic">→</button>
   </div>
   <iframe title="Open lesson" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads"></iframe>
-  <aside id="msg" hidden role="status"><span></span> <a hidden target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a> <button>Dismiss</button></aside>
+  <aside id="msg" hidden role="status"><span></span> <a hidden target="_blank" rel="noopener noreferrer">Open on GitHub</a> <button>Dismiss</button></aside>
 </div>
+<dialog id="task" aria-labelledby="task-title">
+  <div class="task-top">
+    <strong id="task-label"></strong>
+    <button id="close-task" autofocus>Close ✕</button>
+  </div>
+  <div class="task-body">
+    <label id="task-options">Other exercises for this topic
+      <select id="choose-task"></select>
+    </label>
+    <h2 id="task-title"></h2>
+    <p id="task-goal"></p>
+    <p id="task-before"></p>
+    <h3>Try it</h3>
+    <p id="task-work"></p>
+    <details id="task-review"><summary>Check your reasoning</summary><p id="task-check"></p></details>
+    <div class="task-links">
+      <a id="task-brief" target="_blank" rel="noopener noreferrer">Full brief</a>
+      <a id="task-source" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+    <small>Links open GitHub. In a checkout, start in <code>practice/order-service/</code> at <code id="task-file"></code>.</small>
+    <label class="task-progress"><strong>Exercise progress</strong>
+      <select id="task-status" class="study-status"></select>
+    </label>
+    <small id="task-warning" hidden>Progress lasts only on this page. Export a backup from Progress before leaving.</small>
+  </div>
+</dialog>
 <script id="catalog" type="application/json">@@catalog@@</script>
 <script id="pages" type="application/json">@@pages@@</script>
 <script>@@progress@@</script>

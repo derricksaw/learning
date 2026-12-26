@@ -138,6 +138,11 @@ footer{font-size:15px;padding:25px 0 44px}
  .clock b{font-size:16px}
  .history-keys{grid-template-columns:1fr}
 }
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body id="top">
@@ -158,6 +163,7 @@ footer{font-size:15px;padding:25px 0 44px}
 <div class="id">204 · Effective time and recorded time</div>
 <h2>How can £30 and £24 both be right?</h2>
 <p class="lead">Order C7 covers three collections on 15 April. On 30 April the courier billed £10 each. On 6 May both parties confirmed a correction to £8 per collection, effective from 12 April. It applies to work already performed.</p>
+<div class="order-lab" data-topic="204"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a></div>
 <figure>
 <div class="row"><span class="tag">Contract K2 · Three collections</span><button class="reset" id="resetClock">Reset dates</button></div>
 <p>First pick the record the system could see. Then look up the rate for the service date inside that record. Each strip has its own clock.</p>
@@ -191,6 +197,7 @@ footer{font-size:15px;padding:25px 0 44px}
 <div class="id">205 · Late events and closing a reporting period</div>
 <h2>When can operations use yesterday’s count?</h2>
 <p class="lead">Now count collections across all customers on 15 April. A driver can upload a scan hours after the pickup. The service day comes from the pickup time. Arrival time determines whether this report can still change.</p>
+<div class="order-lab" data-topic="205"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/012-materialize-product-order-reports.md" target="_blank" rel="noopener noreferrer">012 · Materialize reports →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a></div>
 <figure>
 <div class="row"><span class="tag">Daily operations report · UTC</span><button class="reset" id="resetDay">Reset report</button></div>
 <p>Publish a provisional count at midnight. Accept revisions until noon on 16 April. At noon freeze that report. A later valid arrival goes into a separate adjustment linked to the original day.</p>
@@ -216,6 +223,7 @@ footer{font-size:15px;padding:25px 0 44px}
 <div class="id">206 · Corrections across dependent records</div>
 <h2>Where should the £6 difference go?</h2>
 <p class="lead">Return to C7. Three collections at £10 were worth £30. At £8 they are worth £24. The driver earns half the net charge. The invoice, revenue report and driver payout have different rules about what can change.</p>
+<div class="order-lab" data-topic="206"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a></div>
 <figure>
 <div class="row"><span class="tag">Correction K2-R2 · Order C7</span><button class="reset" id="resetBranch">Reset records</button></div>
 <div class="tools" id="cut" role="group" aria-label="Stage when the correction arrives"><button>All drafts</button><button>Invoice issued</button><button>Driver already paid</button></div>
@@ -240,6 +248,7 @@ footer{font-size:15px;padding:25px 0 44px}
 <div class="id">207 · Replaying historical decisions</div>
 <h2>Would we approve it, and why did we approve it?</h2>
 <p class="lead">C7 needed approval on 15 April. The decision record shows a £30 quote, £5 already committed, and rule P3. Approval was automatic when the combined total was at or below £35. Today’s P4 limit is £30. Both policies send higher totals for manual review.</p>
+<div class="order-lab" data-topic="207"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a></div>
 <figure>
 <div class="row"><span class="tag">Approval A17 · Read-only simulation</span><button class="reset" id="resetReplay">Reset replay</button></div>
 <div class="box"><strong>Original record · Approved</strong>C7 · Quote Q9 £30 · Prior commitments £5 · Policy P3 · Stored total £35</div>
@@ -266,6 +275,7 @@ footer{font-size:15px;padding:25px 0 44px}
 <div class="id">208 · Backfills alongside live changes</div>
 <h2>Repair the past without overwriting this morning</h2>
 <p class="lead">A backfill is a batch repair of existing records. Here it updates a rebuildable price summary for three orders in a fixed snapshot. The target is the 12 April rate of £8. Live edits can change a quantity or add a note while the batch is running.</p>
+<div class="order-lab" data-topic="208"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/004-distributed-stock-corrections.md" target="_blank" rel="noopener noreferrer">004 · Reject stale edits →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/034-catalog-rebuild.md" target="_blank" rel="noopener noreferrer">034 · Rebuild supplier search →</a></div>
 <figure>
 <div class="row"><span class="tag">Repair run R9 · Snapshot of eligible summaries</span><button class="reset" id="resetRepair">Reset run</button></div>
 <div class="tools" id="edit" role="group" aria-label="Concurrent edit to C8"><button>C8 grows to four collections</button><button>C8 gets a later £9 exception</button></div>

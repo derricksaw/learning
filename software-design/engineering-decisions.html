@@ -149,6 +149,11 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 .under{margin-bottom:1.55rem}
 @media(max-width:900px){nav .tabs{display:none}.mobileChoice{display:flex;gap:.4rem;align-items:center;color:white;padding:.55rem 1rem}.mobileChoice select{min-width:0;flex:1;padding:.64rem .5rem;border-radius:.3rem;font:inherit;background:white;color:var(--ink)}section{scroll-margin-top:4.8rem}}
 @media print{.mobileChoice{display:none}}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body id="top">
@@ -169,6 +174,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <div class="eyebrow">118 / Trade-off analysis</div>
 <h2>What would reverse the recommendation?</h2>
 <p class="lead">A trade-off is a choice between benefits that compete under real constraints. Decide which promises both options must keep before comparing convenience or cost.</p>
+<div class="order-lab" data-topic="118"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <p>Two museum entrances share a ticket register. A successful scan records one admission. Sometimes the scanner loses the reply before an attendant opens the gate. The visitor is still waiting. A retry must retrieve the same decision without granting a second admission. If staff cannot verify what happened, they must pause and investigate.</p>
 <table>
 <thead><tr><th>Constraint</th><th>Staff lookup</th><th>Scanner lookup</th></tr></thead>
@@ -198,6 +204,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <div class="eyebrow">119 / Cost-benefit analysis</div>
 <h2>Put the alternatives on the same clock</h2>
 <p class="lead">Cost-benefit analysis compares the extra resources consumed and the outcomes gained against a baseline over a stated period. A one-time build and a recurring saving need a common horizon.</p>
+<div class="order-lab" data-topic="119"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <p>Use one operating year of 300 open days. The scanner lookup takes 48 engineering hours to build and two hours per month to maintain. At £60 per engineering hour the first year costs £4,320. Each exception saves an estimated three staff minutes valued at £24 an hour, or £1.20 per case.</p>
 <figure>
 <h3>Find the break-even workload</h3>
@@ -225,6 +232,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <div class="eyebrow">120 / Opportunity cost</div>
 <h2>What misses the opening date?</h2>
 <p class="lead">Opportunity cost is the value of the best alternative you give up. Estimate the consequence of delaying the other work even when the preferred proposal has a positive return.</p>
+<div class="order-lab" data-topic="120"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <p>The museum has 48 engineering hours before opening. The full scanner change takes all 48. A high-contrast entrance display takes 32. A limited scanner pilot using the existing desk tool takes 16. The next release is six weeks away. The display helps visitors follow directions without asking staff.</p>
 <figure>
 <h3>Allocate the last 48 hours</h3>
@@ -248,6 +256,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <div class="eyebrow">121 / Reversible and irreversible decisions</div>
 <h2>Find the point of commitment</h2>
 <p class="lead">Reversibility depends on the state left behind when you change course. Turning off code, correcting a record and undoing a physical act are different operations.</p>
+<div class="order-lab" data-topic="121"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <figure>
 <h3>Pause a pilot at a precise moment</h3>
 <label for="moment">Moment &nbsp; <output id="momentVal" for="moment"></output></label>
@@ -268,6 +277,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <div class="eyebrow">122 / Overengineering vs underengineering</div>
 <h2>How little machinery is sufficient?</h2>
 <p class="lead">Underengineering leaves a required guarantee unsupported. Overengineering spends resources on capabilities whose value does not justify their cost. The dividing line moves when the workload or the required evidence changes.</p>
+<div class="order-lab" data-topic="122"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <figure>
 <h3>Choose the simplest safe response</h3>
 <div class="controls" id="constraint" role="group" aria-label="Operating environment">
@@ -291,6 +301,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <div class="eyebrow">123 / Future-proofing</div>
 <h2>Which change deserves room today?</h2>
 <p class="lead">Pay early for a decision that will be hard to reverse and is supported by evidence. Keep speculative capabilities out of the critical path until a real user or constraint justifies them.</p>
+<div class="order-lab" data-topic="123"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <p>The last three exhibitions logged 9, 13 and 18 uncertain scans per open day. The next exhibition has a signed agreement with a second venue. Each venue issues ticket 1042 independently. A ten-country rollout exists only on a planning slide.</p>
 <figure>
 <h3>Combine two ticket registers</h3>
@@ -314,6 +325,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <div class="eyebrow">124 / Technical debt management</div>
 <h2>Give the shortcut a review date</h2>
 <p class="lead">Technical debt is extra future effort caused by a design choice made today. Name the work it saves now, the people who will absorb later costs and the evidence that would justify repayment.</p>
+<div class="order-lab" data-topic="124"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <p>The pilot can export a weekly exception report using a manually maintained mapping of venue codes. This saves eight engineering hours before opening. Each week, keeping the mapping current costs 20 minutes of engineering time. The report is for analysis only and never authorises entry.</p>
 <figure>
 <h3>Keep the workaround for how long?</h3>
@@ -339,6 +351,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <div class="eyebrow">125 / Decision-making under uncertainty</div>
 <h2>Buy information that can change the decision</h2>
 <p class="lead">A provisional decision names a deadline, a choice for the evidence available, the missing fact that could reverse it and a way to check that fact. Some uncertainty will survive the deadline.</p>
+<div class="order-lab" data-topic="125"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/028-price-a-missed-document.md" target="_blank" rel="noopener noreferrer">028 · Price a missed document →</a></div>
 <p>By Thursday at noon the operations lead must decide whether to extend the scanner pilot to both doors. The proposal assumes a reply can be recovered by the original scan ID after a device restarts. Nobody has tried restarting between central acceptance and display. That window matters more than another demonstration of a normal scan.</p>
 <figure>
 <h3>Spend the last hour before review</h3>
@@ -362,6 +375,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <div class="eyebrow">126 / Cognitive biases</div>
 <h2>Look for evidence against your favourite design</h2>
 <p class="lead">A cognitive bias can distort which evidence receives attention. Naming a bias is useful when it changes the review process. A remark is a clue to inspect, never a diagnosis of a colleague.</p>
+<div class="order-lab" data-topic="126"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/031-handoff-the-report-pilot.md" target="_blank" rel="noopener noreferrer">031 · Hand off a report pilot →</a></div>
 <figure>
 <h3>Listen to the review</h3>
 <p>Choose a remark, identify what could be distorting the decision, then reveal a way to test the argument.</p>
@@ -386,6 +400,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <div class="eyebrow">127 / Decision records and retrospective analysis</div>
 <h2>Judge the decision before learning the outcome</h2>
 <p class="lead">A decision record preserves what people knew, expected and chose at the time. A retrospective compares those predictions with later evidence. Outcome quality and decision quality can diverge.</p>
+<div class="order-lab" data-topic="127"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <div class="terms">
 <div><b>Thursday, noon · D14 · Operations lead</b>Keep scanner lookup supervised at one door for two weeks. Retain the register as the authority and require attendant verification before entry. Keep the other entrance on the existing workflow with additional staff.</div>
 <div><b>Evidence and alternatives</b>The tested model retained its scan ID across restart. Two-door replay is unverified. The baseline peak is six exceptions per hour. Full automation would remove the attendant check. The pilot preserves that safeguard and measures time spent per exception.</div>

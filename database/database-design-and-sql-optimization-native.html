@@ -228,6 +228,11 @@ footer{padding:30px 0 60px;border-top:1px solid var(--line);font-size:15px;color
  section{scroll-margin-top:0}
 }
 
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body>
@@ -264,6 +269,7 @@ footer{padding:30px 0 60px;border-top:1px solid var(--line);font-size:15px;color
   <div class="kicker">01 &nbsp; Data modelling</div>
   <h2>One fact, one place</h2>
   <p class="lede">A publisher changes its name. If a hundred books store that name separately, a single correction becomes a hundred updates to coordinate.</p>
+  <div class="order-lab" data-topic="51"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/006-normalise-suppliers-and-optimise-orders.md" target="_blank" rel="noopener noreferrer">006 · Normalise suppliers →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/011-optimise-product-order-reports.md" target="_blank" rel="noopener noreferrer">011 · Optimise reports →</a></div>
   <figure class="viz">
    <div class="fighead"><h3>Where should the name live?</h3><span class="fignum">FIG. 01 &nbsp; / &nbsp; Dependencies</span></div>
    <div id="schemaHost"></div>
@@ -295,6 +301,7 @@ HAVING count(DISTINCT publisher_name) &gt; 1;</pre></details>
   <div class="kicker">02 &nbsp; B-tree indexes</div>
   <h2>Turn a search into a short walk</h2>
   <p class="lede">An index stores keys in a useful order. In a B-tree, each branching page tells you which smaller range to visit next. The leaf pages contain the entries you came to find.</p>
+  <div class="order-lab" data-topic="55"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/007-explain-production-order-queries.md" target="_blank" rel="noopener noreferrer">007 · Interpret query plans →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/008-optimise-order-filters-and-indexes.md" target="_blank" rel="noopener noreferrer">008 · Optimise order filters →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/009-paginate-order-history.md" target="_blank" rel="noopener noreferrer">009 · Paginate changing data →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/010-retrieve-related-order-data.md" target="_blank" rel="noopener noreferrer">010 · Retrieve related records →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/011-optimise-product-order-reports.md" target="_blank" rel="noopener noreferrer">011 · Optimise reports →</a></div>
   <div class="prose">
    <p>Try <a href="#home">the tree at the top</a> with key 42. The first split rules out everything below 40. The second rules out everything from 60 onwards. Only one of four leaf pages is left to search. Real pages typically hold many more entries than this drawing.</p>
    <p>A <strong>composite index</strong> sorts by several keys, much like a directory sorted by surname and then first name. Suppose a library needs one member’s most recent loans. Which key should come first?</p>

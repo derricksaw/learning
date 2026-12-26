@@ -67,6 +67,11 @@ a{color:var(--blue);text-underline-offset:3px}
 [hidden]{display:none!important}
 @media(max-width:875px){nav a span{display:none}.grid{grid-template-columns:1fr;gap:12px}header>div{grid-template-columns:1fr;padding:35px 0;gap:14px}header svg{max-width:340px}section{padding:38px 0}}
 @media(max-width:500px){body{font-size:16px}nav>div{gap:2px}.lead{font-size:17px}.paper{padding:10px}th,td{font-size:13px;padding:9px 4px}nav a{padding-inline:3px}button{font-size:14px}.tag{font-size:11px}.board{padding:15px}}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body>
@@ -88,6 +93,7 @@ a{color:var(--blue);text-underline-offset:3px}
 <section id="topic-209"><div class="tag">209 / Operational definitions</div>
 <h2>Give “success” a witness</h2>
 <p class="lead">An operational definition says how to recognise a condition. Take the sentence you heard, underline the verb and name a record or observation that would justify using that verb.</p>
+<div class="order-lab" data-topic="209"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/017-lost-correction.md" target="_blank" rel="noopener noreferrer">017 · Which stock correction landed? →</a></div>
 <div class="grid">
 <div class="board"><h3>Which claim can you defend?</h3>
 <p>In this design the hub replies only after saving a command. Each request ID identifies one command for one locker. Add evidence about K7, then say the strongest sentence you could put in a support ticket.</p>
@@ -106,6 +112,7 @@ a{color:var(--blue);text-underline-offset:3px}
 <section id="topic-210"><div class="tag">210 / Knowledge at each hop</div>
 <h2>Draw the return arrow separately</h2>
 <p class="lead">A command travels toward an effect. Evidence of that effect has to get back to somebody. Start with the actual exchange and stop the pen as soon as you run out of observations.</p>
+<div class="order-lab" data-topic="210"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/017-lost-correction.md" target="_blank" rel="noopener noreferrer">017 · Which stock correction landed? →</a></div>
 <div class="grid">
 <figure class="paper">
 <svg id="trace" viewBox="0 0 400 386" role="img" aria-label="Sequence diagram drawn one message at a time"></svg>
@@ -124,6 +131,7 @@ a{color:var(--blue);text-underline-offset:3px}
 <section id="topic-211"><div class="tag">211 / Ordering uncertain timestamps</div>
 <h2>When do two clocks disagree enough to matter?</h2>
 <p class="lead">Two teams export logs. On the board, replace each timestamp with a range of possible times on the same reference clock. Leave a gap between events only when the bounds justify it.</p>
+<div class="order-lab" data-topic="211"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/017-lost-correction.md" target="_blank" rel="noopener noreferrer">017 · Which stock correction landed? →</a></div>
 <div class="board">
 <div class="grid"><div>
 <h3>Did the door open before the courier cancelled?</h3>
@@ -143,6 +151,7 @@ a{color:var(--blue);text-underline-offset:3px}
 <section id="topic-212"><div class="tag">212 / Distinguishing possible histories</div>
 <h2>Draw the fork that matters</h2>
 <p class="lead">A blank space in a trace can conceal several histories. To plan the next investigation, draw one row per candidate history. Add a column only if some possible observation would split the rows.</p>
+<div class="order-lab" data-topic="212"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/017-lost-correction.md" target="_blank" rel="noopener noreferrer">017 · Which stock correction landed? →</a></div>
 <div class="board">
 <h3>K7 was accepted. No door report reached the hub.</h3>
 <p>The site controller keeps a local journal. Consider just these four explanations. Assume a complete journal through the end of the attempt, a working sensor and a single cause. Other cases remain possible outside this model.</p>
@@ -162,6 +171,7 @@ a{color:var(--blue);text-underline-offset:3px}
 <section id="topic-213"><div class="tag">213 / Drawing a design change</div>
 <h2>Show the new obligation in the same place</h2>
 <p class="lead">Make the current and proposed views comparable. Freeze the positions, keep the same request ID, and draw the one new responsibility in a different line style. Give it an owner and a failure case.</p>
+<div class="order-lab" data-topic="213"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/005-invoice-idempotency-and-redis-lease.md" target="_blank" rel="noopener noreferrer">005 · Create one invoice →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/017-lost-correction.md" target="_blank" rel="noopener noreferrer">017 · Which stock correction landed? →</a></div>
 <div class="grid">
 <div>
 <h3>Recover evidence after a network outage</h3>
@@ -179,6 +189,7 @@ a{color:var(--blue);text-underline-offset:3px}
 <section id="topic-214"><div class="tag">214 / Whiteboard rehearsal</div>
 <h2>Can another person reconstruct your claim?</h2>
 <p class="lead">Try a fresh system. A lab terminal sends print job J2. The queue accepts J2, sends it to a label printer and initially hears nothing else. A colleague wants to click Print again.</p>
+<div class="order-lab" data-topic="214"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/017-lost-correction.md" target="_blank" rel="noopener noreferrer">017 · Which stock correction landed? →</a></div>
 <p>Build a diagram of the available evidence. Choose a message and add an arrow. Keep the same participant names. Aim for the smallest drawing that answers “Do we know that a label came out?”</p>
 <div class="grid"><div class="board">
 <div class="stack" id="pencils">

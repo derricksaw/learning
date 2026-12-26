@@ -140,6 +140,11 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
  .measures{grid-template-columns:1fr}.measures div{display:flex;align-items:baseline;gap:.55rem}
  table{font-size:.92rem}.edge span{display:inline-block;min-width:1.5rem;margin-left:.2rem}
 }
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body id="top">
@@ -160,6 +165,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <div class="eyebrow">75 / Time and ordering</div>
 <h2>When the reply looks older than the request</h2>
 <p class="lead">A wall clock estimates a physical instant. A sequence number orders changes within a defined stream. Causality tells you which events had to happen before others. Each answers a different question.</p>
+<div class="order-lab" data-topic="75"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/035-pickup-slot.md" target="_blank" rel="noopener noreferrer">035 · Allocate the last pickup slot →</a></div>
 <p>A newsroom publishes correction C82 to story S7 and records revision 18. A search worker receives the corresponding event. A second desk independently opens another article. The times below are milliseconds relative to the same displayed second on each machine.</p>
 <figure>
 <h3>Reconstruct a timeline</h3>
@@ -184,6 +190,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <div class="eyebrow">76 / Circuit breakers and bulkheads</div>
 <h2>Stop calling or reserve capacity?</h2>
 <p class="lead">A circuit breaker temporarily refuses calls to a dependency that appears unhealthy. A bulkhead limits the resources one kind of work can consume. A breaker acts on recent outcomes. A bulkhead can protect other work before the first timeout is observed.</p>
+<div class="order-lab" data-topic="76"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/022-carrier-burst.md" target="_blank" rel="noopener noreferrer">022 · Route a burst of label requests →</a></div>
 <p>The newsroom has ten worker slots. Ten image preview requests arrive just before four text saves. An image provider stalls. Assume all four saves need separate slots and no other resource is limiting. Waiting previews hold their slots until they finish or time out.</p>
 <figure>
 <h3>Run the burst against a stalled provider</h3>
@@ -210,6 +217,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <div class="eyebrow">77 / Graceful degradation</div>
 <h2>Which promises can still be kept?</h2>
 <p class="lead">Graceful degradation gives users a smaller but truthful service during a fault. Classify each action by the harm of stale information, the authority required and whether it leaves a lasting effect.</p>
+<div class="order-lab" data-topic="77"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/013-cache-product-order-reports.md" target="_blank" rel="noopener noreferrer">013 · Cache reports →</a></div>
 <p>Suppose the public site can serve an already released story for five minutes when its content store is unavailable. A separate withdrawal check must still succeed. Drafts and embargoed stories always require current authorisation. Editors can save only when the writer confirms durable storage.</p>
 <figure>
 <h3>Change one dependency</h3>
@@ -234,6 +242,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <div class="eyebrow">79 / Disaster recovery</div>
 <h2>A restored database is only one checkpoint</h2>
 <p class="lead">Set recovery targets in terms of the business capability. A recovery time objective (RTO) limits how long that capability may be unavailable. A recovery point objective (RPO) limits how far back the recovered state may fall, measured in time.</p>
+<div class="order-lab" data-topic="79"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a></div>
 <p>At 10:00 the newsroom loses its primary region. Editors need to save and publish again within 45 minutes. They can tolerate reconstructing at most five minutes of changes from independent source material. Use those commitments to evaluate a rehearsal.</p>
 <figure>
 <h3>Test both targets independently</h3>

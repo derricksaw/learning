@@ -100,6 +100,11 @@ ul{padding-left:22px}li+li{margin-top:7px}
  .stated{font-size:14px}
 }
 @media print{.split,.cols,.hero{display:block}figure,.check{break-inside:avoid}button[aria-pressed=false]{display:none}header,header a,.hero p,.kicker,.hero .kicker,nav span{background:white;color:var(--ink)}.hero svg{display:none}}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -126,6 +131,7 @@ ul{padding-left:22px}li+li{margin-top:7px}
 <div class="kicker">19 &nbsp; / &nbsp; Entity relationship diagrams</div>
 <h2>Which address belongs to the past?</h2>
 <p class="intro">An entity relationship diagram describes the facts a system can remember. Start with sample records. A single example can disprove a rule, but you need a business decision to say which future records are allowed.</p>
+<div class="order-lab" data-topic="19"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/006-normalise-suppliers-and-optimise-orders.md" target="_blank" rel="noopener noreferrer">006 · Normalise suppliers →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <div class="split">
 <figure>
 <div class="micro">Repair register &nbsp; / &nbsp; Four snapshots</div>
@@ -157,6 +163,7 @@ ul{padding-left:22px}li+li{margin-top:7px}
 <div class="kicker">20 &nbsp; / &nbsp; Data flow diagrams</div>
 <h2>What leaves the shop?</h2>
 <p class="intro">A data flow diagram follows information from a source through transformations, stores and recipients. Give each arrow the name of the data it carries. An application that reads a database initiates a query, yet the resulting record flows from the database to the application.</p>
+<div class="order-lab" data-topic="20"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <div class="split">
 <figure>
 <div class="micro">Carrier booking &nbsp; / &nbsp; Field trace</div>
@@ -188,6 +195,7 @@ ul{padding-left:22px}li+li{margin-top:7px}
 <div class="kicker">21 &nbsp; / &nbsp; Deployment diagrams</div>
 <h2>Can a customer still book a pickup?</h2>
 <p class="intro">A deployment diagram places running instances and infrastructure in a specific environment. A logical service may have two copies that share one failure. Draw enough of the network to see whether an entire operation can finish.</p>
+<div class="order-lab" data-topic="21"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <div class="split">
 <figure>
 <div class="micro">Illustrative production deployment</div>
@@ -219,6 +227,7 @@ ul{padding-left:22px}li+li{margin-top:7px}
 <div class="kicker">23 &nbsp; / &nbsp; Business process modelling</div>
 <h2>Who owns the wait?</h2>
 <p class="intro">Business Process Model and Notation (BPMN) describes work, responsibility and events. A swimlane gives each task a home. Separate pools show participants that coordinate through messages. Here the repair shop can send a request to the carrier, but it cannot direct the carrier’s internal work.</p>
+<div class="order-lab" data-topic="23"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="split">
 <figure>
 <div class="micro">Pickup P1 &nbsp; / &nbsp; BPMN collaboration</div>

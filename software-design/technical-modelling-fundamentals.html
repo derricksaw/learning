@@ -192,6 +192,11 @@ table.nums th{font-size:.74rem}
 }
 @media(max-width:365px){.route,.boundary{grid-template-columns:1fr}.top{font-size:.83rem}.jump label{font-size:.67rem}}
 @media print{nav,.jump,.options,input,button{display:none}.layout{display:block}.lab,.check,tr{break-inside:avoid}.film{border:1px solid}*{color:black!important;box-shadow:none!important}}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body id="top">
@@ -233,6 +238,7 @@ table.nums th{font-size:.74rem}
 <div class="eyebrow">01 / Feedback</div>
 <h2>Systems thinking</h2>
 <p class="lead">A system includes the people and policies that react to its behaviour. If waiting changes how often a client sends work, the arrival rate depends on the service itself.</p>
+<div class="order-lab" data-topic="1"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/017-lost-correction.md" target="_blank" rel="noopener noreferrer">017 · Which stock correction landed? →</a></div>
 <p>At opening time, 90 new calendar reads arrive per second across the whole co-op. It can usually answer 100 reads a second. A brief maintenance job cuts that to 60 for one second. Every client that waits a full second tries again. The server keeps working on the original request.</p>
 <div class="loop" aria-label="The reinforcing loop">
 <b>Longer queue</b><span aria-hidden="true">→</span><b>More timeouts</b><span aria-hidden="true">→</span><b>More retries</b><span aria-hidden="true">→</span><b>More work</b><span>↺ Longer queue</span>
@@ -268,6 +274,7 @@ table.nums th{font-size:.74rem}
 <div class="eyebrow">02 / Promises</div>
 <h2>Abstraction</h2>
 <p class="lead">An abstraction preserves the distinctions a reader needs to make a decision. The rest can stay behind a boundary. Ask what someone could safely do with the answer.</p>
+<div class="order-lab" data-topic="2"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <p>To the booking screen, a hold is a time-limited promise. The service accepts a member, one fixed bay-hour and a request ID. Success reserves the slot exclusively for ten minutes. The member must confirm before the deadline using the hold ID. A competing claim gets “Unavailable”. A timeout tells the caller only that it lacks a reply.</p>
 <figure class="lab">
 <h3>The same tap at two levels</h3>
@@ -302,6 +309,7 @@ table.nums th{font-size:.74rem}
 <div class="eyebrow">03 / Changes</div>
 <h2>Decomposition</h2>
 <p class="lead">Decomposition turns one large obligation into smaller decisions with named inputs and results. The handoffs must still produce the whole behaviour.</p>
+<div class="order-lab" data-topic="3"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/019-carrier-boundary.md" target="_blank" rel="noopener noreferrer">019 · Replace the demo carrier →</a></div>
 <blockquote class="tip" style="margin-top:1.2rem">“Let trained members hold a bay, confirm before the deadline and receive a receipt.”</blockquote>
 <p>Start with the verbs. <strong>Qualify</strong> needs a training record. <strong>Claim</strong> needs a current slot. <strong>Confirm</strong> needs the right holder and a live deadline. <strong>Notify</strong> needs a confirmed booking and contact preferences. A screen-by-screen split would repeat some of these decisions on the website and at the desk.</p>
 <figure class="lab">
@@ -333,6 +341,7 @@ table.nums th{font-size:.74rem}
 <div class="eyebrow">04 / Language</div>
 <h2>Domain modelling</h2>
 <p class="lead">A domain model names things people care about, how they relate and what must remain true. Ask for a case where two apparently identical facts diverge.</p>
+<div class="order-lab" data-topic="4"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="pair" style="margin-top:1.2rem">
 <blockquote class="answer"><div class="tag">Booking desk</div><p>“Mina has a session from six to seven. We kept that hour for her.”</p></blockquote>
 <blockquote class="answer"><div class="tag">Room attendant</div><p>“Mina’s session started twelve minutes late and finished early.”</p></blockquote>
@@ -368,6 +377,7 @@ table.nums th{font-size:.74rem}
 <div class="eyebrow">05 / Authority</div>
 <h2>Responsibility assignment</h2>
 <p class="lead">Give a decision to the part that knows the facts and can make the result stick. A component can calculate a valid answer yet lack the power to keep it true when another request races.</p>
+<div class="order-lab" data-topic="5"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <table class="responsive" style="margin-top:1.35rem">
 <caption>One proposed division of work for a hold</caption>
 <thead><tr><th>Owner</th><th>Decision</th><th>Evidence it needs</th></tr></thead>
@@ -402,6 +412,7 @@ table.nums th{font-size:.74rem}
 <div class="eyebrow">06 / Control</div>
 <h2>System boundaries</h2>
 <p class="lead">A boundary answers a particular question. Who can change the behaviour? Whose claims need verification? Which pieces actually change together at release time? These lines can cut through the same system in different places.</p>
+<div class="order-lab" data-topic="6"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <p>The booking team ships a public kiosk and an API. A platform team runs the database engine. A mail vendor delivers receipts. The API and a background sender are two roles in the same release. The member can reach the kiosk directly.</p>
 <figure class="lab">
 <h3>Draw the line three ways</h3>
@@ -438,6 +449,7 @@ table.nums th{font-size:.74rem}
 <div class="eyebrow">07 / Assumptions</div>
 <h2>Dependency modelling</h2>
 <p class="lead">A consumer depends on a provider whenever a change there could break a promise here. Follow both the visible calls and the less visible assumptions about shared data and time.</p>
+<div class="order-lab" data-topic="7"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <p>A desk app looks up a confirmation by its public code. Booking B17 has public code “17” today. A report reads bookings through a shared database view. A sender processes message events and looks up the booking before writing the receipt. All three depend on confirmation in different ways.</p>
 <figure class="lab">
 <h3>Which consumer would fail?</h3>
@@ -471,6 +483,7 @@ table.nums th{font-size:.74rem}
 <div class="eyebrow">08 / Evidence</div>
 <h2>Mental models</h2>
 <p class="lead">A mental model is a compact explanation you can use to predict an observation. Make the prediction specific enough that a wrong answer tells you where to look next.</p>
+<div class="order-lab" data-topic="8"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/017-lost-correction.md" target="_blank" rel="noopener noreferrer">017 · Which stock correction landed? →</a></div>
 <p>Mina receives confirmation B17 at 15:04:00. Two seconds later the kiosk still offers Bay 4 as free. At 15:04:30 it shows “Booked”. You have one example. Which part of the system held an old answer?</p>
 <figure class="lab">
 <h3>Build an explanation from three observations</h3>

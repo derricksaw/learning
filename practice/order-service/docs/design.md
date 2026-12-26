@@ -94,3 +94,7 @@ Its Spring MVC adapter calls a use case that coordinates a plain Java aggregate 
 The JDBC adapter locks the Sales row before reading packing progress for a command, including the first write.
 The lock spans the state decision and save within the same transaction.
 Packing progress has its own table and is read through the packing resource.
+
+## Refund preview
+
+The read-only [refund rehearsal](../requirements/032-refund-preview.md) sits beside the finance review. The controller supplies synthetic provider events for either a fixed sample or an invoice found through `InvoiceService`. The policy receives a snapshot and has no payment credentials, provider calls or writes. A preview never reserves a balance or authorises a payout.

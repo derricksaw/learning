@@ -137,6 +137,11 @@ footer .wrap{flex-wrap:wrap}
  section{display:block;break-before:page}
  aside{break-inside:avoid}
 }
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body>
@@ -173,6 +178,7 @@ footer .wrap{flex-wrap:wrap}
     <div class="micro">45 · Service boundary design</div>
     <h2>Which decisions must stay together?</h2>
     <p>A service boundary gives one owner authority to change a set of facts. Find the rule that must hold at each successful commit. For this fleet, an available bike must have no open ride.</p>
+    <div class="order-lab" data-topic="45"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/010-retrieve-related-order-data.md" target="_blank" rel="noopener noreferrer">010 · Retrieve related records →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/020-supplier-cutover.md" target="_blank" rel="noopener noreferrer">020 · Plan a supplier cutover →</a></div>
   </div>
   <aside id="ownership" aria-label="Compare the two service boundaries">
     <h3>Where would you split the return?</h3>
@@ -201,6 +207,7 @@ footer .wrap{flex-wrap:wrap}
     <div class="micro">46 · Event-driven architecture</div>
     <h2>What can a listener assume?</h2>
     <p>A <strong>command</strong> asks a named owner to act. Rental can reject <code>EndRide(R17)</code> if that bike belongs to another ride. An <strong>event</strong> records something that happened. After commit, <code>RideEnded</code> describes R17 to any interested listener.</p>
+    <div class="order-lab" data-topic="46"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/020-supplier-cutover.md" target="_blank" rel="noopener noreferrer">020 · Plan a supplier cutover →</a></div>
   </div>
   <aside id="stream" aria-label="Out of order event delivery simulator">
     <h3>Replay a correction out of order</h3>
@@ -231,6 +238,7 @@ footer .wrap{flex-wrap:wrap}
     <div class="micro">47 · Design patterns and applicability</div>
     <h2>Does a second fare need a pattern?</h2>
     <p>A design pattern describes a recurring problem, one arrangement that solves it and the costs of that choice. Start with the pressure to change. Two prices can share one formula. Two different algorithms may need a different design.</p>
+    <div class="order-lab" data-topic="47"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/019-carrier-boundary.md" target="_blank" rel="noopener noreferrer">019 · Replace the demo carrier →</a></div>
   </div>
   <aside id="fares" aria-label="Compare alternative fare calculations">
     <h3>Same trip, different rules</h3>
@@ -273,6 +281,7 @@ quote = calculate(ride.minutes, rules)</pre>
     <div class="micro">48 · Extensibility and maintainability</div>
     <h2>What is worth exposing?</h2>
     <p>Extensibility is the cost of adding behaviour. Maintainability also includes the cost of understanding, correcting and safely removing it. Probe an interface with two plausible changes before generalising it.</p>
+    <div class="order-lab" data-topic="48"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/019-carrier-boundary.md" target="_blank" rel="noopener noreferrer">019 · Replace the demo carrier →</a></div>
   </div>
   <aside id="contract" aria-label="Which responsibilities change under two new requirements">
     <h3>Which parts must change?</h3>
@@ -310,6 +319,7 @@ Total            144p GBP</pre>
     <div class="micro">49 · Evolutionary architecture</div>
     <h2>Can the old and new designs coexist?</h2>
     <p>Evolutionary architecture makes room for intermediate releases. Each step must keep a useful guarantee while creating evidence for the next change. Here the fare engine is moving out of the rental application. Each ride must still produce at most one original bill.</p>
+    <div class="order-lab" data-topic="49"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/020-supplier-cutover.md" target="_blank" rel="noopener noreferrer">020 · Plan a supplier cutover →</a></div>
   </div>
   <aside id="rollout" aria-label="Move fare calculations to a new service">
     <h3>Rehearse a staged replacement</h3>
@@ -343,6 +353,7 @@ Total            144p GBP</pre>
     <div class="micro">50 · Architecture anti-patterns</div>
     <h2>What made the shortcut appealing?</h2>
     <p>An anti-pattern is a recurring response that solves an immediate problem while predictably causing others. Start with a concrete failure, uncover the original pressure and propose the least disruptive way to remove that pressure.</p>
+    <div class="order-lab" data-topic="50"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/020-supplier-cutover.md" target="_blank" rel="noopener noreferrer">020 · Plan a supplier cutover →</a></div>
   </div>
   <aside id="diagnosis" aria-label="Investigate failure reports">
     <h3>Inspect a change incident</h3>

@@ -113,6 +113,11 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 @media(max-width:795px){.hero,.side{grid-template-columns:1fr;gap:16px}.hero{padding:29px 0 34px}.hero svg{max-width:384px}.hero h1{max-width:17ch}.hero p{max-width:none}nav{grid-template-columns:repeat(3,1fr)}section{padding:38px 0}figure{margin:17px 0}}
 @media(max-width:520px){body{font-size:16px}.pair{grid-template-columns:1fr}.answer{padding:14px}.small{font-size:14px}nav{grid-template-columns:1fr 1fr;gap:7px}nav a{padding:8px 10px}th,td{padding:8px 5px;font-size:13px}button{font-size:14px;padding:8px 10px}.result,.panel{padding:12px 13px}.top{padding:15px 0;gap:5px}h3{font-size:19px}}
 @media print{body{background:white}.hero{padding:1em 0}header,.hero p,header a{color:var(--ink)}nav,.top,.hero svg{display:none}section{padding:1em 0}figure,.answer{break-inside:avoid}}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body id="top">
@@ -129,6 +134,7 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 <nav aria-label="Topics"><a href="#topic-197"><b>197</b>Minimums</a><a href="#topic-198"><b>198</b>Overlap</a><a href="#topic-199"><b>199</b>Deadlines</a><a href="#topic-200"><b>200</b>Information</a><a href="#topic-201"><b>201</b>Regret</a><a href="#topic-202"><b>202</b>Budget</a><a href="#topic-203"><b>203</b>Reopening</a></nav>
 <section id="topic-197"><div class="tag">197 / Mandatory safeguards</div>
 <h2>Which options are allowed at all?</h2><p class="lead">A result must go only to its student, after the examination board signs it off. The college also aims to publish quickly. A slow page and a premature disclosure can both be rare. A retry might deliver a result in time. It cannot make someone forget a grade.</p>
+<div class="order-lab" data-topic="197"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <p>Start with the minimum protection needed for every route, including manual exports. A policy can impose a minimum. So can an explicit decision by the service owner that a particular irreversible harm is unacceptable. Cost and frequency help choose among options that meet that minimum.</p>
 <figure><h3>Make the release decision</h3><p>Model a download request. Could a smaller pilot compensate for a missing check? Try turning off one guarantee, then reducing the audience.</p>
 <div class="side">
@@ -144,6 +150,7 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 </section>
 <section id="topic-198"><div class="tag">198 / Overlapping safeguards</div>
 <h2>What does the second fix buy?</h2><p class="lead">Assume the mandatory checks pass. The team has eight distinct incidents that delayed publication in a rehearsal. Replay each with the same input and change one safeguard at a time. A case counts only if the change would have prevented the delay.</p>
+<div class="order-lab" data-topic="198"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <p>Fix A catches four defects during preflight, leaving time for correction. Fix B supports a legacy template responsible for three delays. Two incidents qualify for both. Before adding counts, ask which <em>incident IDs</em> would be new.</p>
 <figure><h3>Build the union one case at a time</h3>
 <div class="controls"><label class="choice"><input type="checkbox" id="preflight" checked>A · Preflight</label><label class="choice"><input type="checkbox" id="template">B · Template support</label></div>
@@ -157,6 +164,7 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 </section>
 <section id="topic-199"><div class="tag">199 / Recovery before a deadline</div>
 <h2>Work backwards from the promise</h2><p class="lead">A delivery stalls at 09:20. The registrar needs a verified receipt by 10:00. There are 40 minutes for detection, queueing for an operator, repair and verification. The final click alone cannot prove the registrar has the result.</p>
+<div class="order-lab" data-topic="199"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/028-price-a-missed-document.md" target="_blank" rel="noopener noreferrer">028 · Price a missed document →</a></div>
 <figure><h3>Find the last useful alarm</h3>
 <p>Start with a 12-minute repair and a five-minute receipt check. If the responder needs ten minutes to start, predict the latest safe alert time before moving detection.</p>
 <div class="side">
@@ -173,6 +181,7 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 </section>
 <section id="topic-200"><div class="tag">200 / Value of more information</div>
 <h2>Would you pay for half a day of investigation?</h2><p class="lead">In a separate planning estimate, the new export format either works for every college or exposes a compatibility problem. A normal release costs £0 extra if it works and £1,600 in recovery if it fails. A supervised release costs £500 in either state and avoids that recovery.</p>
+<div class="order-lab" data-topic="200"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <p>The team can run a half-day compatibility check for £150 of engineering time plus the cost of waiting. Assume the check perfectly identifies this one problem before release. Put the same cost categories and time horizon on each branch.</p>
 <figure><h3>Compare the decision now with the decision after testing</h3><p>Before using the model, choose what you would do after each possible result. If your choice cannot change, what is the check worth for this decision?</p>
 <div class="side"><div><label class="row" for="prob">Chance of incompatibility<output id="probOut" for="prob"></output></label><input type="range" id="prob" min="0" max="100" step="1" value="25"><label class="row" for="wait">Cost of waiting half a day<output id="waitOut" for="wait"></output></label><input type="range" id="wait" min="0" max="400" step="10" value="80">
@@ -189,6 +198,7 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 </section>
 <section id="topic-201"><div class="tag">201 / Regret across scenarios</div>
 <h2>How far behind could each choice finish?</h2><p class="lead">The registrar disputes the probabilities. Instead of assigning odds, the team estimates extra staff and delay costs for three plausible futures. A lower cost is better. Within each future, measure the gap to the cheapest available action. That gap is regret.</p>
+<div class="order-lab" data-topic="201"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <figure><h3>Read one column at a time</h3><p>Find the cheapest choice in each column. Then switch to regret. Which row has the smallest worst gap?</p>
 <div class="controls" role="group" aria-label="Table measure" id="metric"><button>Total cost</button><button>Regret</button></div>
 <table id="regret"><caption id="measure"></caption><thead><tr><th>Plan</th><th>Quiet</th><th>Busy</th><th>Surge</th><th>Worst</th></tr></thead><tbody id="rows"></tbody></table>
@@ -201,6 +211,7 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 </section>
 <section id="topic-202"><div class="tag">202 / Choosing a set of fixes on a budget</div>
 <h2>Spend two days without counting a save twice</h2><p class="lead">Return to the eight rehearsal incidents. Mandatory safeguards already pass. You have two engineering days to prevent as many late results as possible. For this first comparison each case has equal weight. Detection is useful only when a responder can recover in time.</p>
+<div class="order-lab" data-topic="202"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <figure><h3>Build a release package</h3><p>Try both prevention fixes. Now trade one for an alarm and a tested replay. Predict the extra cases saved before comparing the rows.</p>
 <div class="side"><div id="pickFixes">
 <label class="choice"><input type="checkbox" id="fix0" checked>A · Preflight<span>1 day</span></label><label class="choice"><input type="checkbox" id="fix1" checked>B · Template support<span>1 day</span></label><label class="choice"><input type="checkbox" id="fix2" >C · Delivery alarm<span>½ day</span></label><label class="choice"><input type="checkbox" id="fix3" >D · Safe replay<span>½ day</span></label>
@@ -219,6 +230,7 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 </section>
 <section id="topic-203"><div class="tag">203 / When to reopen a decision</div>
 <h2>Decide in advance what will change the plan</h2><p class="lead">A college can tolerate occasional late records while the service is staffed. A confirmed disclosure to the wrong student is different. Agree on a trigger, the immediate action and evidence for resuming before the pressure of a live incident.</p>
+<div class="order-lab" data-topic="203"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <div class="pair"><div class="rail"><h3>Severe event</h3><p>One confirmed wrong-recipient disclosure stops the affected route immediately. Contain it and notify the incident owner. Restart only after the cause is fixed, the failure is retested and an independent owner approves.</p></div>
 <div class="rail"><h3>Routine delays</h3><p>Restrict after two consecutive complete weeks above 2% late. Lift a routine restriction after a verified fix and two consecutive pilot weeks at or below 1%. Each week needs at least 500 comparable records. An ineligible week breaks the sequence.</p></div></div>
 <figure><h3>Take the release chair</h3><p>Choose a record, then decide. Each pair contains complete, comparable weeks. Cases are independent. The severe-event rule takes priority.</p>

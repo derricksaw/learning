@@ -106,6 +106,11 @@ footer{font-size:15px;padding:25px 0 44px}
 #aside{padding:16px;border:1px dashed #c28a64;border-radius:9px;color:var(--rust)}
 @media(max-width:740px){#checks::after,#gate::before{display:none}#checks{padding-bottom:0}#gate{width:auto;margin-top:12px}}
 @media(max-width:530px){.records{grid-template-columns:minmax(0,1fr);gap:0}.records .arrow{transform:rotate(90deg)}.records div:nth-child(4){margin-top:16px}}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style>
 </head>
 <body id="top">
@@ -126,6 +131,7 @@ footer{font-size:15px;padding:25px 0 44px}
 <div class="id">161 · Hidden premises</div>
 <h2>“Why did the retry charge them twice?”</h2>
 <p class="lead">You can hear a whole story in that question. A second charge happened. Both charges paid for the same thing. The retry caused the second one. If you start explaining retries, you may quietly accept all three claims.</p>
+<div class="order-lab" data-topic="161"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <figure>
 <div class="row"><span class="tag">One ticket · Booking B7 · £32 due</span><button class="reset" id="resetPay">Reset case</button></div>
 <p>The passenger saw two bank alerts after a retry. For this exercise, the provider’s final ledger has one stable ID per settled debit. A pending hold has no settled debit. Neither alert contains a booking ID.</p>
@@ -150,6 +156,7 @@ footer{font-size:15px;padding:25px 0 44px}
 <div class="id">162 · Questions inside questions</div>
 <h2>“Can we ship, and if we do, can we undo it?”</h2>
 <p class="lead">Put the two questions on separate lines. Ask which answer could rule out the other action. Here the team requires a successful payment check and a tested return to the old reader before any release that writes ticket records.</p>
+<div class="order-lab" data-topic="162"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/031-handoff-the-report-pilot.md" target="_blank" rel="noopener noreferrer">031 · Hand off a report pilot →</a></div>
 <figure id="rules">
 <div class="row"><span class="tag">Friday release · Decision due at noon</span><button class="reset" id="resetGate">Reset release</button></div>
 <div class="tools" id="modes" role="group" aria-label="Proposed release"><button>Write new format</button><button>Write compatible format</button><button>Preview only</button></div>
@@ -172,6 +179,7 @@ footer{font-size:15px;padding:25px 0 44px}
 <div class="id">163 · Missing comparisons</div>
 <h2>“Is this slower?”</h2>
 <p class="lead">A passenger waits for a usable ticket. An engineer times the API. Both can measure accurately and give opposite answers. Before you pick a graph, ask “Slower than which version, for which booking, until what happens?”</p>
+<div class="order-lab" data-topic="163"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/007-explain-production-order-queries.md" target="_blank" rel="noopener noreferrer">007 · Interpret query plans →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/030-audit-history-rollout.md" target="_blank" rel="noopener noreferrer">030 · Audit a history rollout →</a></div>
 <figure>
 <div class="row"><span class="tag">Checkout · Mean time per booking</span><button class="reset" id="resetTime">Reset comparison</button></div>
 <div class="trio">
@@ -195,6 +203,7 @@ footer{font-size:15px;padding:25px 0 44px}
 <div class="id">164 · Switching the question midstream</div>
 <h2>From “could it happen?” to “must we fix it today?”</h2>
 <p class="lead">A test deliberately forces two checkout requests to overlap. Follow the timeline, then change what the reviewer asks. The evidence on the page stays the same.</p>
+<div class="order-lab" data-topic="164"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <figure>
 <div class="row"><span class="tag">Staging · One forced overlap</span><button class="reset" id="resetRisk">Reset discussion</button></div>
 <div class="flow">
@@ -222,6 +231,7 @@ footer{font-size:15px;padding:25px 0 44px}
 <div class="id">165 · Recovering after an interruption</div>
 <h2>Leave yourself enough to come back</h2>
 <p class="lead">A full transcript takes too long to write. Keep an agreed fact, the branch still being discussed and the decision somebody owes. Save one identifier or time that would prevent a mistaken substitution.</p>
+<div class="order-lab" data-topic="165"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <figure>
 <div class="row"><span class="tag">Rehearse a handoff</span><button class="reset" id="resetNote">Clear this case</button></div>
 <div class="tools" id="handoff" role="group" aria-label="Rehearsal"><button>Passenger call</button><button>Release meeting</button></div>

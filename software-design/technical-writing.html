@@ -45,6 +45,11 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 @media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}body{font-size:16px}.grid{gap:13px}section{padding:32px 0}.top{padding:14px 0}nav a{font-size:13px;padding:7px 10px}td,th{padding:9px;font-size:14px}.lead{font-size:17px}button{font-size:14px;padding:9px 10px}.tools{gap:7px}.panel,figure{padding:14px}details{padding:13px}.callout{padding:15px}}
 @media print{header,.top a,.hero p,header em,nav a,nav b,.top span{color:var(--ink);background:white}figure,.panel,details{break-inside:avoid}section{padding:20px 0}}
 blockquote{font:italic clamp(24px,3vw,35px)/1.22 Georgia,serif;color:#284a76}.edit{background:#fff;border-left:4px solid #3461a2;padding:20px 23px}.edit s{color:#82514a}.edit ins{color:#085a48;text-decoration:none;font-weight:600}.screen{padding:24px;border-radius:12px;background:var(--ink);color:white;display:grid;gap:7px;margin-bottom:15px}.screen strong{font:52px Georgia,serif}.screen b{color:#e2fc92}.screen span{font:14px var(--mono)}.sheet{margin-top:25px;max-width:790px;padding:24px;background:#fffef6;border:1px solid #e6e0c6;border-radius:4px;box-shadow:4px 5px #f0eedc}.sheet h3{margin-top:10px}.sheet p{line-height:1.65}
+
+.order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
+.order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
+.order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
+.order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -57,6 +62,7 @@ blockquote{font:italic clamp(24px,3vw,35px)/1.22 Georgia,serif;color:#284a76}.ed
 <div class="id">140 · Structured technical explanation</div>
 <h2>“Why does it say 23 when the sensor is offline?”</h2>
 <p class="lead">A greenhouse dashboard displays 23°C. The probe stopped reporting forty minutes ago. A colleague wants to remove the reading. You have one minute in the design review. Which information belongs in your answer?</p>
+<div class="order-lab" data-topic="140"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/017-lost-correction.md" target="_blank" rel="noopener noreferrer">017 · Which stock correction landed? →</a></div>
 <div class="panel">
 <div class="tools" id="audience"><button>Greenhouse operator</button><button>Backend engineer</button><button>Release lead</button></div>
 <div class="pair"><blockquote id="answer"></blockquote><div aria-live="polite"><div class="tag">What the listener needs</div><h3 id="need"></h3><p id="focus"></p></div></div>
@@ -71,6 +77,7 @@ blockquote{font:italic clamp(24px,3vw,35px)/1.22 Georgia,serif;color:#284a76}.ed
 <div class="id">141 · Architecture walkthrough</div>
 <h2>Move the pointer with the argument</h2>
 <p class="lead">Name the question before pointing at anything. Follow probe P4 through one path. When somebody asks about order or timing, switch views while keeping P4 and the timestamps visible.</p>
+<div class="order-lab" data-topic="141"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <div class="panel">
 <div class="tools" id="views"><button>1 · Scope</button><button>2 · Route</button><button>3 · Timeline</button><button>4 · Late arrival</button></div>
 <div class="pair"><figure>
@@ -85,6 +92,7 @@ blockquote{font:italic clamp(24px,3vw,35px)/1.22 Georgia,serif;color:#284a76}.ed
 <div class="id">142 · Technical writing</div>
 <h2>Make disagreement visible before implementation</h2>
 <p>Give two engineers the sentence “Mark sensors offline after five minutes.” One starts a timer on receipt. The other compares the browser clock with the last observation. They disagree about which clock, what “offline” asserts and whether equality counts.</p>
+<div class="order-lab" data-topic="142"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="callout"><strong>Proposed behaviour</strong><p>For each active probe, compare the evaluation time with the latest trusted observation time. Display “Stale” when the age is at least 300 seconds. Keep the last trusted value and its capture time visible. If no trusted reading exists, display “No reading”. A future timestamp overrides the age rule. Show a clock warning, suppress that value and withhold a freshness claim.</p></div>
 <div class="pair">
 <figure>
@@ -103,6 +111,7 @@ blockquote{font:italic clamp(24px,3vw,35px)/1.22 Georgia,serif;color:#284a76}.ed
 <div class="id">143 · Architecture decision records</div>
 <h2>Leave the reasoning for the next engineer</h2>
 <p class="lead">A specification tells a builder what must happen. A decision record preserves why the team chose one route when other routes were plausible. The example below records a fictional decision. Switch its constraints to see when to write a successor.</p>
+<div class="order-lab" data-topic="143"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/020-supplier-cutover.md" target="_blank" rel="noopener noreferrer">020 · Plan a supplier cutover →</a></div>
 <div class="panel">
 <div class="tools" id="adr"><button>Original decision</button><button>New constraint</button><button>Successor record</button></div>
 <article aria-live="polite" class="sheet"><div id="recordId" class="tag"></div><h3 id="title"></h3><div id="record"></div></article>

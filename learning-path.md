@@ -373,7 +373,7 @@ Choose a route by the result you want. Keep one example throughout. If you have 
 
 ## Order Lab practice
 
-Pick the question first. The topic numbers point to background reading. The exercise links open the requirements, including prerequisites, target files and review criteria. Check the [exercise index](practice/order-service/requirements/README.md) for current status. You can trace an existing implementation even when its original TODO is complete.
+Each topic has a direct **Order Lab** link inside the note. In the reader, choose **Practice** in the lesson toolbar to see every task for the active topic and record progress. The topic numbers here point to background reading. The exercise links open the requirements, including prerequisites, target files and review criteria. Check the [exercise index](practice/order-service/requirements/README.md) for current status. You can trace an existing implementation even when its original TODO is complete.
 
 | Exercise | Related topics | Question to answer before coding |
 |---|---|---|
@@ -392,6 +392,26 @@ Pick the question first. The topic numbers point to background reading. The exer
 | [011 · Optimise reports](practice/order-service/requirements/011-optimise-product-order-reports.md) | 51, 55, 133 | How could adding a join count an order twice or drop a product with no sales? |
 | [012 · Materialize reports](practice/order-service/requirements/012-materialize-product-order-reports.md) | 59, 89, 133, 205 | How old can the result be when a refresh runs late, and what do concurrent readers see? |
 | [013 · Cache reports](practice/order-service/requirements/013-cache-product-order-reports.md) | 77, 87, 133 | Can an older read refill the cache after invalidation? What should happen if Redis is unavailable? |
+| [016 · Trace the supplier email](practice/order-service/requirements/016-supplier-trace.md) | 2, 6, 7, 9, 10, 11, 12, 13, 14, 19, 20, 21, 24, 25, 141, 177 | Where does the supplier email on Inventory come from, and which failure can hide it through both API instances? |
+| [017 · Which stock correction landed?](practice/order-service/requirements/017-lost-correction.md) | 1, 8, 16, 22, 140, 178, 209, 210, 211, 212, 213, 214 | Two operators entered the same quantity and both lost their replies. Does the new stock version identify the winner? |
+| [018 · Specify a cancellation cutoff](practice/order-service/requirements/018-cancellation-contract.md) | 4, 5, 17, 18, 23, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 142 | Can support promise a cancellation when a packer and finance may act on the same order? |
+| [019 · Replace the demo carrier](practice/order-service/requirements/019-carrier-boundary.md) | 3, 15, 36, 37, 38, 39, 40, 41, 42, 47, 48, 137 | Which part of Order Lab should change when a carrier switches units or a shipping rule changes? |
+| [020 · Plan a supplier cutover](practice/order-service/requirements/020-supplier-cutover.md) | 43, 45, 46, 49, 50, 139, 143, 172, 173, 174, 175, 176 | Can a supplier service ship independently if Inventory and the directory each require the other to upgrade first? |
+| [021 · Measure order history reliability](practice/order-service/requirements/021-history-sli.md) | 64, 65, 90, 93, 94, 95, 96, 97 | What can the browser prove about a slow history page when the server trace looks fast? |
+| [022 · Route a burst of label requests](practice/order-service/requirements/022-carrier-burst.md) | 76, 80, 81, 82, 83, 84, 85, 86, 88, 91, 92, 183 | Can one instance reject a label while another still has a free slot? |
+| [023 · Recover a missing label reply](practice/order-service/requirements/023-shipping-recovery.md) | 61, 66, 67, 68, 69, 70, 71, 72, 73, 78, 137, 179, 180, 182, 184 | When is it safe to retry a paid label request after the carrier loses the reply? |
+| [024 · Check a report rollout](practice/order-service/requirements/024-report-rollout.md) | 98, 99, 100, 101, 102, 105, 106, 133, 139 | Could the V1 and V2 grand totals agree while finance receives the wrong figures? |
+| [025 · Restore a corrected supplier directory](practice/order-service/requirements/025-supplier-recovery.md) | 52, 53, 60, 62, 63, 75, 79, 89, 103, 104, 138, 204, 205, 206, 207, 208 | Which destination was known at dispatch, and can the restored directory safely send again? |
+| [026 · Recover the stock question](practice/order-service/requirements/026-recover-the-stock-question.md) | 107, 109, 111, 144, 145, 146, 149, 151, 152, 153, 159, 160, 161, 164, 165 | The low-stock warning disappeared. Can you promise a new order while a picker waits for an existing one? |
+| [027 · Assign independent reviewers](practice/order-service/requirements/027-assign-independent-reviewers.md) | 134, 154, 155, 156, 157, 158, 166, 167, 168, 169, 170, 171 | Can each invoice receive an independent review in time after a reviewer calls in sick? |
+| [028 · Price a missed document](practice/order-service/requirements/028-price-a-missed-document.md) | 113, 114, 115, 116, 125, 185, 186, 187, 188, 189, 190, 199 | Can support cover one missing invoice document in ten thousand when several go missing before close? |
+| [029 · Buy label safeguards](practice/order-service/requirements/029-buy-label-safeguards.md) | 108, 112, 117, 118, 119, 120, 121, 122, 123, 124, 127, 147, 148, 197, 198, 200, 201, 202, 203 | Which protections would you fund before a carrier pilot if you had two engineering days? |
+| [030 · Audit a history rollout](practice/order-service/requirements/030-audit-history-rollout.md) | 110, 163, 191, 192, 193, 194, 195, 196 | Did the alternative history query help operators, or did slower requests disappear from the dashboard? |
+| [031 · Hand off a report pilot](practice/order-service/requirements/031-handoff-the-report-pilot.md) | 126, 150, 162, 215, 216, 217, 218, 219, 220 | What can you promise two depots when Friday’s report pilot lacks confirmed support cover? |
+| [032 · Preview a partial refund](practice/order-service/requirements/032-refund-preview.md) | 131, 155, 157, 168 | Can support promise MYR 17 back when a provider callback appears twice? |
+| [033 · Resume a private export](practice/order-service/requirements/033-report-delivery.md) | 128, 132, 78, 104 | What can a worker do after uploading a frozen report and losing the reply? |
+| [034 · Rebuild supplier search](practice/order-service/requirements/034-catalog-rebuild.md) | 135, 136, 208 | Can an older product record still appear in the previous supplier’s search results? |
+| [035 · Allocate the last pickup slot](practice/order-service/requirements/035-pickup-slot.md) | 129, 181, 75 | What happens when a confirmation starts before a hold expires but reaches the store after a new hold commits? |
 
 ## Planned paths
 
