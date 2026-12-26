@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Think through a conversation · Two real-time reasoning drills</title>
+<style>
+:root{--ink:#182838;--muted:#4d5c70;--rule:#d5dfe5;--paper:#f7f8fa;--blue:#344ca4;--pale:#edf1ff;--green:#07654e;--leaf:#e5f5ed;--rust:#93421d;--sand:#fff0df;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.52 system-ui,sans-serif}
+a{color:var(--blue);text-underline-offset:3px}
+button,textarea,select,input{font:inherit;color:inherit;accent-color:var(--blue)}
+button,select,summary,label.choice{cursor:pointer}
+button,select{min-height:43px;border:1px solid #adb8ca;border-radius:9px;padding:9px 13px;background:white;font-weight:620;font-size:.92rem;line-height:1.3}
+button:hover,select:hover{border-color:var(--blue);color:var(--blue)}
+button.primary,button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
+button.primary:hover,button[aria-pressed=true]:hover{background:#273d86}
+button.quiet{font-size:.88rem;background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px;color:var(--blue);padding-inline:4px}
+:focus-visible{outline:3px solid #b8551d;outline-offset:4px}
+[tabindex="-1"]:focus{outline:none}
+[hidden]{display:none!important}
+h1,h2,h3,p,blockquote,figure{margin:0}
+h1,h2,h3{font-weight:680;line-height:1.13;text-wrap:balance;letter-spacing:-.032em}
+h1,h2{font-family:Georgia,serif;font-weight:500}
+h1{font-size:clamp(2.45rem,6.5vw,4.6rem);max-width:17ch;margin-block:22px 14px}
+h1 em{color:var(--blue)}
+h2{font-size:clamp(1.9rem,4.2vw,2.8rem);margin-block:8px 11px}
+h3{font-size:1.3rem;line-height:1.22;letter-spacing:-.02em}
+p{max-width:71ch}
+header,main,footer{width:min(100%,1110px);margin-inline:auto;padding-inline:clamp(14px,4vw,42px)}
+header{padding-top:30px}
+header>p{font-size:1.12rem;max-width:60ch}
+.overline,header>a{font:650 .81rem/1.5 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}
+nav{display:flex;gap:9px;flex-wrap:wrap;margin-top:21px}
+nav a{display:flex;gap:10px;align-items:center;background:white;border:1px solid var(--rule);border-radius:8px;padding:11px 15px;text-decoration:none;font-weight:650;color:var(--ink);font-size:.95rem}
+nav a:hover{border-color:var(--blue)}
+nav a span{font:650 .88rem var(--mono);color:var(--blue)}
+section{border-top:1px solid var(--rule);padding-top:25px;margin-top:36px;scroll-margin-top:6px}
+small,.sub{color:var(--muted);font-size:.9rem;line-height:1.48}
+.guide{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin-top:12px}
+.guide span{background:var(--pale);color:#334782;border-radius:6px;padding:6px 10px;font-size:.91rem}
+.bar,.tools,.status,.navrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar{justify-content:space-between;gap:12px;margin:21px 0 12px}
+.bar select{max-width:100%;min-width:0}
+.status{margin-block:12px}
+.status .sub{font-variant-numeric:tabular-nums}
+.side,.work{min-width:0}
+.side{position:sticky;top:10px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
+.card{padding:clamp(16px,2.6vw,26px);border:1px solid var(--rule);background:white;border-radius:16px;box-shadow:0 5px 14px #152c4205}
+blockquote{font:500 clamp(1.24rem,2.2vw,1.52rem)/1.39 Georgia,serif;margin-top:13px}
+.challenge{font-weight:620;margin-top:13px}
+.update,.tip,.model{padding:12px 14px;border-radius:9px;margin-top:13px;background:var(--pale);font-size:1rem}
+.update b,.tip b,.model b{display:block;font-size:.87rem;margin-bottom:3px;color:var(--blue)}
+.tip{background:#f1f4f6}
+.side .tools{justify-content:space-between;margin-top:12px}
+label.write{display:block;font-weight:650;margin:16px 0 7px}
+textarea{display:block;border:1px solid #a1b1c6;width:100%;padding:11px 12px;border-radius:9px;min-height:96px;resize:vertical;line-height:1.4;background:#fcfdff}
+textarea::placeholder{color:#596474}
+.stage{font-size:.8rem;text-transform:uppercase;font-family:var(--mono);letter-spacing:.04em;color:var(--muted);margin-bottom:9px}
+.work h3+p{margin-top:8px}
+.work .tools{margin-top:14px}
+.answer-note{padding:10px 12px;margin-top:12px;border-left:3px solid var(--rule);overflow-wrap:anywhere;white-space:pre-wrap;font-size:.96rem}
+.check{margin-top:19px}
+fieldset{border:none;margin:20px 0 0;padding:0;min-width:0}
+legend{padding:0;font-size:1rem;font-weight:650;margin-bottom:8px;line-height:1.4}
+.options{display:grid;gap:6px}
+.choice{border:1px solid var(--rule);background:#fff;display:flex;align-items:center;gap:10px;border-radius:8px;padding:10px 11px;font-size:.96rem;line-height:1.35;min-height:46px}
+.choice:hover{border-color:var(--blue)}
+.choice:has(:checked){border-color:var(--blue);background:var(--pale);color:#273e8a}
+.choice input{margin:0;flex:none;width:17px;height:17px}
+.claims .options{grid-template-columns:repeat(3,minmax(0,1fr))}
+.claims .choice{font-size:.87rem;gap:6px;padding:8px 4px;justify-content:center;text-align:center}
+.claims .choice input{width:15px;height:15px}
+.chip{font-size:.82rem;font-weight:680;color:var(--green);background:var(--leaf);border-radius:6px;padding:4px 8px}
+.chip.miss{background:var(--sand);color:var(--rust)}
+.feedback{padding-top:14px;margin-top:16px;border-top:1px solid var(--rule)}
+.feedback strong,.feedback .sub{display:block;margin-top:6px}
+.feedback p,.feedback details{font-size:.96rem;margin-top:7px}
+summary{color:var(--blue);font-weight:610;min-height:35px;line-height:1.45}
+.feedback details p{margin:6px 0 11px}
+.chart{margin-top:14px}
+.chart figcaption{font-weight:650;font-size:.88rem;margin-bottom:7px}
+.edge{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,1.1fr) minmax(0,1fr);font-size:.93rem;align-items:center;gap:7px;margin-block:8px}
+.node{display:grid;place-content:center;text-align:center;background:#f0f3f8;padding:9px 6px;min-height:45px;border-radius:7px;line-height:1.25;font-weight:620;overflow-wrap:anywhere}
+.changed .node:last-child{background:var(--leaf);color:var(--green);border:1px dashed currentColor}
+.edge .verb{text-align:center;font-size:.84rem;line-height:1.2;color:var(--muted)}
+.edge .verb:after{display:block;content:"";margin-top:3px;width:100%;height:9px;background:currentColor;clip-path:polygon(0 42%,92% 42%,92% 0,100% 50%,92% 100%,92% 58%,0 58%)}
+.changed .verb{color:var(--green)}
+.edge small{display:block;font-size:.76rem;color:var(--green);font-weight:640;margin-top:4px}
+.statusline{font-size:.92rem;color:var(--rust);margin:10px 0 0}
+footer{padding-block:34px 52px}
+footer p{margin-block:10px}
+noscript p{margin:16px auto;padding:14px}
+@media(max-width:820px){
+ .board{grid-template-columns:1fr}
+ .side{position:static}
+ .bar{align-items:flex-start}
+ .card{padding:17px}
+ .claims .choice{flex-direction:row}
+}
+@media(max-width:440px){
+ body{font-size:16px}
+ .card{padding:14px}
+ .edge{font-size:.86rem;gap:5px}
+ .edge .verb{font-size:.78rem}
+ .bar{gap:5px}
+ .bar select{width:100%}
+ .claims .choice{flex-direction:column;font-size:.84rem}
+ .tools{gap:7px}
+ .guide span{font-size:.85rem}
+ .choice{font-size:.93rem}
+}
+@media(max-height:700px){.side{position:static}}
+</style>
+</head>
+<body>
+<header>
+<a href="../learning-path.md">← Learning path · 159–160</a>
+<h1>Keep the thread of a <em>conversation</em></h1>
+<p>Someone changes direction mid-sentence. You still need to answer. Practise finding the question they need answered, then keeping track of who did what.</p>
+<nav aria-label="Choose a practice">
+<a href="#topic-159"><span>159</span> What are they asking?</a>
+<a href="#topic-160"><span>160</span> What changed?</a>
+</nav>
+</header>
+<main>
+<noscript><p>Enable JavaScript in your local browser to run these drills. They use no network connection.</p></noscript>
+<section id="topic-159">
+<div class="overline">159 / Six short conversations</div>
+<h2>Find the decision in a conversation</h2>
+<p>Picture what the speaker will do after you reply. Do they need a time, an explanation or a choice? Ask for one fact that would change the answer.</p>
+<div class="guide"><span>“We’re deciding whether…”</span><span>“The fact I need is…”</span></div>
+<div id="conversation"></div>
+</section>
+<section id="topic-160">
+<div class="overline">160 / Six changing situations</div>
+<h2>Track a changing set of facts</h2>
+<p>Read each arrow as a sentence. Change only the link the speaker updates. For each claim, try making it true, then false. Can both versions fit all the facts?</p>
+<div class="guide"><span><b>Follows</b> · must be true</span><span><b>Ruled out</b> · cannot be true</span><span><b>Open</b> · either is possible</span></div>
+<div id="relationships"></div>
+</section>
+</main>
+<footer>
+<p><strong>Use this in a live conversation.</strong> If you lose track, say the last connection you are sure of. “I’ve got Jo reviewing the plan. Is the change about who reviews it or when it’s due?”</p>
+<p class="sub">For longer examples, revisit <a href="engineering-reasoning.html#topic-107">problem framing</a>, <a href="engineering-reasoning.html#topic-109">testing a conclusion</a> or <a href="design-review-practice.html#topic-144">a design review</a>. Drafts and results stay in this page until you reload it.</p>
+</footer>
+<script>
+(()=>{
+'use strict';
+const conversations=[
+{
+ title:'The film',
+ quote:'Last time we missed the opening. We can be in our seats by 7:20 tonight. Can we catch the whole film?',
+ hint:'Imagine the first scene is already playing when you sit down. Which two times would you compare?',
+ reply:'Can we see the whole film? We can be seated at 7:20. What time does the film itself start?',
+ checks:[
+  [['Will we be seated in time for the opening?', 'The speaker wants to see every scene.'],['Why did we arrive late last time?', 'The previous trip explains the concern. Tonight’s timing decides it.'],['Which film should we see?', 'They already have a showing in mind.']],
+  [['A yes or no about being in time', 'The speaker asks whether the plan works.'],['An explanation of a delay', 'A cause would explain the past trip.'],['A choice of seats', 'Where they sit does not settle when the film begins.']],
+  [['When does the first scene start?', 'Compare that time with 7:20. A 7:15 start rules out the plan. A 7:30 start leaves time.'],['When do the trailers start?', 'The trailer length is unknown, so this cannot locate the first scene.'],['How long is the film?', 'The running time affects when it ends.']]
+ ]
+},
+{
+ title:'A table for everyone',
+ quote:'The café seats five. The hall seats twelve. We’ll have at most twelve people. Can you pick the smaller place that fits everyone?',
+ hint:'Try a group of four, then a group of seven. What fact made you switch?',
+ reply:'We need to choose a venue. How many people are coming? Up to five means the café, otherwise the hall.',
+ checks:[
+  [['Which venue meets the size rule?', 'The speaker gave a rule for choosing between two places.'],['How large is the hall?', 'We already know the hall seats twelve.'],['Should we invite more people?', 'The task is to fit the group that is coming.']],
+  [['A choice between two places', '“Pick” asks you to name the venue.'],['A yes or no about your ability to help', '“Can you pick” is a request to make the choice. A bare yes leaves it undone.'],['An estimate of the cost', 'Price is outside the stated rule.']],
+  [['How many people will attend?', 'Five fits in the café. Six needs the hall.'],['Which venue is closer?', 'Distance could matter in a different decision. Here the rule is size.'],['What is the largest possible group?', 'The upper bound of twelve is already known. The actual count can be smaller.']]
+ ]
+},
+{
+ title:'Shift cover',
+ quote:'My shift ended at six. Lee was delayed again. I covered until Lee took over. How many extra minutes should I put on my timesheet?',
+ hint:'Imagine Lee takes over at 6:10 and then imagine 6:25. The answer changes units from a clock time to something else.',
+ reply:'You need the extra minutes after six. When did Lee actually take over? If it was 6:25, that’s 25 minutes.',
+ checks:[
+  [['How much time was worked beyond the shift?', 'The timesheet needs the extra interval.'],['Why was Lee delayed?', 'The reason may matter to a manager but does not change the minutes worked.'],['Who should cover the shift?', 'The speaker already agreed to cover.']],
+  [['A duration in minutes', 'A duration is the difference between the two times.'],['A time on the clock', 'Lee’s handover time is an input. The requested output is elapsed time.'],['A recommendation about staffing', 'A staffing change would concern a future shift.']],
+  [['When did Lee actually take over?', 'Subtract six from the handover time for this same evening.'],['When did Lee expect to arrive?', 'An estimate cannot confirm time already worked.'],['When did the regular shift begin?', 'The scheduled end is enough to calculate the extra interval.']]
+ ]
+},
+{
+ title:'The old menu',
+ quote:'We replaced the menu online. Two guests still saw the old prices. Before we change anything else, how did they get the old menu?',
+ hint:'An old attachment and the current website could show different prices. Find the first place the two stories differ.',
+ reply:'We need to trace the old prices. Can the guests show us the link or attachment they opened?',
+ checks:[
+  [['How did the guests reach the old prices?', 'The request concerns the route the guests took to the old information.'],['Which prices should we charge?', 'The discrepancy might lead to that discussion later. The speaker asks how it arose.'],['Should we upload the menu again?', 'That proposes a fix before locating the old copy.']],
+  [['An explanation of what happened', 'They want a cause supported by evidence.'],['A promise to fix the menu', 'Promising a fix leaves the cause open.'],['A count of affected guests', 'The count measures impact and cannot identify the source.']],
+  [['Which link or file did each guest open?', 'An old attachment would survive a website update. A current link would steer the investigation toward what that link served.'],['Did both guests order the same dish?', 'The same dish could appear in a file and on the website.'],['Who approved the new prices?', 'Approval does not identify which version the guests saw.']]
+ ]
+},
+{
+ title:'One box can go',
+ quote:'We should get a bigger van. Anyway, the driver can take one more box. Only one box is due today. We must meet that deadline. Which of the three should I hand over?',
+ hint:'Put the bigger van aside. What can the person with the boxes still change before the driver goes?',
+ reply:'Send the one due today. Which label has today’s delivery date?',
+ checks:[
+  [['Which box should leave on this trip?', 'There is room for one and a decision is needed before departure.'],['Should we replace the van?', 'That could help a later trip. It cannot choose a box now.'],['How many boxes will be left?', 'The answer is two regardless of which one leaves.']],
+  [['The identity of one box', 'The driver needs a particular box handed over.'],['A delivery date', 'The date identifies the box. The speaker still needs to know which box to hand over.'],['A long-term purchasing decision', 'The van suggestion concerns future capacity.']],
+  [['Which box is marked due today?', 'Matching the deadline to a label identifies the one time-critical box.'],['Which box was packed first?', 'Packing order gives no deadline.'],['Can the van hold all three?', 'The speaker already says there is room for just one.']]
+ ]
+},
+{
+ title:'A revised promise',
+ quote:'I was going to ask which hall is cheaper. Forget that. We promised a step-free route. The lift will be out during our event. Can we keep the booking and still keep that promise?',
+ hint:'Listen for the withdrawn question. A broken lift rules out one route. What about the others?',
+ reply:'We need to know whether the booked hall still offers step-free access. Is there a usable step-free route for the event without that lift?',
+ checks:[
+  [['Can we use the booked hall and honour the access promise?', 'The new priority is whether the current booking works.'],['Which hall costs less?', 'The speaker explicitly sets that question aside.'],['Who broke the lift?', 'Responsibility for the fault cannot establish access.']],
+  [['A yes or no about feasibility', 'The booking can stay if the promised route is available. The answer may need a condition until that is verified.'],['A ranking of the halls', 'The question concerns the current hall only.'],['An explanation of the breakdown', 'The cause would explain the lift failure but leave the access question unanswered.']],
+  [['Is another step-free route usable for the event?', 'A verified alternative can preserve the booking. If there is none, the requirement fails.'],['How many people have asked about the lift?', 'The promise applies regardless of who asks.'],['Was the lift working at the last event?', 'Past access cannot establish a usable route this time.']]
+ ]
+}
+];
+const situations=[
+{
+ title:'The red scarf',
+ setup:'Each scarf is worn by at most one person at a time.',
+ links:[['Red scarf','worn by','Maya','Tali'],['Blue hat','worn by','Nina']],
+ update:'Maya takes off the scarf. Tali puts it on.',
+ hint:'Point to the item of clothing that moved. Does wearing it tell you who bought it?',
+ reply:'Tali wears the scarf now. Nina still wears the hat. We haven’t learned who owns the scarf.',
+ checks:[
+  ['Nina still wears the blue hat.',0,'Only the scarf changed hands. The hat stays with Nina.'],
+  ['Maya is still wearing the red scarf.',1,'Maya took it off and Tali put it on. The scarf cannot be worn by both.'],
+  ['Tali owns the red scarf.',2,'Tali could be wearing her own scarf or borrowing someone else’s. Both fit the update.']
+ ]
+},
+{
+ title:'Two drafts',
+ setup:'Each draft has one current reviewer. The writer and reviewer are different roles.',
+ links:[['Jo’s draft','reviewed by','Lee','Noor'],['Kai’s draft','reviewed by','Lee']],
+ update:'Noor takes over the review of Jo’s draft only.',
+ hint:'Read from the draft toward the reviewer. Update one row, even though Lee appears twice.',
+ reply:'Noor reviews Jo’s draft. Lee still reviews Kai’s. We don’t know who reviews Lee’s own work.',
+ checks:[
+  ['Noor reviews Kai’s draft.',1,'Only Jo’s review moved. Kai’s one reviewer is still Lee.'],
+  ['Jo reviews Lee’s own work.',2,'Being reviewed by Lee creates no reverse assignment. Jo or someone else might review Lee’s work.'],
+  ['Noor now reviews Jo’s draft.',0,'The update replaces Lee on that assignment.']
+ ]
+},
+{
+ title:'The sealed tin',
+ setup:'The studio and garage are separate rooms. The tin stays sealed.',
+ links:[['Spare key','inside','Tin'],['Tin','stored in','Cupboard','Garage'],['Cupboard','in','Studio']],
+ update:'Pia carries the tin from the cupboard to the garage. The cupboard stays put.',
+ hint:'Start at the key. Follow what contains it. Stop following the cupboard once the tin leaves.',
+ reply:'The key moves with the tin to the garage. The cupboard is still in the studio.',
+ checks:[
+  ['The spare key is in the garage.',0,'The sealed tin carries the key with it. The key’s direct container never changed.'],
+  ['The cupboard is in the studio.',0,'Pia moved the tin and left the cupboard in place.'],
+  ['The spare key is inside the cupboard.',1,'The tin left the cupboard with the key inside. The two rooms are separate.']
+ ]
+},
+{
+ title:'A connection',
+ setup:'Ari needs both trains, first Pine and then Elm. Each runs once today. All times are local.',
+ links:[['Pine','arrives at','Bay'],['Pine','arrival','10:10'],['Elm','leaves from','Bay'],['Elm','departure','10:20','10:05']],
+ update:'Elm will leave 15 minutes earlier. Pine is on time.',
+ hint:'Write both times on one line. Same station and usable transfer are separate questions.',
+ reply:'Both trains still use Bay. Elm now leaves five minutes before Pine arrives. We haven’t heard about other transport.',
+ checks:[
+  ['Ari can take Pine and then catch Elm today.',1,'The only Elm departs at 10:05. Pine arrives at 10:10, five minutes too late.'],
+  ['There is a bus Ari can take instead.',2,'No bus schedule was given. A bus service might exist or might not.'],
+  ['Elm still leaves from Bay.',0,'The update changes the time and leaves the station alone.']
+ ]
+},
+{
+ title:'Handing over a team',
+ setup:'Each team has one lead. Each lead can edit all files of that team. Other people can edit only with a separate grant.',
+ links:[['Green','led by','Kim','Dev'],['Blue','led by','Sam'],['Brief','belongs to','Green']],
+ update:'Dev replaces Kim as Green’s lead. No individual permissions are listed.',
+ hint:'Trace the brief to its team, then to its lead. A separate grant would provide a second way in.',
+ reply:'Dev can edit the brief through Green. Kim lost that role, but a separate grant could still allow editing.',
+ checks:[
+  ['Kim can no longer edit the brief.',2,'Kim lost access through the lead role. A separate grant may exist, or there may be none.'],
+  ['Dev can edit the brief.',0,'The brief belongs to Green. Every current Green lead can edit it, and Dev is that lead.'],
+  ['Sam can edit the brief.',2,'Leading Blue says nothing about a separate grant for Green. Sam could have one or lack one.']
+ ]
+},
+{
+ title:'A swap and a move',
+ setup:'Each parcel stays in one van. A van visits just its assigned depot. The van’s driver may change.',
+ links:[['Parcel A','in','Van 1'],['Parcel B','in','Van 2'],['Van 1','assigned to','Hill','Lake'],['Van 2','assigned to','Lake','Hill'],['Van 1','driven by','Ira','Bo']],
+ update:'The vans swap depots. Bo replaces Ira on Van 1. Neither parcel moves between vans.',
+ hint:'Keep the van numbers fixed. First change the destinations, then the driver. Did anyone say where Ira goes?',
+ reply:'A travels with Bo to Lake. B goes to Hill. We have no assignment for Ira after the change.',
+ checks:[
+  ['Ira will drive Parcel B to Hill.',2,'Only Bo’s new assignment is stated. Ira might take Van 2 or go off duty.'],
+  ['Parcel B is heading to Lake.',1,'B stays in Van 2. After the swap Van 2 visits Hill only.'],
+  ['Bo is taking Parcel A to Lake.',0,'A stays in Van 1. That van now goes to Lake and Bo drives it.']
+ ]
+}
+];
+const shuffle=arr=>{
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+};
+const names=['Follows','Ruled out','Open'];
+const questions=['What needs answering now?','What kind of answer would help?','Which fact should you ask for?'];
+function practice(id,cases,linked){
+  const host=document.getElementById(id);
+  const get=selector=>host.querySelector(selector);
+  let index=0;
+  const empty=()=>({
+    stage:0,draft:'',spoken:false,hint:false,after:false,
+    chosen:[null,null,null],start:null,elapsed:null,score:null,
+    order:cases[0].checks.map(()=>linked?[0,1,2]:shuffle([0,1,2]))
+  });
+  const states=cases.map(empty);
+  const level=i=>['Starting out','Starting out','One step further','One step further','More to hold','More to hold'][i];
+  const state=()=>states[index];
+  const task=()=>cases[index];
+  const title=i=>(i+1)+' / '+cases.length+' · '+cases[i].title;
+  function focusAt(el){
+    el.focus({preventScroll:true});
+    const y=el.getBoundingClientRect().top;
+    if(y<0||y>window.innerHeight*.52)el.scrollIntoView({block:'start'});
+  }
+  host.innerHTML=
+    '<div class="bar"><select aria-label="Choose a '+(linked?'situation':'conversation')+'"></select><div class="sub progress" aria-live="polite"></div></div>'+
+    '<div class="board"><div class="side card"></div><div class="work card"></div></div>'+
+    '<div class="status"><span class="sub">Untimed by default. Optional timing starts when you choose it and appears only after checking. No time limit.</span></div>';
+  const side=get('.side'),work=get('.work'),picker=get('select');
+  function progress(){
+    const checked=states.filter(s=>s.stage===2).length;
+    const revisit=states.filter(s=>s.stage===2&&s.score<3).length;
+    get('.progress').textContent=checked+' of '+cases.length+' checked'+(revisit?' · '+revisit+' to revisit':'');
+    picker.innerHTML=cases.map((c,i)=>{
+      const s=states[i];
+      const status=s.stage===2?s.score===3?' · Matched':' · Revisit':s.stage||s.draft?' · Started':'';
+      return '<option value="'+i+'">'+title(i)+status+'</option>';
+    }).join('');
+    picker.value=String(index);
+  }
+  function move(i){
+    if(state().start!==null){
+      state().elapsed=(state().elapsed||0)+performance.now()-state().start;
+      state().start=null;
+    }
+    index=i;
+    if(state().elapsed!==null&&state().stage<2)state().start=performance.now();
+    render();
+    focusAt(get('.side h3'));
+  }
+  picker.addEventListener('change',()=>move(+picker.value));
+  function diagram(){
+    const s=state(),item=task();
+    const rows=item.links.map(([left,verb,before,after])=>{
+      const changed=s.after&&!!after;
+      return '<div class="edge'+(changed?' changed':'')+'"><span class="node">'+left+'</span><span class="verb">'+verb+'</span><span class="node">'+(changed?after+'<small>Updated</small>':before)+'</span></div>';
+    });
+    get('.chart').innerHTML='<figcaption>'+(s.after?'After the update':'Before the update')+'</figcaption>'+rows.join('');
+    get('.switch').textContent=s.after?'See earlier links':'Apply the update';
+  }
+  function timer(){
+    const s=state();
+    const el=get('.timer');
+    el.textContent=s.start===null?'Time from here':'Timing · cancel';
+    el.setAttribute('aria-pressed',String(s.start!==null));
+    el.onclick=()=>{
+      s.start=s.start===null?performance.now():null;
+      s.elapsed=null;
+      timer();
+    };
+  }
+  function renderSide(){
+    const item=task(),s=state();
+    side.innerHTML='<div class="stage">'+level(index)+'</div><h3 tabindex="-1">'+item.title+'</h3>'+
+      (linked?'<p class="sub">'+item.setup+'</p><figure class="chart" aria-live="polite"></figure>'+
+        '<div class="update"><b>What changed</b>'+item.update+'</div>'+
+        '<div class="tools"><button class="switch"></button></div>':
+        '<blockquote>“'+item.quote+'”</blockquote>')+
+      (s.stage<2?'<div class="tools"><button class="quiet hint" aria-expanded="'+s.hint+'" aria-controls="'+id+'-tip">'+(s.hint?'Hide hint':'I’m stuck')+'</button><button class="timer"></button></div>'+
+        '<div class="tip" id="'+id+'-tip"'+(s.hint?'':' hidden')+'><b>Try this</b>'+item.hint+'</div>':'');
+    if(linked){
+      diagram();
+      get('.switch').onclick=()=>{s.after=!s.after;diagram()};
+    }
+    if(s.stage===2)return;
+    get('.hint').onclick=()=>{
+      s.hint=!s.hint;
+      get('.tip').hidden=!s.hint;
+      get('.hint').setAttribute('aria-expanded',String(s.hint));
+      get('.hint').textContent=s.hint?'Hide hint':'I’m stuck';
+    };
+    timer();
+  }
+  function rough(){
+    const s=state();
+    const ask=linked?'Say what is true now and what you still can’t tell.':'What would you say back? Include one question.';
+    work.innerHTML='<div class="stage">First · Your own words</div>'+
+      '<h3 tabindex="-1">'+ask+'</h3><p class="sub">Take a moment. A fragment is fine. Only the choices in the next step are scored.</p>'+
+      '<label class="write" for="'+id+'-draft">Write a rough reply or say it aloud</label>'+
+      '<textarea id="'+id+'-draft" rows="3" autocomplete="off" placeholder="'+(linked?'I know… I’m unsure about…':'We need to decide… Can you tell me…')+'"></textarea>'+
+      '<p class="statusline" role="alert" hidden>Write a few words first, or use the spoken option after saying your reply.</p>'+
+      '<div class="tools"><button class="primary written">Use my reply</button><button class="said">I said it aloud</button></div>';
+    const field=get('textarea');
+    field.value=s.draft;
+    field.oninput=()=>{s.draft=field.value;get('.statusline').hidden=true};
+    function proceed(spoken){
+      if(!spoken&&!s.draft.trim()){
+        get('.statusline').hidden=false;
+        field.focus();
+        return;
+      }
+      s.spoken=spoken;
+      s.stage=1;
+      progress();
+      objective();
+      focusAt(get('.work h3'));
+    }
+    get('.written').onclick=()=>proceed(false);
+    get('.said').onclick=()=>proceed(true);
+  }
+  function objective(){
+    const s=state(),item=task();
+    const fields=item.checks.map((data,i)=>{
+      const choices=s.order[i].map(j=>{
+        const label=linked?names[j]:data[j][0];
+        return '<label class="choice"><input type="radio" required name="'+id+'-'+i+'" value="'+j+'"'+(s.chosen[i]===j?' checked':'')+'><span>'+label+'</span></label>';
+      }).join('');
+      return '<fieldset><legend>'+(i+1)+'. '+(linked?data[0]:questions[i])+'</legend><div class="options">'+choices+'</div></fieldset>';
+    });
+    work.innerHTML='<div class="stage">Then · Three checks</div><h3 tabindex="-1">'+(linked?'Test each claim after the change':'Choose one answer in each group')+'</h3>'+
+      '<p class="sub">'+(linked?'Follows means certain. Ruled out means impossible. Open means either answer still fits.':'Use the speaker’s latest request. Choose the most useful reply given the facts you have.')+'</p>'+
+      '<form class="'+(linked?'claims':'decisions')+'">'+fields.join('')+
+      '<div class="tools check"><button type="submit" class="primary">Check my choices</button><button type="button" class="edit">Edit my reply</button></div></form>';
+    get('form').onchange=e=>{
+      const idx=Number(e.target.name.split('-').at(-1));
+      s.chosen[idx]=Number(e.target.value);
+    };
+    get('form').onsubmit=e=>{
+      e.preventDefault();
+      if(s.chosen.some(x=>x===null))return;
+      if(s.start!==null)s.elapsed=(s.elapsed||0)+performance.now()-s.start;
+      s.start=null;
+      s.score=item.checks.filter((check,i)=>s.chosen[i]===(linked?check[1]:0)).length;
+      s.stage=2;
+      s.after=true;
+      render();
+      focusAt(get('.work h3'));
+    };
+    get('.edit').onclick=()=>{s.stage=0;rough();get('textarea').focus()};
+  }
+  function feedback(){
+    const s=state(),item=task();
+    const rows=item.checks.map((data,i)=>{
+      const pick=s.chosen[i],answer=linked?data[1]:0,ok=pick===answer;
+      const label=j=>linked?names[j]:data[j][0];
+      const missed=ok?'':'<div class="sub">You chose “'+label(pick)+'”</div>';
+      let reason=linked?data[2]:data[0][1];
+      if(!linked&&!ok)reason+=' '+data[pick][1];
+      const other=linked?'':data.map(([choice,explanation],j)=>j!==0&&j!==pick?'<p><b>'+choice+'</b> '+explanation+'</p>':'').join('');
+      return '<div class="feedback"><span class="chip'+(ok?'':' miss')+'">'+(ok?'Matched':'Revisit')+'</span> '+
+        '<strong>'+(linked?data[0]:questions[i])+'</strong>'+missed+
+        '<p><b>'+label(answer)+'</b> '+reason+'</p>'+
+        (other?'<details><summary>Why the other '+(ok?'choices':'choice')+' missed</summary>'+other+'</details>':'')+'</div>';
+    });
+    const done=states.every(st=>st.stage===2);
+    const revisit=states.findIndex(st=>st.stage===2&&st.score<3);
+    let next=states.findIndex((st,i)=>i>index&&st.stage!==2);
+    if(next===-1)next=states.findIndex(st=>st.stage!==2);
+    work.innerHTML='<div class="stage">Compare your reasoning</div><h3 tabindex="-1">'+s.score+' of 3 choices matched</h3>'+
+      (s.elapsed!==null?'<p class="sub">Elapsed time · '+(s.elapsed/1000).toFixed(1)+' seconds</p>':'')+
+      (s.draft.trim()?'<p class="answer-note"></p>':'')+
+      '<div class="model"><b>One way to say it</b>'+item.reply+'</div>'+rows.join('')+
+      (done?'<p class="challenge">'+(revisit===-1?'All six checked. Try saying your answer once more without the choices.':'All six checked. Select a case marked “Revisit” to try it again.')+'</p>':'')+
+      '<div class="tools"><button class="retry">Retry this case</button>'+
+      (done?revisit!==-1&&revisit!==index?'<button class="primary resume">Revisit a case</button>':'':'<button class="primary resume">Next case →</button>')+'</div>';
+    if(s.draft.trim())get('.answer-note').textContent='Your words · '+s.draft;
+    get('.retry').onclick=()=>{
+      states[index]=empty();
+      render();
+      focusAt(get('.side h3'));
+    };
+    if(get('.resume'))get('.resume').onclick=()=>move(done?revisit:next);
+  }
+  function render(){
+    progress();
+    renderSide();
+    [rough,objective,feedback][state().stage]();
+  }
+  render();
+}
+practice('conversation',conversations,false);
+practice('relationships',situations,true);
+})();
+</script>
+</body>
+</html>

@@ -43,12 +43,51 @@ code,pre{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}pre{padd
 footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 @media(max-width:840px){.pair,.three{grid-template-columns:minmax(0,1fr)}.pair figure,.pair svg{max-width:580px;margin:auto}.hero{padding:35px 0 25px}.three{gap:12px}}
 @media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}body{font-size:16px}.grid{gap:13px}section{padding:32px 0}.top{padding:14px 0}nav a{font-size:13px;padding:7px 10px}td,th{padding:9px;font-size:14px}.lead{font-size:17px}button{font-size:14px;padding:9px 10px}.tools{gap:7px}.panel,figure{padding:14px}details{padding:13px}.callout{padding:15px}}
+.challenge148-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:15px 0}
+.challenge148-rail button{position:relative;line-height:1.4}
+.challenge148-rail button+button:before{content:'→';position:absolute;left:-21px;top:calc(50% - .7em);color:var(--sub)}
+.challenge148-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.challenge148-pair>div{background:var(--bg);padding:14px;border-radius:10px;font-size:16px}
+.challenge148-pair b{display:block;margin-top:9px}
+.challenge148-pair .challenge148-lost{background:#fff0e6;color:var(--bad)}
+.challenge148-pair .challenge148-kept{background:#e3f5ed;color:var(--green)}
+.challenge148-verdict{margin-top:14px;font-size:16px}
+@media(max-width:620px){.challenge148-pair,.challenge148-rail{grid-template-columns:1fr}.challenge148-rail{gap:18px}.challenge148-rail button+button:before{content:'↓';left:49%;top:-20px}}
 @media print{header,.top a,.hero p,header em,nav a,nav b,.top span{color:var(--ink);background:white}figure,.panel,details{break-inside:avoid}section{padding:20px 0}}
 
 blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:-.02em;color:#3c3868;margin:18px 0}
-.trace{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 20px}.trace div{padding:18px 10px;text-align:center;font-weight:600;font-size:15px;border:1px dashed #9394ac;border-radius:8px}.trace .on{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+#topic-145 .pair{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);margin:22px 0 0}
+#topic-145 .pair blockquote{margin:7px 0 14px}
+#track{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:32px}
+#track strong{background:var(--ink);color:white;border-radius:9px;padding:11px;font:700 18px var(--mono)}
+#track dl{position:relative;margin:0;display:grid;gap:8px}
+#track dl::before,#track dl>div::before,#track dl>div::after{content:"";position:absolute;top:50%;width:16px;left:-16px;border-top:2px solid #abb2cf}
+#track dl::before{left:-32px}
+#track dl>div{position:relative;color:var(--sub);background:var(--bg);border-radius:8px;padding:9px 13px;line-height:1.4}
+#track dl>div::after{width:0;height:calc(100% + 8px);top:-4px;border-top:none;border-left:2px solid #abb2cf}
+#track dl>div:first-child::after{top:50%;height:calc(50% + 4px)}
+#track dl>div:last-child::after{height:calc(50% + 4px)}
+#track dt{font:600 13px/1.5 var(--mono)}#track dd{margin:0;font-size:15px}
+#track .seen{color:var(--green);background:#e6f5ef}#track .rejected{color:var(--bad);background:#fff0e6}
+#track :is(.seen,.rejected) dd{font-weight:650}
 .lane{display:flex;align-items:center;justify-content:space-between;gap:15px}.sim textarea{display:block;border-radius:10px;border:1px solid #a7b0cd;width:100%;font:inherit;min-height:120px;margin:9px 0 12px;padding:12px;resize:vertical}.sim button:disabled{opacity:.5;cursor:default}.sim #next{background:var(--ink);color:#fff}#recap p{white-space:pre-wrap;overflow-wrap:anywhere}.sim #model{border-top:1px solid var(--line);margin-top:23px}#challenge{margin:16px 0}.pair blockquote{margin:0}
-@media(max-width:600px){.trace{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:780px){#topic-145 .pair{grid-template-columns:minmax(0,1fr)}#topic-145 #evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#evidence button{padding:8px 4px}}
+#intent,#history{margin:18px 0 0}
+#opening h3{margin-top:8px}
+.reviewLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(18px,4vw,46px);align-items:center;margin:20px 0}
+.reviewLayout .reviewDrawing{width:100%;max-width:450px;margin:auto}
+.reviewInput #challenge{margin-top:0}
+#factPrompt{margin:10px 0 18px;color:var(--sub)}
+.reviewInput #response{margin-bottom:0}
+.historyLine{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0;font-weight:600}
+.historyLine div{padding:12px;border:1px solid var(--line);border-radius:10px;position:relative;font-size:15px;background:#f9fafc}
+.historyLine div:not(:last-child)::after{position:absolute;top:50%;right:-15px;transform:translateY(-50%);content:'→'}
+.historyLine div:nth-child(2),.historyLine div:nth-child(3){background:#eae7ff;color:#372a76}
+@media(max-width:800px){
+ .reviewLayout{grid-template-columns:1fr}
+ .historyLine{grid-template-columns:1fr}
+ .historyLine div:not(:last-child)::after{top:auto;bottom:-20px;left:20px;transform:none;content:'↓'}
+}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -60,26 +99,37 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <section id="topic-144">
 <div class="id">144 · Real-time problem decomposition</div>
 <h2>Find the first useful sentence</h2>
-<p class="lead">“Everyone agrees this can happen. Are we really going to delay Friday for it?” You have been asked to make a decision, explain a technical mechanism and predict future risk in the same breath. Pick one of those jobs first.</p>
+<p class="lead">“Everyone agrees this can happen. Are we really going to delay Friday for it?” The room might need a release decision, an explanation of a failure or an estimate of future work. Listen for the answer that would let the speaker act.</p>
 <div class="panel">
 <div id="questions" class="tools"><button>Release lead</button><button>Engineer</button><button>Support lead</button></div>
-<div class="pair"><blockquote id="interruption"></blockquote><div aria-live="polite"><span class="tag" id="kind"></span><h3 id="first"></h3><p id="thought"></p></div></div></div>
+<blockquote id="interruption" aria-live="polite"></blockquote>
+<p>One export sometimes stalls. Support can restart it. What does this particular question ask you to produce?</p>
+<div id="intent" class="tools"><button>A recommendation</button><button>A failure trace</button><button>A workload estimate</button></div>
+<div id="opening" class="callout" role="status" hidden><span class="tag" id="kind"></span><h3 id="first"></h3><p id="thought"></p></div>
+</div>
 <p>A pause is useful. “Give me a moment to check which side effect repeats” tells the room why you need it. If the question bundles issues, untangle the decision due now from the longer-term one. “I can give a release recommendation now. The permanent fix depends on how often this happens at peak traffic.”</p>
 <h3>Work from a specific request</h3>
-<p>Suppose a file export can get stuck. Write three words on a page, <em>known, unknown, decision</em>. Known might be “support restarts the job”. Unknown might be “can the job send a file twice?” Decision might be “block the release or accept manual recovery”. You now have a concrete opening question. You do not have to solve the whole queueing system in your head.</p>
+<p>Suppose a file export can get stuck. Write three words on a page, <em>known, unknown, decision</em>. Known might be “support restarts the job”. Unknown might be “can the job send a file twice?” Decision might be “block the release or accept manual recovery”. You now have a concrete opening question. If you lose the question halfway through a story, try <a href="finding-the-question.html#topic-151">isolating one request</a> before you trace a technical failure.</p>
 <details><summary>The challenge is “what if traffic doubles and we lose an instance?” Which issue comes first?</summary><p>Establish the required outcome. “Are we trying to keep all requests under two seconds or avoid losing accepted work?” If both are required, name them separately. Estimate remaining capacity against peak arrivals for the latency question and inspect the durable acceptance point for the loss question.</p></details>
 </section>
 <section id="topic-145">
 <div class="id">145 · Thinking aloud</div>
-<h2>Show one changing belief</h2>
-<p>Thinking aloud is useful when another person can correct an assumption. Choose one input. Follow it to the first uncertain boundary. State what you expect to observe if your explanation is right. Stop there long enough for evidence or a correction.</p>
-<div class="panel"><div class="tag">A file exists but its job looks unfinished</div>
-<div class="trace" id="track"><div>J7 accepted</div><div>Worker starts</div><div>File written</div><div>Status saved?</div></div>
-<div class="tools" id="evidence"><button>Initial report</button><button>Storage record</button><button>Job record</button><button>Worker log</button></div>
-<blockquote id="spoken" aria-live="polite"></blockquote><p id="reason"></p>
+<h2>Say what changed your mind</h2>
+<p class="lead">“My export still says waiting. Has the worker crashed?” Start with the receipt. Before opening each new record, say what you suspect and what evidence would change your answer.</p>
+<div class="panel">
+<div class="tools" id="evidence" role="group" aria-label="Evidence available so far"><button>1 · Receipt</button><button>2 · Storage</button><button>3 · Job record</button><button>4 · Worker log</button></div>
+<div class="pair" aria-live="polite">
+<div id="track"><strong>J7</strong><dl>
+<div><dt>Receipt</dt><dd></dd></div>
+<div><dt>Private storage</dt><dd></dd></div>
+<div><dt>Primary database</dt><dd></dd></div>
+<div><dt>Worker log</dt><dd></dd></div>
+</dl></div>
+<div><div class="tag">One way to say it</div><blockquote id="spoken"></blockquote><p id="reason"></p></div>
 </div>
-<p>Use verbs like “observed”, “suspect” and “would check”. A listener can tell the difference between a stored record and an inference about why it exists. If evidence contradicts the idea, say which assumption changed. The change itself is useful information for the next decision.</p>
-<details><summary>A teammate points out that the job record came from a delayed replica. What do you say?</summary><p>“I treated that status as current. A delayed replica could show running after the worker finished. I’d check J7 on the primary before replaying it.” You corrected a specific premise and chose a next observation. There is no need to restart the entire explanation.</p></details>
+</div>
+<p>Each branch refers to the same job. A and B are separate attempts. Only the current attempt may mark J7 ready. When the job changes hands, name the attempt with every claim. “A finished uploading” and “B is still running” can both be true.</p>
+<details><summary>Suppose the job record came from a delayed replica. Which part of your answer changes?</summary><p>“I treated B’s running status as current. The replica could be behind, so I’ll read J7 on the primary before recommending a restart.” The evidence about A’s upload and rejected update still stands. Correct just the inference that used the stale reading.</p></details>
 </section>
 <section id="topic-146">
 <div class="id">146 · Clarifying questions</div>
@@ -108,10 +158,26 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <section id="topic-148">
 <div class="id">148 · Challenging technical proposals</div>
 <h2>Test the claim where it could break</h2>
-<p>Restate the proposal in terms its author would accept. Pick one requirement you both care about. Then supply the smallest trace that could break the claim and ask where the design handles it.</p>
-<div class="grid"><div><div class="tag">An unhelpful objection</div><h3>“We always need a queue.”</h3><p>This names a preferred solution. It leaves the engineer guessing which failure it would prevent and whether simpler alternatives are enough.</p></div>
-<div><div class="tag">A checkable challenge</div><h3>“Where does pending work survive?”</h3><p>“The API returns accepted and starts a background task. If the process stops after the reply but before the task starts, where can another worker find J7?”</p></div></div>
-<p>If the author shows a durable job table and a recovery scanner, acknowledge that the original concern is addressed. A separate broker may still help with throughput. That is a new claim requiring capacity evidence. Do not keep changing the objection merely to defend the original preference.</p>
+<p class="lead">“We always need a queue” states a preference. To challenge the design, agree on a promise and look for one case where it fails.</p>
+<blockquote>“Once a customer sees ‘Accepted’, a restart must leave us either the export request or its completed file.”</blockquote>
+<figure>
+<div class="tag">Export J7 · One app process</div>
+<p><strong>Which crash would disprove that promise?</strong> Stop the app just after one of these steps. Predict what survives in each design.</p>
+<div class="challenge148-rail" role="group" aria-label="Crash the app immediately after this step">
+<button type="button" aria-pressed="false">1 · App records J7</button>
+<button type="button" aria-pressed="false">2 · Customer sees Accepted</button>
+<button type="button" aria-pressed="false">3 · Worker saves the file</button>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="challenge148-pair">
+<div><h4>A · In-memory queue</h4>The app keeps the request only in this process.<b id="challenge148-memory"></b></div>
+<div><h4>B · Committed job</h4>The app commits the request before replying. A recovery worker scans for pending jobs.<b id="challenge148-row"></b></div>
+</div>
+<p class="challenge148-verdict" id="challenge148-verdict">Choose a step to inspect the evidence after restart.</p>
+</div>
+<figcaption>Only the app crashes. The database and private file store survive. Both designs can find a complete file by job ID. Here the worker starts after the reply and marks the job done only after saving the file.</figcaption>
+</figure>
+<p><strong>Put the challenge to the author.</strong> “If the app stops just after I see Accepted, where will the next worker find J7?” If they show you the committed request and recovery scan, withdraw that objection. A claim about throughput needs separate evidence.</p>
 <details><summary>A colleague dislikes polling. What would make that a technical objection?</summary><p>State a constraint. “We promise completion updates within five seconds, but clients poll every thirty seconds. How does a user see an update that happens just after a poll?” Compare shorter polling, a pushed signal and changing the promise under equivalent load.</p></details>
 </section>
 <section id="topic-149">
@@ -126,23 +192,57 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <section id="topic-150">
 <div class="id">150 · Design review simulation</div>
 <h2>Take the next question as it comes</h2>
-<p class="lead">A community tool library lends equipment across two depots. Each numbered drill has one home depot. Staff need to know whether they can hand over a drill. The proposed design calls a central loan service. Work from the current question and draw only what you need.</p>
+<p class="lead">A community tool library lends equipment across two depots. Each numbered drill has one home depot. Staff need to know whether they can hand over a drill. The central service alone can grant a loan in this design. North is the home depot for drill D4. Treat the five questions as separate cases about this design. The last case asks whether to change it.</p>
 <div class="panel sim">
 <div class="lane"><span id="round" class="tag"></span><button id="start">Start again</button></div>
 <blockquote id="question" aria-live="polite"></blockquote>
+<div class="reviewLayout">
+<div class="reviewDrawing">
+<svg class="viz" id="loanMap" role="img" viewBox="0 0 380 267" aria-label="North and South connect to the central loan service">
+ <g fill="none" stroke="#534699" stroke-width="2.5" id="loanWires"><path d="M142 76L91 181"/><path d="M238 76L289 181"/></g>
+ <g text-anchor="middle">
+  <rect x="77" y="3" width="226" height="74" rx="12" fill="#292348"/>
+  <text x="190" y="32" font-weight="bold" fill="#fff" font-size="19">Loan service</text>
+  <text x="190" y="58" id="loanRecord" fill="#e9e3ff" font-size="16">Grants one loan</text>
+  <g font-size="16" font-weight="bold">
+   <rect x="44" y="111" width="145" height="35" rx="16" fill="#f2effd"/><text x="116" y="134" id="northLink">Online</text>
+   <rect x="191" y="111" width="145" height="35" rx="16" fill="#f2effd"/><text x="264" y="134" id="southLink">Online</text>
+  </g>
+  <g fill="#f3f6fc" stroke="#b3c0d9" stroke-width="1.5">
+   <rect x="2" y="180" width="178" height="84" rx="11" id="northDesk"/>
+   <rect x="200" y="180" width="178" height="84" rx="11" id="southDesk"/>
+  </g>
+  <g font-size="19" font-weight="bold" fill="#262145"><text x="91" y="211">North · home</text><text x="289" y="211">South</text></g>
+  <g font-size="16" fill="#292348"><text x="91" y="240" id="northState">D4 at desk</text><text x="289" y="240" id="southState">No drill</text></g>
+ </g>
+</svg>
+<p class="small">Lines show connectivity. Green marks physical custody of D4. The top box describes the loan record or the authority to change it.</p>
+</div>
+<div class="reviewInput">
 <div id="challenge" class="callout"></div>
+<p id="factPrompt"></p>
 <label for="response">Your response or rough arrows</label>
 <textarea id="response" placeholder="Take a breath. One useful question or a short answer is enough."></textarea>
+</div>
+</div>
 <div class="tools"><button id="compare">Compare reasoning</button><button id="next">Next constraint →</button><button id="back">Previous</button></div>
 <div id="model" hidden><h3>One defensible response</h3><p id="modelText"></p><div class="grid"><div><b>Technical check</b><p id="technical"></p></div><div><b>Expression check</b><p id="expression"></p></div></div></div>
+<div id="branchCase" hidden>
+<h3>Which history fits the timeout?</h3>
+<p>Replay both histories. Notice what the person at North can actually see.</p>
+<div class="tools" id="history"><button>Request lost</button><button>Reply lost</button></div>
+<div class="historyLine" id="historyLine" aria-live="polite"><div>North sends Q17</div><div id="serviceEvent"></div><div id="recordEvent"></div><div>North sees a timeout</div></div>
+<p>Either history fits the same observation. A new operation ID would lose the link to Q17. Resolve Q17 against the authoritative record and confirm the borrower before handing over D4.</p>
+</div>
 <details id="summary" hidden><summary>Review all your answers</summary><div id="recap"></div></details>
 <p class="small">Compare after speaking or writing. There is no automatic score. Drafts remain in this tab until you restart or reload. Use fictional data.</p>
 </div>
 <p><strong>Review your progress.</strong> Mark where a sketch helped you reason, where missing knowledge blocked the answer and where you had a sound decision but needed a clearer first sentence. Revisit only the weak part. Try the case again with a different scarce resource and check whether the same guarantee is still required.</p>
+<p>Did a change make you lose an earlier fact? Try <a href="real-time-reasoning-drills.html#topic-160">updating one relationship at a time</a>, then come back to the return at South.</p>
 <details><summary>How do I know whether the simulation went well?</summary><p>Someone else should be able to locate the decision owner, tell what remains unknown after a lost reply, predict the behaviour during a partition and explain why your recommendation changed or stayed stable. If your answer sounded polished but the diagrams allow two valid owners, repair the design first.</p></details>
 </section>
 </main>
-<footer class="wrap"><p>All situations are illustrative. For the underlying mechanisms, see <a href="reliable-asynchronous-operations.md">safe retries</a> and <a href="distributed-concurrency.md">shared authority</a>.</p><p><a href="#top">Back to top ↑</a> &nbsp; · &nbsp; <a href="../learning-path.md">All 150 topics</a></p></footer>
+<footer class="wrap"><p>All situations are illustrative. For the underlying mechanisms, see <a href="reliable-asynchronous-operations.md">safe retries</a> and <a href="distributed-concurrency.md">shared authority</a>.</p><p><a href="#top">Back to top ↑</a> &nbsp; · &nbsp; <a href="../learning-path.md">Learning path</a></p></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -153,39 +253,106 @@ function tabs(id,show,start=0){
 }
 const first=[
  ['“Do we ship, yes or no?”','Find the decision','“Is the restart safe, and who covers Friday’s cutoff?”','If both facts are known, state a provisional recommendation directly. If one is missing, say which decision it blocks.'],
- ['“Why would this ever happen twice?”','Find the mechanism','“Let me trace one job across the point where the response disappears.”','Name the last durable fact and the next thing a caller might repeat.'],
- ['“Can my team handle the exceptions?”','Find the units','“How many land in the busiest hour, and how long does each take?”','A monthly average can hide a queue of work just before a deadline.']
+ ['“If support restarts the export, how could the customer get two emails?”','Find the mechanism','“An email could leave before we record that we sent it. Let’s trace one restart at that boundary.”','Name the last durable fact and the next thing a caller might repeat.'],
+ ['“How many restarts will my team have to fit into the busiest hour?”','Find the units','“I’ll count stalls in comparable peak hours, then use minutes per restart to estimate the cover we need.”','A monthly average can hide a queue of work just before a deadline.']
 ];
-tabs('questions',i=>{[$('interruption').textContent,$('kind').textContent,$('first').textContent,$('thought').textContent]=first[i]});
+const trialOpeners=[
+ 'That would say what you want to do. Which part of the question asks for a choice?',
+ 'That would explain how a failure happens. What would the speaker still need to decide after hearing it?',
+ 'That would tell you how much work to expect. Does the speaker need a quantity first?'
+];
+const openingChoices=Array.from($('intent').children);
+let speaker=0;
+tabs('questions',i=>{
+ speaker=i;
+ $('interruption').textContent=first[i][0];
+ $('opening').hidden=true;
+ openingChoices.forEach(b=>b.setAttribute('aria-pressed','false'));
+});
+openingChoices.forEach((b,j)=>b.onclick=()=>{
+ openingChoices.forEach((el,k)=>el.setAttribute('aria-pressed',String(k===j)));
+ const right=j===speaker;
+ const [,kind,sentence,reason]=first[speaker];
+ $('opening').className='callout '+(right?'good':'bad');
+ $('opening').hidden=false;
+ $('kind').textContent=right?kind:'Try a different answer';
+ $('first').textContent=right?sentence:trialOpeners[j];
+ $('thought').textContent=right?reason:'Return to the speaker’s exact words. What would let them move on?';
+});
 const thinking=[
- ['“I know J7 was accepted. I don’t yet know whether the worker reached storage.”','Look for a stable job reference. A user-visible timeout alone leaves multiple paths open.',1],
- ['“Storage lists the object for J7. My earlier suspicion that upload never started looks weak. I’ll check which attempt produced it.”','A matching object name is evidence of a write. Verify identity, size and completion before reusing it.',3],
- ['“The matched file is complete. The primary still says running. I suspect the worker stopped before recording completion.”','Name a competing explanation. A failed conditional update or lost database connection can leave the same evidence.',3],
- ['“The log records a rejected update from an expired worker. A newer worker owns J7. I’ll check its result before proposing a restart.”','The new evidence changes the cause. An older worker publishing a result after takeover is a separate risk.',3]
+ ['Export accepted','“The receipt gives us J7. Maybe the worker stopped before uploading. I’ll look for a completed file tied to J7.”','A waiting screen alone cannot tell us how far a worker got.'],
+ ['A’s upload complete','“Attempt A did finish the upload. I’ll check whether the job record points to that file.”','The storage record identifies both J7 and attempt A. A complete file can exist before anyone can download it.'],
+ ['Running · B owns J7','“B has taken over. Perhaps A stopped before trying to mark J7 ready. I’ll look for A’s update in the log.”','A rejected update would also fit the evidence. What would distinguish the two explanations?'],
+ ['A’s ready update rejected','“I was wrong about A stopping before the update. A tried, but B already owned J7. I’ll check B’s progress before suggesting a restart.”','The log names B as the owner when A tried to publish. That explains the rejection. Whether B eventually finished is still open.']
 ];
-tabs('evidence',i=>{const [s,r,n]=thinking[i];$('spoken').textContent=s;$('reason').textContent=r;Array.from($('track').children).forEach((x,j)=>x.classList.toggle('on',j<n))});
+tabs('evidence',i=>{
+ $('track').querySelectorAll('dd').forEach((record,j)=>{
+  record.textContent=j<=i?thinking[j][0]:'Not checked';
+  record.parentElement.className=j>i?'':j===3?'rejected':'seen';
+ });
+ $('spoken').textContent=thinking[i][1];
+ $('reason').textContent=thinking[i][2];
+});
 const questions=[
  ['Private file only','If a retry safely reuses the same authorised file, consider monitored recovery.','Customer email also sent','Check whether another send is acceptable and whether the earlier send can be verified.','A side effect changes the safety of the proposed recovery.'],
  ['Two minutes','If an operator is available and delay is acceptable, rehearse the manual path.','Two hours','Compare the deadline with queue age and recovery time. Consider a specific guard now.','A duration matters only relative to a customer promise and available staff.'],
  ['Product A','We still need to establish the repeated effect and the recovery window.','Product B','The same release question remains. Investigate broker-specific semantics when the design depends on them.','Both answers leave the immediate decision open. Ask about the user impact first.']
 ];
 tabs('ask',i=>{[$('a').textContent,$('aStep').textContent,$('b').textContent,$('bStep').textContent,$('changed').textContent]=questions[i]});
+(()=>{
+ const root=document.getElementById('topic-148');
+ const buttons=root.querySelectorAll('.challenge148-rail button');
+ const memory=root.querySelector('#challenge148-memory'),row=root.querySelector('#challenge148-row');
+ const outcomes=[
+  ['Lost · no file or request','Saved · pending request','The customer has no confirmation yet, so this does not break the stated promise. In B the job can still run. A missing reply alone cannot tell the customer whether to resubmit.'],
+  ['Lost · no file or request','Saved · pending request','This breaks the promise in A. The customer saw Accepted, but the restart erased the only copy of J7. In B the recovery worker can find the request.'],
+  ['Saved · completed file','Saved · completed file and pending request','Both designs retain the file in this trace. B still needs to reconcile the file with its pending job before repeating work. Recoverability alone does not guarantee a single execution.']
+ ];
+ buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  const [a,b,why]=outcomes[i];
+  memory.textContent=a;
+  row.textContent=b;
+  memory.parentElement.className=i===2?'challenge148-kept':'challenge148-lost';
+  row.parentElement.className='challenge148-kept';
+  root.querySelector('#challenge148-verdict').textContent=why;
+ }));
+})();
 const situations=[
  ['No measured failure rate','You can recommend instrumentation and a safe interim action. Frequency is still unknown.','“I can’t estimate the restart workload yet. I’ll compare accepted jobs with completions by tomorrow’s review. Until then, keep the new rollout limited.”'],
- ['One stall among 10,000 tests','The tests may exclude deadline traffic. Rare outcomes are hard to estimate from one event.','“One test stalled. I would use that to design a recovery test, not promise a production rate. I’ll check a representative peak before expansion.”'],
+ ['One stall among 10,000 tests','The tests may exclude deadline traffic. Rare outcomes are hard to estimate from one event.','“One test stalled. That gives us a case for a recovery test. Our production rate is still unknown. I’ll check a representative peak before expansion.”'],
  ['Support reports ten cases. The dashboard shows two.','Different windows, duplicate reports or missing telemetry may explain the discrepancy.','“I’ll reconcile the ten job IDs against the dashboard window this afternoon. We should not increase traffic until we know which cases the alert misses.”']
 ];
 tabs('known',i=>{[$('obs').textContent,$('limit').textContent,$('commitment').textContent]=situations[i]});
 const prompts=[
- ['“Can both depots check availability locally?”','A customer wants drill D4. Sketch the normal handover.','“They can display a local hint. Before handover the authorised depot must reserve D4 through the central loan record. The record changes only while D4 is available.”','Show one shared decision point. Two successful reads cannot grant two loans.','Distinguish showing availability from permitting a handover in the first sentence.'],
- ['“The service timed out. The customer is still here. Shall I click again?”','The server may already have committed a loan.','“Keep D4 at the desk until we resolve this operation. Reuse its original request identity and look up the current loan. Only hand it over once the intended borrower is confirmed.”','Mark the commit and lost reply separately. Recheck which borrower owns the result.','Give the staff member an immediate safe action before explaining the network.'],
- ['“We lose connectivity every afternoon. Why can’t we keep lending?”','A regional outage disconnects the central service for an hour.','“If we need offline handover, we can give a home depot exclusive authority for a defined set of drills ahead of time. The central service must stop granting competing loans for those items. Otherwise we should queue requests and wait.”','Draw the authority transfer, durable local record and reconciliation. An offline cache alone cannot grant exclusivity.','Name what availability the business would give up elsewhere.'],
- ['“A customer returns D4 to the other depot during the outage. Can they lend it?”','Physical custody and the stored loan authority now differ.','“Accept custody with a receipt, mark D4 unavailable for lending and reconcile with the home depot. Physical return alone does not transfer lending authority.”','Separate the physical event, loan state and new authorisation. Require a safe handoff before another loan.','State what staff can do now and exactly which action must wait.'],
- ['“We only lose two loans per month this way. Do we build offline authority?”','The team has one available engineer. A reservation can be held until service resumes.','“I’d start with a documented hold-and-reconcile procedure. Two disrupted loans a month and a usable fallback make the extra authority protocol hard to justify. Revisit if we start missing promised handovers or the backlog outgrows the desk.”','Include recovery ownership and a measurable trigger. Check for severe harms hidden by a low count.','Make a call. State the strongest counterargument and which new evidence would reverse your choice.']
+ ['“Can both depots check availability locally?”','A customer wants drill D4. Sketch the normal handover.','“Both depots can display a local estimate. Before handing over D4, North needs a confirmed grant. The service must check availability and record the loan in one atomic operation.”','Show one shared decision point. Two successful reads cannot grant two loans.','Distinguish showing availability from permitting a handover in the first sentence.'],
+ ['“The service timed out. The customer is still here. Shall I click again?”','North sent loan request Q17 for Mina. No reply arrived before the deadline.','“Keep D4 at the desk until we resolve this operation. Reuse its original request identity and look up the current loan. Only hand it over once the intended borrower is confirmed.”','Mark the commit and lost reply separately. Recheck which borrower owns the result.','Give the staff member an immediate safe action before explaining the network.'],
+ ['“We lose connectivity every afternoon. Why can’t we keep lending?”','For an hour, neither depot can reach the central service. North’s local screen still says available.','“If we need offline handover, we can give a home depot exclusive authority for a defined set of drills ahead of time. The central service must stop granting competing loans for those items. Otherwise we should queue requests and wait.”','Draw the authority transfer, durable local record and reconciliation. An offline cache alone cannot grant exclusivity.','Name what availability the business would give up elsewhere.'],
+ ['“The borrower returned D4 at South. Can South lend it again while we’re offline?”','The loan was granted online yesterday. The borrower now returns D4 to South. Neither desk can reach the loan service.','“Accept custody with a receipt, mark D4 unavailable for lending and record the return centrally when service resumes. Wait for confirmation and a new loan grant before handing it over again.”','Separate the physical event, loan state and new authorisation. Require a safe handoff before another loan.','State what staff can do now and exactly which action must wait.'],
+ ['“We only lose two loans per month this way. Do we build offline authority?”','The team has one available engineer. Staff can hold a request until service resumes. They cannot promise a loan offline.','“I’d keep the current system. The shift lead can hold requests and reconcile them when the service returns. Two disruptions a month sounds manageable, but one lost loan for an urgent repair could be serious. Reopen the decision after the first missed guaranteed handover.”','Include recovery ownership and a measurable trigger. Check for severe harms hidden by a low count.','Make a call. State the strongest counterargument and which new evidence would reverse your choice.']
 ];
+const deskCases=[
+ ['Can grant a loan','Online','Online','D4 at desk','No drill','Which component can turn an availability check into a promise to this borrower?'],
+ ['Q17 outcome unknown','No reply','Online','D4 at desk','No drill','What could have happened on the far side of the timeout?'],
+ ['Still the authority','Offline','Offline','D4 at desk','No drill','What guarantee would have to move to North before the outage?'],
+ ['Return unconfirmed','Offline','Offline','No drill','D4 returned','What can South truthfully acknowledge to the borrower right now?'],
+ ['Current design','Outage case','Outage case','D4 at desk','No drill','Which observation would justify spending the engineer’s time on offline lending?']
+];
+function drawDesks(i){
+ const row=deskCases[i];
+ ['loanRecord','northLink','southLink','northState','southState','factPrompt'].forEach((id,k)=>$(id).textContent=row[k]);
+ $('loanWires').setAttribute('stroke-dasharray',i>=2?'5 6':'none');
+ $('northDesk').setAttribute('fill',i===3?'#f3f6fc':'#c9efdb');
+ $('southDesk').setAttribute('fill',i===3?'#c9efdb':'#f3f6fc');
+ $('loanMap').setAttribute('aria-label','Loan service. '+row[0]+'. North, home depot. '+row[1]+', '+row[3]+'. South. '+row[2]+', '+row[4]+'.');
+}
+tabs('history',i=>{
+ $('serviceEvent').textContent=i?'Service receives Q17':'Q17 never arrives';
+ $('recordEvent').textContent=i?'Loan for Mina committed':'No loan from Q17';
+});
 let index=0;const answers=prompts.map(()=>''),seen=new Set();
 function show(i){
- index=i;const v=prompts[i];$('round').textContent='Question '+(i+1)+' of '+prompts.length;
+ index=i;drawDesks(i);$('branchCase').hidden=i!==1||!seen.has(1);const v=prompts[i];$('round').textContent='Question '+(i+1)+' of '+prompts.length;
  [$('question').textContent,$('challenge').textContent,$('modelText').textContent,$('technical').textContent,$('expression').textContent]=v;
  $('response').value=answers[i];$('back').disabled=i===0;$('next').hidden=i===prompts.length-1;
  $('model').hidden=!seen.has(i);$('compare').textContent=seen.has(i)?'Hide comparison':'Compare reasoning';
@@ -199,7 +366,7 @@ $('summary').ontoggle=recap;$('response').oninput=()=>{answers[index]=$('respons
 $('next').onclick=()=>show(Math.min(prompts.length-1,index+1));
 $('back').onclick=()=>show(Math.max(0,index-1));
 $('compare').onclick=()=>{if(seen.has(index)){seen.delete(index)}else{seen.add(index)}show(index)};
-$('start').onclick=()=>{if(answers.some(Boolean)&&!window.confirm('Clear all five drafts and restart?'))return;answers.fill('');seen.clear();show(0)};
+$('start').onclick=()=>{if(answers.some(Boolean)&&!window.confirm('Clear all five drafts and restart?'))return;answers.fill('');seen.clear();$('history').firstElementChild.click();show(0)};
 show(0);
 
 </script>

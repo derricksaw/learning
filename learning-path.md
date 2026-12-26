@@ -1,6 +1,6 @@
 # Software engineering and system design
 
-Choose a topic by the question you want to answer. The numbers are stable references, so you can jump between subjects. For a visual start, try **09 → 13 → 14 → 16 → 24**. For a decision about a rare failure, try **114 → 115 → 121 → 125**.
+Choose a topic by the question you want to answer. The numbers are stable references, so you can jump between subjects. For a visual start, try **09 → 13 → 14 → 16 → 24**. For a decision about a rare failure, try **114 → 115 → 121 → 125**. For a question that catches you off guard, start with [151](software-design/finding-the-question.html#topic-151) or [pick a route by where you get stuck](#pick-a-route-by-where-you-get-stuck).
 
 Use `/learn path 09` to extend a lesson or `/learn-deep path 09` for a separate NotebookLM research pass. **Linked titles open the lesson for that topic.** Links in descriptions offer related reading. See the [full note index](README.md#note-index) for more material.
 
@@ -11,7 +11,7 @@ Use `/learn path 09` to extend a lesson or `/learn-deep path 09` for a separate 
 | [Data](#data-and-consistency) | 51–63 | [Distributed systems](#distributed-systems-and-reliability) | 64–79 |
 | [Performance](#performance-and-scalability) | 80–92 | [Production](#production-engineering-and-operational-design) | 93–106 |
 | [Engineering judgement](#engineering-judgement-and-decision-making) | 107–127 | [Applied design](#applied-system-design) | 128–139 |
-| [Communication](#technical-communication-and-real-time-reasoning) | 140–150 | | |
+| [Communication](#technical-communication-and-real-time-reasoning) | 140–150 | [Logical thinking](#logical-thinking-in-real-time) | 151–160 |
 
 ## Technical modelling fundamentals
 
@@ -211,9 +211,38 @@ Use `/learn path 09` to extend a lesson or `/learn-deep path 09` for a separate 
 | 142 | [Technical writing](software-design/technical-writing.html#topic-142) | Write precise guarantees, examples and exceptions. Check whether two independent readers would implement the same behaviour. |
 | 143 | [Architecture decision records](software-design/technical-writing.html#topic-143) | Capture context, alternatives, the decision and its consequences. State what change would warrant reopening it. |
 | 144 | [Real-time problem decomposition](software-design/design-review-practice.html#topic-144) | Break an unexpected question into the decision, known facts and one missing fact. Find a useful first sentence before solving the entire problem. |
-| 145 | [Thinking aloud](software-design/design-review-practice.html#topic-145) | Talk through a small example, mark uncertainty and revise a hypothesis when the evidence changes. |
+| 145 | [Thinking aloud](software-design/design-review-practice.html#topic-145) | Trace one export across two worker attempts. Say what each new record tells you and revise your hypothesis about the stalled job. |
 | 146 | [Clarifying questions](software-design/design-review-practice.html#topic-146) | Ask one question whose possible answers lead to different actions. Explain why that question comes first. |
 | 147 | [Defending technical decisions](software-design/design-review-practice.html#topic-147) | Explain the chosen trade-off, make the strongest case for the alternative and identify what would change your mind. |
-| 148 | [Challenging technical proposals](software-design/design-review-practice.html#topic-148) | Test another design with a specific counterexample. Distinguish a violated requirement from a personal preference. |
+| 148 | [Challenging technical proposals](software-design/design-review-practice.html#topic-148) | Crash an export worker at three points and compare what survives. Find the exact event that would break a promise to a customer. |
 | 149 | [Handling uncertainty](software-design/design-review-practice.html#topic-149) | State what remains unknown, how it affects the recommendation and when the team can expect evidence. |
-| 150 | [Design review simulation](software-design/design-review-practice.html#topic-150) | Defend an unfamiliar system under changing constraints. Redraw the affected part and reassess the decision one question at a time. |
+| 150 | [Design review simulation](software-design/design-review-practice.html#topic-150) | Track a drill across two depots. Compare two histories behind a timeout and explain who can authorise a handover during an outage. |
+
+## Logical thinking in real time
+
+| ID | Topic | Description |
+|---|---|---|
+| 151 | [Hear the question inside the story](software-design/finding-the-question.html#topic-151) | Turn a rushed conversation into one sentence about who needs to decide what, by when. Separate the request from a tempting explanation of the problem. |
+| 152 | [Pin each fact to a subject and time](software-design/finding-the-question.html#topic-152) | Reconstruct a room booking before and after a projector swap. Work out which test result still applies to the rehearsal. |
+| 153 | [Answer only as far as the evidence goes](software-design/finding-the-question.html#topic-153) | Distinguish a failed check from a missing result. Decide what you can do now and name the smallest check that could change your answer. |
+| 154 | [Follow the same object](software-design/relationship-reasoning.html#topic-154) | Follow one print through an art fair. Catch a claim built by combining true facts about two different prints. |
+| 155 | [Direction and inverse relationships](software-design/relationship-reasoning.html#topic-155) | Read an arrow aloud in both directions. Work out which verb changes when you swap the two people and which further link would require a new rule. |
+| 156 | [Some, all and none](software-design/relationship-reasoning.html#topic-156) | Find an example that supports a claim or a counterexample that defeats it. Check whether two conditions hold for the same object. |
+| 157 | [Necessary and sufficient conditions](software-design/relationship-reasoning.html#topic-157) | Distinguish a required check from a guarantee. Change one exception and see exactly which requirements still apply. |
+| 158 | [Ordering constraints](software-design/relationship-reasoning.html#topic-158) | Trace which steps must precede others. Try a different sequence to see whether the original order was required or merely possible. |
+| 159 | [Find the decision in a conversation](software-design/real-time-reasoning-drills.html#topic-159) | Practise six short conversations. Pick the question that unblocks the next action and explain why another reasonable question can wait. |
+| 160 | [Track a changing set of facts](software-design/real-time-reasoning-drills.html#topic-160) | Work through six changes to a relationship or rule. Identify which conclusion changes and which facts you can keep. |
+
+### Pick a route by where you get stuck
+
+- **“I lost the question.”** Start with [151](software-design/finding-the-question.html#topic-151), try one [conversation](software-design/real-time-reasoning-drills.html#topic-159) without a timer and use [146](software-design/design-review-practice.html#topic-146) to ask a question that would change the decision.
+- **“I lost track of what belongs to what.”** Try [152](software-design/finding-the-question.html#topic-152) and [154](software-design/relationship-reasoning.html#topic-154). Draw only the relevant arrows. Change one fact in [160](software-design/real-time-reasoning-drills.html#topic-160) and redraw only what changed.
+- **“I can see the risk but cannot decide.”** Use [153](software-design/finding-the-question.html#topic-153) to separate unknowns from failures, [115](software-design/operational-risk.html#topic-115) to weigh the exposure and [125](software-design/engineering-decisions.html#topic-125) to set a condition for revisiting the call.
+
+### Ideas for further paths
+
+These are proposed extensions. Each starts from an existing lesson and ends with a different kind of decision.
+
+- **Causal reasoning.** Build on [hypothesis testing](software-design/engineering-reasoning.html#topic-111) with confounding, selection effects and counterfactuals. Given a release and a traffic surge at the same time, choose a comparison that could separate their effects.
+- **Quantitative judgement.** Extend [probability](software-design/engineering-reasoning.html#topic-113) with base rates, conditional counts and sensitivity to uncertain estimates. Given a noisy fraud alert, estimate how many real incidents reach the queue and decide when to intervene.
+- **Rules that interact.** Extend [necessary conditions](software-design/relationship-reasoning.html#topic-157) with nested exceptions, precedence and conflicting policies. Turn a refund policy into a decision table and take one unresolved row back to its owner.

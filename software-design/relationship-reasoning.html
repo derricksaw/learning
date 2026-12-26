@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow the relationships · The school art fair</title>
+<style>
+:root{--ink:#172e36;--muted:#55676d;--green:#006653;--teal:#007762;--wash:#e2f5ec;--light:#f6f7f3;--line:#d6dedb;--dark:#123640;--red:#a34028;--rose:#fff0e7;--sand:#f7f0df;--ochre:#785016;--mono:ui-monospace,Consolas,"Liberation Mono",monospace;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--light);color:var(--ink);font:17px/1.58 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{width:min(91%,1110px);margin:auto}
+h1,h2,h3,p,figure,blockquote{margin:0}
+h1,h2{font:400 clamp(35px,4.3vw,53px)/1.08 var(--serif);letter-spacing:-.04em;text-wrap:balance}
+h1{font-size:clamp(52px,6.5vw,80px);color:#fff;padding:12px 0}
+h1 em{font-weight:400;color:#a5ead0}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.03em}
+p{margin-top:13px;text-wrap:pretty}
+p+h3{margin-top:24px}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px}
+header{color:#d7efec;background:var(--dark)}
+header a{color:white;font-size:15px;text-decoration:none}
+header a:hover{text-decoration:underline}
+.bar,.links,.choices,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px 21px}
+.bar{padding:18px 0;border-bottom:1px solid #ffffff30;justify-content:space-between}
+.bar strong{font-size:18px;letter-spacing:-.04em}
+.eyebrow,.chapter,.label,legend{font:700 12px/1.55 var(--mono);color:var(--green);text-transform:uppercase;letter-spacing:.08em}
+.eyebrow,nav span{color:#acdcca}
+.hero{display:grid;grid-template-columns:1.25fr .9fr;gap:35px;align-items:center;padding:36px 0 32px}
+.hero p,.lead{font-size:19px;max-width:820px;line-height:1.5}
+.hero svg{width:100%;max-width:365px;justify-self:end}
+nav{border-top:1px solid #ffffff30;padding:16px 0 18px;gap:9px 34px}
+nav span{font:600 13px var(--mono);margin-right:4px}
+section{padding:46px 0;border-bottom:1px solid #cedad4;scroll-margin-top:0}
+.chapter{margin-bottom:9px}
+.lead{color:#334f58;margin:15px 0 24px}
+.split{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(26px,4vw,58px);align-items:start}
+.split.reverse{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
+figure,.paper{min-width:0;background:#fff;border:1px solid #cedad6;padding:21px;border-radius:16px;box-shadow:0 4px 14px #0d343807}
+figcaption,.small,footer,.links,.subtle{font-size:14px;line-height:1.48;color:var(--muted)}
+figcaption{margin-top:12px}
+blockquote{margin-top:19px;padding:13px 17px;background:#e3eee9;border-radius:0 10px 10px 0;border-left:3px solid var(--teal);font-size:16px}
+blockquote em{font-family:var(--serif);font-size:20px}
+.choices{gap:6px;margin:10px 0 12px}
+button,summary,select,input,label{cursor:pointer}
+button,select{font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;padding:9px 12px;color:var(--ink);background:white;border:1px solid #c3d2cd;border-radius:8px}
+button[aria-pressed=true]{color:#fff;background:var(--green);border-color:var(--green)}
+button:hover,select:hover{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+button:disabled{color:#5b746e;background:#eef4f0;box-shadow:none;cursor:default}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #ca7b28;outline-offset:3px}
+input{accent-color:var(--green)}
+input[type=checkbox]{width:19px;height:19px;margin:0 7px 0 0;vertical-align:middle;flex:0 0 auto}
+.switch{display:flex;align-items:center;margin:13px 0;font-size:15px;font-weight:600}
+svg{display:block;width:100%;font-family:inherit}
+.map{margin:7px auto 12px;max-width:445px}
+.map text{fill:var(--ink);font-size:17px;font-weight:650;text-anchor:middle}
+.map text.light{font-weight:500;font-size:16px;fill:var(--muted)}
+.map text.head{font-family:var(--mono);font-size:14px;text-transform:uppercase;fill:#536a70;letter-spacing:.06em}
+.map .marked text{fill:#fff}
+.map rect{stroke-width:1.4px}
+.map .marked rect{fill:var(--green);stroke:var(--green)}
+.map .target rect{fill:var(--wash);stroke:var(--teal)}
+.map .idle rect{fill:#f4f6f4;stroke:#b4c2bf}
+.map .wrong rect{fill:var(--rose);stroke:var(--red);stroke-dasharray:5 3}
+.map .wrong text{fill:var(--red)}
+.route{fill:none;stroke:#b4c5c0;stroke-width:2}
+.route.lit{stroke:var(--teal);stroke-width:3.4}
+.route.false{stroke:var(--red);stroke-dasharray:6 4;stroke-width:2.5}
+.route.flash{stroke-dasharray:400;animation:draw .48s ease-out}
+@keyframes draw{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
+.feedback{border-radius:10px;padding:12px 15px;color:#054f42;background:var(--wash);font-size:15px;line-height:1.5;margin-top:12px}
+.feedback b{display:block;color:inherit;margin-bottom:3px}
+.feedback.doubt{background:var(--sand);color:#714718}
+.feedback.no{background:var(--rose);color:#8c351e}
+.check{margin-top:24px;border:1px solid #d3dcd7;border-radius:12px;padding:15px 20px;background:#fff}
+.check p{margin:5px 0 0}
+summary{font-weight:650;font-size:15px;color:var(--green);margin-top:8px}
+.links{margin-top:15px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pair>div{padding:13px;background:var(--light);border-radius:9px}
+.pair p{font-size:15px;margin-top:4px}
+.hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px;text-align:center}
+th,td{padding:8px 3px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+thead th{font-size:13px;color:var(--muted)}
+td label{display:flex;align-items:center;justify-content:center;min-height:30px}
+td input[type=checkbox]{margin:0}
+tr.off{background:#f1f3f2;color:#6a7775}
+tr.hit{background:var(--wash)}
+.verdicts{margin-top:13px}
+.verdicts div{display:flex;align-items:baseline;justify-content:space-between;gap:13px;padding:7px 0;font-size:15px}
+.verdicts div+div{border-top:1px solid #e5eae8}
+.verdicts b{font:700 13px var(--mono);color:var(--green);text-transform:uppercase}
+.verdicts b.fail{color:var(--red)}
+.policy{padding:12px 14px;border-radius:8px;background:var(--light);font-size:15px;margin-bottom:11px}
+.fact{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+.fact label{font-size:15px;font-weight:600}
+.fact select{width:116px}
+.logic{display:flex;align-items:stretch;gap:9px;margin:14px 0}
+.logic span{display:grid;align-content:center;border-radius:8px;padding:10px;flex:1;color:#0d584b;background:var(--wash);font-size:14px}
+.logic span.no{background:var(--rose);color:var(--red)}.logic span.doubt{background:var(--sand);color:var(--ochre)}
+.logic i{font:700 12px var(--mono);color:var(--muted);align-self:center}
+.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.order{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:41px;margin:9px 0;font:600 14px var(--mono)}
+.order span{padding:6px 8px;background:var(--wash);color:var(--green);border-radius:6px}
+.restart{margin-left:auto;color:var(--green);background:none;border:none;text-decoration:underline;text-underline-offset:3px}
+footer{padding:26px 0 44px}
+@media(max-width:900px){
+ .wrap{width:min(92%,650px)}
+ .hero,.split,.split.reverse{grid-template-columns:1fr;gap:22px}
+ .hero svg{display:none}
+ .hero{padding:30px 0}
+ .hero p,.lead{font-size:18px}
+ section{padding:35px 0}
+ .split.reverse figure{grid-row:1}
+}
+@media(max-width:540px){
+ .bar strong{font-size:16px}
+ .bar a{font-size:14px}
+ body{font-size:16px}
+ .hero p,.lead{font-size:17px}
+ h1{font-size:44px}
+ h2{font-size:34px}
+ figure,.check,.paper{padding:14px}
+ .map{width:calc(100% + 12px);margin-inline:-6px}
+ .choices{gap:5px}
+ .choices button,.actions button{padding:8px 9px;font-size:13px}
+ .pair{gap:8px}
+ .pair>div{padding:10px}
+ nav{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+ nav a{font-size:14px}
+ .logic span,.verdicts div{font-size:14px}
+ .switch{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.route.flash{animation:none}}
+@media print{body{font-size:12pt;background:white}.split,.split.reverse,.hero{display:block}.wrap{width:100%}header,.eyebrow,header a,h1,h1 em,nav span{background:white;color:var(--ink)}.hero svg{display:none}figure,details,.check{break-inside:avoid}figure{margin:15px 0}button[aria-pressed=false]{display:none}}
+</style></head>
+<body>
+<header><div class="wrap">
+<div class="bar"><strong>Reasoning / The art fair</strong><a href="../learning-path.md">← Learning path</a></div>
+<div class="hero"><div>
+<div class="eyebrow">154–158 &nbsp; · &nbsp; Following relationships</div>
+<h1>Which one do<br>you <em>mean?</em></h1>
+<p>Asha made two prints called <em>Tide</em>. Ben framed one, Lia framed the other. Someone asks who framed the copy in the East Hall. What would you look for first?</p>
+</div>
+<svg viewBox="0 0 360 178" aria-label="The same title, Tide, appears on two distinct prints labelled 17 and 18." role="img">
+<g stroke="#76a49f" fill="none"><path d="M102 89H133Q153 89 153 69V54Q153 36 173 36H211M133 89Q153 89 153 109V124Q153 142 173 142H211" stroke-width="2"/></g>
+<g fill="#123640" stroke="#89bdaf" stroke-width="1.5"><rect x="3" y="58" width="106" height="62" rx="9"/><rect x="204" y="6" width="149" height="60" rx="9"/><rect x="204" y="112" width="149" height="60" rx="9"/></g>
+<g fill="#fff" text-anchor="middle"><text x="56" y="97" font-family="Georgia,serif" font-size="26" font-style="italic">Tide</text><text x="274" y="43" font-size="21">Print 17</text><text x="274" y="149" font-size="21">Print 18</text></g>
+<g fill="#ace8d1" font-family="monospace" font-size="12" text-anchor="middle"><text x="56" y="45">TITLE</text><text x="275" y="93">TWO OBJECTS</text></g></svg>
+</div>
+<nav aria-label="Lessons"><a href="#topic-154"><span>154</span> Identity</a><a href="#topic-155"><span>155</span> Direction</a><a href="#topic-156"><span>156</span> Some or all</a><a href="#topic-157"><span>157</span> Conditions</a><a href="#topic-158"><span>158</span> Order</a></nav>
+</div></header>
+<main class="wrap">
+<section id="topic-154">
+<div class="chapter">154 / Follow the same object</div>
+<h2>Keep a finger on one print</h2>
+<p class="lead">You hear four facts in quick succession. Ben framed 17. The East Hall has 18. Lia framed 18. The West Hall has 17. Which two facts belong together for the question about the East Hall?</p>
+<div class="split">
+<figure>
+<div class="label">Start with what the question gives you</div>
+<div class="choices" id="hall" role="group" aria-label="Known location"><button>East Hall</button><button>West Hall</button><button>Title only</button></div>
+<svg class="map" id="copies" role="img" viewBox="0 0 366 206" aria-label="Prints and their framers"></svg>
+<label class="switch"><input type="checkbox" id="wrong">Match framers by the title “Tide”</label>
+<div class="feedback" id="copyAnswer" aria-live="polite"></div>
+<figcaption>Follow the solid highlighted route from left to right. Dashed links are extra matches invented by the title comparison. Each print has one framer in this example.</figcaption>
+</figure>
+<div>
+<h3>Replace “it” with its number</h3>
+<p>Start with <b>East Hall</b>. The display list connects that hall to <b>18</b>. Now forget the hall for a moment. Ask “Who framed <b>18</b>?” The answer is Lia. Repeating the number keeps the two statements about the same physical copy.</p>
+<p>Both prints belong to Asha. Both have the title <em>Tide</em>. Neither fact tells you which copy is hanging in front of you. Try matching by title in the diagram. Ben’s work on 17 now appears to explain the frame on 18.</p>
+<h3>What a wrong join does</h3>
+<p>A <b>join</b> connects records through a shared value. Matching two display records with two framing records by title produces four pairs. Only two pair the same print. To defend a link, say what makes the middle value unique at the level the question needs.</p>
+<blockquote>If the conversation moves on, say <em>“I’ve got the East Hall copy as 18. Who handled 18?”</em> This recovers the one missing link without asking for the entire story again.</blockquote>
+</div></div>
+<div class="check"><div class="label">Try another setting</div>
+<p>A shop repairs two black bicycles for Sam. The invoice says the brake work was on bike 24. Sam collects a bike labelled “Sam”. Can you say its brakes were repaired?</p>
+<details><summary>Show the missing link</summary><p>Either bicycle could carry Sam’s name. Ask for the number on the collected bike and compare it with 24. If the shop reuses numbers each month, check the repair month too. The identifier only works within the scope where it is unique.</p></details></div>
+</section>
+<section id="topic-155">
+<div class="chapter">155 / Direction and inverse relationships</div>
+<h2>Turn the sentence around carefully</h2>
+<p class="lead">Ben reports to Noor. Lia also reports to Noor. Noor reports to Asha. Each arrow below records one direct reporting relationship. Read the words aloud as you follow it.</p>
+<div class="split reverse">
+<div>
+<h3>Swap the people and change the verb</h3>
+<p>“Ben reports to Noor” and “Noor directly supervises Ben” describe the same fact. <b>Directly supervises</b> is the inverse of <b>reports to</b> here. Swapping the names alone would claim Noor reports to Ben. You would need another fact for that.</p>
+<p>Reading backwards may give several answers. Ask whom Noor supervises and follow <em>every</em> incoming reporting arrow. Both Ben and Lia qualify. Stopping after the first name loses a correct answer.</p>
+<h3>What can you carry across two lines?</h3>
+<p>The arrows from Ben and Lia meet at Noor. You can conclude that they share a supervisor. Nothing here tells you whether one trained the other. A shared person does not manufacture a new relationship between the two volunteers.</p>
+<p>Ben’s reporting chain reaches Asha through Noor. That supports “Asha is above Ben in this structure.” It would be a mistake to shorten that to “Asha directly supervises Ben.” The word <b>directly</b> limits the answer to one step.</p>
+</div>
+<figure>
+<div class="label">Follow the verb</div>
+<div class="choices" id="perspective" role="group" aria-label="Question about the reporting structure"><button>Ben’s lead</button><button>Noor’s team</button><button>Ben and Lia</button><button>Two levels</button></div>
+<svg class="map" id="people" role="img" viewBox="0 0 366 264" aria-label="Reporting relationships"></svg>
+<div class="feedback" id="reportAnswer" aria-live="polite"></div>
+<figcaption>Each arrow reads from its tail to its tip using the verb beside it. Switching to Noor’s team reverses the arrows and changes the verb. The underlying organisation stays the same.</figcaption>
+</figure>
+</div>
+<div class="check"><div class="label">Try another verb</div><p>Mei lent a camera to Omar. Sol also lent a camera to Omar. What follows about Omar? What follows about Mei and Sol?</p>
+<details><summary>Read both arrows in reverse</summary><p>Omar borrowed a camera from Mei and borrowed a camera from Sol. They share a borrower. The statements say nothing about a loan between Mei and Sol, whether they know one another, or whether the same camera was lent at different times.</p></details></div>
+</section>
+<section id="topic-156">
+<div class="chapter">156 / Some, all and none</div>
+<h2>Can you point to one row that does both?</h2>
+<p class="lead">Asha says, “Some of my prints are signed and some have prices.” The sales desk needs a signed print with a price. Is there one? Take “some” to mean at least one, possibly all.</p>
+<div class="split">
+<figure>
+<div class="label">Change the evidence</div>
+<div class="actions"><button id="splitFacts">Separate prints</button><button id="sameFacts">One does both</button><button id="empty">Empty list</button></div>
+<table>
+<caption class="hide">Select which prints to include and which facts are true for each</caption>
+<thead><tr><th scope="col">Print</th><th scope="col">Include</th><th scope="col">Signed</th><th scope="col">Priced</th></tr></thead>
+<tbody>
+<tr id="row17"><th scope="row">17</th>
+<td><label><input id="in17" type="checkbox" checked aria-label="Include print 17"></label></td>
+<td><label><input id="sign17" type="checkbox" checked aria-label="Print 17 is signed"></label></td>
+<td><label><input id="price17" type="checkbox" aria-label="Print 17 is priced"></label></td></tr>
+<tr id="row18"><th scope="row">18</th>
+<td><label><input id="in18" type="checkbox" checked aria-label="Include print 18"></label></td>
+<td><label><input id="sign18" type="checkbox" aria-label="Print 18 is signed"></label></td>
+<td><label><input id="price18" type="checkbox" checked aria-label="Print 18 is priced"></label></td></tr>
+</tbody>
+</table>
+<div class="verdicts" id="claims" aria-live="polite"></div>
+<div class="feedback" id="witness" aria-live="polite"></div>
+<figcaption>Include defines the entire list under discussion. An unchecked fact means “no” here. An included row with both facts is highlighted.</figcaption>
+</figure>
+<div>
+<h3>Point twice, then try pointing once</h3>
+<p>In the starting list, point to 17 for “some are signed”. Point to 18 for “some have prices”. Each row is a <b>witness</b>, a concrete example that makes its statement true. Your finger moved between rows. The sales desk needs both marks on the same row.</p>
+<p>Now add a price to 17. The first two statements remain true and the stronger one becomes true. Requiring the same witness is a real change in meaning.</p>
+<h3>What would settle each claim?</h3>
+<p>For <b>some</b>, find one example. For <b>all</b>, search for an exception. One unsigned print defeats “all are signed”. For <b>none</b>, one signed print defeats the claim. To conclude “all” or “none” from a search, make sure it covers the whole relevant list.</p>
+<p>Try the empty list. Under the formal reading, every listed print is signed because there is no unsigned exception. None is signed either, since there is no signed example. The claim “some are signed” fails. In a real conversation ask whether the speaker also means the list contains at least one print.</p>
+</div></div>
+<blockquote><b>What if a record is missing?</b> An empty folder is evidence of zero prints only when you know the folder is complete. If a volunteer is still bringing the records, the honest answer about the whole fair may be “I don’t know yet.”</blockquote>
+<div class="check"><div class="label">Move the word “some”</div><p>Every student in a class of four borrowed some book. Did one book get borrowed by all four students?</p>
+<details><summary>Try two possible borrowing lists</summary><p>Four different students could borrow four different books. They could also borrow the same book in turn. Both histories fit the statement. To establish the stronger claim you need one book ID that appears for every student.</p></details></div>
+</section>
+<section id="topic-157">
+<div class="chapter">157 / Necessary and sufficient conditions</div>
+<h2>Which check does the exception remove?</h2>
+<p class="lead">Asha brings print 18 to the sales desk. Noor says, “A print qualifies only if it has a price. It must also be signed unless the artist supplied a waiver.” You can see a price and no signature. What do you ask next?</p>
+<div class="split reverse">
+<div>
+<h3>Read one clause at a time</h3>
+<p><b>Only if</b> introduces a requirement. A price is <b>necessary</b>. If a print qualifies, it has a price. A missing price rules it out even when a waiver exists. Seeing a price settles just that check.</p>
+<p><b>Unless</b> narrows the signature requirement. If there is no waiver, a signature is required. So this check passes with a signature, a waiver or both. The waiver says nothing about the price. Ask “Is the waiver recorded for 18?”</p>
+<p><b>If</b> can supply a guarantee in the other direction. Add “If the print passes both checks, it qualifies.” Now a price together with either a signature or a waiver is <b>sufficient</b>. Turn that guarantee off. A missing condition can still disqualify a print, but passing the known checks alone leaves the answer open.</p>
+<blockquote>Try changing a fact to “Unknown”. Ask whether filling its value in differently could change the verdict. A missing waiver record may matter for an unsigned print and be irrelevant for a signed one.</blockquote>
+</div>
+<figure>
+<div class="label">A separate case · print 18</div>
+<div class="policy">A price is required. A signature is required unless the artist supplies a waiver.</div>
+<div class="fact"><label for="cost">Has a price</label><select id="cost"><option value="yes">Yes</option><option value="no">No</option><option value="?">Unknown</option></select></div>
+<div class="fact"><label for="signature">Is signed</label><select id="signature"><option value="yes">Yes</option><option value="no" selected>No</option><option value="?">Unknown</option></select></div>
+<div class="fact"><label for="waiver">Has a waiver</label><select id="waiver"><option value="yes">Yes</option><option value="no">No</option><option value="?" selected>Unknown</option></select></div>
+<label class="switch"><input id="enough" type="checkbox" checked>Passing both checks guarantees eligibility</label>
+<div class="logic" id="gates"></div>
+<div class="feedback" id="eligibility" aria-live="polite"></div>
+<figcaption>An unknown fact may turn out either way. “Cannot tell” means at least two outcomes fit the available facts and rules. The desk can wait for evidence without declaring a print ineligible.</figcaption>
+</figure>
+</div>
+<div class="check"><div class="label">Apply a different exception</div><p>“A visitor may enter only with a ticket. Show ID unless a teacher accompanies you.” A teacher accompanies Lin. Can you conclude Lin may enter? Must Lin lack ID?</p>
+<details><summary>Check exactly what was waived</summary><p>The teacher removes the obligation to show ID. Lin might still carry ID and must still have a ticket. Even if Lin has one, the two stated requirements do not promise entry by themselves. Ask whether they form the complete admission rule.</p></details></div>
+<div class="links"><a href="engineering-reasoning.html#topic-109">Test an inference with a counterexample</a><a href="https://discrete.openmathbooks.org/dmoi3/sec_intro-statements.html">Oscar Levin on mathematical statements ↗</a></div>
+</section>
+<section id="topic-158">
+<div class="chapter">158 / Ordering constraints</div>
+<h2>Could the middle steps swap?</h2>
+<p class="lead">Asha numbers print 17 before Ben frames it and before Lia prices it. Noor hangs it after both tasks. Someone recalls that Ben finished before Lia. Does that follow from the instructions?</p>
+<div class="split">
+<figure>
+<div class="label">Each arrow means “must finish before”</div>
+<svg class="map" id="dependencies" viewBox="0 0 366 238" role="img" aria-label="Number first, frame and price in either order, then hang"></svg>
+<div class="pair" style="gap:8px">
+<label class="switch"><input type="checkbox" id="frameFirst">Frame before price</label>
+<label class="switch"><input type="checkbox" id="priceFirst">Price before frame</label>
+</div>
+<div class="label">Build a possible history</div>
+<div class="actions" id="tasks"><button>Number</button><button>Frame</button><button>Price</button><button>Hang</button></div>
+<div class="order" id="history" aria-label="Chosen order"></div>
+<div class="actions"><button id="undo">Undo one</button><button id="restart">Start again</button><button class="restart" id="other">Show valid orders</button></div>
+<div class="feedback" id="orderAnswer" aria-live="polite"></div>
+<div id="orders" class="small" hidden></div>
+<figcaption>Choose one completed task at a time. A blocked choice explains what is missing. Changing a constraint starts a new history. The diagram records prerequisites. It leaves durations open.</figcaption>
+</figure>
+<div>
+<h3>Separate “must” from “could”</h3>
+<p>Numbering must precede hanging. You can prove this by tracing a chain from Asha to Ben to Noor. Every allowed history has to preserve each arrow. A chain gives you a conclusion even when there is no single arrow between the endpoints.</p>
+<p>Look for a chain between Ben and Lia in either direction. There is none in the original instructions. Build one history with framing first, then another with pricing first. Both satisfy all four arrows, so the instructions alone cannot tell you who actually finished first.</p>
+<p>This is a <b>partial order</b>. It fixes some pairs and leaves others open. One valid sequence puts every task in a line, adding an order to those open pairs. The choice you made for your sketch is extra information. It is easy to mistake it for a rule.</p>
+<h3>What would force a different answer?</h3>
+<p>Add “Frame before price”. Only one sequence remains. Add the opposite condition as well. Ben and Lia must now each finish before the other. No schedule can satisfy that cycle. Ask which requirement should change.</p>
+<blockquote>“Either order fits” leaves open what actually happened. It also says nothing about whether Ben and Lia had the space or tools to work at the same time.</blockquote>
+</div></div>
+<div class="check"><div class="label">Test a new order</div><p>A baker makes dough before shaping it. The oven must be hot before baking, and the loaf must be shaped before baking. Must the oven heat up after the dough is made?</p>
+<details><summary>Write two valid histories</summary><p>The baker could heat the oven, make dough, shape it and bake. Or the baker could make dough, shape it, heat the oven and bake. Both preserve every requirement. The oven and dough share a later step, which alone imposes no order between them.</p></details></div>
+<div class="links"><a href="../production/operating-through-failures.html#topic-75">Apply ordering to conflicting event times</a></div>
+</section>
+</main><footer class="wrap"><a href="../learning-path.md">← Learning path</a> &nbsp; · &nbsp; <a href="#topic-154">Back to print 18</a> &nbsp; · &nbsp; <a href="real-time-reasoning-drills.html#topic-160">Practise with changing facts →</a></footer>
+<script>
+(()=>{
+'use strict';
+const el=id=>document.getElementById(id);
+const on=(id,task)=>el(id).addEventListener('click',task);
+const feedback=(id,title,detail,kind='')=>{
+ const box=el(id),head=document.createElement('b');
+ box.className='feedback '+kind; head.textContent=title; box.replaceChildren(head,detail);
+};
+function choices(id,render,change=[]){
+ const buttons=Array.from(el(id).querySelectorAll('button'));
+ let state=0;
+ const update=()=>{buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===state)));render(state)};
+ buttons.forEach((b,i)=>b.addEventListener('click',()=>{state=i;update()}));
+ change.forEach(id=>el(id).addEventListener('change',update)); update();
+}
+const text=(x,y,s,cls='')=>'<text class="'+cls+'" x="'+x+'" y="'+y+'">'+s+'</text>';
+function card(x,y,width,label,state='idle',caption=''){
+ const height=caption?61:46;
+ return '<g class="'+state+'"><rect x="'+(x-width/2)+'" y="'+(y-height/2)+'" width="'+width+'" height="'+height+'" rx="10"/>'+text(x,y+(caption?-6:6),label)+(caption?text(x,y+19,caption,'light'):'')+'</g>';
+}
+function arrows(prefix){
+ return '<defs>'+['#b4c5c0','#007762','#a34028'].map((color,i)=>'<marker markerUnits="userSpaceOnUse" id="'+prefix+i+'" orient="auto" refX="8" refY="5" markerWidth="11" markerHeight="10"><path d="M0 1L9 5L0 9Z" fill="'+color+'"/></marker>').join('')+'</defs>';
+}
+const path=(prefix,d,kind=0)=>'<path class="route '+['','lit flash','false'][kind]+'" d="'+d+'" marker-end="url(#'+prefix+kind+')"/>';
+choices('hall',mode=>{
+ const east=mode!==1,west=mode!==0,bad=el('wrong').checked;
+ const start=bool=>bool?'marked':'idle',end=bool=>bool?'target':'idle';
+ let art=arrows('c')+text(48,19,'Hall','head')+text(183,19,'Print','head')+text(318,19,'Framer','head');
+ const e=path('c','M95 68C119 68 111 163 135 163',east?1:0);
+ const w=path('c','M95 163C119 163 111 68 135 68',west?1:0);
+ art+=(east?w+e:e+w)+path('c','M229 68H269',west?1:0)+path('c','M229 163H269',east?1:0);
+ if(bad&&east)art+=path('c','M229 163C250 163 248 68 269 68',2);
+ if(bad&&west)art+=path('c','M229 68C250 68 248 163 269 163',2);
+ art+=card(48,68,90,'East',start(east))+card(48,163,90,'West',start(west))+
+      card(183,68,90,'17',start(west),'Tide')+card(183,163,90,'18',start(east),'Tide')+
+      card(318,68,90,'Ben',bad&&!west?'wrong':end(west))+card(318,163,90,'Lia',bad&&!east?'wrong':end(east));
+ el('copies').innerHTML=art;
+ el('copies').setAttribute('aria-label','East Hall contains 18, framed by Lia. West Hall contains 17, framed by Ben.'+(bad?' Matching by title adds false connections from the selected print to the other framer.':''));
+ if(bad)feedback('copyAnswer','The title adds a false match',mode===2?'Both prints now point to both framers. Four matches appear, including two impossible pairs.':'The title also matches '+(east?'Ben on 17. Keep 18 fixed to reach Lia.':'Lia on 18. Keep 17 fixed to reach Ben.'),'no');
+ else feedback('copyAnswer',['East → 18 → Lia','West → 17 → Ben','Two paths fit “Tide”'][mode],['The display and framing records both identify print 18.','The same title appears on 18. Only 17 is on the West Hall list.','A title alone leaves both 17 and 18 possible. Ask for the hall or the print number.'][mode],mode===2?'doubt':'');
+},['wrong']);
+choices('perspective',mode=>{
+ const inverse=mode===1,fromLia=inverse||mode===2,top=mode===3,verb=inverse?'supervises':'reports to';
+ const stems=inverse?['M150 152L78 207','M216 152L288 207','M183 55V99']:['M78 207L150 152','M288 207L216 152','M183 99V55'];
+ let map=arrows('p')+stems.map((d,i)=>path('p',d,(i===0||i===1&&fromLia||i===2&&top)?1:0)).join('');
+ map+=text(245,82,verb,'light')+text(58,175,verb,'light')+text(308,175,verb,'light');
+ map+=card(183,29,112,'Asha',top?'target':'idle')+card(183,126,112,'Noor',inverse?'marked':'target')+
+      card(66,234,112,'Ben',inverse?'target':'marked')+card(300,234,112,'Lia',fromLia?inverse?'target':'marked':'idle');
+ el('people').innerHTML=map;
+ el('people').setAttribute('aria-label',inverse?'Asha supervises Noor. Noor supervises both Ben and Lia.':'Ben and Lia each report to Noor. Noor reports to Asha.');
+ const answers=[
+  ['Ben reports to Noor','One outgoing arrow answers the question about Ben’s immediate lead.'],
+  ['Noor directly supervises Ben and Lia','Read the original links backwards with the inverse verb. The two names are both needed.'],
+  ['A shared supervisor','Both arrows end at Noor. No reporting arrow from Ben to Lia or Lia to Ben follows from those two facts.'],
+  ['Ben → Noor → Asha','Two direct steps establish an indirect relationship. Asha is two levels above Ben.']
+ ];
+ feedback('reportAnswer',...answers[mode]);
+});
+const papers=[17,18];
+function quantifiers(){
+ const list=papers.map(id=>{
+  const selected=el('in'+id).checked,signed=el('sign'+id),priced=el('price'+id);
+  signed.disabled=priced.disabled=!selected;
+  el('row'+id).className=!selected?'off':signed.checked&&priced.checked?'hit':'';
+  return {id,selected,signed:signed.checked,priced:priced.checked};
+ }).filter(item=>item.selected);
+ const signed=list.filter(item=>item.signed),priced=list.filter(item=>item.priced),both=signed.filter(item=>item.priced);
+ const statements=[
+  ['Some are signed',signed.length>0],
+  ['All are signed',signed.length===list.length],
+  ['None are signed',signed.length===0],
+  ['Some are signed and some are priced',signed.length>0&&priced.length>0],
+  ['At least one is both signed and priced',both.length>0]
+ ];
+ el('claims').innerHTML=statements.map(([statement,truth])=>'<div><span>'+statement+'</span><b class="'+(truth?'':'fail')+'">'+(truth?'True':'False')+'</b></div>').join('');
+ const ids=items=>items.map(x=>x.id).join(' and ');
+ if(!list.length)feedback('witness','The list is empty','No print can witness “some”. There are also no exceptions to “all signed” and no examples to defeat “none signed”.','doubt');
+ else if(both.length)feedback('witness','Both marks on '+ids(both),both.length===1?'The same print establishes both facts. You can point once.':'Either print by itself establishes both facts.');
+ else if(signed.length&&priced.length)feedback('witness','Two different witnesses','Print '+ids(signed)+' supplies a signature. Print '+ids(priced)+' supplies a price. Neither row supplies both.','doubt');
+ else feedback('witness','No print has both marks',!signed.length&&!priced.length?'The list has no signatures and no prices.':!signed.length?'No included print has a signature.':'No included print has a price.','no');
+}
+['splitFacts','sameFacts','empty'].forEach((id,i)=>on(id,()=>{
+ papers.forEach(n=>{el('in'+n).checked=i!==2;el('sign'+n).checked=n===17;el('price'+n).checked=n===18||i===1});
+ quantifiers();
+}));
+el('topic-156').querySelectorAll('input').forEach(input=>input.addEventListener('change',quantifiers));
+quantifiers();
+function evaluate(){
+ const price=el('cost').value,signed=el('signature').value,waiver=el('waiver').value,sufficient=el('enough').checked;
+ const auth=signed==='yes'||waiver==='yes'?'yes':signed==='no'&&waiver==='no'?'no':'?';
+ const badge=(label,status)=>'<span class="'+(status==='yes'?'':status==='no'?'no':'doubt')+'">'+label+'<b>'+({yes:'Pass',no:'Fail','?':'Unknown'}[status])+'</b></span>';
+ el('gates').innerHTML=badge('Price',price)+'<i>AND</i>'+badge('Signature or waiver',auth);
+ const answer=(title,reason,kind='')=>feedback('eligibility',title,reason,kind);
+ if(price==='no')answer('Does not qualify','A price is required in every case. A waiver affects only the signature check.','no');
+ else if(auth==='no')answer('Does not qualify','There is neither a signature nor a waiver. Even a confirmed price could not rescue this case.','no');
+ else if(price==='?'||auth==='?'){
+  const missing=price==='?'?'price':signed==='no'?'waiver':waiver==='no'?'signature':'signature or waiver';
+  let why=price==='?'?'Without a price, eligibility fails. If there is a price, the other check '+(auth==='?'?'still needs evidence.':'already passes.'):signed==='no'?'A waiver would cover the missing signature. Without a waiver the print fails.':waiver==='no'?'A signature would satisfy the second check. Without one it fails.':'Either a signature or a waiver would pass the second check. If neither exists it fails.';
+  if(!sufficient)why+=' Even a passing result would still need a guarantee that these checks are enough.';
+  answer('Cannot tell · check the '+missing,why,'doubt');
+ }
+ else if(!sufficient)answer('Cannot tell · is the rule complete?','Both requirements hold. A further condition, such as artist approval of the sale, could still exist. Ask whether passing both checks is sufficient.','doubt');
+ else answer('Qualifies',signed==='yes'?'The signature already passes the second check. The waiver does not affect this decision.':'The price is present and the waiver covers the signature check. Both conditions are met.');
+}
+['cost','signature','waiver','enough'].forEach(id=>el(id).addEventListener('change',evaluate));
+evaluate();
+const names=['Number','Frame','Price','Hang'],actors=['Asha','Ben','Lia','Noor'];
+const taskButtons=Array.from(el('tasks').querySelectorAll('button'));
+let completed=[],needs=[];
+const missing=(i,done)=>needs[i].filter(n=>!done.includes(n));
+const nextSteps=done=>[0,1,2,3].filter(i=>!done.includes(i)&&!missing(i,done).length);
+const allOrders=done=>done.length===4?[done]:nextSteps(done).flatMap(step=>allOrders([...done,step]));
+function draw(){
+ const frame=el('frameFirst').checked,price=el('priceFirst').checked;
+ needs=[[],[0,...(price?[2]:[])],[0,...(frame?[1]:[])],[1,2]];
+ const status=i=>completed.includes(i)?'marked':missing(i,completed).length?'idle':'target';
+ const cardAt=(i,x,y)=>card(x,y,112,names[i],status(i),actors[i]);
+ const lines=[
+  ['M155 64L91 88',0],['M211 64L275 88',0],['M91 150L155 174',1],['M275 150L211 174',2]
+ ];
+ if(frame)lines.push(['M125 108H241',1,true]);
+ if(price)lines.push(['M241 130H125',2,true]);
+ const loop=frame&&price;
+ const routes=lines.map(([d,origin,extra])=>path('d',d,extra&&loop?2:completed.includes(origin)||extra?1:0)).join('');
+ el('dependencies').innerHTML=arrows('d')+routes+cardAt(0,183,33)+cardAt(1,66,119)+cardAt(2,300,119)+cardAt(3,183,205);
+ el('dependencies').setAttribute('aria-label','Asha numbers before Ben frames and Lia prices. Both precede Noor hanging the print.'+(frame?' Framing must precede pricing.':'')+(price?' Pricing must precede framing.':''));
+ el('history').innerHTML=completed.length?completed.map(i=>'<span>'+names[i]+'</span>').join(' → '):'No completed tasks';
+ taskButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(completed.includes(i))));
+ el('undo').disabled=!completed.length;
+ const available=nextSteps(completed).map(i=>names[i]);
+ const orders=allOrders([]);
+ el('orders').innerHTML=orders.length?orders.map(order=>'<p>'+order.map(i=>names[i]).join(' → ')+'</p>').join(''):'<p>There is no complete order with both extra constraints.</p>';
+ if(loop)feedback('orderAnswer','A cycle blocks completion','Framing requires pricing first and pricing requires framing first. Remove one of those requirements to continue.','no');
+ else if(completed.length===4)feedback('orderAnswer','All constraints satisfied',orders.length===2?'Undo the last three tasks and swap Frame and Price. Can you still finish?':'The extra condition fixes the order of the two middle tasks.');
+ else if(!completed.length)feedback('orderAnswer','Try any first task','A task is allowed when every arrow into it starts at a completed task. Dark boxes mark completed tasks.');
+ else if(available.length>1)feedback('orderAnswer','Two tasks are available','Frame and Price both depend on Number. Choose either one. Each can come before the other.');
+ else feedback('orderAnswer','Next available · '+available[0],'All the prerequisites for this task are complete.');
+}
+function reset(){completed=[];el('orders').hidden=true;el('other').textContent='Show valid orders';draw()}
+taskButtons.forEach((b,i)=>b.onclick=()=>{
+ const blocked=missing(i,completed);
+ if(completed.includes(i))feedback('orderAnswer',names[i]+' is already complete','Choose another task or undo the most recent step.','doubt');
+ else if(blocked.length)feedback('orderAnswer',names[i]+' is blocked','Finish '+blocked.map(n=>names[n]).join(' and ')+' first. Follow the arrows into '+names[i]+'.','no');
+ else{completed.push(i);draw()}
+});
+['frameFirst','priceFirst'].forEach(id=>el(id).addEventListener('change',reset));
+on('undo',()=>{completed.pop();draw()});on('restart',reset);
+on('other',()=>{el('orders').hidden=!el('orders').hidden;el('other').textContent=el('orders').hidden?'Show valid orders':'Hide valid orders'});
+reset();
+})();
+</script>
+</body>
+</html>

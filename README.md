@@ -4,7 +4,9 @@ Personal learning notes, organized into category folders, with runnable practice
 
 ## [Software engineering learning path](learning-path.md)
 
-Browse 150 linked topics, from [drawing systems](learning-path.md#system-diagrams-and-visual-expression) to [judging a rare failure](learning-path.md#engineering-judgement-and-decision-making). Pick any topic by number. The [learning queue](#learning-queue) still tracks planned work.
+Download the [offline HTML reader](learning-path.html) and open it in a browser. Choose **Find the question** for five short stops on reasoning under pressure. The reader bundles the 160 topics in this edition. The [source path](learning-path.md) links to each lesson individually.
+
+Browse 160 linked topics, including [drawing systems](learning-path.md#system-diagrams-and-visual-expression), [judging a rare failure](learning-path.md#engineering-judgement-and-decision-making) and [logical thinking in real time](learning-path.md#logical-thinking-in-real-time). Pick any topic by number. The [learning queue](#learning-queue) still tracks planned work.
 
 - `/learn path 09` opens the topic for refinement. New path lessons default to standalone HTML.
 - `/learn path 115 — focus on when manual recovery is enough` narrows the decision to study.
@@ -59,8 +61,11 @@ Use this index to find likely matches, then search the relevant notes for detail
 | Software design | [Decisions under uncertainty](software-design/engineering-decisions.html) | Compare options for a lost admission reply using staff capacity, opportunity cost and review evidence. | 118–127, trade-offs, bias, technical debt, reversibility |
 | Software design | [Transactional system design](software-design/transactional-system-design.html) | Design repair shop workflows from private exports and stock changes to refunds and delegated approvals. | 128–134, applied design, booking, inventory, payment, reporting |
 | Software design | [Technical explanations and design records](software-design/technical-writing.html) | Present a stale sensor reading, trace it across views and specify the decision precisely. | 140–143, walkthrough, ADR, audience, writing |
-| Software design | [Thinking under pressure in a design review](software-design/design-review-practice.html) | Rehearse a response to a surprise question, then defend a tool-lending design through five changes. | 144–150, clarifying questions, uncertainty, design review |
+| Software design | [Thinking under pressure in a design review](software-design/design-review-practice.html) | Trace conflicting evidence, test a crash and use a changing depot map to defend five lending decisions. | 144–150, clarifying questions, uncertainty, design review |
 | Software design | [Platform system design](software-design/platform-system-design.html) | Design a search index, tenant boundaries, external adapters and audit history while replacing a legacy system. | 135–139, search, multi-tenancy, integration, audit, modernisation |
+| Software design | [Finding the real question](software-design/finding-the-question.html) | Trace a last-minute equipment swap and decide whether a rehearsal can start. | 151–153, scope, relevance, time, missing evidence |
+| Software design | [Reasoning about relationships](software-design/relationship-reasoning.html) | Test claims about prints at an art fair by tracing identity, direction, rules and order. | 154–158, quantifiers, necessary and sufficient conditions, dependencies |
+| Software design | [Real-time reasoning drills](software-design/real-time-reasoning-drills.html) | Practise finding the decision and updating a conclusion in twelve short scenarios. | 159–160, attention, changing facts, short practice |
 | LeetCode | [146. LRU Cache](leetcode/146-lru-cache.md) | Cache recency, preserved Java attempts, and an efficient reference solution. | least recently used, eviction, HashMap, doubly linked list, LinkedHashMap |
 
 ## Turn learning into practice
