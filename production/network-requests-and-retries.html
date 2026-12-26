@@ -218,7 +218,8 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <div class="eyebrow">69 / Retry strategies</div>
 <h2>Share one deadline across attempts</h2>
 <p class="lead">A retry spends time and capacity to get another chance at a result. It makes sense when the failure may be temporary, repetition is safe and the caller can still use the answer.</p>
-<p>The portal has 1,000 ms for a status read. It reserves 100 ms to finish the response. Each downstream attempt is capped at 250 ms including connection setup. One possible schedule gives the first retry up to 50 ms of backoff and the second up to 100 ms.</p>
+<p>The portal has 1,000 ms for a status read. It reserves 100 ms to finish the response. A proposed policy caps each downstream attempt at 250 ms including connection setup. One possible schedule gives the first retry up to 50 ms of backoff and the second up to 100 ms.</p>
+<p>Check the cap against the <a href="#topic-64">network timeline</a>. A 170 ms read on an existing connection fits. A healthy 350 ms read that opens a new connection would time out. Repeating it on another new connection could waste the entire budget. Measure cold and reused connections separately before setting a limit.</p>
 <figure>
 <h3>How many calls can one click trigger?</h3>
 <label for="attempts">Maximum attempts per retrying layer, including the first &nbsp; <output id="attemptCount" for="attempts">3</output></label>

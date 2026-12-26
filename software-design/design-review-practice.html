@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thinking under pressure in a design review · Technical communication</title>
+<style>
+:root{--blue:#50459f;--ink:#242041;--light:#ded6ff;--sub:#445571;--line:#d9dfec;--bg:#f5f7fc;--green:#09624b;--bad:#a13419;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-padding-top:15px}body,h1,h2,h3,h4,p,figure,blockquote{margin:0}
+body{font:17px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{width:min(1120px,92%);margin:auto}header{background:var(--ink);color:#fff}
+.top,nav,.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{justify-content:space-between;padding:21px 0;border-bottom:1px solid #ffffff30}
+.top a{font-weight:650;color:white;text-decoration:none}.top a:hover{color:var(--light)}.top span,.id,figcaption,.tag{font:600 12px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+.top span{color:#deff9f}h1,h2{font:400 clamp(42px,6vw,78px)/1.04 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+h2{font-size:clamp(34px,4vw,52px);margin:7px 0 22px}h3{line-height:1.2;letter-spacing:-.025em;font-size:23px;margin:23px 0 10px}
+h4{font-size:18px;margin:0 0 8px}p+p,p+ul,p+ol{margin-top:13px}p{max-width:74ch}
+a{color:var(--blue);text-underline-offset:3px}header em{color:var(--light)}
+.hero{padding:46px 0 36px}.hero p{font-size:clamp(17px,1.8vw,20px);color:#e0e5fa;margin-top:19px;max-width:67ch}
+nav{padding:0 0 30px;gap:8px}nav a{color:#fff;text-decoration:none;border-radius:50px;font-size:14px;border:1px solid #ffffff50;padding:8px 13px}nav a:hover{background:#ffffff18}nav b{color:var(--light);font:14px var(--mono)}
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+.id,.tag{color:var(--blue)}.lead{color:var(--sub);font-size:18px;margin:0 0 22px}
+.panel,figure,.grid>div,.three>div{background:#fff;border:1px solid var(--line);border-radius:17px;padding:clamp(16px,2.4vw,30px);min-width:0}
+.panel,figure,.pair,.grid,.three,.callout,.scroll{margin:24px 0}
+.pair,.grid,.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.pair{align-items:center;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,36px)}
+.pair>*{margin:0;min-width:0}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.three p,.grid p,.panel p{font-size:16px}
+:is(.panel,.grid>div,.three>div,.pair>div)>h3:first-child{margin-top:0}
+:is(.panel,.grid>div,.three>div,.pair>div)>:last-child{margin-bottom:0}
+figcaption,.small{font:14px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none;margin:12px 0 0;color:var(--sub)}
+figure svg,svg.viz{display:block;width:100%;height:auto;max-height:590px}
+svg text{font-family:Arial,sans-serif}svg .key{font-weight:bold}
+strong,b{font-weight:680}ol,ul{padding-left:1.4em}li+li{margin-top:9px}
+.callout{padding:18px 21px;border-left:4px solid var(--blue);border-radius:0 11px 11px 0;background:color-mix(in srgb,var(--blue) 7%,white)}
+.callout p{margin:5px 0 0}.callout.good{border-color:var(--green);background:#e3f5ed}.callout.bad{border-color:var(--bad);background:#fff0e6}
+label{font-weight:600;font-size:16px}button,select,input{font:inherit;color:inherit;accent-color:var(--blue)}
+input[type=range]{display:block;width:100%;margin:13px 0}
+button,select{border-radius:10px;background:#fff;border:1px solid #bcc6df;cursor:pointer;padding:10px 14px;font-size:15px;font-weight:600;max-width:100%}
+button[aria-pressed=true],button:hover{background:var(--blue);color:white;border-color:var(--blue)}
+:focus-visible{outline:3px solid #3869ec;outline-offset:4px}
+details{margin:15px 0 0;border:1px solid var(--line);padding:15px 19px;background:#fff;border-radius:13px}summary{font-weight:650;cursor:pointer;color:var(--blue)}details[open] summary{margin-bottom:12px}details p{font-size:16px}
+.scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:white}table{font-size:16px;border-collapse:collapse;width:100%;text-align:left}td,th{padding:13px 15px;vertical-align:top}th{background:var(--ink);color:white}tr+tr td{border-top:1px solid var(--line)}
+code,pre{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}pre{padding:18px;background:var(--ink);color:#f2f5ff;border-radius:12px;white-space:pre-wrap}
+footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
+@media(max-width:840px){.pair,.three{grid-template-columns:minmax(0,1fr)}.pair figure,.pair svg{max-width:580px;margin:auto}.hero{padding:35px 0 25px}.three{gap:12px}}
+@media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}body{font-size:16px}.grid{gap:13px}section{padding:32px 0}.top{padding:14px 0}nav a{font-size:13px;padding:7px 10px}td,th{padding:9px;font-size:14px}.lead{font-size:17px}button{font-size:14px;padding:9px 10px}.tools{gap:7px}.panel,figure{padding:14px}details{padding:13px}.callout{padding:15px}}
+@media print{header,.top a,.hero p,header em,nav a,nav b,.top span{color:var(--ink);background:white}figure,.panel,details{break-inside:avoid}section{padding:20px 0}}
+
+blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:-.02em;color:#3c3868;margin:18px 0}
+.trace{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 20px}.trace div{padding:18px 10px;text-align:center;font-weight:600;font-size:15px;border:1px dashed #9394ac;border-radius:8px}.trace .on{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+.lane{display:flex;align-items:center;justify-content:space-between;gap:15px}.sim textarea{display:block;border-radius:10px;border:1px solid #a7b0cd;width:100%;font:inherit;min-height:120px;margin:9px 0 12px;padding:12px;resize:vertical}.sim button:disabled{opacity:.5;cursor:default}.sim #next{background:var(--ink);color:#fff}#recap p{white-space:pre-wrap;overflow-wrap:anywhere}.sim #model{border-top:1px solid var(--line);margin-top:23px}#challenge{margin:16px 0}.pair blockquote{margin:0}
+@media(max-width:600px){.trace{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body id="top">
+<header><div class="wrap">
+<div class="top"><a href="../learning-path.md">← Learning path</a><span>Technical communication</span></div>
+<div class="hero"><div><h1>When a question<br><em>catches you off guard</em></h1><p>Practise the opening sentence, then follow one request far enough to test your claim. Finish with an unscripted answer to five changes in a tool-lending design.</p></div></div>
+<nav aria-label="In this note"><a href="#topic-144"><b>144</b> Unpack</a><a href="#topic-145"><b>145</b> Think aloud</a><a href="#topic-146"><b>146</b> Clarify</a><a href="#topic-147"><b>147</b> Defend</a><a href="#topic-148"><b>148</b> Challenge</a><a href="#topic-149"><b>149</b> Uncertainty</a><a href="#topic-150"><b>150</b> Simulation</a></nav>
+</div></header>
+<main class="wrap">
+<section id="topic-144">
+<div class="id">144 · Real-time problem decomposition</div>
+<h2>Find the first useful sentence</h2>
+<p class="lead">“Everyone agrees this can happen. Are we really going to delay Friday for it?” You have been asked to make a decision, explain a technical mechanism and predict future risk in the same breath. Pick one of those jobs first.</p>
+<div class="panel">
+<div id="questions" class="tools"><button>Release lead</button><button>Engineer</button><button>Support lead</button></div>
+<div class="pair"><blockquote id="interruption"></blockquote><div aria-live="polite"><span class="tag" id="kind"></span><h3 id="first"></h3><p id="thought"></p></div></div></div>
+<p>A pause is useful. “Give me a moment to check which side effect repeats” tells the room why you need it. If the question bundles issues, untangle the decision due now from the longer-term one. “I can give a release recommendation now. The permanent fix depends on how often this happens at peak traffic.”</p>
+<h3>Work from a specific request</h3>
+<p>Suppose a file export can get stuck. Write three words on a page, <em>known, unknown, decision</em>. Known might be “support restarts the job”. Unknown might be “can the job send a file twice?” Decision might be “block the release or accept manual recovery”. You now have a concrete opening question. You do not have to solve the whole queueing system in your head.</p>
+<details><summary>The challenge is “what if traffic doubles and we lose an instance?” Which issue comes first?</summary><p>Establish the required outcome. “Are we trying to keep all requests under two seconds or avoid losing accepted work?” If both are required, name them separately. Estimate remaining capacity against peak arrivals for the latency question and inspect the durable acceptance point for the loss question.</p></details>
+</section>
+<section id="topic-145">
+<div class="id">145 · Thinking aloud</div>
+<h2>Show one changing belief</h2>
+<p>Thinking aloud is useful when another person can correct an assumption. Choose one input. Follow it to the first uncertain boundary. State what you expect to observe if your explanation is right. Stop there long enough for evidence or a correction.</p>
+<div class="panel"><div class="tag">A file exists but its job looks unfinished</div>
+<div class="trace" id="track"><div>J7 accepted</div><div>Worker starts</div><div>File written</div><div>Status saved?</div></div>
+<div class="tools" id="evidence"><button>Initial report</button><button>Storage record</button><button>Job record</button><button>Worker log</button></div>
+<blockquote id="spoken" aria-live="polite"></blockquote><p id="reason"></p>
+</div>
+<p>Use verbs like “observed”, “suspect” and “would check”. A listener can tell the difference between a stored record and an inference about why it exists. If evidence contradicts the idea, say which assumption changed. The change itself is useful information for the next decision.</p>
+<details><summary>A teammate points out that the job record came from a delayed replica. What do you say?</summary><p>“I treated that status as current. A delayed replica could show running after the worker finished. I’d check J7 on the primary before replaying it.” You corrected a specific premise and chose a next observation. There is no need to restart the entire explanation.</p></details>
+</section>
+<section id="topic-146">
+<div class="id">146 · Clarifying questions</div>
+<h2>Ask something that can change the answer</h2>
+<p>The fastest question often separates two different decisions. Before spending time on it, imagine two plausible replies. If neither affects what you would recommend, move to a more consequential uncertainty.</p>
+<div class="panel"><h3>“Support can just rerun it. Are we done?”</h3>
+<div id="ask" class="tools"><button>What can repeat?</button><button>How long does it take?</button><button>Which queue product?</button></div>
+<div class="grid"><div><div class="tag">Possible answer A</div><h3 id="a"></h3><p id="aStep"></p></div><div><div class="tag">Possible answer B</div><h3 id="b"></h3><p id="bStep"></p></div></div>
+<p class="callout" id="changed" aria-live="polite"></p></div>
+<p>Question order depends on stakes. If reprocessing might disclose private data, check that possibility before estimating support minutes. If the effect is known to be reversible, support capacity and customer deadlines may become the first issues. One discriminating question gives the speaker room to answer.</p>
+<details><summary>How could “Can you give me more context?” become more useful?</summary><p>“Does this affect only the preview, or does the exported file contain the wrong amount?” One answer points toward a display correction. The other raises a question about stopping distribution and checking files already delivered.</p></details>
+</section>
+<section id="topic-147">
+<div class="id">147 · Defending technical decisions</div>
+<h2>Give the other option a fair hearing</h2>
+<p class="lead">Use the <a href="operational-risk.html#topic-115">risk model for a stalled export</a>. Assume one stall per 10,000 jobs, 1,000 jobs per day, an automatic alert and a safe ten-minute restart. A permanent fix takes two engineering days.</p>
+<div class="pair">
+<div><h3>A defensible recommendation</h3>
+<blockquote>“I’d ship Friday with monitored recovery. At today’s volume we expect about three restarts a month, and support has confirmed it can cover them. I’d reassess before the tenfold ramp, and I’d stop earlier if a restart repeats delivery or a customer misses a committed cutoff.”</blockquote></div>
+<div><h3>The strongest objection</h3>
+<p>“The manual minutes are small, but incidents may arrive together when finance closes the month. Who covers the last hour before the cutoff?”</p>
+<p><strong>Response.</strong> “That could change the call. I’d compare the busiest hour with support coverage and run a recovery rehearsal before sign-off. If nobody can recover a deadline-sensitive job in time, we need a guard or a limited release.”</p></div></div>
+<p>The arithmetic is an estimate at a stable rate over 30 days. Thirty thousand jobs yield three expected stalls. Tenfold traffic yields thirty, or five hours of hands-on time. Waiting for an operator and harm to a customer are separate costs. These figures help explain the recommendation. They cannot establish that the risk is acceptable by themselves.</p>
+<details><summary>The lead asks for a single sentence. Which parts survive?</summary><p>“I’d ship with monitored recovery if the busiest-hour rehearsal meets the cutoff, then review capacity before traffic grows.” The recommendation, condition and next decision survive. Keep the arithmetic ready for a follow-up.</p></details>
+</section>
+<section id="topic-148">
+<div class="id">148 · Challenging technical proposals</div>
+<h2>Test the claim where it could break</h2>
+<p>Restate the proposal in terms its author would accept. Pick one requirement you both care about. Then supply the smallest trace that could break the claim and ask where the design handles it.</p>
+<div class="grid"><div><div class="tag">An unhelpful objection</div><h3>“We always need a queue.”</h3><p>This names a preferred solution. It leaves the engineer guessing which failure it would prevent and whether simpler alternatives are enough.</p></div>
+<div><div class="tag">A checkable challenge</div><h3>“Where does pending work survive?”</h3><p>“The API returns accepted and starts a background task. If the process stops after the reply but before the task starts, where can another worker find J7?”</p></div></div>
+<p>If the author shows a durable job table and a recovery scanner, acknowledge that the original concern is addressed. A separate broker may still help with throughput. That is a new claim requiring capacity evidence. Do not keep changing the objection merely to defend the original preference.</p>
+<details><summary>A colleague dislikes polling. What would make that a technical objection?</summary><p>State a constraint. “We promise completion updates within five seconds, but clients poll every thirty seconds. How does a user see an update that happens just after a poll?” Compare shorter polling, a pushed signal and changing the promise under equivalent load.</p></details>
+</section>
+<section id="topic-149">
+<div class="id">149 · Handling uncertainty</div>
+<h2>Make a useful commitment with incomplete evidence</h2>
+<p>Avoid a bare “it depends”. Name the dependency and draw a boundary around the decision you can make now. A time commitment should describe a check you can actually perform.</p>
+<div class="panel"><div class="tools" id="known"><button>No data</button><button>Limited sample</button><button>Conflicting evidence</button></div>
+<div class="pair"><div><span class="tag">Evidence available</span><h3 id="obs"></h3><p id="limit"></p></div><blockquote id="commitment" aria-live="polite"></blockquote></div></div>
+<p>When you promise a follow-up, write down the decision owner, the observation you need, a realistic checkpoint and the safe default if it remains unknown. Return with the result even if it is inconclusive. Distinguish “we have seen no failures” from “our measurements would have captured a failure”.</p>
+<details><summary>Why avoid “I’m 95% confident” in an unmeasured situation?</summary><p>A precise number can suggest a calibration or sample you do not have. Explain which evidence supports the claim, the largest remaining uncertainty and how it affects the recommendation. If you have a measured rate, provide the population and period.</p></details>
+</section>
+<section id="topic-150">
+<div class="id">150 · Design review simulation</div>
+<h2>Take the next question as it comes</h2>
+<p class="lead">A community tool library lends equipment across two depots. Each numbered drill has one home depot. Staff need to know whether they can hand over a drill. The proposed design calls a central loan service. Work from the current question and draw only what you need.</p>
+<div class="panel sim">
+<div class="lane"><span id="round" class="tag"></span><button id="start">Start again</button></div>
+<blockquote id="question" aria-live="polite"></blockquote>
+<div id="challenge" class="callout"></div>
+<label for="response">Your response or rough arrows</label>
+<textarea id="response" placeholder="Take a breath. One useful question or a short answer is enough."></textarea>
+<div class="tools"><button id="compare">Compare reasoning</button><button id="next">Next constraint →</button><button id="back">Previous</button></div>
+<div id="model" hidden><h3>One defensible response</h3><p id="modelText"></p><div class="grid"><div><b>Technical check</b><p id="technical"></p></div><div><b>Expression check</b><p id="expression"></p></div></div></div>
+<details id="summary" hidden><summary>Review all your answers</summary><div id="recap"></div></details>
+<p class="small">Compare after speaking or writing. There is no automatic score. Drafts remain in this tab until you restart or reload. Use fictional data.</p>
+</div>
+<p><strong>Review your progress.</strong> Mark where a sketch helped you reason, where missing knowledge blocked the answer and where you had a sound decision but needed a clearer first sentence. Revisit only the weak part. Try the case again with a different scarce resource and check whether the same guarantee is still required.</p>
+<details><summary>How do I know whether the simulation went well?</summary><p>Someone else should be able to locate the decision owner, tell what remains unknown after a lost reply, predict the behaviour during a partition and explain why your recommendation changed or stayed stable. If your answer sounded polished but the diagrams allow two valid owners, repair the design first.</p></details>
+</section>
+</main>
+<footer class="wrap"><p>All situations are illustrative. For the underlying mechanisms, see <a href="reliable-asynchronous-operations.md">safe retries</a> and <a href="distributed-concurrency.md">shared authority</a>.</p><p><a href="#top">Back to top ↑</a> &nbsp; · &nbsp; <a href="../learning-path.md">All 150 topics</a></p></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function tabs(id,show,start=0){
+ const keys=Array.from($(id).querySelectorAll('button'));
+ const set=i=>{keys.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));show(i)};
+ keys.forEach((b,i)=>b.addEventListener('click',()=>set(i)));set(start);
+}
+const first=[
+ ['“Do we ship, yes or no?”','Find the decision','“Is the restart safe, and who covers Friday’s cutoff?”','If both facts are known, state a provisional recommendation directly. If one is missing, say which decision it blocks.'],
+ ['“Why would this ever happen twice?”','Find the mechanism','“Let me trace one job across the point where the response disappears.”','Name the last durable fact and the next thing a caller might repeat.'],
+ ['“Can my team handle the exceptions?”','Find the units','“How many land in the busiest hour, and how long does each take?”','A monthly average can hide a queue of work just before a deadline.']
+];
+tabs('questions',i=>{[$('interruption').textContent,$('kind').textContent,$('first').textContent,$('thought').textContent]=first[i]});
+const thinking=[
+ ['“I know J7 was accepted. I don’t yet know whether the worker reached storage.”','Look for a stable job reference. A user-visible timeout alone leaves multiple paths open.',1],
+ ['“Storage lists the object for J7. My earlier suspicion that upload never started looks weak. I’ll check which attempt produced it.”','A matching object name is evidence of a write. Verify identity, size and completion before reusing it.',3],
+ ['“The matched file is complete. The primary still says running. I suspect the worker stopped before recording completion.”','Name a competing explanation. A failed conditional update or lost database connection can leave the same evidence.',3],
+ ['“The log records a rejected update from an expired worker. A newer worker owns J7. I’ll check its result before proposing a restart.”','The new evidence changes the cause. An older worker publishing a result after takeover is a separate risk.',3]
+];
+tabs('evidence',i=>{const [s,r,n]=thinking[i];$('spoken').textContent=s;$('reason').textContent=r;Array.from($('track').children).forEach((x,j)=>x.classList.toggle('on',j<n))});
+const questions=[
+ ['Private file only','If a retry safely reuses the same authorised file, consider monitored recovery.','Customer email also sent','Check whether another send is acceptable and whether the earlier send can be verified.','A side effect changes the safety of the proposed recovery.'],
+ ['Two minutes','If an operator is available and delay is acceptable, rehearse the manual path.','Two hours','Compare the deadline with queue age and recovery time. Consider a specific guard now.','A duration matters only relative to a customer promise and available staff.'],
+ ['Product A','We still need to establish the repeated effect and the recovery window.','Product B','The same release question remains. Investigate broker-specific semantics when the design depends on them.','Both answers leave the immediate decision open. Ask about the user impact first.']
+];
+tabs('ask',i=>{[$('a').textContent,$('aStep').textContent,$('b').textContent,$('bStep').textContent,$('changed').textContent]=questions[i]});
+const situations=[
+ ['No measured failure rate','You can recommend instrumentation and a safe interim action. Frequency is still unknown.','“I can’t estimate the restart workload yet. I’ll compare accepted jobs with completions by tomorrow’s review. Until then, keep the new rollout limited.”'],
+ ['One stall among 10,000 tests','The tests may exclude deadline traffic. Rare outcomes are hard to estimate from one event.','“One test stalled. I would use that to design a recovery test, not promise a production rate. I’ll check a representative peak before expansion.”'],
+ ['Support reports ten cases. The dashboard shows two.','Different windows, duplicate reports or missing telemetry may explain the discrepancy.','“I’ll reconcile the ten job IDs against the dashboard window this afternoon. We should not increase traffic until we know which cases the alert misses.”']
+];
+tabs('known',i=>{[$('obs').textContent,$('limit').textContent,$('commitment').textContent]=situations[i]});
+const prompts=[
+ ['“Can both depots check availability locally?”','A customer wants drill D4. Sketch the normal handover.','“They can display a local hint. Before handover the authorised depot must reserve D4 through the central loan record. The record changes only while D4 is available.”','Show one shared decision point. Two successful reads cannot grant two loans.','Distinguish showing availability from permitting a handover in the first sentence.'],
+ ['“The service timed out. The customer is still here. Shall I click again?”','The server may already have committed a loan.','“Keep D4 at the desk until we resolve this operation. Reuse its original request identity and look up the current loan. Only hand it over once the intended borrower is confirmed.”','Mark the commit and lost reply separately. Recheck which borrower owns the result.','Give the staff member an immediate safe action before explaining the network.'],
+ ['“We lose connectivity every afternoon. Why can’t we keep lending?”','A regional outage disconnects the central service for an hour.','“If we need offline handover, we can give a home depot exclusive authority for a defined set of drills ahead of time. The central service must stop granting competing loans for those items. Otherwise we should queue requests and wait.”','Draw the authority transfer, durable local record and reconciliation. An offline cache alone cannot grant exclusivity.','Name what availability the business would give up elsewhere.'],
+ ['“A customer returns D4 to the other depot during the outage. Can they lend it?”','Physical custody and the stored loan authority now differ.','“Accept custody with a receipt, mark D4 unavailable for lending and reconcile with the home depot. Physical return alone does not transfer lending authority.”','Separate the physical event, loan state and new authorisation. Require a safe handoff before another loan.','State what staff can do now and exactly which action must wait.'],
+ ['“We only lose two loans per month this way. Do we build offline authority?”','The team has one available engineer. A reservation can be held until service resumes.','“I’d start with a documented hold-and-reconcile procedure. Two disrupted loans a month and a usable fallback make the extra authority protocol hard to justify. Revisit if we start missing promised handovers or the backlog outgrows the desk.”','Include recovery ownership and a measurable trigger. Check for severe harms hidden by a low count.','Make a call. State the strongest counterargument and which new evidence would reverse your choice.']
+];
+let index=0;const answers=prompts.map(()=>''),seen=new Set();
+function show(i){
+ index=i;const v=prompts[i];$('round').textContent='Question '+(i+1)+' of '+prompts.length;
+ [$('question').textContent,$('challenge').textContent,$('modelText').textContent,$('technical').textContent,$('expression').textContent]=v;
+ $('response').value=answers[i];$('back').disabled=i===0;$('next').hidden=i===prompts.length-1;
+ $('model').hidden=!seen.has(i);$('compare').textContent=seen.has(i)?'Hide comparison':'Compare reasoning';
+ $('summary').hidden=i!==prompts.length-1;$('summary').open=false;
+}
+function recap(){
+ $('recap').replaceChildren();
+ prompts.forEach((v,i)=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=v[0]+' ';p.append(b,document.createElement('br'),answers[i]||'No written answer.');$('recap').append(p)});
+}
+$('summary').ontoggle=recap;$('response').oninput=()=>{answers[index]=$('response').value;if($('summary').open)recap()};
+$('next').onclick=()=>show(Math.min(prompts.length-1,index+1));
+$('back').onclick=()=>show(Math.max(0,index-1));
+$('compare').onclick=()=>{if(seen.has(index)){seen.delete(index)}else{seen.add(index)}show(index)};
+$('start').onclick=()=>{if(answers.some(Boolean)&&!window.confirm('Clear all five drafts and restart?'))return;answers.fill('');seen.clear();show(0)};
+show(0);
+
+</script>
+</body></html>

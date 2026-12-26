@@ -4,9 +4,9 @@ Personal learning notes, organized into category folders, with runnable practice
 
 ## [Software engineering learning path](learning-path.md)
 
-Browse 150 topics by question, from [drawing systems](learning-path.md#system-diagrams-and-visual-expression) to [judging a rare failure](learning-path.md#engineering-judgement-and-decision-making). Pick any topic by number. The [learning queue](#learning-queue) still tracks planned work.
+Browse 150 linked topics, from [drawing systems](learning-path.md#system-diagrams-and-visual-expression) to [judging a rare failure](learning-path.md#engineering-judgement-and-decision-making). Pick any topic by number. The [learning queue](#learning-queue) still tracks planned work.
 
-- `/learn path 09` starts diagram fundamentals. New path lessons default to standalone HTML. Ask for Markdown if preferred.
+- `/learn path 09` opens the topic for refinement. New path lessons default to standalone HTML.
 - `/learn path 115 — focus on when manual recovery is enough` narrows the decision to study.
 - `/learn-deep path 16` uses NotebookLM to research sequence diagrams and build an interactive site.
 
@@ -54,6 +54,13 @@ Use this index to find likely matches, then search the relevant notes for detail
 | Production | [Performance and capacity](production/performance-and-capacity.html) | Size a race gallery, predict its bottlenecks and trace resource use as demand grows. | 80–86, latency, throughput, queueing, scaling, load balancing |
 | Production | [Security and release readiness](production/operational-readiness.html) | Trace a payslip through access checks, data copies, test boundaries and recovery decisions. | 103–106, authorisation, privacy, testing strategy, incident handoff |
 | Production | [Performance in practice](production/performance-in-practice.html) | Choose caching, overload and processing policies, investigate a slowdown and compare costs under load. | 87–92, cache, backpressure, stream, profiling, test, infrastructure cost |
+| Software design | [Engineering reasoning](software-design/engineering-reasoning.html) | Test explanations with counterexamples, measurements, group comparisons and probability. | 107–113, first principles, causality, selection bias, frequency |
+| Software design | [Risk and rare failures](software-design/operational-risk.html) | Vary the impact of a stalled export, estimate recovery load and isolate failure effects. | 114–117, prioritisation, FMEA, blast radius |
+| Software design | [Decisions under uncertainty](software-design/engineering-decisions.html) | Compare options for a lost admission reply using staff capacity, opportunity cost and review evidence. | 118–127, trade-offs, bias, technical debt, reversibility |
+| Software design | [Transactional system design](software-design/transactional-system-design.html) | Design repair shop workflows from private exports and stock changes to refunds and delegated approvals. | 128–134, applied design, booking, inventory, payment, reporting |
+| Software design | [Technical explanations and design records](software-design/technical-writing.html) | Present a stale sensor reading, trace it across views and specify the decision precisely. | 140–143, walkthrough, ADR, audience, writing |
+| Software design | [Thinking under pressure in a design review](software-design/design-review-practice.html) | Rehearse a response to a surprise question, then defend a tool-lending design through five changes. | 144–150, clarifying questions, uncertainty, design review |
+| Software design | [Platform system design](software-design/platform-system-design.html) | Design a search index, tenant boundaries, external adapters and audit history while replacing a legacy system. | 135–139, search, multi-tenancy, integration, audit, modernisation |
 | LeetCode | [146. LRU Cache](leetcode/146-lru-cache.md) | Cache recency, preserved Java attempts, and an efficient reference solution. | least recently used, eviction, HashMap, doubly linked list, LinkedHashMap |
 
 ## Turn learning into practice

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Technical explanations and design records · Technical communication</title>
+<style>
+:root{--blue:#245879;--ink:#1b3841;--light:#afe7ce;--sub:#445571;--line:#d9dfec;--bg:#f5f7fc;--green:#09624b;--bad:#a13419;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-padding-top:15px}body,h1,h2,h3,h4,p,figure,blockquote{margin:0}
+body{font:17px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{width:min(1120px,92%);margin:auto}header{background:var(--ink);color:#fff}
+.top,nav,.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{justify-content:space-between;padding:21px 0;border-bottom:1px solid #ffffff30}
+.top a{font-weight:650;color:white;text-decoration:none}.top a:hover{color:var(--light)}.top span,.id,figcaption,.tag{font:600 12px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+.top span{color:#deff9f}h1,h2{font:400 clamp(42px,6vw,78px)/1.04 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+h2{font-size:clamp(34px,4vw,52px);margin:7px 0 22px}h3{line-height:1.2;letter-spacing:-.025em;font-size:23px;margin:23px 0 10px}
+h4{font-size:18px;margin:0 0 8px}p+p,p+ul,p+ol{margin-top:13px}p{max-width:74ch}
+a{color:var(--blue);text-underline-offset:3px}header em{color:var(--light)}
+.hero{padding:46px 0 36px}.hero p{font-size:clamp(17px,1.8vw,20px);color:#e0e5fa;margin-top:19px;max-width:67ch}
+nav{padding:0 0 30px;gap:8px}nav a{color:#fff;text-decoration:none;border-radius:50px;font-size:14px;border:1px solid #ffffff50;padding:8px 13px}nav a:hover{background:#ffffff18}nav b{color:var(--light);font:14px var(--mono)}
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+.id,.tag{color:var(--blue)}.lead{color:var(--sub);font-size:18px;margin:0 0 22px}
+.panel,figure,.grid>div,.three>div{background:#fff;border:1px solid var(--line);border-radius:17px;padding:clamp(16px,2.4vw,30px);min-width:0}
+.panel,figure,.pair,.grid,.three,.callout,.scroll{margin:24px 0}
+.pair,.grid,.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.pair{align-items:center;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,36px)}
+.pair>*{margin:0;min-width:0}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.three p,.grid p,.panel p{font-size:16px}
+:is(.panel,.grid>div,.three>div,.pair>div)>h3:first-child{margin-top:0}
+:is(.panel,.grid>div,.three>div,.pair>div)>:last-child{margin-bottom:0}
+figcaption,.small{font:14px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none;margin:12px 0 0;color:var(--sub)}
+figure svg,svg.viz{display:block;width:100%;height:auto;max-height:590px}
+svg text{font-family:Arial,sans-serif}svg .key{font-weight:bold}
+strong,b{font-weight:680}ol,ul{padding-left:1.4em}li+li{margin-top:9px}
+.callout{padding:18px 21px;border-left:4px solid var(--blue);border-radius:0 11px 11px 0;background:color-mix(in srgb,var(--blue) 7%,white)}
+.callout p{margin:5px 0 0}.callout.good{border-color:var(--green);background:#e3f5ed}.callout.bad{border-color:var(--bad);background:#fff0e6}
+label{font-weight:600;font-size:16px}button,select,input{font:inherit;color:inherit;accent-color:var(--blue)}
+input[type=range]{display:block;width:100%;margin:13px 0}
+button,select{border-radius:10px;background:#fff;border:1px solid #bcc6df;cursor:pointer;padding:10px 14px;font-size:15px;font-weight:600;max-width:100%}
+button[aria-pressed=true],button:hover{background:var(--blue);color:white;border-color:var(--blue)}
+:focus-visible{outline:3px solid #3869ec;outline-offset:4px}
+details{margin:15px 0 0;border:1px solid var(--line);padding:15px 19px;background:#fff;border-radius:13px}summary{font-weight:650;cursor:pointer;color:var(--blue)}details[open] summary{margin-bottom:12px}details p{font-size:16px}
+.scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:white}table{font-size:16px;border-collapse:collapse;width:100%;text-align:left}td,th{padding:13px 15px;vertical-align:top}th{background:var(--ink);color:white}tr+tr td{border-top:1px solid var(--line)}
+code,pre{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}pre{padding:18px;background:var(--ink);color:#f2f5ff;border-radius:12px;white-space:pre-wrap}
+footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
+@media(max-width:840px){.pair,.three{grid-template-columns:minmax(0,1fr)}.pair figure,.pair svg{max-width:580px;margin:auto}.hero{padding:35px 0 25px}.three{gap:12px}}
+@media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}body{font-size:16px}.grid{gap:13px}section{padding:32px 0}.top{padding:14px 0}nav a{font-size:13px;padding:7px 10px}td,th{padding:9px;font-size:14px}.lead{font-size:17px}button{font-size:14px;padding:9px 10px}.tools{gap:7px}.panel,figure{padding:14px}details{padding:13px}.callout{padding:15px}}
+@media print{header,.top a,.hero p,header em,nav a,nav b,.top span{color:var(--ink);background:white}figure,.panel,details{break-inside:avoid}section{padding:20px 0}}
+blockquote{font:italic clamp(24px,3vw,35px)/1.22 Georgia,serif;color:#284a76}.edit{background:#fff;border-left:4px solid #3461a2;padding:20px 23px}.edit s{color:#82514a}.edit ins{color:#085a48;text-decoration:none;font-weight:600}.screen{padding:24px;border-radius:12px;background:var(--ink);color:white;display:grid;gap:7px;margin-bottom:15px}.screen strong{font:52px Georgia,serif}.screen b{color:#e2fc92}.screen span{font:14px var(--mono)}.sheet{margin-top:25px;max-width:790px;padding:24px;background:#fffef6;border:1px solid #e6e0c6;border-radius:4px;box-shadow:4px 5px #f0eedc}.sheet h3{margin-top:10px}.sheet p{line-height:1.65}
+</style></head>
+<body id="top">
+<header><div class="wrap">
+<div class="top"><a href="../learning-path.md">← Learning path</a><span>Technical communication</span></div>
+<div class="hero"><div><h1>Show what<br><em>the reading means</em></h1><p>A precise measurement can still mislead. Use one stale greenhouse reading to practise an explanation, a diagram walkthrough, a specification and a decision record.</p></div></div>
+<nav aria-label="In this note"><a href="#topic-140"><b>140</b> Explanation</a><a href="#topic-141"><b>141</b> Walkthrough</a><a href="#topic-142"><b>142</b> Writing</a><a href="#topic-143"><b>143</b> Decisions</a></nav>
+</div></header>
+<main class="wrap">
+<section id="topic-140">
+<div class="id">140 · Structured technical explanation</div>
+<h2>“Why does it say 23 when the sensor is offline?”</h2>
+<p class="lead">A greenhouse dashboard displays 23°C. The probe stopped reporting forty minutes ago. A colleague wants to remove the reading. You have one minute in the design review. Which information belongs in your answer?</p>
+<div class="panel">
+<div class="tools" id="audience"><button>Greenhouse operator</button><button>Backend engineer</button><button>Release lead</button></div>
+<div class="pair"><blockquote id="answer"></blockquote><div aria-live="polite"><div class="tag">What the listener needs</div><h3 id="need"></h3><p id="focus"></p></div></div>
+</div>
+<p>Technical expression starts with the distinction the listener needs to make. The reading was accurate <em>at capture</em>. The interface implied accuracy <em>now</em>. Explain the mechanism behind that gap with one time-stamped reading before listing any technologies.</p>
+<h3>Cut a plausible distraction</h3>
+<div class="edit"><s>We consume messages through three workers and use a relational store. The framework refreshes the widget every ten seconds.</s> <ins>The widget can refresh every ten seconds and still show a reading taken forty minutes ago.</ins></div>
+<p>The revision separates the refresh interval from the age of the reading. It explains why a shorter refresh interval cannot solve missing observations. The database and worker count matter only if the question shifts to delay inside the pipeline.</p>
+<details><summary>A director asks why a dashboard marked healthy can still show stale readings. What is your opening?</summary><p>“Our health check measures whether the dashboard responds. It does not measure when a probe last observed the greenhouse. I’d show the age of each reading and track how many active probes miss the freshness target.” This separates the present guarantee from the proposed one.</p></details>
+</section>
+<section id="topic-141">
+<div class="id">141 · Architecture walkthrough</div>
+<h2>Move the pointer with the argument</h2>
+<p class="lead">Name the question before pointing at anything. Follow probe P4 through one path. When somebody asks about order or timing, switch views while keeping P4 and the timestamps visible.</p>
+<div class="panel">
+<div class="tools" id="views"><button>1 · Scope</button><button>2 · Route</button><button>3 · Timeline</button><button>4 · Late arrival</button></div>
+<div class="pair"><figure>
+<svg role="img" id="diagram" viewBox="0 0 444 358" aria-label="Selected greenhouse reading view, narrated beside the figure"></svg><figcaption id="legend"></figcaption></figure>
+<div aria-live="polite"><span class="tag" id="purpose"></span><h3 id="speech"></h3><p id="pause"></p></div></div>
+</div>
+<p>Give a listener a reference point every time you switch views. “We are opening the monitoring service from the first picture.” Then trace the path with verbs. “The API stores the reading. The dashboard reads it.” End by pointing at the exact place where the guarantee is decided. Ask a reviewer to repeat the claim in their own words.</p>
+<p>A time question deserves a clock. Capture time measures the observation, receive time helps diagnose delivery delay and render time tells you what the user can see. A device clock can be wrong. In this example, the gateway has verified clock synchronisation and the producer supplies a sequence number within one device session. After a restart, the session identity must also be checked.</p>
+<details><summary>A reviewer asks where the service runs. Do you keep the timeline?</summary><p>Keep a visual reference to the API, then switch to a deployment view that places the gateway, API and store on actual hosts or zones. Identify which links fail together. If placement has not been verified, say which deployment record you will check before drawing it as fact.</p></details>
+</section>
+<section id="topic-142">
+<div class="id">142 · Technical writing</div>
+<h2>Make disagreement visible before implementation</h2>
+<p>Give two engineers the sentence “Mark sensors offline after five minutes.” One starts a timer on receipt. The other compares the browser clock with the last observation. They disagree about which clock, what “offline” asserts and whether equality counts.</p>
+<div class="callout"><strong>Proposed behaviour</strong><p>For each active probe, compare the evaluation time with the latest trusted observation time. Display “Stale” when the age is at least 300 seconds. Keep the last trusted value and its capture time visible. If no trusted reading exists, display “No reading”. A future timestamp overrides the age rule. Show a clock warning, suppress that value and withhold a freshness claim.</p></div>
+<div class="pair">
+<figure>
+<div id="clock" class="screen"><span>GREENHOUSE 02 · P4</span><strong id="temp"></strong><b id="badge"></b><span id="stamp"></span></div>
+<label for="age">Observed age <output id="seconds"></output></label><input type="range" min="-5" max="605" value="300" id="age">
+<div class="tools" id="samples"><button>299 s</button><button>300 s</button><button>Future</button><button>No record</button></div>
+<figcaption>Illustrative fixture. Evaluation time is 10:00:00 UTC. Use the slider to generate a timestamp relative to that fixed instant.</figcaption>
+</figure>
+<div><h3>Read it as a test author</h3><p id="test" aria-live="polite"></p><p>Replace vague adjectives with an observable result and a unit. State the actor, trigger, precondition and exception where leaving them implicit would change the implementation.</p>
+<p>“Stale” describes the observation. “Offline” claims a cause. A delayed message or a blocked worker could produce the same age as a disconnected probe. Use words that the evidence supports.</p></div>
+</div>
+<p>Specify when the display must change. The rule above decides a label at evaluation time. If the screen evaluates only on arrival, it can remain green forever. Add a requirement for visible dashboards to re-evaluate at least every ten seconds and immediately on resume. A server-rendered page needs enough information for the client to advance the age without trusting an arbitrary local clock.</p>
+<details><summary>How would you check the sentence with someone who never attended the meeting?</summary><p>Give them the text and hidden expected results for age 299, age 300, missing data, an out-of-order reading and a suspended tab. Ask for exact visible outcomes and timing. If two reasonable readers disagree, refine the statement at the specific ambiguity. The out-of-order case also requires the observation selection rule from the walkthrough.</p></details>
+</section>
+<section id="topic-143">
+<div class="id">143 · Architecture decision records</div>
+<h2>Leave the reasoning for the next engineer</h2>
+<p class="lead">A specification tells a builder what must happen. A decision record preserves why the team chose one route when other routes were plausible. The example below records a fictional decision. Switch its constraints to see when to write a successor.</p>
+<div class="panel">
+<div class="tools" id="adr"><button>Original decision</button><button>New constraint</button><button>Successor record</button></div>
+<article aria-live="polite" class="sheet"><div id="recordId" class="tag"></div><h3 id="title"></h3><div id="record"></div></article>
+</div>
+<p>Keep one consequential decision per record. Record alternatives as serious options with conditions under which they would win. A reader should be able to explain the team’s evidence and understand the cost it knowingly accepted. Link verification results once available. If the team changes direction, mark the earlier decision superseded and point to its successor so the reasoning survives.</p>
+<details><summary>“We chose push because it is scalable.” What would you ask the author to add?</summary><p>Which constraint was binding, how often the system updates, who consumes each change and what the alternative costs under that workload. For example, 1,000 clients polling every ten seconds produce about 100 requests per second before retries. Push may reduce idle reads but introduces connection management and reconnection load. A measured limit or a required update deadline makes the comparison meaningful.</p></details>
+</section>
+</main>
+<footer class="wrap"><p>References · <a href="https://developers.google.com/tech-writing/one/audience">Google Technical Writing on audience</a> · <a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions">Michael Nygard on documenting architecture decisions</a>. The greenhouse case is illustrative.</p><p><a href="#top">Back to top ↑</a> &nbsp; · &nbsp; <a href="../learning-path.md">All 150 topics</a></p></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function tabs(id,show,start=0){
+ const keys=Array.from($(id).querySelectorAll('button'));
+ const set=i=>{keys.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));show(i)};
+ keys.forEach((b,i)=>b.addEventListener('click',()=>set(i)));set(start);
+}
+const versions=[
+ ['“23°C was the last reading at 09:20. We have no more recent observation. We’ll keep the value for context and show how old it is.”','Can I rely on this value now?','Lead with the observation and its limit. A person looking after the greenhouse needs the time and the uncertainty.'],
+ ['“The dashboard repaints data from the last accepted event. At 10:00, the 09:20 event is already forty minutes old. Compare trusted capture time with evaluation time on every refresh.”','Which timestamp changes the decision?','Name the state and the comparison. Keep repaint frequency separate from observation age.'],
+ ['“Expose the age before we change the ingestion service. It prevents an old reading looking current. We’ll verify the five-minute boundary and reconnect behaviour before expanding the rollout.”','Which decision is needed today?','Lead with scope. Show the user impact and the evidence that would justify extending the change.']
+];
+tabs('audience',i=>{[$('answer').textContent,$('need').textContent,$('focus').textContent]=versions[i]});
+const tx=(x,y,s,size=17,c='#163352')=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="600" text-anchor="middle" fill="${c}">${s}</text>`;
+const node=(y,s,blue=false)=>`<rect x="87" y="${y-23}" width="270" height="46" rx="10" fill="${blue?'#26477a':'#edf4fa'}" stroke="#758ead"/>`+tx(222,y+6,s,18,blue?'white':'#163352');
+const arrow=(y1,y2,s)=>`<path d="M120 ${y1}V${y2}" stroke="#26477a" stroke-width="2" marker-end="url(#arr)"/>`+tx(254,(y1+y2)/2+5,s,16);
+const line=rows=>'<path d="M98 39V313" stroke="#6c88b1" stroke-width="2"/>'+rows.map(([a,b,c],i)=>{let y=40+i*89;return tx(44,y+6,a,16)+`<circle cx="98" cy="${y}" r="6" fill="#26477a"/>`+tx(269,y,b,17)+tx(269,y+22,c,15,'#516985')}).join('');
+const lens=[
+ ['Context','“We want to know whether the operator can trust this reading.”','Point to the operator, P4 and the monitoring service. Invite a question about which part you own. Leave storage aside for now.','Calls enter the monitoring service. Internal detail is hidden.',node(36,'Probe P4')+arrow(60,149,'Submits sample')+node(176,'Monitoring service',true)+arrow(292,203,'Looks up P4')+node(318,'Greenhouse operator')],
+ ['Runtime structure','“Follow the write to the same store the dashboard reads.”','The API validates the captured sample. The dashboard service reads that record. Pause at the store and ask which timestamp the screen uses.','Caller → target. The opposing arrows describe independent operations.',node(36,'Ingestion API')+arrow(60,149,'Writes sample 18')+node(176,'Reading store',true)+arrow(292,203,'Reads latest record')+node(318,'Dashboard service')],
+ ['Timeline','“The screen is new. The value is old.”','Point first to capture, then to the last refresh. The screen can respond successfully while its input has stopped.','Illustrative times in UTC. Time runs down the page.',line([['09:20','P4 captures 23°C','Observation 18'],['09:21','Gateway delivers 18','Store accepts it'],['09:25','Age reaches 5 minutes','Mark the reading stale'],['10:00','Screen reads 18 again','Age is now 40 minutes']])],
+ ['Counterexample','“Suppose an older packet arrives last.”','Use sequence numbers within a device session to reject regression. A later arrival alone is insufficient reason to replace the current observation.','Sequence 17 is delayed in transit. Capture order and arrival order differ.',line([['09:19','P4 captures sample 17','Delayed in transit'],['09:20','P4 captures sample 18','Gateway forwards it'],['09:21','Store accepts 18','Latest sequence is 18'],['09:22','Sample 17 arrives','Retain 18 as current']])]
+];
+tabs('views',i=>{const v=lens[i];[$('purpose').textContent,$('speech').textContent,$('pause').textContent,$('legend').textContent]=v;
+ $('diagram').innerHTML='<defs><marker id="arr" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#26477a"/></marker></defs>'+v[4];});
+function render(n){
+ const missing=n===null;
+ $('seconds').textContent=missing?'unavailable':n+' s';
+ $('temp').textContent=missing||n<0?'—':'23°C';
+ $('badge').textContent=missing?'No reading':n<0?'Clock warning':n>=300?'Stale':'Current';
+ $('stamp').textContent=missing?'No trusted sample':'Captured at '+new Date(Date.UTC(2020,0,1,10,0,-n)).toISOString().slice(11,19)+' UTC';
+ $('test').textContent=missing?'There is no prior observation. A fabricated zero would look like a real measurement.':n<0?'A negative age violates the agreed clock policy. The display withholds the value until time is trustworthy.':n>=300?'The inclusive boundary has been reached. Preserve the time and value, mark them stale and avoid guessing the cause.':'The reading is still within the freshness window. Schedule the next evaluation even if nothing arrives.';
+ $('samples').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String([299,300,-5,null][j]===n)));
+}
+tabs('samples',i=>{const n=[299,300,-5,null][i];if(n!==null)$('age').value=n;render(n)},1);
+$('age').oninput=()=>render(+$('age').value);
+const records=[
+ ['ADR 7 · Accepted · 5 May · Dashboard team','Evaluate freshness at display time',[
+ ['Context','Operators inspect one dashboard. They need an age label, including when the probe is silent. No unattended response is required.'],
+ ['Decision','Send trusted capture and server evaluation times to the client. Advance elapsed age with a monotonic timer while visible. Refresh immediately on resume.'],
+ ['Alternative','A scheduled server process could publish state changes to every consumer. For one display this adds operational work without improving the promised outcome.'],
+ ['Consequences','The label updates without a new measurement. No dashboard is available to act when every browser is closed. Test resume and a disconnected feed.'],
+ ['Revisit','Another consumer needs an authoritative stale event or a response when no dashboard is open.']]],
+ ['Change request · 17 July · Operations','Notify staff while the dashboard is closed',[
+ ['New evidence','A staffing change leaves the greenhouse unattended for part of the night. A closed browser cannot run the timer.'],
+ ['What survives','The five-minute age rule remains useful. The display can continue showing the captured value and time.'],
+ ['What fails','Detection and notification must run independently of a viewer. The original record already describes this reversal condition.']]],
+ ['ADR 12 · Proposed · 18 July · Monitoring team','Evaluate unattended probes on the server',[
+ ['Context','Staff now require a notification for stale probes even if nobody is viewing a dashboard.'],
+ ['Decision','A server task evaluates active probes and records stale episodes. A sender uses episode identity to suppress repeated alerts. Keep the client age display.'],
+ ['Alternative','A permanently open kiosk is simpler to build but ties detection to one machine and one session.'],
+ ['Consequences','We now operate a scheduler, track gaps in its own execution and reconcile notification failures. Test a worker restart during one stale episode.'],
+ ['History','If accepted, link ADR 7 to ADR 12 as superseding its display-only detection decision. Keep the capture-time policy.']]]
+];
+tabs('adr',i=>{const [k,t,r]=records[i];$('recordId').textContent=k;$('title').textContent=t;$('record').innerHTML=r.map(([x,y])=>'<p><b>'+x+'.</b> '+y+'</p>').join('')});
+
+</script>
+</body></html>

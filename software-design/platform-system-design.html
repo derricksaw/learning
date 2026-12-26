@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platform system design · Five decisions for a shared catalogue</title>
+<style>
+:root{--ink:#182c3a;--ink2:#526273;--paper:#f3f5f9;--line:#ced9d8;--accent:#006b5c;--light:#e4f3ef;--gold:#a84423;--green:#007356;--code:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:.2em}a:hover{text-decoration-thickness:2px}
+a,code{overflow-wrap:anywhere}
+button,input{font:inherit;cursor:pointer;accent-color:var(--accent)}
+:focus-visible{outline:3px solid #b94d12;outline-offset:3px}
+header,nav,main,footer{max-width:980px;margin:auto;padding:0 5%}
+header,nav,main,footer{width:min(100%,980px);padding-inline:clamp(16px,4vw,44px)}
+header{padding-block:32px 16px}
+h1,h2,h3,p,ul{margin:0 0 1rem}
+h1,h2,h3{line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(2.6rem,7vw,4.9rem);max-width:17ch;margin-top:1.3rem}
+h1 em{color:var(--accent);font-weight:650}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);max-width:28ch}
+h3{font-size:1.23rem;letter-spacing:-.02em;line-height:1.35}
+p,ul,details{max-width:74ch}
+header p{font-size:1.13rem;max-width:64ch}
+nav,.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav a,button{background:white;color:var(--ink);border:1px solid #adbdc4;border-radius:7px;padding:9px 13px;font-weight:620;font-size:.91rem;text-decoration:none;line-height:1.4;min-height:42px}
+nav a:hover,button:hover{border-color:var(--accent);color:var(--accent)}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+section{border-top:1px solid var(--line);margin-top:44px;padding-top:32px}
+.tag,header>a,footer>a{font:650 .84rem/1.4 var(--code);text-transform:uppercase;letter-spacing:.045em;color:var(--accent);display:block;margin-bottom:12px}
+figure{margin:24px 0;padding:clamp(14px,3vw,28px);background:#fff;border-radius:14px;border:1px solid var(--line);box-shadow:0 5px 16px #16314906}
+figcaption{font-weight:680;margin-bottom:14px;font-size:1.1rem;line-height:1.35}
+label{font-size:.94rem;font-weight:570;display:flex;align-items:center;gap:.5em;min-height:42px}
+label.range{align-items:stretch;flex-direction:column;gap:0}
+input[type=range]{width:100%;margin:5px 0;height:26px}
+input[type=checkbox]{width:20px;height:20px;flex:none}
+output,.number{font-family:var(--code);font-weight:650;font-variant-numeric:tabular-nums}
+.panel,.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,174px),1fr));gap:10px;margin-block:15px}
+.panel>div,.box{padding:14px;background:#eef4f7;border-radius:8px;line-height:1.45;font-size:.92rem;overflow-wrap:anywhere}
+.panel b,.box b{display:block;font-size:1.18rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+small,.muted,figure p{font-size:.93rem;color:var(--ink2);line-height:1.55}
+figure p{margin-top:1em;margin-bottom:0}
+.track{height:18px;display:flex;position:relative;background:#edf0ef;border-radius:4px;overflow:hidden}
+.track i,.fill{background:var(--accent);display:block;height:100%}
+.track i.wait,.wait{background:repeating-linear-gradient(-45deg,#eb9671 0 4px,#fdc09e 4px 7px)}
+.track i.good,.good{background:var(--green)}
+.track i.hot,.hot{background:var(--gold)}
+.bar{display:grid;gap:12px;grid-template-columns:120px 1fr 95px;font-size:.91rem;margin:12px 0;align-items:center}
+.bar strong{text-align:right;font-variant-numeric:tabular-nums}
+.prompt{margin-top:1.25rem;padding:12px 16px;border-left:3px solid var(--green);background:#e5f2ed;border-radius:0 8px 8px 0}
+.prompt p{margin:0 0 .4em}
+summary{font-weight:670;cursor:pointer;color:#005d48;min-height:32px}
+details p{margin-top:.6em!important}
+footer{padding-block:32px 54px}
+code{font-size:.93em;font-family:var(--code)}
+@media(max-width:570px){
+body{font-size:16px}
+.bar{grid-template-columns:1fr auto;row-gap:3px}
+.bar .track{grid-area:2/1/3/3}
+.panel{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel>div{padding:9px;font-size:.84rem}
+.panel b{font-size:1rem}
+}
+@media print{section,figure{break-inside:avoid}body{background:white}nav{display:none}}
+
+h1,h2{font-family:Georgia,serif;font-weight:500}
+h1{max-width:20ch}
+header .lead{padding:18px;margin-block:20px;border-radius:12px;background:var(--ink);color:#fcfcfc;font-weight:520;font-size:1rem}
+.flow{display:flex;gap:20px;align-items:stretch;margin-block:1rem}
+.flow>div{flex:1;position:relative;background:var(--light);border-radius:8px;padding:12px;line-height:1.4;font-size:.92rem}
+.flow div+div:before{content:"→";position:absolute;top:calc(50% - .7em);left:-18px;color:var(--ink)}
+.flow b{display:block;margin-bottom:.3em;font-size:1rem}
+.flow .alert{background:#ffe4d5}
+.flow .ok{background:#dcefe7}
+.flow .idle{background:#edf0f2}
+.note{margin-top:1rem;color:var(--ink);padding:12px 14px;background:#f3f6f9;border-radius:6px;font-size:.96rem}
+.grid2{display:grid;gap:16px;grid-template-columns:1fr 1fr;margin-block:20px}
+.grid2>div{padding:16px;background:white;border:1px solid var(--line);border-radius:8px}
+.grid2 p{font-size:1rem;margin:0}
+.grid2 h3{font-size:1.05rem;margin:0 0 .4em}
+.check{margin-top:1rem}
+.timeline{list-style:none;max-width:none;margin:18px 0;padding:0}
+.timeline li{display:grid;grid-template-columns:104px 1fr;gap:15px;align-items:start;font-size:.94rem;line-height:1.5;padding-block:10px;border-bottom:1px solid var(--line)}
+.timeline li>b{font-family:var(--code);font-size:.9rem}
+.timeline .fail b{color:var(--gold)}
+.timeline .pass b{color:var(--green)}
+figure h3{margin-top:16px}
+@media(max-width:650px){
+.flow{flex-direction:column}
+.flow div+div:before{content:"↓";top:-20px;left:50%}
+.grid2{grid-template-columns:1fr}
+.timeline li{grid-template-columns:1fr;gap:3px}
+}
+
+.lanes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
+.lanes span{padding:.6rem .3rem;border-radius:6px;background:var(--accent);text-align:center;font-weight:620;color:white;font-size:.95rem}
+.lanes .b{background:#58439f}
+.lanes .free{background:#edf0f2;color:var(--ink)}
+.scores{list-style:none;padding:0;margin:12px 0}
+.scores li{display:grid;align-items:center;grid-template-columns:1fr minmax(100px,25%);padding-block:9px;border-bottom:1px solid var(--line);gap:12px}
+.scores small{display:block}
+.scores .excluded{text-decoration:line-through;text-decoration-color:var(--gold);text-decoration-thickness:2px}
+@media(max-width:560px){.scores li{grid-template-columns:1fr}.lanes{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<a href="../learning-path.md">← Learning path · 135–139</a>
+<h1>A shared catalogue with <em>private prices</em></h1>
+<p>Two builders’ merchants rent the same ordering software. Both carry drill bits. Each has its own buyers, prices, contracts and delivery providers. A buyer asking for a quote must stay within the right merchant’s catalogue all the way to checkout.</p>
+<div class="lead">Use these five fictional cases as design reviews. Before changing a control, predict what a buyer, the merchant and an operator would each see.</div>
+</header>
+<nav aria-label="Choose a design">
+<a href="#topic-135">135 Search</a><a href="#topic-136">136 Tenants</a><a href="#topic-137">137 Providers</a><a href="#topic-138">138 Audit</a><a href="#topic-139">139 Migration</a>
+</nav>
+<main>
+<section id="topic-135">
+<div class="tag">135 / Search</div>
+<h2>The best match was withdrawn</h2>
+<p>Merchant A sells 200,000 items. A buyer searches for “8 mm drill bit”. A product table owns item status and visibility. A text index proposes candidates. It can keep an old copy for a few seconds, but an unpublished item must disappear from the buyer’s results as soon as the authoritative read sees its withdrawal.</p>
+<figure>
+<figcaption>Inspect retrieval, ranking and the final permission check</figcaption>
+<div class="controls" id="searchModes"><button>Before withdrawal</button><button>Index behind</button><button>Index caught up</button></div>
+<label><input id="dimension" type="checkbox" checked>Require an exact 8 mm diameter</label>
+<div id="results" aria-live="polite"></div>
+<p>Illustrative ranking gives three points for “drill bit” in the title, two for the exact diameter and one for an in-stock item. Higher scores rank first, then lower product ID. The diagnostic view below the controls is for an authorised operator.</p>
+</figure>
+<p>Normalise “8mm” and “8 mm” to the same structured dimension. A diameter chosen in a filter is mandatory. A number typed into free text might instead influence ranking. Judge the distinction with representative queries and labelled relevant results. Track whether the first few hits answer the question, how many relevant items never appear and how frequently the buyer reformulates.</p>
+<p>Apply tenant and access filters during candidate selection, then load authoritative visibility and price before returning any names, snippets or counts that could disclose restricted data. Fetch enough candidates to replace removals. If the authority is unavailable, omit restricted results. A late new item may still be absent until indexing catches up.</p>
+<h3>Rebuild without losing a deletion</h3>
+<figure>
+<figcaption>Rebuild index B while index A serves reads</figcaption>
+<label class="range"><span>Event <output id="rebuildText" for="rebuild"></output> of 5</span><input type="range" id="rebuild" min="1" max="5" value="3"></label>
+<label><input type="checkbox" id="guard" checked>Keep deletion revisions and reject older writes</label>
+<div id="indexState" aria-live="polite"></div>
+</figure>
+<p>Start from a consistent snapshot with a matching change position. Copy rows into B while capturing later changes, including deletions. Apply writes only if their revision is newer for that item. Keep a deletion marker until all older inputs are unable to replay. Validate counts, sampled IDs, permissions and ranking at a common position. Switch the read alias as one operation. For rollback, keep A receiving changes until the rollback window closes.</p>
+<p>A database text index may be enough when ranking and filters fit the product store. A separate search service allows specialised ranking and independent scaling at the cost of this recovery process. See <a href="https://www.elastic.co/docs/manage-data/data-store/aliases">Elasticsearch alias updates</a>.</p>
+<div class="prompt"><p>Index B contains the same number of items as A. Is that a safe reason to switch?</p><details><summary>Find a counterexample</summary><p>B could contain one deleted item and omit one new item. Compare per-tenant identity and revision sets at the same change position, and test the actual filtered queries. Count equality cannot prove access safety or relevance.</p></details></div>
+</section>
+<section id="topic-136">
+<div class="tag">136 / Multi-tenant SaaS</div>
+<h2>Two merchants both use item 42</h2>
+<p>A tenant is a customer organisation with its own membership and data. The same employee may work for both shops. Establish the active merchant from an authenticated session and verified membership. A requested merchant ID selects a scope only after authorisation. Enforce that scope again where the data is read.</p>
+<figure>
+<figcaption>Follow a shared cache lookup for merchant B</figcaption>
+<div class="controls" id="scopeModes"><button>Item ID only</button><button>Include tenant</button><button>Include buyer terms</button></div>
+<div id="scope" aria-live="polite"></div>
+<p>The cache already contains A’s public price and B’s trade price. This buyer belongs to B and may see only its retail price. Each diagnostic row shows what an unsafe cache hit would expose. The final guard blocks a mismatched result.</p>
+</figure>
+<p>Give shared tables a composite identity such as <code>(tenant_id, item_id)</code>. Include both columns in references so an order cannot point into another merchant’s stock. Scope search, object paths, background jobs and exports too. With pooled connections set security context per transaction and test alternating tenants. PostgreSQL <a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">row security</a> can add a second check. Test the actual application role because table owners and roles with bypass privileges may escape it.</p>
+<figure>
+<figcaption>What happens when A starts a bulk import?</figcaption>
+<label class="range"><span>A requests <output id="jobsText" for="jobs"></output> worker slots first</span><input type="range" min="0" max="15" id="jobs" value="12"></label>
+<div class="controls" id="quotaModes"><button>Shared queue</button><button>Cap A at seven</button><button>Two fixed pools</button></div>
+<div id="quota" aria-live="polite"></div>
+<p>There are ten non-preemptible workers. B asks for three interactive jobs after A starts. Fixed pools give five to each merchant. Assume equal memory and compute per running job.</p>
+</figure>
+<p>Shared tables and compute simplify upgrades and absorb uneven demand. Dedicated databases or pools provide stronger recovery and resource boundaries at the price of idle capacity and more migrations. A hybrid can move a large tenant separately if routing and backup tools already understand placement. A worker cap does little for a job that monopolises disk bandwidth. Measure queue age, bytes, connections and latency by workload class. Trace the impact of shared dependencies with the <a href="operational-risk.html#topic-117">blast radius model</a>.</p>
+<div class="prompt"><p>A tenant asks to restore last Tuesday’s data. Is restoring the shared database in place acceptable?</p><details><summary>Design the restore path</summary><p>That would rewind everyone. Restore separately, extract and verify the tenant’s related rows and files, decide how to merge later changes and rebuild its derived data. Rehearse with two tenants and prove the other tenant is unchanged. Frequent independent restores can justify separate databases.</p></details></div>
+</section>
+<section id="topic-137">
+<div class="tag">137 / Third-party integration</div>
+<h2>Can checkout still quote delivery?</h2>
+<p>The merchant receives a 2.5 kg drill order. Courier Red takes integer grams and returns pence. Courier Blue has an older contract using decimal kilograms and pounds, plus a new one using grams and pence. Each account upgrades on its own schedule. The buyer needs a final price and delivery window before accepting a paid delivery.</p>
+<figure>
+<figcaption>Send the same request through different adapters</figcaption>
+<div class="controls" id="providerModes"><button>Red</button><button>Blue v1</button><button>Blue v2</button></div>
+<div class="controls" id="responseModes" style="margin-top:8px"><button>Quote returned</button><button>Rate limited</button><button>Timeout</button><button>Unit mismatch</button></div>
+<div id="adapter" aria-live="polite"></div>
+<p>The internal request carries 2,500 grams, a destination zone and a service class. A valid quote must include an amount, currency, delivery window, provider reference and expiry. The figure shows only the fields involved in the unit conversion.</p>
+</figure>
+<p>Keep each provider’s contract at its adapter. Use exact decimal arithmetic for conversion and reject unsupported precision or currencies. Store the chosen adapter version on each quote and booking so delayed callbacks use the correct interpretation. Replay sanitised fixtures for success, errors, rounding, unknown fields and missing units against both versions before moving an account.</p>
+<p>Apply provider-specific concurrency and rate limits. A 30-second retry delay exceeds a two-second checkout deadline, so return pickup or a valid quote from another eligible carrier. A cached estimate can support browsing when clearly labelled. Only allow a final price if the agreed terms remain valid. Keep capacity for other couriers when one becomes slow.</p>
+<p>Quoting is read-only here. Buying the label has a different risk. If a booking reply disappears, look up its original identity with that courier before authorising a replacement. When the outcome cannot be established, queue a case for reconciliation. See <a href="../production/network-requests-and-retries.html#topic-69">retry budgets</a> and <a href="../production/operating-through-failures.html#topic-76">isolating slow providers</a>.</p>
+<div class="prompt"><p>Blue v1 stops accepting new bookings tomorrow. Can its decoder be deleted tonight?</p><details><summary>Trace older work</summary><p>Old shipment updates, delayed callbacks and replayed records can still carry v1 fields. Stop new submissions on schedule but retain the tested decoder until outstanding work and the supported replay period are accounted for, or convert retained events with verified provenance.</p></details></div>
+</section>
+<section id="topic-138">
+<div class="tag">138 / Audit and activity history</div>
+<h2>Who changed the price before checkout?</h2>
+<p>A buyer remembers £50, but the order shows £45. Support sees “discount updated” in the activity feed. To resolve a dispute, an investigator needs the actual revision used for the quote, the authority for the change and whether the order accepted those terms before expiry.</p>
+<figure>
+<figcaption>Reconstruct order O7 from three views of one history</figcaption>
+<div class="controls" id="auditModes"><button>Activity feed</button><button>Restricted audit</button><button>After identity expiry</button></div>
+<label><input type="checkbox" id="delay">The price change reaches the audit store last</label>
+<div id="history" aria-live="polite"></div>
+<p>The source commits the price change before issuing a quote for revision 9. The order carries that quote ID. Delivery order in the audit pipeline may differ from the order of business decisions.</p>
+</figure>
+<div class="grid2">
+<div><h3>Record the change</h3><p>Commit the revision, actor ID, represented merchant, action, reason, request ID and approved before/after fields together. A relay copies events by immutable event ID to a restricted store. Reconcile source revisions against the audit store to detect omissions.</p></div>
+<div><h3>Project the feed</h3><p>Generate a short, tenant-scoped activity view. Group repeated updates or omit sensitive details. Recheck current viewer permissions. The feed can lag or be rebuilt without changing the underlying evidence.</p></div>
+</div>
+<p>Separate application writes from audit administration. Restrict modification, record investigator access and preserve independent copies when tamper resistance is required. Append corrections that identify the original event. A restricted append-only store helps preserve what it received. It cannot prove that every source emitted a truthful event.</p>
+<p>Choose retention by purpose. Store the employee identity mapping separately where policy permits. Remove unnecessary personal details from payloads, exports and logs. A stable actor ID can still identify someone through other systems. Confirm retention duties and active holds before deleting the mapping. See <a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP logging guidance</a>.</p>
+<div class="prompt"><p>The audit store is offline for an hour. Should the catalogue reject every price change?</p><details><summary>Evaluate the evidence requirement</summary><p>If policy accepts a durable local evidence record committed with each change, pause export, monitor oldest unsent age and reconcile after recovery. If independent receipt is mandatory before activation, keep the price pending until receipt is confirmed. Silently skipping the evidence violates both policies.</p></details></div>
+</section>
+<section id="topic-139">
+<div class="tag">139 / Legacy system modernisation</div>
+<h2>The totals disagree by one penny</h2>
+<p>The merchant wants to retire an old quoting application. Its written contract says “10% off”. A month-end invoice differs from the replacement quote. Before replacing checkout, map the actual consumers and compare one calculation with identical inputs.</p>
+<figure>
+<figcaption>Price two or more identical items with a 10% discount</figcaption>
+<div class="cols">
+<label class="range"><span>Unit price · <output id="penceText" for="pence"></output></span><input id="pence" type="range" min="90" max="110" value="105"></label>
+<label class="range"><span>Quantity · <output id="qtyText" for="qty"></output></span><input id="qty" type="range" min="2" max="12" value="2"></label>
+</div>
+<div id="prices" aria-live="polite"></div>
+<p>Each amount is positive. Both algorithms round the discount to the nearest penny, with halves rounded up. The legacy algorithm rounds each unit discount first. The candidate rounds once across the order.</p>
+</figure>
+<p>At £1.05 each, the old system rounds 10.5p up to 11p twice. The replacement rounds 21p once. Both follow a plausible reading of the requirement. Compare quote IDs to settled invoices and have finance decide which policy applies. Preserve the original revision on existing quotes. A deliberate pricing change deserves its own release.</p>
+<figure>
+<figcaption>Find the consumer that request logs miss</figcaption>
+<div class="controls" id="migrationModes"><button>Watch requests</button><button>Trace a month-end close</button><button>Rehearse retirement</button></div>
+<div id="migration" aria-live="polite"></div>
+</figure>
+<p>Begin with a routing boundary around quote calculation. Copy the exact price list, currency, discount revision, quantity and effective time to a side-effect-free candidate. Compare itemised outputs as well as totals. Classify mismatches by rule and merchant. Investigate both unexplained differences and missing comparisons. Never duplicate payment, inventory or email effects during this shadow run.</p>
+<p>Move one merchant to the verified calculation while a single writer still owns accepted quotes. Keep a route back for new quotes. Checkout must honour already issued quotes under their recorded policy even after rollback. If old consumers cannot read the new terms, deploy a compatible reader before changing the write path.</p>
+<p>Retire the legacy calculator only after named consumers have moved, batch and replay windows have passed, differences are explained and a recovery rehearsal succeeds. A small, well-tested in-place extraction may cost less than operating two services. A gradual <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig">strangler fig migration</a> helps when the rest of the application must stay live. See <a href="architecture-evolution.html#topic-49">evolution and rollback</a>.</p>
+<div class="prompt"><p>A week of side-by-side comparisons has zero mismatches. The new calculator times out on 3% of requests. What would you report?</p><details><summary>Inspect the denominator</summary><p>Only the paired results agree. The missing 3% could be unusually large orders or rare contract types. Track eligible, attempted, paired and mismatched requests by cohort. Reproduce timeouts with the captured inputs and verify latency, fallback and monthly jobs before increasing exposure.</p></details></div>
+</section>
+</main>
+<footer><a href="../learning-path.md#applied-system-design">← Applied system design</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const write=(id,html)=>$(id).innerHTML=html;
+const fmt=(x,n=2)=>x.toLocaleString('en-US',{maximumFractionDigits:n});
+const panels=items=>'<div class="panel">'+items.map(([label,value])=>'<div>'+label+'<b>'+value+'</b></div>').join('')+'</div>';
+const bar=(label,ratio,value,style='')=>'<div class="bar"><span>'+label+'</span><div class="track" aria-hidden="true"><i class="'+style+'" style="width:'+Math.min(100,100*ratio)+'%"></i></div><strong>'+value+'</strong></div>';
+function choices(id,f){
+  const buttons=Array.from($(id).querySelectorAll('button'));
+  function choose(i){
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    f(i);
+  }
+  buttons.forEach((b,i)=>b.addEventListener('click',()=>choose(i)));
+  choose(0);
+}
+function watch(ids,f){
+  for(const id of ids)$(id).addEventListener('input',f);
+  f();
+}
+const flow=nodes=>'<div class="flow">'+nodes.map(([head,body,state])=>'<div class="'+(state||'')+'"><b>'+head+'</b>'+body+'</div>').join('')+'</div>';
+const steps=nodes=>'<ol class="timeline">'+nodes.map(([head,body,state])=>'<li class="'+(state||'')+'"><b>'+head+'</b><span>'+body+'</span></li>').join('')+'</ol>';
+const note=text=>'<div class="note">'+text+'</div>';
+let searchMode=0;
+function search(){
+  const exact=$('dimension').checked;
+  const items=[
+    [42,'8 mm drill bit',true,true,true],
+    [43,'8 mm drill bit · long',true,true,false],
+    [44,'6 mm drill bit',true,false,true],
+    [45,'8 mm masonry cutter',false,true,true]
+  ].filter(([id,name,phrase,diameter])=>(searchMode!==2||id!==42)&&(!exact||diameter));
+  const candidates=items.map(([id,name,phrase,diameter,stock])=>({id,name,stock,score:3*phrase+2*diameter+Number(stock),removed:id===42&&searchMode===1}));
+  candidates.sort((a,b)=>b.score-a.score||a.id-b.id);
+  const list=candidates.map(c=>'<li><div><b class="'+(c.removed?'excluded':'')+'">'+c.id+' · '+c.name+'</b><small>'+c.score+' points · '+(c.stock?'in stock':'out of stock')+' · '+(c.removed?'withdrawn at source':'visible to this buyer')+'</small></div><div class="track"><i class="'+(c.removed?'hot':'')+'" style="width:'+c.score/6*100+'%"></i></div></li>');
+  write('results','<ol class="scores">'+list.join('')+'</ol>'+note('<b>Buyer results</b> · '+candidates.filter(c=>!c.removed).map(c=>c.id).join(' → ')));
+}
+choices('searchModes',i=>{searchMode=i;search()});
+$('dimension').addEventListener('input',search);
+watch(['rebuild','guard'],()=>{
+  const t=+$('rebuild').value,guard=$('guard').checked;
+  $('rebuildText').value=t;
+  const stale=t>=4&&!guard;
+  const why=['Capture the change position with the snapshot. Item 42 is active at revision 7.','The source withdraws item 42. The live index receives deletion revision 8.','The new index receives deletion 8 while the old snapshot row is still copying.',guard?'The late copy carries revision 7. The deletion marker at 8 prevents resurrection.':'Revision 7 arrives from the snapshot after deletion. An unconditional write restores item 42 in B.',stale?'Block cutover. Index B still proposes a withdrawn product. Restore the deletion and verify the replay path.':'B agrees at the checked position. After validating other items and queries, direct reads to B.'];
+  write('indexState',flow([['Source',t<2?'Active · 7':'Withdrawn · 8'],['Live index A',t<2?'Active · 7':'Removed · 8'],['New index B',t<3?'Copy in flight':stale?'Active · 7':guard?'Removed · 8':'Absent, no marker',stale?'alert':t<3?'idle':'ok']])+note(why[t-1]));
+});
+choices('scopeModes',i=>{
+  write('scope',flow([['Lookup key',['42','B / 42','B / retail / 42'][i]],['Cache candidate',['A public · £50','B trade · £40','Miss'][i],i===2?'idle':'alert'],['Buyer response','B retail · £45','ok']])+
+    note(['Wrong merchant. Discard this hit and load B’s price under the verified scope.','Right merchant, wrong buyer class. Discard the trade price and load retail terms.','No eligible entry exists. Load the retail price and store it under the full scope.'][i]+' Include the applicable price revision or a reliable invalidation rule.'));
+});
+let quotaMode=0;
+function quota(){
+  const n=+$('jobs').value;
+  $('jobsText').value=n;
+  const a=Math.min(n,[10,7,5][quotaMode]),b=Math.min(3,10-a);
+  const cells=Array.from({length:10},(_,j)=>j<a?'<span>A</span>':j>=(quotaMode===2?5:a)&&j<(quotaMode===2?5:a)+b?'<span class="b">B</span>':'<span class="free">–</span>');
+  write('quota','<div class="lanes" aria-hidden="true">'+cells.join('')+'</div>'+panels([['A running',a+' of '+n],['B running',b+' of 3'],['Idle',10-a-b]])+
+    note((n-a)+' import jobs and '+(3-b)+' interactive jobs must wait. '+['Starting long jobs first can leave no room for buyers.','This cap preserves three slots for B during the import.','A cannot borrow spare capacity from B even when imports are waiting.'][quotaMode]));
+}
+choices('quotaModes',i=>{quotaMode=i;quota()});
+$('jobs').addEventListener('input',quota);
+let provider=0,response=0;
+function adapter(){
+  const name=['Red','Blue v1','Blue v2'][provider];
+  const kg=provider===1;
+  const request=kg?'weightKg = 2.50':'weightG = 2500';
+  const reply=[kg?'priceGBP = 7.50':'pricePence = 750','429 · wait 30 s','No response',kg?'pricePence = 750':'priceGBP = 7.50'][response];
+  const why=['Use the returned reference until expiry. Confirm the promised window at booking.','Defer further calls in the affected quota scope. Offer pickup or an eligible alternative.','The quote has no side effect here. Try an eligible alternative within the remaining deadline.','The adapter received an unexpected unit. Reject the quote, record the contract mismatch and hold the affected rollout.'][response];
+  write('adapter',flow([[name+' request',request],['Reply',reply,response?'alert':'ok'],['Checkout',response?'No final price':'GBP 750 minor units · £7.50',response?'idle':'ok']])+note(why));
+}
+choices('providerModes',i=>{provider=i;adapter()});
+choices('responseModes',i=>{response=i;adapter()});
+let audit=0;
+function historyView(){
+  const delayed=$('delay').checked;
+  const change=audit===0?['09:00','Discount updated.']:['E19 · 09:00','Merchant B · item 42 · revision 8 → 9 · £50 → £45. '+(audit===1?'Actor U7, mapped to Jo, acting as price manager under delegation G4.':'Actor U7, acting as price manager under delegation G4. The identity mapping has expired.')+' Reason D2, contract renewal.'];
+  const quote=audit===0?null:['E20 · 09:01','Q6 uses revision 9 and expires at 09:15. Issuer is the quote service.'];
+  const order=audit===0?['09:03','Order accepted.']:['E21 · 09:03','Order O7 accepted Q6 at £45 by the checkout service before expiry.'];
+  let rows=[change,quote,order].filter(Boolean);
+  if(delayed&&audit)rows.push(rows.shift());
+  write('history',steps(rows)+note([delayed?'The customer feed is sorted by business time. It offers no proof of delivery order or permission.':'The feed lacks actor, authority and the quote revision needed for the investigation.',(delayed?'E19 arrived last. Follow the explicit references from O7 to Q6 to revision 9. ':'')+'The record explains the price and identifies the recorded actor. Check G4 was valid for this change.',(delayed?'Arrival order cannot reconstruct the dependency. ':'')+'The price and reason remain explainable. This store alone can no longer resolve U7 to an employee name.'][audit]));
+}
+choices('auditModes',i=>{audit=i;historyView()});
+$('delay').addEventListener('input',historyView);
+const gbp=p=>'£'+(p/100).toFixed(2);
+watch(['pence','qty'],()=>{
+  const p=+$('pence').value,n=+$('qty').value,total=p*n;
+  $('penceText').value=gbp(p);
+  $('qtyText').value=n;
+  const each=Math.floor((p+5)/10),old=each*n,next=Math.floor((total+5)/10);
+  write('prices',steps([['Legacy',each+'p discount × '+n+' units = '+old+'p. Customer pays '+gbp(total-old)+'.'],['Candidate',gbp(total)+' order × 10% rounds to '+next+'p. Customer pays '+gbp(total-next)+'.']])+
+    note(old===next?'The totals agree for these inputs. Try unit prices ending in 5p.':'The candidate charges '+Math.abs(old-next)+'p '+(old>next?'more':'less')+'. Compare the rounding rule against the accepted quote.'));
+});
+choices('migrationModes',i=>{
+  const views=[
+    [['Web orders','Quote API'],['Legacy calculator','Writes quoted totals'],['Checkout','Reads quote ID']],
+    [['Billing script','Runs on the last day'],['Legacy quote table','Reads unit discount','alert'],['Invoice','Reconstructs line totals']],
+    [['Quote API','One accepted quote'],['Compatible reader','Unit amounts preserved','ok'],['Invoice replay','Matches signed totals','ok']]
+  ];
+  write('migration',flow(views[i])+note(['No API logs show the billing script. Inspect scheduled jobs, table access and operator procedures before changing fields.','A direct table reader bypasses the API. A new order total alone cannot reconstruct the old per-unit invoice.','Move billing to an explicit line-item contract, replay representative invoices and verify the old access path has gone quiet for a full billing cycle.'][i]));
+});
+</script>
+</body>
+</html>

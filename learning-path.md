@@ -2,7 +2,7 @@
 
 Choose a topic by the question you want to answer. The numbers are stable references, so you can jump between subjects. For a visual start, try **09 → 13 → 14 → 16 → 24**. For a decision about a rare failure, try **114 → 115 → 121 → 125**.
 
-Use `/learn path 09` for a lesson or `/learn-deep path 09` for the NotebookLM version. **Linked titles open the lesson for that topic.** Links in descriptions offer related reading. Plain titles are still on the writing list. See the [full note index](README.md#note-index) for more material.
+Use `/learn path 09` to extend a lesson or `/learn-deep path 09` for a separate NotebookLM research pass. **Linked titles open the lesson for that topic.** Links in descriptions offer related reading. See the [full note index](README.md#note-index) for more material.
 
 | Area | Topics | Area | Topics |
 |---|---|---|---|
@@ -163,57 +163,57 @@ Use `/learn path 09` for a lesson or `/learn-deep path 09` for the NotebookLM ve
 
 | ID | Topic | Description |
 |---|---|---|
-| 107 | Problem framing | Separate the symptom, proposed solution and decision due today. Identify which answer would change the next action. |
-| 108 | First-principles reasoning | Derive a design from required guarantees and physical constraints. Remove a familiar component and see what still needs solving. |
-| 109 | Structured logical reasoning | Connect premises to a conclusion. Find an unstated assumption and construct a counterexample that tests it. |
-| 110 | Critical thinking | Check the source, denominator and selection of evidence. Distinguish a plausible story from a supported causal claim. |
-| 111 | Hypothesis-driven investigation | List competing explanations, predict what each implies and select a measurement that distinguishes them. |
-| 112 | Second-order thinking | Follow a change past its immediate benefit. Predict how users, downstream demand and operational work might respond. |
-| 113 | Probabilistic thinking | Convert a rate per attempt into expected incidents over a period. Question the estimate when failures cluster or the sample is small. |
-| 114 | Risk assessment | Combine exposure, severity, detectability and reversibility. Compare a delayed report with a duplicate payout at the same failure rate. |
-| 115 | Edge case prioritisation | Decide whether one stuck export in 10,000 warrants a release delay. Vary traffic, recovery time and harm, then set a trigger for reconsideration. |
-| 116 | Failure mode and effects analysis | Walk through each step of a workflow. Connect failure modes to local effects, user impact, existing controls and missing safeguards. |
-| 117 | Blast radius analysis | Trace how a fault spreads across users, tenants or regions. Compare isolation options against the cost of maintaining them. |
-| 118 | Trade-off analysis | Compare two credible options against the same constraints. Identify the assumption under which the other option wins. |
-| 119 | Cost-benefit analysis | Weigh build time and ongoing maintenance against avoided incidents, saved effort and customer impact. Make uncertainty visible. |
-| 120 | Opportunity cost | Identify the feature, safeguard or investigation a proposed fix would displace. Compare the consequences of delaying each. |
-| 121 | Reversible and irreversible decisions | Locate the point of commitment. Choose how much evidence to gather based on the cost and feasibility of changing course. |
-| 122 | Overengineering vs underengineering | Compare a manual recovery, a small guard and full automation. Identify the simplest option that still meets the required guarantees. |
-| 123 | Future-proofing | Distinguish observed growth from conjecture. Decide which future change needs a seam today and which can wait for evidence. |
-| 124 | Technical debt management | Record what a shortcut saves, who pays for it later and how to recognise when repayment is worthwhile. |
-| 125 | Decision-making under uncertainty | Make a provisional choice by a deadline. Name the missing fact, its possible effect and the cheapest way to check it. |
-| 126 | Cognitive biases | Find anchoring, confirmation bias, availability bias and sunk-cost reasoning in a design review. Seek evidence against the favoured option. |
-| 127 | Decision records and retrospective analysis | Compare a past choice with what was knowable at the time. Separate a sound decision from a lucky outcome. |
+| 107 | [Problem framing](software-design/engineering-reasoning.html#topic-107) | Separate the symptom, proposed solution and decision due today. Identify which answer would change the next action. |
+| 108 | [First-principles reasoning](software-design/engineering-reasoning.html#topic-108) | Derive a design from required guarantees and physical constraints. Remove a familiar component and see what still needs solving. |
+| 109 | [Structured logical reasoning](software-design/engineering-reasoning.html#topic-109) | Connect premises to a conclusion. Find an unstated assumption and construct a counterexample that tests it. |
+| 110 | [Critical thinking](software-design/engineering-reasoning.html#topic-110) | Check the source, denominator and selection of evidence. Distinguish a plausible story from a supported causal claim. |
+| 111 | [Hypothesis-driven investigation](software-design/engineering-reasoning.html#topic-111) | List competing explanations, predict what each implies and select a measurement that distinguishes them. |
+| 112 | [Second-order thinking](software-design/engineering-reasoning.html#topic-112) | Follow a change past its immediate benefit. Predict how users, downstream demand and operational work might respond. |
+| 113 | [Probabilistic thinking](software-design/engineering-reasoning.html#topic-113) | Convert a rate per attempt into expected incidents over a period. Question the estimate when failures cluster or the sample is small. |
+| 114 | [Risk assessment](software-design/operational-risk.html#topic-114) | Combine exposure, severity, detectability and reversibility. Compare a delayed report with a duplicate payout at the same failure rate. |
+| 115 | [Edge case prioritisation](software-design/operational-risk.html#topic-115) | Decide whether one stuck export in 10,000 warrants a release delay. Vary traffic, recovery time and harm, then set a trigger for reconsideration. |
+| 116 | [Failure mode and effects analysis](software-design/operational-risk.html#topic-116) | Walk through each step of a workflow. Connect failure modes to local effects, user impact, existing controls and missing safeguards. |
+| 117 | [Blast radius analysis](software-design/operational-risk.html#topic-117) | Trace how a fault spreads across users, tenants or regions. Compare isolation options against the cost of maintaining them. |
+| 118 | [Trade-off analysis](software-design/engineering-decisions.html#topic-118) | Compare two credible options against the same constraints. Identify the assumption under which the other option wins. |
+| 119 | [Cost-benefit analysis](software-design/engineering-decisions.html#topic-119) | Weigh build time and ongoing maintenance against avoided incidents, saved effort and customer impact. Make uncertainty visible. |
+| 120 | [Opportunity cost](software-design/engineering-decisions.html#topic-120) | Identify the feature, safeguard or investigation a proposed fix would displace. Compare the consequences of delaying each. |
+| 121 | [Reversible and irreversible decisions](software-design/engineering-decisions.html#topic-121) | Locate the point of commitment. Choose how much evidence to gather based on the cost and feasibility of changing course. |
+| 122 | [Overengineering vs underengineering](software-design/engineering-decisions.html#topic-122) | Compare a manual recovery, a small guard and full automation. Identify the simplest option that still meets the required guarantees. |
+| 123 | [Future-proofing](software-design/engineering-decisions.html#topic-123) | Distinguish observed growth from conjecture. Decide which future change needs a seam today and which can wait for evidence. |
+| 124 | [Technical debt management](software-design/engineering-decisions.html#topic-124) | Record what a shortcut saves, who pays for it later and how to recognise when repayment is worthwhile. |
+| 125 | [Decision-making under uncertainty](software-design/engineering-decisions.html#topic-125) | Make a provisional choice by a deadline. Name the missing fact, its possible effect and the cheapest way to check it. |
+| 126 | [Cognitive biases](software-design/engineering-decisions.html#topic-126) | Find anchoring, confirmation bias, availability bias and sunk-cost reasoning in a design review. Seek evidence against the favoured option. |
+| 127 | [Decision records and retrospective analysis](software-design/engineering-decisions.html#topic-127) | Compare a past choice with what was knowable at the time. Separate a sound decision from a lucky outcome. |
 
 ## Applied system design
 
 | ID | Topic | Description |
 |---|---|---|
-| 128 | File upload and export system | Design a [private file workflow](production/file-systems-oss-nas-and-production-file-handling.html). Recover when upload succeeds but the worker crashes before marking the job complete. |
-| 129 | Appointment booking system | Protect the last slot when two clients book together. Handle expired holds, late confirmations and time-zone changes. |
-| 130 | Inventory management system | Distinguish available, reserved and sold stock. Reconcile a cancelled reservation with a delayed fulfilment event. |
-| 131 | Payment and refund system | Track business operations across provider timeouts, duplicate callbacks and partial refunds. Reconcile amounts against an independent record. |
-| 132 | Notification system | Coordinate preferences, channels and retry limits. Decide how to handle an ambiguous delivery outcome for different message types. |
-| 133 | Reporting and analytics system | Provide a fresh dashboard and a reproducible financial export while source data keeps changing. Define the unit each result counts. |
-| 134 | Workflow approval system | Model delegated approval, changing rules and concurrent decisions. Preserve the policy and evidence behind a historical approval. |
-| 135 | Search system | Connect the authoritative store to a search index. Handle relevance, delayed updates, deleted records and a live rebuild. |
-| 136 | Multi-tenant SaaS platform | Compare shared and isolated resources. Prevent cross-tenant access and limit the impact of one unusually busy customer. |
-| 137 | Third-party integration platform | Isolate provider-specific contracts. Keep useful service during rate limits, outages and staggered API upgrades. |
-| 138 | Audit and activity history system | Reconstruct who changed what and when. Decide how to preserve evidence while respecting access and retention limits. |
-| 139 | Legacy system modernisation | Map an undocumented dependency, migrate one capability and compare old and new results before retiring the original path. |
+| 128 | [File upload and export system](software-design/transactional-system-design.html#topic-128) | Design a [private file workflow](production/file-systems-oss-nas-and-production-file-handling.html). Recover when upload succeeds but the worker crashes before marking the job complete. |
+| 129 | [Appointment booking system](software-design/transactional-system-design.html#topic-129) | Protect the last slot when two clients book together. Handle expired holds, late confirmations and time-zone changes. |
+| 130 | [Inventory management system](software-design/transactional-system-design.html#topic-130) | Distinguish available, reserved and sold stock. Reconcile a cancelled reservation with a delayed fulfilment event. |
+| 131 | [Payment and refund system](software-design/transactional-system-design.html#topic-131) | Track business operations across provider timeouts, duplicate callbacks and partial refunds. Reconcile amounts against an independent record. |
+| 132 | [Notification system](software-design/transactional-system-design.html#topic-132) | Coordinate preferences, channels and retry limits. Decide how to handle an ambiguous delivery outcome for different message types. |
+| 133 | [Reporting and analytics system](software-design/transactional-system-design.html#topic-133) | Provide a fresh dashboard and a reproducible financial export while source data keeps changing. Define the unit each result counts. |
+| 134 | [Workflow approval system](software-design/transactional-system-design.html#topic-134) | Model delegated approval, changing rules and concurrent decisions. Preserve the policy and evidence behind a historical approval. |
+| 135 | [Search system](software-design/platform-system-design.html#topic-135) | Connect the authoritative store to a search index. Handle relevance, delayed updates, deleted records and a live rebuild. |
+| 136 | [Multi-tenant SaaS platform](software-design/platform-system-design.html#topic-136) | Compare shared and isolated resources. Prevent cross-tenant access and limit the impact of one unusually busy customer. |
+| 137 | [Third-party integration platform](software-design/platform-system-design.html#topic-137) | Isolate provider-specific contracts. Keep useful service during rate limits, outages and staggered API upgrades. |
+| 138 | [Audit and activity history system](software-design/platform-system-design.html#topic-138) | Reconstruct who changed what and when. Decide how to preserve evidence while respecting access and retention limits. |
+| 139 | [Legacy system modernisation](software-design/platform-system-design.html#topic-139) | Map an undocumented dependency, migrate one capability and compare old and new results before retiring the original path. |
 
 ## Technical communication and real-time reasoning
 
 | ID | Topic | Description |
 |---|---|---|
-| 140 | Structured technical explanation | Build a short explanation around a claim, its mechanism and a concrete example. Remove details that obscure the decision. |
-| 141 | Architecture walkthrough | Begin with scope, follow a request and zoom into the uncertain part. Switch diagrams when the audience asks a different question. |
-| 142 | Technical writing | Write precise guarantees, examples and exceptions. Check whether two independent readers would implement the same behaviour. |
-| 143 | Architecture decision records | Capture context, alternatives, the decision and its consequences. State what change would warrant reopening it. |
-| 144 | Real-time problem decomposition | Break an unexpected question into the decision, known facts and one missing fact. Find a useful first sentence before solving the entire problem. |
-| 145 | Thinking aloud | Talk through a small example, mark uncertainty and revise a hypothesis when the evidence changes. |
-| 146 | Clarifying questions | Ask one question whose possible answers lead to different actions. Explain why that question comes first. |
-| 147 | Defending technical decisions | Explain the chosen trade-off, make the strongest case for the alternative and identify what would change your mind. |
-| 148 | Challenging technical proposals | Test another design with a specific counterexample. Distinguish a violated requirement from a personal preference. |
-| 149 | Handling uncertainty | State what remains unknown, how it affects the recommendation and when the team can expect evidence. |
-| 150 | Design review simulation | Defend an unfamiliar system under changing constraints. Redraw the affected part and reassess the decision one question at a time. |
+| 140 | [Structured technical explanation](software-design/technical-writing.html#topic-140) | Build a short explanation around a claim, its mechanism and a concrete example. Remove details that obscure the decision. |
+| 141 | [Architecture walkthrough](software-design/technical-writing.html#topic-141) | Begin with scope, follow a request and zoom into the uncertain part. Switch diagrams when the audience asks a different question. |
+| 142 | [Technical writing](software-design/technical-writing.html#topic-142) | Write precise guarantees, examples and exceptions. Check whether two independent readers would implement the same behaviour. |
+| 143 | [Architecture decision records](software-design/technical-writing.html#topic-143) | Capture context, alternatives, the decision and its consequences. State what change would warrant reopening it. |
+| 144 | [Real-time problem decomposition](software-design/design-review-practice.html#topic-144) | Break an unexpected question into the decision, known facts and one missing fact. Find a useful first sentence before solving the entire problem. |
+| 145 | [Thinking aloud](software-design/design-review-practice.html#topic-145) | Talk through a small example, mark uncertainty and revise a hypothesis when the evidence changes. |
+| 146 | [Clarifying questions](software-design/design-review-practice.html#topic-146) | Ask one question whose possible answers lead to different actions. Explain why that question comes first. |
+| 147 | [Defending technical decisions](software-design/design-review-practice.html#topic-147) | Explain the chosen trade-off, make the strongest case for the alternative and identify what would change your mind. |
+| 148 | [Challenging technical proposals](software-design/design-review-practice.html#topic-148) | Test another design with a specific counterexample. Distinguish a violated requirement from a personal preference. |
+| 149 | [Handling uncertainty](software-design/design-review-practice.html#topic-149) | State what remains unknown, how it affects the recommendation and when the team can expect evidence. |
+| 150 | [Design review simulation](software-design/design-review-practice.html#topic-150) | Defend an unfamiliar system under changing constraints. Redraw the affected part and reassess the decision one question at a time. |

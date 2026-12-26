@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engineering reasoning · Visual Notes</title>
+<style>
+:root{--ink:#18223b;--muted:#505e79;--blue:#2653b1;--teal:#006f5e;--line:#dce0eb;--mono:ui-monospace,Consolas,"Liberation Mono",monospace;--paper:#f6f8fa;--night:#142d4a;--lime:#95e8cf;--lav:#e7effe}
+*{box-sizing:border-box}
+html{scroll-padding-top:18px}
+body{background:var(--paper);color:var(--ink);margin:0;font:17px/1.58 "Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid #867ff8;outline-offset:4px}
+a{color:var(--blue);text-underline-offset:4px}
+h1,h2,h3,p,figure{margin:0}
+p{margin-top:13px;text-wrap:pretty}
+h1,h2{font:400 clamp(36px,4.5vw,56px)/1.06 Georgia,"Times New Roman",serif;letter-spacing:-.043em;text-wrap:balance}
+h1{font-size:clamp(48px,6.5vw,80px)}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em;margin-top:24px}
+h3:first-child{margin-top:0}
+code{font: .9em var(--mono);overflow-wrap:anywhere}
+.wrap{width:min(91%,1130px);margin-inline:auto}
+header{background:var(--night);color:white}
+.bar,.steps,.cols,nav,fieldset{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{justify-content:space-between;padding:21px 0;border-bottom:1px solid #ffffff33}
+.bar b{font-size:20px;letter-spacing:-.04em}
+header a{color:#edf1ff;text-decoration:none;font-size:15px}
+header a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.55fr 1fr;align-items:center;gap:30px;padding:40px 0}
+.hero p{color:#d9dff5;font-size:19px;margin-top:20px;max-width:560px}
+.hero svg{width:100%;max-width:400px;justify-self:end}
+.kicker,.micro,nav span{font:600 12px/1.5 var(--mono);color:var(--blue);letter-spacing:.1em;text-transform:uppercase}
+.hero .kicker,nav span{color:var(--lime)}
+.kicker{margin-bottom:11px}
+nav{gap:10px 34px;border-top:1px solid #ffffff33;padding:17px 0}
+nav span{margin-right:5px}
+section{padding:48px 0;border-bottom:1px solid var(--line)}
+.intro{font-size:19px;max-width:820px;color:#3c4968;margin:14px 0 24px}
+.split{display:grid;grid-template-columns:1.08fr 1fr;align-items:start;gap:clamp(22px,3.6vw,49px)}
+figure{background:white;border:1px solid var(--line);border-radius:17px;padding:19px}
+button,summary{font:inherit;color:inherit;cursor:pointer}
+button{padding:9px 11px;background:#fff;border:1px solid var(--line);border-radius:8px;color:#3e4b6b;font-size:14px;line-height:1.35;font-weight:600}
+button:hover{background:var(--paper);border-color:#8795ee}
+button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
+.steps{gap:6px;margin:10px 0 12px}
+figcaption,.hint,footer,.refs,.tiny{font-size:14px;line-height:1.5;color:var(--muted)}
+figcaption{margin-top:8px}
+.note{border-left:3px solid var(--blue);padding:11px 15px;background:var(--lav);border-radius:0 10px 10px 0;font-size:16px;margin-top:18px}
+.check{border:1px solid #c1ded7;background:#edfaf5;border-radius:12px;padding:16px 20px;margin-top:24px}
+.check .micro{color:var(--teal)}
+.check p{margin-top:6px}
+summary{font-size:15px;font-weight:600;color:var(--teal);margin-top:7px}
+.refs{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:18px}
+.refs a{display:inline-block}
+.cols{align-items:start;display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:24px}
+.cols h3{margin:0}
+footer{padding:30px 0 52px}
+fieldset{border:0;padding:0;margin:0}
+input{accent-color:var(--blue);cursor:pointer}
+input[type=range]{width:100%;margin:3px 0 11px;min-height:25px}
+input[type=checkbox]{vertical-align:middle;width:17px;height:17px;margin:0 7px 0 0}
+label,.switch{display:block;font-size:15px;font-weight:600;cursor:pointer;margin:9px 0}
+.switch{margin-bottom:15px}
+output{font-family:var(--mono);font-weight:bold;color:var(--blue)}
+.hint{margin:14px 0 0;padding:13px 15px;background:#e6f6ef;border:0;border-radius:10px;color:#064d44;font-size:15px;line-height:1.5}
+.hint.danger{background:#ffede3;color:#90371e}
+.hint b{display:block;margin-bottom:3px}
+ul{padding-left:22px}li+li{margin-top:7px}
+@media(max-width:888px){
+ .split,.hero,.cols,.path{grid-template-columns:1fr;gap:21px}
+ .hero{padding:32px 0}.hero svg{display:none}
+ figure{padding:17px}
+ .wrap{width:min(92%,650px)}
+ .intro,.hero p{font-size:17px}
+ section{padding:35px 0}
+}
+@media(max-width:560px){
+ body{font-size:16px}
+ nav{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ .bar b{font-size:17px}
+ .bar a{font-size:14px}
+ figure{padding:13px}
+ .drawing{margin-inline:-7px}
+ .steps button{font-size:13px;padding:9px 8px}
+ .steps{gap:5px}
+ .check{padding:14px}
+ .stated{font-size:14px}
+}
+@media print{.split,.cols,.hero{display:block}figure,.check{break-inside:avoid}button[aria-pressed=false]{display:none}header,header a,.hero p,.kicker,.hero .kicker,nav span{background:white;color:var(--ink)}.hero svg{display:none}}
+.tag{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--blue)}
+.node{border:1px solid #c9c6dc;background:#f6f9fe;border-radius:10px;padding:13px;font-size:15px;color:#3c4c6a;min-width:0;overflow-wrap:anywhere}
+.node b{display:block;font-size:16px;color:var(--ink);margin-bottom:4px}
+.node.hot{background:#ffefe4;color:#863108;border-color:#ecad84}
+.node.fine{background:#e5f6ed;color:#04523e;border-color:#96ceb3}
+.node.new{background:#e9f1ff;border-color:#9fbeed}
+.join{padding:5px 12px;color:var(--muted);font-size:14px;text-align:center}
+.join::before{content:'↓';font-size:20px;vertical-align:middle;color:var(--blue);margin-right:9px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tagline{font:500 14px/1.6 var(--mono);margin-top:12px;overflow-wrap:anywhere}
+#fits .node{margin:8px 0}
+.tiles{display:grid;gap:10px}
+.tiles .node{display:grid;grid-template-columns:minmax(96px,33%) 1fr;align-items:center;gap:8px}
+.tiles .node b{margin-bottom:0}
+.gauge{display:flex;align-items:center;gap:13px;margin:16px 0}
+.gauge b{font-family:var(--mono);font-size:14px}
+.gauge div{flex:1;position:relative;background:#f1eff5;overflow:hidden;border-radius:5px;height:12px}
+.gauge i{height:100%;display:block;background:var(--blue)}
+.comment{font-size:14px;font-weight:600;color:#6b6286;margin:12px 0 6px}
+input[type=range]{accent-color:var(--blue)}
+@media(max-width:440px){.node,.tiles .node{padding:10px;font-size:14px}.node b{font-size:14px}.tiles .node{grid-template-columns:90px 1fr}}
+.hint strong{font-weight:700}
+.split>*{min-width:0}
+.hero span{color:var(--lime);font-style:italic}
+.wrap h1,.wrap h2{overflow-wrap:anywhere}
+.ledger{display:grid;gap:7px}
+.ledger .node{display:grid;grid-template-columns:minmax(72px,28%) 1fr;gap:12px;align-items:center}
+.ledger b{margin:0;font-size:14px}
+.gauge b{min-width:80px}
+.gauge span{min-width:46px;text-align:right;font-size:14px;font-family:var(--mono)}
+.gauge i.teal{background:var(--teal)}.gauge i.red{background:#bb492d}
+.gauge{gap:6px;margin:12px 0}
+.big{display:block;font:400 clamp(33px,4vw,45px)/1.15 Georgia,serif;letter-spacing:-.04em;color:var(--blue)}
+.held{border-radius:10px;background:var(--paper);padding:14px;margin:12px 0}
+.score{font-size:14px;color:var(--muted);margin:14px 0}
+.journey{padding-top:8px}
+.timeline{display:flex;width:100%;gap:1px;overflow:hidden;border-radius:5px;background:var(--paper);height:24px}
+.timeline i{display:block;background:var(--blue)}
+.timeline i:nth-child(2){background:#007966}
+.timeline i:nth-child(3){background:#be5826}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 6px}
+.strata{padding:5px 0;border-bottom:1px solid var(--line)}
+.strata b{font-size:14px}
+@media(max-width:390px){.hero h1{font-size:42px}.ledger .node{gap:7px}.gauge b{font-size:12px;min-width:58px}.gauge span{font-size:12px}}
+</style></head><body>
+<header><div class="wrap">
+<div class="bar"><b>Visual Notes / Decisions</b><a href="../learning-path.md">← Learning path</a></div>
+<div class="hero"><div><div class="kicker">Engineering reasoning &nbsp; / &nbsp; 107–113</div><h1>“We need more <span>workers.”</span></h1><p>Customers say reports are late. Before buying capacity, work out what would make the proposal true. The examples use illustrative data from a report service.</p></div>
+<svg viewBox="0 0 380 225" role="img" aria-label="Three reports take the same minute. Each spends most of it in a different stage.">
+<g fill="#e6efff" font-family="monospace" font-size="13"><text x="10" y="26">Where did the minute go?</text><text x="12" y="72">A</text><text x="12" y="112">B</text><text x="12" y="152">C</text></g>
+<path stroke="#506380" stroke-dasharray="4" d="M37 46V169M191 46V169M345 46V169"/>
+<g fill="none" stroke-width="19">
+<path d="M37 67h245M37 107h34M37 147h34" stroke="#97b8ff"/>
+<path d="M282 67h40M71 107h251M71 147h40" stroke="#95e8cf"/>
+<path d="M322 67h23M322 107h23M111 147h234" stroke="#ffc39a"/></g>
+<g font-family="monospace" font-size="13"><g fill="#e6efff" text-anchor="middle"><text x="37" y="185">0 s</text><text x="191" y="185">30 s</text><text x="345" y="185">60 s</text></g><text x="37" y="214" fill="#97b8ff">Wait</text><text x="140" y="214" fill="#95e8cf">Render</text><text x="260" y="214" fill="#ffc39a">Discover</text></g></svg>
+</div><nav><a href="#topic-107"><span>107</span>Frame</a><a href="#topic-108"><span>108</span>Derive</a><a href="#topic-109"><span>109</span>Test logic</a><a href="#topic-110"><span>110</span>Check evidence</a><a href="#topic-111"><span>111</span>Investigate</a><a href="#topic-112"><span>112</span>Follow effects</a><a href="#topic-113"><span>113</span>Estimate</a></nav>
+</div></header>
+<main class="wrap">
+<section id="topic-107"><div class="kicker">107 / Problem framing</div>
+<h2>What decision is due today?</h2>
+<p class="intro">“Reports are slow” could mean a worker started late, the renderer took too long, or the browser showed yesterday’s status. A useful frame names the affected person, the promise that failed, the choice still open and the deadline.</p>
+<div class="split">
+<figure>
+<div class="micro">One complaint, three records</div>
+<div class="steps" id="record"><button>Report A</button><button>Report B</button><button>Report C</button></div>
+<p class="tiny">The customer waits 60 s in each case. The target is 30 s from submission to seeing the download link.</p>
+<div class="journey" id="minute"></div>
+<div class="hint" id="route" aria-live="polite"></div>
+<figcaption>These stages run sequentially. Select another record. Which part of the minute could adding workers actually remove?</figcaption>
+</figure>
+<div>
+<h3>Separate what is known from what is proposed</h3>
+<p><b>Symptom.</b> Customers at month-end wait a minute for a usable link. The support team has examples. We still need to measure the affected share of all submissions.</p>
+<p><b>Proposal.</b> Double the worker pool. That assumes jobs wait to start because all existing workers are busy. It also assumes the database and storage can handle more simultaneous work.</p>
+<p><b>Decision.</b> Before tomorrow’s close, choose whether to fund a temporary increase or spend the remaining shift fixing how customers discover completed reports.</p>
+<div class="note">Ask for one paired measurement. For late jobs, how much time passed before a worker started, and how much after the file was ready? If neither interval dominates, put rendering itself on the shortlist.</div>
+</div></div>
+<div class="check"><div class="micro">Reframe a request</div><p>A colleague asks to “cache search” before a demonstration. What one observation could redirect the work today?</p><details><summary>Compare two possible answers</summary><p>Measure how long the server takes to return results compared with the time until those results appear. Repeated expensive searches could benefit from reuse. A fast response followed by seconds of browser rendering points to the presentation path. Confirm which wait matters to the audience.</p></details></div>
+</section>
+<section id="topic-108"><div class="kicker">108 / First-principles reasoning</div>
+<h2>Erase the broker. Keep the promise.</h2>
+<p class="intro">Start from a guarantee that someone can observe. A customer who receives “accepted” can close the browser. After one process crashes, the service must still account for the report and eventually show a file or an explicit failure.</p>
+<div class="split">
+<div>
+<h3>Derive obligations from a crash</h3>
+<p>If acceptance lives only in memory, killing that process destroys the only evidence. Therefore a recoverable record must exist before success reaches the customer. Save a stable job ID, owner and requested revision so recovery can identify the exact work.</p>
+<p>A durable pending row survives a crash but cannot run itself. Some independent actor must discover it. A scanner can claim pending rows and reclaim stale work using a guarded ownership check. A restarted worker should verify an existing file before regenerating it. Publishing the winning result must reject stale workers.</p>
+<p>For this modest workload, a database can hold both the job and the discovery index. Polling adds load and detection delay. A broker can reduce discovery delay and absorb bursts. If publishing can fail after the database commits, keep a durable publication obligation or a scanner to close that gap.</p>
+<div class="refs"><a href="reliable-asynchronous-operations.md#recover-durable-work-after-a-crash">Follow the outbox and inbox</a><a href="distributed-concurrency.md#topic-74">Guard against stale workers</a></div>
+</div>
+<figure><div class="micro">Stop the process after acceptance</div>
+<div class="steps" id="promise"><button>Memory only</button><button>Job row</button><button>Row + scanner</button></div>
+<div id="recoverable"></div>
+<div id="obligation" class="hint" aria-live="polite"></div>
+<figcaption>Assume the database survives, a replacement worker eventually runs and the dependencies recover. The crash happens before dispatch.</figcaption>
+</figure>
+</div>
+<div class="check"><div class="micro">Remove another component</div><p>Delete the notification service. Which requirement still holds and which new requirement might force you to bring it back?</p><details><summary>Check what the user can observe</summary><p>The status page can still show a terminal result when the customer returns. If a customer who has left must learn of completion within five minutes, passive discovery is insufficient. That stronger promise requires an active delivery path and a plan for undelivered messages.</p></details></div>
+</section>
+<section id="topic-109"><div class="kicker">109 / Structured logical reasoning</div>
+<h2>Find the missing premise</h2>
+<p class="intro">“Every ready job has a file. Job 82 has a file. So job 82 is ready.” This argument quietly reverses the rule. A single possible history with both premises true and the conclusion false disproves the inference.</p>
+<div class="split">
+<figure><div class="micro">Look for a counterexample</div>
+<label for="crash">Stop after <output id="stop" for="crash"></output></label>
+<input id="crash" type="range" min="0" max="3" value="1">
+<div id="logic" class="ledger"></div><div class="hint" id="verdict" aria-live="polite"></div>
+<figcaption>Ready implies a verified, recorded file. Assume files cannot expire or disappear during these four snapshots.</figcaption></figure>
+<div>
+<h3>Separate a condition from its converse</h3>
+<p>A file is <b>necessary</b> for readiness. It would be <b>sufficient</b> only if every existing file guaranteed readiness. A worker can finish an upload and crash before it checks the contents or records the result. The file exists during that gap.</p>
+<p>Ask what additional fact would support the conclusion. If a committed, current ready record is the authority, read it. If only the object exists, compare its identity and contents with the intended job, then complete the guarded transition. A filename alone does not authorise a download.</p>
+<p>The original rule <em>does</em> justify a different inference. A definitely missing file rules out valid readiness, provided the rule truly holds. A permission error or timeout while looking for the file leaves existence unknown.</p>
+</div></div>
+<div class="check"><div class="micro">Test an operational claim</div><p>“Every completed delivery is acknowledged. This delivery has an acknowledgement. So it completed.” Construct a counterexample.</p><details><summary>Supply a history</summary><p>A consumer acknowledges when it records a pending job, then crashes before applying the effect. Every completed job can still have an acknowledgement. To infer completion from the acknowledgement you also need a rule that acknowledgements occur only after the effect commits.</p></details></div>
+</section>
+<section id="topic-110"><div class="kicker">110 / Critical thinking</div>
+<h2>The total points the wrong way</h2>
+<p class="intro">A rollout review reports more late deliveries on the new renderer. The raw data cover 1,000 completed jobs on each version. Before attributing harm, check which jobs were assigned to each version and which jobs the report omitted.</p>
+<div class="split"><div>
+<h3>Rebuild the comparison</h3>
+<p>The old renderer handled mostly small jobs. The new one handled mostly large jobs during a month-end pilot. Large jobs are more likely to miss the deadline on either version. Counting totals mixes a change in performance with a change in workload.</p>
+<p>Compare like sizes, then apply a common mix. If half the target population is small and half large, the old rate is <code>(2% + 20%) ÷ 2 = 11%</code>. The new rate is <code>(1% + 15%) ÷ 2 = 8%</code>. This reversal is an example of Simpson’s paradox.</p>
+<p>Size adjustment still leaves open other differences, such as time of day or region. Confirm the source uses the same deadline and counts each job once. A completion log misses jobs still stuck. Start with accepted job IDs old enough to judge by their deadline and match the outcomes.</p>
+<div class="note">For a stronger causal test, randomly assign eligible work within comparable size groups, keep capacity and instrumentation comparable, and monitor shared queues for interference. A shared slowdown can affect both groups.</div>
+</div>
+<figure><div class="micro">Late among completed jobs</div>
+<div id="mix" class="steps"><button>Raw totals</button><button>By size</button><button>Equal mix</button></div>
+<div id="rates"></div><div class="hint" id="why" aria-live="polite"></div>
+<figcaption>Each bar uses a common 0–20% scale. Equal mix estimates the rate for a hypothetical population split evenly between sizes.</figcaption></figure>
+</div>
+<div class="check"><div class="micro">Interrogate the denominator</div><p>After a redesign, 80% of support tickets are about large reports. Does that imply a large report has an 80% chance of trouble?</p><details><summary>Reverse the conditioning</summary><p>The sample starts with people who filed tickets. We need the number of affected large reports divided by all comparable large reports. Deduplicate multiple tickets and include silent failures. A rise in the share of large reports alone could change the ticket mix.</p></details></div>
+</section>
+<section id="topic-111"><div class="kicker">111 / Hypothesis-driven investigation</div>
+<h2>Choose a measurement that splits the explanations</h2>
+<p class="intro">Job C reached ready at second 15. Its customer first saw a link at second 60. Which part of those 45 seconds can a faster status check recover?</p>
+<div class="split">
+<figure><div class="micro">Inspect a single failing session</div>
+<div class="steps" id="evidence"><button>Job record</button><button>Browser requests</button><button>Paired revisions</button></div>
+<div class="ledger" id="clues"></div>
+<div id="inference" class="hint" aria-live="polite"></div>
+<figcaption>All times use the same elapsed clock. Revision 7 is pending. Revision 8 is ready. No other writes occur during the trace.</figcaption></figure>
+<div>
+<h3>Make predictions before looking</h3>
+<p><b>Long polling interval.</b> No request reaches the status endpoint between readiness and the first link. Shortening the interval should bring discovery forward.</p>
+<p><b>Stale response.</b> Requests continue, but the response still describes a pending job. Expect a gap between the revision returned to the browser and the current job revision.</p>
+<p><b>Display bug.</b> The browser receives the ready revision promptly but fails to show the link. Look for a discrepancy between the response and the rendered component.</p>
+<p>Start where predictions diverge. A job record alone fits all three. One browser trace can show request times, response revisions and rendering times together. If delivery lags, compare intermediaries against the authority using the same job and account. A stale response alone cannot identify which cache or replica produced it.</p>
+</div></div>
+<div class="note">Try to disprove the leading explanation. For a controlled test job, compare a normal read with a read that bypasses one suspected cache under the same authorisation checks. If both remain stale, look farther upstream. Repeat on other sessions before changing every client.</div>
+<div class="check"><div class="micro">Pick the next measurement</div><p>An invitation email arrived 20 minutes late. The team suspects a queue backlog or slow mail delivery. Which event would separate them?</p><details><summary>Locate the handoff</summary><p>Match the invitation to its provider acceptance time. Acceptance seconds after creation directs attention downstream. Acceptance near the end of the interval leaves a delay before handoff. Compare enqueue, worker start and provider response before blaming the queue.</p></details></div>
+<div class="refs"><a href="https://sre.google/sre-book/effective-troubleshooting/">Google SRE on testing hypotheses ↗</a><a href="../production/performance-in-practice.html#topic-90">Measurement with traces, profiles and plans</a></div>
+</section>
+<section id="topic-112"><div class="kicker">112 / Second-order thinking</div>
+<h2>What happens after the first improvement?</h2>
+<p class="intro">Suppose the cause really is a long polling interval. The team wants to check once a second. Customers may see results sooner, so more people may keep the status page open. That changes the load on the very service they need.</p>
+<div class="split"><div>
+<h3>Follow the feedback</h3>
+<p>With fresh responses, evenly spread polling and readiness at a random point between checks, discovery takes half an interval on average, plus request time. Halving that interval roughly halves the polling delay and doubles demand from a fixed audience.</p>
+<p>Each open page now competes for a status read more often. If workers share the same database, rising read demand can delay the write that marks the job ready. Customers wait longer, leaving more pages open. This is a reinforcing loop. The size of that effect needs measurement.</p>
+<p>A counter-effect is possible. Customers who learn the result faster may close the page sooner, reducing the number of open pages. Measure concurrent viewers, reads per job, time to ready and time from ready to discovery separately. Track support contacts as well as response latency.</p>
+<div class="refs"><a href="../production/performance-in-practice.html#topic-88">Overload and backpressure</a><a href="../production/network-requests-and-retries.html#topic-69">Spreading retries</a></div>
+</div>
+<figure>
+<div class="micro">Assume 150 spare status reads/s</div>
+<label for="interval">Poll every <output id="pause" for="interval"></output></label><input id="interval" type="range" min="1" max="20" value="5">
+<label for="people">Concurrent pages · <output id="pages" for="people"></output></label><input id="people" type="range" min="100" max="1500" step="100" value="600">
+<div id="impact"></div>
+<div class="hint" id="limits" aria-live="polite"></div>
+<figcaption>Offered load assumes fixed polling independent of responses and no retries. The comparison uses the same viewers at a ten-second interval. Spare capacity is illustrative.</figcaption>
+</figure>
+</div>
+<div class="check"><div class="micro">Trace another feedback loop</div><p>A free preview makes users more willing to try exports. Each preview builds a full report. What cost could rise even if each preview is now cheaper?</p><details><summary>Follow the changed behaviour</summary><p>Total computation rises if usage grows faster than cost per preview falls. A 40% saving per render and twice the traffic still cost 1.2 times as much. Check the effect on paid exports, storage, abandoned files and support load before expanding access.</p></details></div>
+</section>
+<section id="topic-113"><div class="kicker">113 / Probabilistic thinking</div>
+<h2>One in ten thousand, over how many jobs?</h2>
+<p class="intro">Suppose the chance that a newly accepted export gets stuck is 1 in 10,000. Count each logical job once. If a measured rate is per attempt instead, count attempts and examine retries before translating that rate into affected customers.</p>
+<div class="split">
+<figure><div class="micro">Same risk per job · different clustering</div>
+<div class="steps" id="pattern"><button>Independent jobs</button><button>Groups of ten</button></div>
+<label for="jobs">Jobs per day · <output id="jcount" for="jobs"></output></label><input type="range" id="jobs" min="100" max="10000" step="100" value="1000">
+<label for="days">Days · <output id="dcount" for="days"></output></label><input type="range" id="days" min="1" max="90" value="30">
+<div id="chance"></div>
+<div class="hint" id="cluster" aria-live="polite"></div>
+<figcaption>In the second model, groups fail independently, each with probability 0.0001. Within a failed group all ten jobs get stuck at once. The model is illustrative.</figcaption></figure>
+<div><h3>Two questions, two calculations</h3>
+<p><b>How much work should we expect?</b> Across 30 days at 1,000 jobs per day, <code>30,000 × 0.0001 = 3</code> affected jobs on average. This expected count sums each job’s chance of failure. It works even if failures are linked, provided the per-job probabilities stay the same.</p>
+<p><b>What is the chance we see any?</b> For independent jobs at constant risk, the chance of none is <code>(1 − 0.0001)³⁰⁰⁰⁰</code>. Subtract that from one for about 95%. One day alone gives about 9.5%. An expectation of three is neither a schedule nor a maximum.</p>
+<p>Now let ten jobs share a failing worker. Only 3,000 independent groups remain in the month. The chance of seeing any failure falls to about 26%, yet each incident brings ten simultaneous jobs. Counting one page to support and ten delayed reports answers two different questions.</p>
+</div></div>
+<h3>How much evidence supports the rate?</h3>
+<div class="cols"><div><b>One failure in a pilot of 10,000</b><p>A single extra failure would double the estimate. Even if the true rate were twice as high, an independent pilot this size would still see zero failures about 13.5% of the time. Keep the denominator and observation window visible.</p></div><div><b>One hundred in a million</b><p>The observed rate is the same, but one extra case changes it by only 1%. Check whether those observations span representative regions, busy periods and deployments. A million jobs behind one shared outage can tell you little about the next outage.</p></div></div>
+<div class="check"><div class="micro">Interrogate a clean run</div><p>A fix passed 1,000 independent export attempts with no stuck jobs. Does that distinguish the fix from the original 1-in-10,000 process?</p><details><summary>Calculate the chance of passing anyway</summary><p>The unchanged process would pass about 90.5% of the time because <code>0.9999¹⁰⁰⁰ ≈ 0.905</code>. Reproduce the triggering failure deliberately, verify recovery, and use production observations across enough exposure to measure the residual risk.</p></details></div>
+<div class="refs"><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda366i.htm">NIST binomial distribution ↗</a><a href="operational-risk.html#topic-114">Next · deciding what the risk warrants</a></div>
+</section></main>
+<footer class="wrap"><a href="../learning-path.md">← Learning path</a></footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const node=(title,text,state='')=>'<div class="node '+state+'"><b>'+title+'</b>'+text+'</div>';
+function say(id,title,body,warn=false){
+  $(id).classList.toggle('danger',warn);
+  $(id).innerHTML='<b>'+title+'</b>'+body;
+}
+function choose(id,render,initial=0){
+  const group=$(id).closest('figure'),buttons=Array.from(group.querySelectorAll('button'));
+  let selected=initial;
+  function update(){
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
+    render(selected);
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>{selected=i;update()});
+  group.querySelectorAll('input').forEach(b=>b.oninput=update);
+  update();
+}
+const pair=(a,b)=>'<div class="pair">'+a+b+'</div>';
+const join=value=>'<div class="join">'+value+'</div>';
+const gauge=(label,text,percent,style='')=>'<div class="gauge"><b>'+label+'</b><div><i class="'+style+'" style="width:'+Math.max(0,Math.min(100,percent))+'%"></i></div><span>'+text+'</span></div>';
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:3});
+const figure=(n,text)=>'<div class="held"><span class="big">'+n+'</span><span class="tiny">'+text+'</span></div>';
+choose('record',i=>{
+ const times=[[48,8,4],[7,49,4],[7,8,45]][i],labels=['Waiting to start','Rendering','Discovering the link'],colors=['#2653b1','#007966','#be5826'];
+ $('minute').innerHTML='<div class="timeline" aria-hidden="true">'+times.map(x=>'<i style="width:'+x/60*100+'%"></i>').join('')+'</div>'+times.map((x,j)=>'<p><span class="dot" style="background:'+colors[j]+'"></span> '+labels[j]+' · <b>'+x+' s</b></p>').join('');
+ say('route',['Check worker saturation','Inspect one render','Inspect status delivery'][i],['Even removing 30 s of waiting would meet the target. Check whether idle workers were available before adding capacity.','Even zero queue time leaves 53 s. A faster start alone cannot recover the missing time.','The file is ready in 15 s. Check which revision the browser sees and when it displays it.'][i]);
+});
+choose('promise',i=>{
+ $('recoverable').innerHTML=node('Customer receives acceptance',i?'Job 82 committed in database':'Job 82 held in memory','new')+join('Accepting process crashes')+node('What survives?',i?'Pending job 82 and owner ID':'No service record of job 82',i?'':'hot')+join('Replacement process starts')+node('Discovery',i===2?'Scanner claims 82 and begins work.':i?'No process inspects pending rows.':'No job to discover.',i===2?'fine':'hot');
+ say('obligation',['Evidence lost','Evidence stranded','A path to completion exists'][i],['The browser may still have a receipt, but the service cannot reconstruct the request.','Persistence protects the record. A discovery mechanism must still run.','Recheck ownership before publishing and monitor how long pending jobs wait.'][i],i<2);
+});
+function logic(){
+ const i=Number($('crash').value);
+ $('stop').textContent=['acceptance','upload','verification','ready commit'][i];
+ $('logic').innerHTML=node('Rule','Ready implies file present.','new')+node('File exists',i?'Yes':'No')+node('Verified',i>=2?'Yes':'No')+node('Job ready',i===3?'Yes':'No');
+ say('verdict',['The premise is absent','Counterexample found','Still a counterexample','Both facts happen to be true'][i],['There is no file, so this case cannot test whether having one is sufficient.','An unfinished job already has a file. The original rule remains true.','Verification alone does not publish readiness. The transition is still missing.','One supporting example cannot establish the implication. Move back one step.'][i],i===1||i===2);
+}
+$('crash').oninput=logic;logic();
+choose('mix',i=>{
+ const row=(title,a,b,detail)=>'<div class="strata"><b>'+title+'</b>'+gauge('Old',a+'%',a*5)+gauge('New',b+'%',b*5,'teal')+'<p class="tiny">'+detail+'</p></div>';
+ $('rates').innerHTML=i===0?row('All completed jobs',3.8,13.6,'Old 38 / 1,000 · New 136 / 1,000'):i===1?row('Small jobs',2,1,'Old 18 / 900 · New 1 / 100')+row('Large jobs',20,15,'Old 20 / 100 · New 135 / 900'):row('Half small, half large',11,8,'Each rate is the mean of that version’s two size-specific rates.');
+ say('why',['9.8 percentage points worse','Lower within both sizes','3 percentage points better'][i],['This comparison uses different job mixes. Break it down before making a causal claim.','Large jobs made up 90% of the new group and only 10% of the old group.','This comparison holds size mix fixed. Other differences may remain.'][i],i===0);
+});
+choose('evidence',i=>{
+ const records=[[['15 s','Job 82 ready · revision 8'],['60 s','Link appears']],[['15 s','Job 82 ready'],['20 s','Browser requests status'],['40 s','Browser requests status'],['60 s','Browser requests status and shows link']],[['20 s','Browser gets 7 · authority has 8'],['40 s','Browser gets 7 · authority has 8'],['60 s','Browser gets 8 · link appears immediately']]];
+ $('clues').innerHTML=records[i].map(([a,b])=>node(a,b,'new')).join('');
+ say('inference',['All three remain possible','The browser already polls','Responses were stale'][i],['A 45 s gap tells us where to look. It cannot identify the mechanism.','Two earlier calls weaken the long-interval explanation. Did either response include the ready revision?','A display bug alone cannot explain two old responses. Compare response paths to locate the stale read.'][i]);
+});
+function demand(){
+ const seconds=Number($('interval').value),pages=Number($('people').value),requests=pages/seconds;
+ $('pause').textContent=seconds+' s';$('pages').textContent=fmt(pages);
+ $('impact').innerHTML=pair(figure(seconds/2+' s','Mean polling delay before network time'),figure(fmt(requests)+'/s','Offered status reads'))+gauge('10 s polls',fmt(pages/10)+'/s',pages/10/150*100,'teal')+gauge('Selected',fmt(requests)+'/s',requests/150*100,requests>150?'red':'')+'<p class="tiny">A full bar represents 150 reads/s. Higher demand is clipped.</p>';
+ say('limits',requests>150?fmt(requests-150)+' excess reads/s':requests===150?'No spare capacity':fmt(150-requests)+' reads/s of headroom',requests>=150?'At this load, bursts or sustained excess can delay discovery. The polling estimate omits that wait.':'Try doubling the audience. Check whether the shorter nominal delay is still credible.',requests>=150);
+}
+$('interval').oninput=$('people').oninput=demand;demand();
+choose('pattern',i=>{
+ const jobs=Number($('jobs').value),days=Number($('days').value),count=jobs*days,groups=count/(i?10:1),any=-Math.expm1(groups*Math.log1p(-.0001))*100;
+ $('jcount').textContent=fmt(jobs);$('dcount').textContent=days;
+ const pct=any>=99.95?'&gt;99.9%':any<.1?fmt(any)+'%':any.toFixed(1)+'%';
+ $('chance').innerHTML=pair(figure(fmt(count/10000),'Expected affected jobs'),figure(fmt(groups/10000),'Expected incidents'))+gauge('Any event',pct,any)+'<p class="tiny">Chance of at least one incident in '+days+' day'+(days>1?'s':'')+'. Each incident affects '+(i?'ten jobs':'one job')+'.</p>';
+ say('cluster',fmt(groups)+' independent '+(i?'groups':'jobs'),fmt(count)+' total jobs × 0.0001 = '+fmt(count/10000)+' expected affected jobs. '+(i?'Fewer independent opportunities, more simultaneous recoveries.':'Switch to groups of ten. Watch which numbers change.'));
+});
+})();
+</script></body></html>

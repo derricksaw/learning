@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operational risk · Visual Notes</title>
+<style>
+:root{--ink:#18223b;--muted:#505e79;--blue:#2653b1;--teal:#006f5e;--line:#dce0eb;--mono:ui-monospace,Consolas,"Liberation Mono",monospace;--paper:#f6f8fa;--night:#142d4a;--lime:#95e8cf;--lav:#e7effe}
+*{box-sizing:border-box}
+html{scroll-padding-top:18px}
+body{background:var(--paper);color:var(--ink);margin:0;font:17px/1.58 "Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid #867ff8;outline-offset:4px}
+a{color:var(--blue);text-underline-offset:4px}
+h1,h2,h3,p,figure{margin:0}
+p{margin-top:13px;text-wrap:pretty}
+h1,h2{font:400 clamp(36px,4.5vw,56px)/1.06 Georgia,"Times New Roman",serif;letter-spacing:-.043em;text-wrap:balance}
+h1{font-size:clamp(48px,6.5vw,80px)}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em;margin-top:24px}
+h3:first-child{margin-top:0}
+code{font: .9em var(--mono);overflow-wrap:anywhere}
+.wrap{width:min(91%,1130px);margin-inline:auto}
+header{background:var(--night);color:white}
+.bar,.steps,.cols,nav,fieldset{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{justify-content:space-between;padding:21px 0;border-bottom:1px solid #ffffff33}
+.bar b{font-size:20px;letter-spacing:-.04em}
+header a{color:#edf1ff;text-decoration:none;font-size:15px}
+header a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.55fr 1fr;align-items:center;gap:30px;padding:40px 0}
+.hero p{color:#d9dff5;font-size:19px;margin-top:20px;max-width:560px}
+.hero svg{width:100%;max-width:400px;justify-self:end}
+.kicker,.micro,nav span{font:600 12px/1.5 var(--mono);color:var(--blue);letter-spacing:.1em;text-transform:uppercase}
+.hero .kicker,nav span{color:var(--lime)}
+.kicker{margin-bottom:11px}
+nav{gap:10px 34px;border-top:1px solid #ffffff33;padding:17px 0}
+nav span{margin-right:5px}
+section{padding:48px 0;border-bottom:1px solid var(--line)}
+.intro{font-size:19px;max-width:820px;color:#3c4968;margin:14px 0 24px}
+.split{display:grid;grid-template-columns:1.08fr 1fr;align-items:start;gap:clamp(22px,3.6vw,49px)}
+figure{background:white;border:1px solid var(--line);border-radius:17px;padding:19px}
+button,summary{font:inherit;color:inherit;cursor:pointer}
+button{padding:9px 11px;background:#fff;border:1px solid var(--line);border-radius:8px;color:#3e4b6b;font-size:14px;line-height:1.35;font-weight:600}
+button:hover{background:var(--paper);border-color:#8795ee}
+button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
+.steps{gap:6px;margin:10px 0 12px}
+figcaption,.hint,footer,.refs,.tiny{font-size:14px;line-height:1.5;color:var(--muted)}
+figcaption{margin-top:8px}
+.note{border-left:3px solid var(--blue);padding:11px 15px;background:var(--lav);border-radius:0 10px 10px 0;font-size:16px;margin-top:18px}
+.check{border:1px solid #c1ded7;background:#edfaf5;border-radius:12px;padding:16px 20px;margin-top:24px}
+.check .micro{color:var(--teal)}
+.check p{margin-top:6px}
+summary{font-size:15px;font-weight:600;color:var(--teal);margin-top:7px}
+.refs{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:18px}
+.refs a{display:inline-block}
+.cols{align-items:start;display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:24px}
+.cols h3{margin:0}
+footer{padding:30px 0 52px}
+fieldset{border:0;padding:0;margin:0}
+input{accent-color:var(--blue);cursor:pointer}
+input[type=range]{width:100%;margin:3px 0 11px;min-height:25px}
+input[type=checkbox]{vertical-align:middle;width:17px;height:17px;margin:0 7px 0 0}
+label,.switch{display:block;font-size:15px;font-weight:600;cursor:pointer;margin:9px 0}
+.switch{margin-bottom:15px}
+output{font-family:var(--mono);font-weight:bold;color:var(--blue)}
+.hint{margin:14px 0 0;padding:13px 15px;background:#e6f6ef;border:0;border-radius:10px;color:#064d44;font-size:15px;line-height:1.5}
+.hint.danger{background:#ffede3;color:#90371e}
+.hint b{display:block;margin-bottom:3px}
+ul{padding-left:22px}li+li{margin-top:7px}
+@media(max-width:888px){
+ .split,.hero,.cols,.path{grid-template-columns:1fr;gap:21px}
+ .hero{padding:32px 0}.hero svg{display:none}
+ figure{padding:17px}
+ .wrap{width:min(92%,650px)}
+ .intro,.hero p{font-size:17px}
+ section{padding:35px 0}
+}
+@media(max-width:560px){
+ body{font-size:16px}
+ nav{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ .bar b{font-size:17px}
+ .bar a{font-size:14px}
+ figure{padding:13px}
+ .drawing{margin-inline:-7px}
+ .steps button{font-size:13px;padding:9px 8px}
+ .steps{gap:5px}
+ .check{padding:14px}
+ .stated{font-size:14px}
+}
+@media print{.split,.cols,.hero{display:block}figure,.check{break-inside:avoid}button[aria-pressed=false]{display:none}header,header a,.hero p,.kicker,.hero .kicker,nav span{background:white;color:var(--ink)}.hero svg{display:none}}
+.tag{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--blue)}
+.node{border:1px solid #c9c6dc;background:#f6f9fe;border-radius:10px;padding:13px;font-size:15px;color:#3c4c6a;min-width:0;overflow-wrap:anywhere}
+.node b{display:block;font-size:16px;color:var(--ink);margin-bottom:4px}
+.node.hot{background:#ffefe4;color:#863108;border-color:#ecad84}
+.node.fine{background:#e5f6ed;color:#04523e;border-color:#96ceb3}
+.node.new{background:#e9f1ff;border-color:#9fbeed}
+.join{padding:5px 12px;color:var(--muted);font-size:14px;text-align:center}
+.join::before{content:'↓';font-size:20px;vertical-align:middle;color:var(--blue);margin-right:9px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tagline{font:500 14px/1.6 var(--mono);margin-top:12px;overflow-wrap:anywhere}
+#fits .node{margin:8px 0}
+.tiles{display:grid;gap:10px}
+.tiles .node{display:grid;grid-template-columns:minmax(96px,33%) 1fr;align-items:center;gap:8px}
+.tiles .node b{margin-bottom:0}
+.gauge{display:flex;align-items:center;gap:13px;margin:16px 0}
+.gauge b{font-family:var(--mono);font-size:14px}
+.gauge div{flex:1;position:relative;background:#f1eff5;overflow:hidden;border-radius:5px;height:12px}
+.gauge i{height:100%;display:block;background:var(--blue)}
+.comment{font-size:14px;font-weight:600;color:#6b6286;margin:12px 0 6px}
+input[type=range]{accent-color:var(--blue)}
+@media(max-width:440px){.node,.tiles .node{padding:10px;font-size:14px}.node b{font-size:14px}.tiles .node{grid-template-columns:90px 1fr}}
+.hint strong{font-weight:700}
+.split>*{min-width:0}
+.hero span{color:var(--lime);font-style:italic}
+.wrap h1,.wrap h2{overflow-wrap:anywhere}
+.ledger{display:grid;gap:7px}
+.ledger .node{display:grid;grid-template-columns:minmax(72px,28%) 1fr;gap:12px;align-items:center}
+.ledger b{margin:0;font-size:14px}
+.gauge b{min-width:80px}
+.gauge span{min-width:46px;text-align:right;font-size:14px;font-family:var(--mono)}
+.gauge i.teal{background:var(--teal)}.gauge i.red{background:#bb492d}
+.gauge{gap:6px;margin:12px 0}
+.big{display:block;font:400 clamp(33px,4vw,45px)/1.15 Georgia,serif;letter-spacing:-.04em;color:var(--blue)}
+.held{border-radius:10px;background:var(--paper);padding:14px;margin:12px 0}
+.score{font-size:14px;color:var(--muted);margin:14px 0}
+.journey{padding-top:8px}
+.timeline{display:flex;width:100%;gap:1px;overflow:hidden;border-radius:5px;background:var(--paper);height:24px}
+.timeline i{display:block;background:var(--blue)}
+.timeline i:nth-child(2){background:#007966}
+.timeline i:nth-child(3){background:#be5826}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 6px}
+.strata{padding:5px 0;border-bottom:1px solid var(--line)}
+.strata b{font-size:14px}
+@media(max-width:390px){.hero h1{font-size:42px}.ledger .node{gap:7px}.gauge b{font-size:12px;min-width:58px}.gauge span{font-size:12px}}
+#risk tr{vertical-align:top}
+.cases{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0}
+.cases .big{font-size:clamp(31px,3vw,39px)}
+.cases .held{margin:0;display:flex;gap:4px;flex-direction:column;justify-content:center}
+.case-panel{display:grid;grid-template-columns:1fr 1.13fr;gap:32px;align-items:start}
+.runs{font:13px/1.5 var(--mono);color:var(--muted);padding:9px 0}
+.threshold{position:relative;background:#e2e7f2;height:18px;margin:9px 0 4px;border-radius:5px}
+.threshold i{display:block;background:var(--teal);border-radius:5px;height:100%}
+.threshold em{position:absolute;height:28px;top:-5px;border-left:2px dashed #18223b}
+.case-panel label{margin:8px 0}
+.compare{display:grid;gap:11px;margin-top:16px;grid-template-columns:1fr 1fr}
+.compare .node{padding:12px}
+.blast{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+.region{border:1px solid var(--line);border-radius:12px;padding:10px;background:#f8f9fc}
+.region>b{font-size:14px}
+.region .pool{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px;border:1px solid #bfcbdf;padding:6px;border-radius:9px}
+.region .pool i{background:#d7efe8;color:#034a44;border-radius:5px;font:600 13px var(--mono);text-align:center;padding:13px 0}
+.region .pool i.hit{background:#ffe0cf;color:#8a3116}
+.region .pool i.origin{background:#a5351d;color:#fff}
+.pool.full{border-color:#efa37f}
+.small{font-size:15px}
+@media(max-width:888px){.case-panel{grid-template-columns:1fr;gap:12px}}
+@media(max-width:560px){.cases{gap:7px}.cases .big{font-size:29px}.cases .held{padding:9px}.blast{gap:5px}.region{padding:6px}.region .pool{gap:4px;padding:4px}.compare{grid-template-columns:1fr}.cases .tiny{font-size:12px}}
+</style></head>
+<body>
+<header><div class="wrap">
+<div class="bar"><b>Visual Notes / Decisions</b><a href="../learning-path.md">← Learning path</a></div>
+<div class="hero"><div><div class="kicker">Operational risk &nbsp; / &nbsp; 114–117</div>
+<h1>Rare enough to <span>ship?</span></h1>
+<p>One export in 10,000 gets stuck. Support can safely restart it in ten minutes. The team expects traffic to grow tenfold. Decide what has to change before rollout.</p></div>
+<svg viewBox="0 0 382 218" role="img" aria-label="At the same failure rate expected stuck jobs rise from 3 to 30 per month as traffic grows tenfold.">
+<defs><pattern id="cells" x="0" y="0" width="21" height="21" patternUnits="userSpaceOnUse"><rect width="16" height="16" rx="3" fill="#95e8cf"/></pattern></defs>
+<g font-family="monospace" fill="#ecf4ff"><text x="9" y="23" font-size="14">Expected stuck jobs per 30 days</text><text x="9" y="71" font-size="13">Today</text><text x="9" y="134" font-size="13">Forecast</text><text x="9" y="205" font-size="13">Each square represents one job.</text></g>
+<rect x="105" y="58" width="63" height="24" fill="url(#cells)"/><rect x="105" y="126" width="210" height="59" fill="url(#cells)"/>
+<g fill="#fff" font-size="30" font-family="Georgia"><text x="337" y="80">3</text><text x="337" y="145">30</text></g></svg></div>
+<nav><a href="#topic-114"><span>114</span>Risk</a><a href="#topic-115"><span>115</span>Release decision</a><a href="#topic-116"><span>116</span>Failure modes</a><a href="#topic-117"><span>117</span>Blast radius</a></nav>
+</div></header>
+<main class="wrap">
+<section id="topic-114"><div class="kicker">114 / Risk assessment</div>
+<h2>Count the harm that can escape</h2>
+<p class="intro">A risk statement connects a condition to an outcome and names who suffers. “The worker can crash” tells us little. “After a crash a customer can miss the payroll cutoff before support learns of the delay” tells us which evidence matters.</p>
+<div class="split">
+<figure>
+<div class="micro">Fixed exposure · 30,000 jobs per month</div>
+<div class="steps" id="effect"><button>Late export</button><button>Payroll cutoff</button><button>Duplicate payout</button></div>
+<label class="switch"><input type="checkbox" id="detect" checked>Support sees an alert after 5 minutes</label>
+<div id="exposure"></div>
+<div class="hint" id="outcome" aria-live="polite"></div>
+<figcaption>Each example assumes the harmful condition starts on 1 in 10,000 jobs. Without an alert, a customer reports the problem after 45 minutes. The payout has already left the service when detection starts.</figcaption></figure>
+<div>
+<h3>Ask four questions separately</h3>
+<p><b>Exposure.</b> How many opportunities for this fault occur? At 1,000 jobs daily for 30 days and a rate of 0.0001, expect three affected jobs. If the defect only applies to month-end exports, use the volume and rate for that group.</p>
+<p><b>Severity.</b> A report arriving fifteen minutes late may be inconvenient or may miss a ten-minute cutoff. Find out what the customer can still do once the clock runs out. Record a plausible severe outcome alongside the usual one.</p>
+<p><b>Detection.</b> A failed job may be silent. Measure the time until someone with authority can act, including nights and weekends. Alerting helps if that person can still prevent or limit harm.</p>
+<p><b>Reversibility.</b> Restarting a verified read-only export can deliver the file. It cannot restore a missed deadline. An extra payout may require cooperation from the recipient or provider and may never be fully recovered.</p>
+</div></div>
+<p class="note">A common unit can help compare like harms. Three affected jobs × ten support minutes estimates labour. It leaves out customer delay, financial loss and trust. Keep a hard rule such as “no duplicate debit” visible alongside any cost estimate.</p>
+<div class="check"><div class="micro">Compare equal rates</div><p>A profile image and an access revocation each get delayed once in 10,000 changes. Which signal would tell you more than the failure count?</p><details><summary>Identify the exposure window</summary><p>For revocation, measure how long the old credential remains usable and which protected actions occur during that interval. For an image, measure visible staleness and whether the old content is sensitive. Both duration and what remains possible determine harm.</p></details></div>
+<div class="refs"><a href="engineering-reasoning.html#topic-113">How clustering changes incident counts</a><a href="../production/alerts-and-incidents.html#topic-94">Actionable alerts</a></div>
+</section>
+<section id="topic-115"><div class="kicker">115 / Edge case prioritisation</div>
+<h2>Make a release decision with a boundary</h2>
+<p class="intro">For an ordinary export, I would allow a limited launch at 1,000 jobs per day after a recovery drill. I would put a checkpoint before the forecast expansion. That choice depends on the following explicit assumptions.</p>
+<div class="cols">
+<div><h3>What the scenario gives us</h3><p>One newly accepted export in 10,000 gets stuck. Restarting that job is safe and takes ten minutes of hands-on work. The forecast is 10,000 jobs per day. Treat the rate as a planning estimate until production data confirm it at each volume.</p></div>
+<div><h3>What we need to agree locally</h3><p>For this example, support can respond around the clock within five minutes of the stall and budgets one hour per 30 days for restarts. Ordinary reports allow 30 extra minutes. A report tied to a firm cutoff allows ten. These are illustrative limits a real team would set with its users.</p></div>
+</div>
+<figure style="margin-top:24px">
+<div class="case-panel">
+<div>
+<div class="micro">Try the release review</div>
+<div class="steps" id="harm"><button>Ordinary report</button><button>Firm cutoff</button></div>
+<label for="load">Jobs per day · <output for="load" id="traffic"></output></label>
+<input type="range" id="load" min="100" max="10000" step="100" value="1000">
+<label for="restart">Hands-on restart · <output for="restart" id="work"></output></label>
+<input type="range" id="restart" min="5" max="60" step="5" value="10">
+<label for="response">Time until support starts · <output for="response" id="wait"></output></label>
+<input type="range" id="response" min="0" max="60" step="5" value="5">
+<label class="switch"><input type="checkbox" id="safe" checked>Restart tested safe on the original job ID</label>
+</div>
+<div>
+<div class="micro">30-day planning estimate</div>
+<div class="cases" id="monthly"></div>
+<div id="budgets"></div>
+<div class="hint" id="release" aria-live="polite"></div>
+</div></div>
+<figcaption>Move volume to 10,000, then change only the deadline. Dashed marks are the agreed limits. The bars rescale to fit. The time model assumes one isolated stall, no competing calls and a usable file immediately after restart.</figcaption>
+</figure>
+<div class="cols">
+<div><h3>Locate the trigger</h3>
+<p>At baseline the expected work is <code>1,000 × 30 × 0.0001 × 10 = 30 minutes</code>. One incident takes 15 extra minutes including response. At tenfold volume the same fault costs about <b>five support hours per month</b>. Daily volume of 2,000 already consumes the whole one-hour budget in expectation.</p>
+<p>Begin the next review at 1,500 jobs per day, while there is still a quarter of the expected budget left. Use the actual minutes per incident and slowest recoveries from that period. Trigger an earlier review if observed work reaches 45 minutes in a rolling 30 days, a deadline is missed or a restart creates a second result.</p></div>
+<div><h3>Try to break the recommendation</h3>
+<p>At the current volume, three expected jobs do not guarantee at most six. Seven restarts would exceed the budget. Two concurrent failures with one operator could cost the second customer 25 minutes. A third could wait 35. Check busy periods and whether one shared outage can strand many jobs.</p>
+<p>Before release, have the on-call operator find a deliberately stuck job, confirm ownership and existing output, resume it once and verify the customer can open the correct result. If this fails, keep the affected flow closed. Name the support lead as owner of the review and record the next volume milestone.</p></div>
+</div>
+<div class="check"><div class="micro">Decide under changed evidence</div><p>Traffic stays at 1,000 per day, but two of the last three stalls happened overnight and nobody responded until morning. Does the expected 30 minutes of work still justify launch?</p><details><summary>Check which assumption failed</summary><p>Hands-on labour can remain 30 minutes while users wait hours. The response assumption is false. Restrict usage to covered hours if that preserves the promise, establish coverage or agree a different delay with users before expanding. Repeat the overnight drill.</p></details></div>
+<div class="refs"><a href="../production/operational-readiness.html#topic-106">Rehearse with the operator</a><a href="../production/file-systems-oss-nas-and-production-file-handling.html">Recovering a private file</a></div>
+</section>
+<section id="topic-116"><div class="kicker">116 / Failure mode and effects analysis</div>
+<h2>Walk the workflow one failure at a time</h2>
+<p class="intro">Failure mode and effects analysis (FMEA) asks how each step can depart from its intended function. Follow the local effect to the person affected, then identify the control that still works at that exact point.</p>
+<div class="split">
+<figure>
+<div class="micro">Select a step in the export</div>
+<div class="steps" id="stage"><button>1 · Accept</button><button>2 · Claim</button><button>3 · Upload</button><button>4 · Publish</button><button>5 · Serve</button></div>
+<div id="failure"></div><div class="hint" id="control" aria-live="polite"></div>
+<figcaption>The example starts with a durable job row, claim expiry, private files, a ready flag and login checks. Each remaining control needs a named owner and a test.</figcaption>
+</figure>
+<div>
+<h3>Distinguish cause, mode and effect</h3>
+<p>A process crash can cause several failures depending on timing. At the upload step the file can exist without an attached result. That missing association is the failure mode. A replacement may render twice and the customer may keep waiting. Those are effects at different levels.</p>
+<p>Ask about omission, repetition, a wrong result and a late result for each step. Include a success signal that arrived too early. Name the existing protection precisely. A private bucket limits access but cannot prove that the correct customer owns the selected object.</p>
+<h3>Decide what to test first</h3>
+<p>Start with severe effects that could pass through the current controls. A wrong-customer download warrants a release gate even if extra rendering is much more frequent. Where the main cost is delay, compare observed frequency, detection delay and recovery time. Avoid treating invented numerical ratings as measured probabilities.</p>
+<p>For each action, record who will change what, when it must be ready and what evidence closes the issue. Repeat the scenario after the change, then ask how that new control could itself fail. A stale claim detector may reclaim a live worker during a long pause.</p>
+</div></div>
+<div class="check"><div class="micro">Add a row to the analysis</div><p>A download link is sent by email after publication. The email is delivered twice. Which fact changes the risk most?</p><details><summary>Trace the effect past delivery</summary><p>Determine what the link authorises and who received it. A duplicate notice to the same owner with a fresh access check is usually a nuisance. A bearer link delivered to a stale address may disclose a file. Test address changes and current authorisation before treating duplicate delivery as merely cosmetic.</p></details></div>
+<div class="refs"><a href="https://asq.org/quality-resources/fmea">ASQ guide to FMEA ↗</a><a href="../production/operational-readiness.html#topic-105">Choose a test for each risk</a></div>
+</section>
+<section id="topic-117"><div class="kicker">117 / Blast radius analysis</div>
+<h2>Can one tenant stall the others?</h2>
+<p class="intro">A tenant submits enough jobs to occupy every available worker slot in its pool. Trace the resources each blocked job keeps. The blast radius is the set of people and capabilities this fault can reach under the stated conditions.</p>
+<div class="split">
+<div>
+<h3>Draw the sharing boundaries</h3>
+<p>Start at the blocked worker. Follow the pool it occupies, then the database connections, storage limits and network capacity shared beyond the pool. Mark which requests need each resource. A separate queue helps only if the failing workload cannot consume all the workers or connections that drain other queues.</p>
+<p>Here each of twelve tenants has 100 active users. A regional pool limits this worker fault to six tenants. Four smaller pools can limit it to three. They may strand idle capacity while a neighbour is overloaded. Budget for maintaining, monitoring and testing each boundary.</p>
+<p>Now assume the stalled jobs also exhaust a shared connection pool. Splitting workers alone leaves every region exposed. Release connections before waiting where safe, or enforce independent reservations at the database boundary. Verify that the total of all reservations is supportable during failover.</p>
+<div class="note">Measure affected users, capabilities and duration separately. Losing exports can leave sign-in and normal browsing healthy. If those actions need the same depleted pool, add them to the analysis.</div>
+</div>
+<figure>
+<div class="micro">One workload originates at A1</div>
+<div id="layout" class="steps"><button>Shared pool</button><button>Per region</button><button>Three tenants</button></div>
+<label class="switch"><input type="checkbox" id="shared">Stalled jobs also exhaust a global database pool</label>
+<div id="tenants" class="blast"></div>
+<div class="tiny">A1 starts the fault. × means exports can stall. ✓ means capacity remains available for this fault. A pool may span regions in the shared configuration.</div>
+<div class="hint" id="scope" aria-live="polite"></div>
+<figcaption>Worst-case exposure with 100 active users per tenant. Expected failures and actual user impact require traffic and time measurements.</figcaption>
+</figure>
+</div>
+<div class="check"><div class="micro">Break the isolation claim</div><p>Two regions have separate worker and database pools. A configuration error still stops both at once. Which connection is missing from the diagram?</p><details><summary>Trace how changes reach production</summary><p>Both regions may consume the same configuration or release. The deployment path crosses the runtime boundaries. Validate changes in one region first, watch customer outcomes, retain a known-good configuration and verify that rollback works when the configuration service fails.</p></details></div>
+<div class="refs"><a href="https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_use_bulkhead.html">AWS guidance on fault isolation ↗</a><a href="../production/operating-through-failures.html#topic-76">Worker slots and circuit breakers</a><a href="../production/release-safety.html#topic-98">Staged rollout</a></div>
+</section></main>
+<footer class="wrap"><a href="../learning-path.md">← Learning path</a></footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const node=(title,text,state='')=>'<div class="node '+state+'"><b>'+title+'</b>'+text+'</div>';
+function say(id,title,body,warn=false){
+  $(id).classList.toggle('danger',warn);
+  $(id).innerHTML='<b>'+title+'</b>'+body;
+}
+function choose(id,render,initial=0){
+  const group=$(id).closest('figure'),buttons=Array.from(group.querySelectorAll('button'));
+  let selected=initial;
+  function update(){
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
+    render(selected);
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>{selected=i;update()});
+  group.querySelectorAll('input').forEach(b=>b.oninput=update);
+  update();
+}
+const join=value=>'<div class="join">'+value+'</div>';
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:3});
+const figure=(n,text)=>'<div class="held"><span class="big">'+n+'</span><span class="tiny">'+text+'</span></div>';
+choose('effect',i=>{
+ const delay=$('detect').checked?5:45,total=delay+10,deadline=i===0?30:10;
+ $('exposure').innerHTML=node('Three affected jobs expected',i===2?'Each includes a second payout of £500.':'Each leaves one customer waiting.','new')+join('Detected after '+delay+' min')+(i===2?node('£1,500 expected extra outflow','Before any recovery. This amount is at risk, and the eventual loss is unknown.','hot'):node(total+' extra minutes',delay+' min to detect + 10 min to restart. A '+deadline+'-minute limit applies.',total>deadline?'hot':'fine'));
+ if(i===2) say('outcome','Prevent a second transfer','An alert can speed investigation. Enforce one payout per obligation at the authority and reconcile unknown outcomes before paying again.',true);
+ else say('outcome',total<=deadline?'Within the delay allowance':'Past the deadline',total<=deadline?'A safe restart can satisfy the promise under these timing assumptions.':i?'A later file cannot restore a missed payroll cutoff. Protect the deadline or supply a tested fallback.':'Improve detection and response before relying on this restart.',total>deadline);
+});
+function budget(label,value,limit){
+ const max=Math.max(value,limit)*1.12;
+ return '<p class="comment">'+label+' · '+fmt(value)+' of '+limit+' min</p><div class="threshold"><i style="width:'+value/max*100+'%;background:'+(value>=limit?'#ba4d28':'#007261')+'"></i><em style="left:'+limit/max*100+'%"></em></div>';
+}
+choose('harm',i=>{
+ const load=Number($('load').value),restart=Number($('restart').value),wait=Number($('response').value),safe=$('safe').checked;
+ const jobs=load*30/10000,work=jobs*restart,elapsed=wait+restart,limit=i?10:30;
+ $('traffic').textContent=fmt(load);$('work').textContent=restart+' min';$('wait').textContent=wait+' min';
+ $('monthly').innerHTML=figure(fmt(jobs),'Expected stalls')+figure(fmt(work),'Support minutes')+figure(elapsed,'Minutes of delay per stall');
+ $('budgets').innerHTML=budget('Monthly support',work,60)+budget('One customer’s delay',elapsed,limit);
+ let result=['Allow a limited rollout','Confirm coverage, watch observed delays and record every recovery. Revisit at 45 expected or observed support minutes.',false];
+ if(work>=45 || elapsed===limit)result=['Review before expanding','There is little margin for a slower response, extra incidents or concurrent work. Check the slowest recent recoveries and arrange coverage.',true];
+ if(work>=60)result=['Hold expansion','Restarts consume the full support budget or more. Reduce the rate or effort, or arrange additional coverage before growing.',true];
+ if(elapsed>limit)result=['Hold this flow','One isolated stall already exceeds the allowed delay by '+(elapsed-limit)+' minutes. Lower volume alone cannot protect that deadline.',true];
+ if(!safe)result=['Stop and verify recovery','The times are hypothetical until replay is safe. Inspect any existing result and prove that retrying the same job cannot create a second effect.',true];
+ say('release',...result);
+});
+const analysis=[
+ ['Accept one report','The commit succeeds and its reply is lost. A customer submits again.','Two job IDs can describe one request.','The customer may receive conflicting reports.','The row survives but has no shared request identity.','API owner · Guard one request ID and its inputs. Drop the response after commit and verify one job exists.'],
+ ['Claim pending work','A paused worker resumes after its claim expires.','Two workers believe they may publish.','An older report may replace the newer result.','Expiry permits recovery but cannot stop the paused worker.','Worker owner · Reject an obsolete claim at publication. Pause one worker until its replacement finishes.'],
+ ['Upload a private file','A worker stops after upload but before attaching the file to its job.','A valid file may exist without a recorded result.','The report remains pending and retries may repeat the render.','Private storage limits disclosure. A stale claim can be reclaimed.','Storage owner · Look up the expected object, verify identity and contents, then bind it under a current claim. Test a crash at this boundary.'],
+ ['Publish a result','A ready flag is committed before the file is usable.','The status page advertises a missing result.','A customer sees success followed by a failed download.','A stored flag preserves the claim without proving availability.','Service owner · Verify the immutable object before committing readiness. Delay the upload and test the customer download.'],
+ ['Serve the right file','A signed-in user supplies another tenant’s job ID. The service skips ownership checks.','A private file is selected for the wrong caller.','Another customer’s data can be disclosed.','Login establishes identity. The caller’s right to this object is still unchecked.','Access owner · Check current permission for this job and file version before release. Try a valid login from a second tenant.']
+];
+choose('stage',i=>{
+ const [name,mode,local,user,existing,action]=analysis[i];
+ $('failure').innerHTML=node(name,mode,'new')+join('Local effect')+node('System',local)+join('Customer effect')+node('Customer',user,'hot')+'<p class="comment">Existing control</p>'+node('What remains protected',existing);
+ say('control','Action and evidence',action);
+},2);
+choose('layout',i=>{
+ const shared=$('shared').checked,n=shared?12:[12,6,3][i],size=i===2?3:6;
+ $('tenants').innerHTML=['A','B'].map((name,index)=>{
+  let result='<div class="region"><b>Region '+name+'</b>';
+  for(let start=0;start<6;start+=size){
+    result+='<div class="pool '+(index*6+start<n?'full':'')+'">';
+    for(let k=start;k<start+size;k++){
+      const position=6*index+k,hit=position<n;
+      result+='<i class="'+(!position?'origin':hit?'hit':'')+'">'+name+(k+1)+(hit?'×':'✓')+'</i>';
+    }
+    result+='</div>';
+  }
+  return result+'</div>';
+ }).join('');
+ say('scope',n+' tenants · up to '+fmt(100*n)+' users exposed',shared?'Every export needs a database connection. Independent workers alone cannot contain this fault.':['One worker pool spans both regions. All jobs compete for the same slots.','Each region has its own pool. Region B can still export.','A1, A2 and A3 share worker slots. The other three pools retain their own capacity.'][i],n===12);
+});
+})();
+</script></body></html>

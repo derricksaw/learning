@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering decisions · At the museum gate</title>
+<style>
+:root{--ink:#172946;--text:#243751;--quiet:#4e6174;--accent:#754224;--line:#cfd9e4;--paper:#f7f9fb;--blue:#f6ede0;--soft:#f0f4f8;--green:#105c48;--ok:#dcf1e8;--red:#8d3d1c;--warn:#ffebdf;--mono:ui-monospace,"Liberation Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:1.055rem/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+header,main,footer,.tabs{width:min(970px,100% - 2.4rem);margin-inline:auto}
+a{color:var(--accent);text-underline-offset:.23rem}
+:focus-visible{outline:3px solid #b14e0f;outline-offset:3px}
+p,h1,h2,h3,figure,ol,ul,dl,dd{margin:0}
+h1,h2,h3{color:var(--ink);line-height:1.15;text-wrap:balance;letter-spacing:-.033em}
+h1{font-size:clamp(2.3rem,5.8vw,4.3rem);line-height:1.03;margin:.8rem 0 1.2rem}
+h2{font-size:clamp(1.95rem,4.4vw,2.95rem);margin:.5rem 0 1.1rem}
+h3{font-size:1.22rem;line-height:1.35;letter-spacing:-.012em}
+code,.snippet,.eyebrow{font: .9em/1.5 var(--mono)}
+code{background:var(--soft);padding:.12em .25em;border-radius:.3rem}
+.eyebrow{font-size:.78rem;font-weight:bold;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
+.head,footer{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding:1.15rem 0;font-size:.92rem;border-bottom:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:2.5rem;padding:clamp(2rem,5vw,4rem) 0;align-items:center}
+.hero p,.lead{font-size:1.16rem;line-height:1.58;color:var(--ink)}
+.slip{padding:1.55rem;background:#fff;border:1px solid #c2cfd9;border-top:6px solid var(--accent);box-shadow:4px 5px 0 #dee7ee}
+.slip dl{margin:1rem 0;font-size:.935rem;display:grid;grid-template-columns:auto auto;gap:.54rem .85rem;font-variant-numeric:tabular-nums}
+.slip dt{color:var(--quiet)}
+.slip dd{text-align:right;font-weight:660}
+.slip strong{display:block;color:var(--green);background:var(--ok);padding:.7rem 1rem;font-size:1.09rem;text-align:center}
+nav{background:var(--ink);position:sticky;top:0;z-index:2}
+nav .tabs{display:grid;grid-template-columns:repeat(5,1fr)}
+nav a{text-align:center;color:white;display:block;text-decoration:none;padding:.83rem .6rem;font-weight:590;font-size:.96rem;line-height:1.4;border-bottom:4px solid transparent}
+nav a b{color:#9dbfff;font:.85rem var(--mono);margin-right:.65rem}
+nav a:hover,nav a[aria-current]{background:#253f67;border-color:#a3c8ff}
+nav a:focus-visible{outline-color:#faba83;outline-offset:-3px}
+article{width:min(100%,830px);margin:auto}
+section{padding-block:clamp(2rem,5vw,4.1rem);border-bottom:1px solid var(--line);scroll-margin-top:3.3rem}
+section>p,section>ul,section>ol{max-width:73ch;margin-top:1rem}
+section>h3{margin-top:1.6rem}
+p+p{margin-top:.7rem}
+small,figcaption,.quiet{color:var(--quiet);font-size:.9rem;line-height:1.52}
+figure{background:white;border:1px solid var(--line);padding:clamp(1rem,2.7vw,1.7rem);border-radius:.7rem;margin:1.6rem 0;box-shadow:0 3px 0 #e6ebef}
+figure p{font-size:1rem}
+figure>*+*{margin-top:1.1rem}
+.controls{display:flex;flex-wrap:wrap;gap:.55rem}
+button{min-height:44px;cursor:pointer;color:var(--ink);background:#fff;border:1px solid #9eafc2;border-radius:.43rem;font:610 .93rem/1.35 system-ui,sans-serif;padding:.66rem .9rem}
+button:hover{box-shadow:0 0 0 2px #a8c2ff}
+button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.note,.flag,.ok,.grid>div{padding:1rem 1.12rem;border-radius:.48rem;background:var(--blue);color:#6d401c;font-size:1rem}
+.ok{color:var(--green);background:var(--ok)}
+.flag{color:var(--red);background:var(--warn)}
+.grid>div{background:var(--soft);color:var(--text)}
+.grid>div>b{display:block;margin-bottom:.4rem}
+.trace{display:grid;grid-template-columns:1fr 1.95fr;gap:.3rem .5rem}
+.trace dt,.trace dd{padding:.82rem .95rem;border-radius:.28rem;background:var(--soft);font-size:.97rem}
+.trace dt{font-weight:650;display:flex;align-items:baseline;gap:.6rem;background:var(--blue);color:#6d401c}
+.trace dt span{font:.82rem var(--mono);white-space:nowrap}
+.trace .off{background:#f4f5f6;color:#5d6c7c}
+.trace .stop{color:var(--red);background:var(--warn)}
+.trace .win{color:var(--green);background:var(--ok)}
+.trace dd{margin:0}
+.flow{display:grid;grid-template-columns:1fr .72fr 1fr .72fr 1fr;align-items:center;text-align:center;gap:.6rem}
+.unit{border:1px solid #a8bacd;border-radius:.4rem;background:var(--soft);padding:1rem .6rem;font-size:.96rem}
+.unit b,.unit small{display:block}
+.unit.core{background:var(--blue);border:2px solid var(--accent)}
+.unit small{margin-top:.35rem}
+.edge{font-size:.85rem;font-weight:620;color:var(--accent)}
+.edge span{display:block;font-size:1.5rem;line-height:1}
+.belt{border:1px dashed #758daa;padding:1rem;border-radius:.6rem}
+.belt .flow{grid-template-columns:1fr .83fr 1fr;margin-top:.7rem}
+.bar{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.bar div{background:var(--soft);padding:.8rem;border-radius:.4rem}
+.bar b{display:block;color:var(--accent);font-size:clamp(1.25rem,3vw,2rem);font-variant-numeric:tabular-nums;line-height:1.3}
+label{display:block;font-size:1rem;font-weight:640}
+input[type=range]{width:100%;min-height:28px;accent-color:var(--accent);cursor:pointer;margin:.25rem 0 0}
+output{color:var(--accent)}
+.track{display:flex;min-height:18px;background:var(--ok);border-radius:.25rem;overflow:hidden}
+.track>span{background:var(--accent)}
+.review{border-left:3px solid var(--accent);padding:.1rem 0 .1rem 1.15rem;margin-top:1.75rem}
+.review>p{font-weight:630;line-height:1.54;color:var(--ink);margin:.42rem 0}
+summary{width:fit-content;color:var(--accent);font-size:.97rem;font-weight:650;min-height:44px;padding:.45rem 0;cursor:pointer}
+details p{font-size:1rem}
+table{width:100%;border-collapse:collapse;margin-top:1.3rem;line-height:1.45;font-size:.97rem}
+th,td{padding:.85rem .75rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{background:#e9eef4}
+tr:last-child td,tr:last-child th[scope=row]{border-bottom:none}
+footer{border-top:1px solid var(--line);border-bottom:0}
+@media(max-width:730px){
+ .hero,.grid{grid-template-columns:1fr;gap:1.25rem}
+ .head .eyebrow{letter-spacing:.04em}
+ .tabs{width:100%}
+ nav a{font-size:.85rem;padding:.7rem .3rem}
+ nav a b{display:block;margin:0 0 .2rem}
+ section{scroll-margin-top:4.5rem}
+ .flow{grid-template-columns:1fr!important}
+ .edge span{transform:rotate(90deg)}
+ .unit{padding:.7rem}
+ .unit small{margin-top:.1rem}
+ .bar{grid-template-columns:1fr}
+ .bar div{display:flex;gap:.7rem;align-items:baseline}
+ .trace{grid-template-columns:1fr}
+ .trace dt{padding:.4rem .75rem}
+ .trace dd{margin-bottom:.42rem;padding:.65rem .75rem}
+}
+@media(max-width:510px){
+ body{font-size:1rem}
+ .hero p,.lead{font-size:1.08rem}
+ .head .eyebrow{font-size:.7rem}
+ .tabs a{font-size:.74rem}
+ .slip{padding:1.12rem}
+ th,td{padding:.65rem .4rem;font-size:.9rem}
+}
+@media(max-width:380px){.tabs a{font-size:.698rem}.tabs a b{font-size:.82rem}}
+@media print{nav,.controls,input{display:none}figure,.review,tr{break-inside:avoid}}
+
+.terms{margin-top:1.15rem;display:grid;gap:.85rem}
+.terms div{background:white;border:1px solid var(--line);border-radius:.4rem;padding:.85rem 1rem}
+.terms b{display:block;color:var(--ink)}
+.plot{display:grid;gap:.55rem}
+.tick{display:grid;grid-template-columns:6.6rem minmax(0,1fr) 5.2rem;gap:.5rem;align-items:center;font: .89rem/1.45 var(--mono)}
+.tick span:last-child{text-align:right}
+.tick .rail{background:var(--soft);height:.96rem;display:flex}
+.tick .pulse{width:var(--w);margin-left:var(--left);background:var(--accent);border-radius:.15rem;min-width:2px}
+.tick .problem{background:var(--red)}
+.tick .muted{background:#748393}
+.place{padding:.9rem;border-block:1px dashed var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.place span{background:var(--blue);color:var(--accent);font:bold .86rem/1.45 var(--mono);border-radius:.35rem;padding:.38rem .58rem}
+.measures{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
+.measures div{background:var(--soft);padding:.85rem;border-radius:.5rem}
+.measures b{display:block;color:var(--accent);font-size:clamp(1.15rem,3.2vw,2rem);font-variant-numeric:tabular-nums;line-height:1.2}
+.details{margin-top:.6rem}
+figure .fine{font-size:.92rem;color:var(--quiet)}
+.rank{display:grid;grid-template-columns:minmax(5rem,1fr) 3fr;gap:.65rem;font-size:.94rem;align-items:center}
+.rank .band{display:flex;align-items:end;gap:2px;min-height:4.4rem;border-bottom:1px solid var(--line)}
+.band span{background:var(--accent);flex:1;display:block}
+a.sources{display:block;font-size:.92rem;margin-top:.95rem}
+@media(max-width:540px){
+ .tick{grid-template-columns:5.25rem minmax(0,1fr) 3.75rem;font-size:.76rem;gap:.28rem}
+ .measures{grid-template-columns:1fr}.measures div{display:flex;align-items:baseline;gap:.55rem}
+ table{font-size:.92rem}.edge span{display:inline-block;min-width:1.5rem;margin-left:.2rem}
+}
+body{background:#faf8f2}
+h1,h2{font-family:Georgia,serif;font-weight:500}
+section{scroll-margin-top:6.9rem}
+nav a{font-size:.88rem;padding:.64rem .32rem}
+.mobileChoice{display:none}
+.hero{padding-bottom:2rem}
+.under{margin-bottom:1.55rem}
+@media(max-width:900px){nav .tabs{display:none}.mobileChoice{display:flex;gap:.4rem;align-items:center;color:white;padding:.55rem 1rem}.mobileChoice select{min-width:0;flex:1;padding:.64rem .5rem;border-radius:.3rem;font:inherit;background:white;color:var(--ink)}section{scroll-margin-top:4.8rem}}
+@media print{.mobileChoice{display:none}}
+</style>
+</head>
+<body id="top">
+<header>
+<div class="head"><a href="../learning-path.md">← Learning path</a><span class="eyebrow">Judgement / 118–127</span></div>
+<div class="hero">
+<div>
+<div class="eyebrow">At the museum gate</div>
+<h1>Engineering decisions</h1>
+<p>The register says “used”. The visitor is still outside. Would you change the scanner, station another person at the gate or investigate the lost reply first?</p>
+</div>
+<div class="slip"><div class="eyebrow">Decision due · Thursday noon</div><dl><dt>Engineering time</dt><dd>48 hours</dd><dt>Peak exceptions</dt><dd>6 per hour</dd><dt>Support budget</dt><dd>15 min / hour</dd></dl><strong>One ticket · one admission</strong></div>
+</div>
+<p class="quiet under">A fictional exhibition with illustrative estimates. Each experiment changes one assumption independently. A raised gate and a stored scan are separate facts.</p></header>
+<nav aria-label="Topics"><div class="tabs"><a href="#topic-118"><b>118</b>Trade-offs</a><a href="#topic-119"><b>119</b>Value</a><a href="#topic-120"><b>120</b>Alternatives</a><a href="#topic-121"><b>121</b>Commitment</a><a href="#topic-122"><b>122</b>Scope</a><a href="#topic-123"><b>123</b>Future needs</a><a href="#topic-124"><b>124</b>Debt</a><a href="#topic-125"><b>125</b>Uncertainty</a><a href="#topic-126"><b>126</b>Biases</a><a href="#topic-127"><b>127</b>Retrospectives</a></div><div class="mobileChoice"><label for="decisionNav">Topic</label><select id="decisionNav"><option value="#top">Choose a topic</option><option value="#topic-118">118 · Trade-offs</option><option value="#topic-119">119 · Value</option><option value="#topic-120">120 · Alternatives</option><option value="#topic-121">121 · Commitment</option><option value="#topic-122">122 · Scope</option><option value="#topic-123">123 · Future needs</option><option value="#topic-124">124 · Debt</option><option value="#topic-125">125 · Uncertainty</option><option value="#topic-126">126 · Biases</option><option value="#topic-127">127 · Retrospectives</option></select></div></nav>
+<main><article>
+<section id="topic-118">
+<div class="eyebrow">118 / Trade-off analysis</div>
+<h2>What would reverse the recommendation?</h2>
+<p class="lead">A trade-off is a choice between benefits that compete under real constraints. Decide which promises both options must keep before comparing convenience or cost.</p>
+<p>Two museum entrances share a ticket register. A successful scan records one admission. Sometimes the scanner loses the reply before an attendant opens the gate. The visitor is still waiting. A retry must retrieve the same decision without granting a second admission. If staff cannot verify what happened, they must pause and investigate.</p>
+<table>
+<thead><tr><th>Constraint</th><th>Staff lookup</th><th>Scanner lookup</th></tr></thead>
+<tbody>
+<tr><th scope="row">One admission</th><td>Staff look up the original scan and ticket in the register.</td><td>The scanner requests that scan’s outcome from the same register.</td></tr>
+<tr><th scope="row">Physical entry</th><td>The original attendant checks whether the person crossed.</td><td>The same check stays with the attendant. The screen supplies the recorded result.</td></tr>
+<tr><th scope="row">Missing evidence</th><td>Staff escalate and keep the gate closed.</td><td>Ambiguous results go to staff. A missing reply grants no new entry.</td></tr>
+<tr><th scope="row">Work</th><td>Four staff minutes per case. Existing tools.</td><td>One staff minute per case on average. Engineering work and ongoing support.</td></tr>
+</tbody></table>
+<figure>
+<h3>Test the busiest hour</h3>
+<label for="peak">Uncertain scans in one peak hour &nbsp; <output id="peakText" for="peak"></output></label>
+<input type="range" min="1" max="18" value="6" id="peak">
+<div id="staffBars" class="plot"></div>
+<p id="staffCall" class="note" aria-live="polite"></p>
+<figcaption>The supervisor has 15 staff minutes available for exceptions per peak hour. Both bars use a scale of 72 minutes. The limit applies to workload. It cannot guarantee that every person waits less than 15 minutes.</figcaption>
+</figure>
+<p>At six exceptions, manual lookup needs 24 minutes and the proposed scanner lookup needs six. At two exceptions the existing workflow fits. Above 15 even the proposed workflow falls short. Check the average handling times with a timed rehearsal and inspect clusters around coach arrivals. Several simultaneous visitors can experience long waits even when the hourly total fits.</p>
+<p>Both options assume the register can arbitrate attempts for the same ticket. A scanner-local flag cannot protect two doors. <a href="distributed-concurrency.md">See how a shared authority protects competing writers</a>.</p>
+<div class="review"><div class="eyebrow">Change one assumption</div>
+<p>A pop-up exhibition has one entrance, two exceptions a day and a two-week run. Which option would you defend?</p>
+<details><summary>Show answer</summary><p>The existing staff lookup is credible if staff can verify entry and the peak fits the available time. The short run limits the value of building tooling. Reverse that choice if the temporary venue lacks access to the register. A cheaper workflow that cannot verify admission fails the first constraint.</p></details>
+</div>
+</section>
+
+<section id="topic-119">
+<div class="eyebrow">119 / Cost-benefit analysis</div>
+<h2>Put the alternatives on the same clock</h2>
+<p class="lead">Cost-benefit analysis compares the extra resources consumed and the outcomes gained against a baseline over a stated period. A one-time build and a recurring saving need a common horizon.</p>
+<p>Use one operating year of 300 open days. The scanner lookup takes 48 engineering hours to build and two hours per month to maintain. At £60 per engineering hour the first year costs £4,320. Each exception saves an estimated three staff minutes valued at £24 an hour, or £1.20 per case.</p>
+<figure>
+<h3>Find the break-even workload</h3>
+<label for="daily">Average exceptions per open day &nbsp; <output id="dailyVal" for="daily"></output></label>
+<input type="range" min="1" max="36" value="18" id="daily">
+<label for="saved">Staff minutes saved per case &nbsp; <output id="savedVal" for="saved"></output></label>
+<input type="range" min="1" max="4" step=".5" value="3" id="saved">
+<div class="measures" aria-live="polite">
+<div><b id="hours"></b><small>Hours made available</small></div>
+<div><b id="benefit"></b><small>Value of that time</small></div>
+<div><b id="net"></b><small>Year-one net value</small></div>
+</div>
+<p id="breakEven" class="note"></p>
+<figcaption>Net value equals open days × daily cases × minutes saved ÷ 60 × £24, less £4,320. The model excludes financing, taxes, incident costs and any change in visitor demand. Adjustments to this estimate leave the other examples unchanged.</figcaption>
+</figure>
+<p>The baseline saves 270 staff hours valued at £6,480, giving £2,160 of net value. Break-even is 12 exceptions per day. If the true saving is only two minutes, 18 cases per day merely break even. Time released creates capacity for visitor assistance. It becomes a cash saving only if spending actually falls.</p>
+<p>Keep other outcomes visible. If the change avoids two investigations worth £300 each in separate overtime, add £600 only when there is credible evidence and that time is excluded from the first calculation. Measure repeat complaints and missed entry times independently. Averages can look attractive while visitors requiring assistance face worse delays.</p>
+<div class="review"><div class="eyebrow">Challenge a forecast</div>
+<p>The proposal includes £6,480 in staff capacity plus £6,480 in payroll savings for the same minutes. What belongs in the decision?</p>
+<details><summary>Show answer</summary><p>Count each saved minute once. If hours are actually removed from the schedule, use the avoided cost. Otherwise show the capacity released and the service it can support. Adding both claims doubles the benefit with no second source of value.</p></details>
+</div>
+</section>
+
+<section id="topic-120">
+<div class="eyebrow">120 / Opportunity cost</div>
+<h2>What misses the opening date?</h2>
+<p class="lead">Opportunity cost is the value of the best alternative you give up. Estimate the consequence of delaying the other work even when the preferred proposal has a positive return.</p>
+<p>The museum has 48 engineering hours before opening. The full scanner change takes all 48. A high-contrast entrance display takes 32. A limited scanner pilot using the existing desk tool takes 16. The next release is six weeks away. The display helps visitors follow directions without asking staff.</p>
+<figure>
+<h3>Allocate the last 48 hours</h3>
+<div class="controls" id="allocate" role="group" aria-label="Release plan">
+<button type="button" aria-pressed="true" data-action="full">Full scanner change</button>
+<button type="button" aria-pressed="false" data-action="both">Display and pilot</button>
+<button type="button" aria-pressed="false" data-action="study">Display and investigation</button>
+</div>
+<div class="place" id="blocks"></div>
+<p class="note" id="displaced" aria-live="polite"></p>
+<figcaption>Each block represents eight engineering hours. Assume one engineer, no parallel work and a display that improves an existing accessible route. A mandatory accessibility requirement would constrain the feasible plans.</figcaption>
+</figure>
+<p>Assume 30 open days before the next release. At 18 exceptions a day, delaying the full scanner change leaves up to 27 extra staff hours of handling. A pilot could recover part of that. Delaying the display affects independent navigation, which the staff time estimate cannot capture. Observe visitors using the existing route and check whether support is genuinely available at both doors.</p>
+<div class="review"><div class="eyebrow">Recognise a deadline</div>
+<p>The museum learns that the display must be ready before a school visit next week. The next release follows that visit. Does the annual net value settle the order?</p>
+<details><summary>Show answer</summary><p>No. A six-week delay can permanently miss the visit, while the scanner improvement can still generate savings later. Verify the accessibility need and any equally effective provision. Prioritise the display where that need is binding. Use the remaining time to learn about uncertain scans.</p></details>
+</div>
+</section>
+
+<section id="topic-121">
+<div class="eyebrow">121 / Reversible and irreversible decisions</div>
+<h2>Find the point of commitment</h2>
+<p class="lead">Reversibility depends on the state left behind when you change course. Turning off code, correcting a record and undoing a physical act are different operations.</p>
+<figure>
+<h3>Pause a pilot at a precise moment</h3>
+<label for="moment">Moment &nbsp; <output id="momentVal" for="moment"></output></label>
+<input type="range" min="1" max="4" step="1" value="2" id="moment">
+<div id="stages" class="place"></div>
+<p id="undo" class="note" aria-live="polite"></p>
+<figcaption>One scanner, one visitor and one ticket. Each step retains the earlier facts. The register can commit before the screen receives a reply. Only the final step includes passage through the gate.</figcaption>
+</figure>
+<p>Begin with a read-only comparison using synthetic tickets. Then run the lookup alongside a trained supervisor. Compare the proposed instruction with the authoritative register and the attendant’s observation. Keep the gate controls unchanged. Before authorising real entry, test an already-used ticket, simultaneous scans and a missing reply.</p>
+<p>A feature flag can stop new exposure quickly. It cannot retract a promise made to a visitor. Allocate more evidence and a human check near the point of irreversible harm. Keep the original decision and any correction in the history. See <a href="../production/release-safety.html#topic-102">rollback and recovery planning</a>.</p>
+<div class="review"><div class="eyebrow">Locate an earlier commitment</div>
+<p>The museum emails a guaranteed entry time before the database reservation commits. Where does commitment begin for the visitor?</p>
+<details><summary>Show answer</summary><p>At the communicated promise. The visitor may arrange travel as soon as the email arrives. Persist the reservation before promising entry and give dispatch a durable obligation. A later correction can mitigate harm but may leave travel costs or a missed visit.</p></details>
+</div>
+</section>
+
+<section id="topic-122">
+<div class="eyebrow">122 / Overengineering vs underengineering</div>
+<h2>How little machinery is sufficient?</h2>
+<p class="lead">Underengineering leaves a required guarantee unsupported. Overengineering spends resources on capabilities whose value does not justify their cost. The dividing line moves when the workload or the required evidence changes.</p>
+<figure>
+<h3>Choose the simplest safe response</h3>
+<div class="controls" id="constraint" role="group" aria-label="Operating environment">
+<button type="button" aria-pressed="true" data-action="small">Staffed · two cases</button>
+<button type="button" aria-pressed="false" data-action="normal">Staffed · six cases</button>
+<button type="button" aria-pressed="false" data-action="alone">Unstaffed entrance</button>
+</div>
+<dl class="trace" id="fit"></dl>
+<p class="note" id="simplest"></p>
+<figcaption>Case counts refer to one peak hour. The manual and assisted options share an authoritative register. The assisted option adds a scanner lookup. The automated proposal also senses passage, controls the gate and routes unresolved cases to a remote operator.</figcaption>
+</figure>
+<p>For the staffed entrance the small change is a read-only lookup tied to an original scan, with an explicit “cannot verify” path. It avoids building an automated gate controller. It also avoids the unsafe shortcut of turning every timeout into a green light. Test the exception path on a busy shift and ensure the operator can recognise an unresolved case.</p>
+<p>Automation can create new obligations. A sensor can miss a person, a gate can jam and a remote attendant may be unavailable. Verify evidence quality, safe physical operation and accessible assistance before removing staff. If none of the options supports the required operation, narrow the launch.</p>
+<div class="review"><div class="eyebrow">Question the minimum</div>
+<p>Someone proposes a second spreadsheet to remember uncertain scans. Each entrance keeps its own file. What decision can go wrong even with one exception a week?</p>
+<details><summary>Show answer</summary><p>Both desks can treat the same ticket as unused because neither sees the other’s latest entry. Low frequency does not change the shared-authority requirement. Retain a single controlled decision path and use a spreadsheet only for work that cannot grant admission.</p></details>
+</div>
+</section>
+
+<section id="topic-123">
+<div class="eyebrow">123 / Future-proofing</div>
+<h2>Which change deserves room today?</h2>
+<p class="lead">Pay early for a decision that will be hard to reverse and is supported by evidence. Keep speculative capabilities out of the critical path until a real user or constraint justifies them.</p>
+<p>The last three exhibitions logged 9, 13 and 18 uncertain scans per open day. The next exhibition has a signed agreement with a second venue. Each venue issues ticket 1042 independently. A ten-country rollout exists only on a planning slide.</p>
+<figure>
+<h3>Combine two ticket registers</h3>
+<div class="controls" id="identity" role="group" aria-label="Ticket identity design">
+<button type="button" aria-pressed="true" data-action="local">Ticket number alone</button>
+<button type="button" aria-pressed="false" data-action="scoped">Issuer and number</button>
+</div>
+<div class="grid"><div><b>City museum</b><p id="museum"></p></div><div><b>Harbour gallery</b><p id="gallery"></p></div></div>
+<p class="note" id="identityResult" aria-live="polite"></p>
+<figcaption>The two tickets represent different entitlements. An issuing venue remains the same even when a ticket is presented at a different entrance.</figcaption>
+</figure>
+<p>Preserving the issuer at creation costs one field and changes the uniqueness and lookup rules. Retrofitting it after records have been merged could require paper evidence. Confirm that an issuer never recycles numbers within the retention period. If it does, include the issue series or use a stable issuance ID.</p>
+<p>Three exhibitions are evidence of recent demand, with different visitor mixes and opening hours. Compare rates per thousand visitors and busiest-hour loads before extrapolating. Defer a global routing layer until the team sees concrete regional, latency or regulatory needs. Document the trigger and who will review it.</p>
+<div class="review"><div class="eyebrow">Preserve a future choice</div>
+<p>Two venues now accept the same travelling-exhibition pass. Should each entrance add its own venue ID to the pass number to avoid collisions?</p>
+<details><summary>Show answer</summary><p>No. Doing so could create two independent entitlements for one pass. Use the original issuing authority and stable pass identity. Store the entrance separately as an observation. Decide whether the pass permits one entry overall or one per venue, then enforce the corresponding rule.</p></details>
+</div>
+</section>
+
+<section id="topic-124">
+<div class="eyebrow">124 / Technical debt management</div>
+<h2>Give the shortcut a review date</h2>
+<p class="lead">Technical debt is extra future effort caused by a design choice made today. Name the work it saves now, the people who will absorb later costs and the evidence that would justify repayment.</p>
+<p>The pilot can export a weekly exception report using a manually maintained mapping of venue codes. This saves eight engineering hours before opening. Each week, keeping the mapping current costs 20 minutes of engineering time. The report is for analysis only and never authorises entry.</p>
+<figure>
+<h3>Keep the workaround for how long?</h3>
+<label for="weeks">Weeks in use &nbsp; <output id="weeksVal" for="weeks"></output></label>
+<input type="range" min="1" max="52" step="1" id="weeks" value="12">
+<label for="minutes">Weekly maintenance &nbsp; <output id="minutesVal" for="minutes"></output></label>
+<input type="range" min="10" max="60" step="5" id="minutes" value="20">
+<div class="measures"><div><b>8 h</b><small>Build effort deferred</small></div><div><b id="paid"></b><small>Upkeep so far</small></div><div><b id="recover"></b><small>Future weeks to recover an eight-hour fix</small></div></div>
+<p class="note" id="debtCall" aria-live="polite"></p>
+<figcaption>Like-for-like engineering hours. The repair is assumed to remove the entire weekly task. Errors, migration work and changes in staffing would alter the comparison.</figcaption>
+</figure>
+<p>Record a decision with a named owner. The integrations lead will review after six weeks or at the first unmapped venue. Log time spent correcting reports and count missed mappings. At the baseline, 24 weeks of future upkeep equal eight hours. A past total above eight hours alone cannot justify a repair if the report retires next week.</p>
+<p>A small recurring expense can be acceptable while the pilot is uncertain. A mapping error that leaks a visitor’s data to another venue is a different category of harm. Stop the unsafe export and repair the access boundary immediately.</p>
+<div class="review"><div class="eyebrow">Retire a debt</div>
+<p>The team has already spent 12 hours maintaining the mapping. Only four weeks remain at 20 minutes a week. Should it spend eight hours now just to recover that time?</p>
+<details><summary>Show answer</summary><p>Past work cannot be recovered. The fix would save only 80 future minutes. If no other risk justifies the change, schedule retirement, verify that no one still depends on the report and remove the workaround with it.</p></details>
+</div>
+</section>
+
+<section id="topic-125">
+<div class="eyebrow">125 / Decision-making under uncertainty</div>
+<h2>Buy information that can change the decision</h2>
+<p class="lead">A provisional decision names a deadline, a choice for the evidence available, the missing fact that could reverse it and a way to check that fact. Some uncertainty will survive the deadline.</p>
+<p>By Thursday at noon the operations lead must decide whether to extend the scanner pilot to both doors. The proposal assumes a reply can be recovered by the original scan ID after a device restarts. Nobody has tried restarting between central acceptance and display. That window matters more than another demonstration of a normal scan.</p>
+<figure>
+<h3>Spend the last hour before review</h3>
+<div class="controls" id="probe" role="group" aria-label="Result of a short rehearsal">
+<button type="button" aria-pressed="true" data-action="happy">Run 100 ordinary scans</button>
+<button type="button" aria-pressed="false" data-action="survive">Restart · ID survives</button>
+<button type="button" aria-pressed="false" data-action="lost">Restart · ID lost</button>
+</div>
+<p class="note" id="next" aria-live="polite"></p>
+<figcaption>Use test tickets, a non-operating gate and controlled simulated interruptions. Inspect both the device’s saved identity and the independent register record.</figcaption>
+</figure>
+<p>Before looking at results, agree that any mismatched identity or unexplained second admission blocks expansion. A clean result allows a supervised second-door pilot on the tested device version. Confirm the same behaviour under two simultaneous readers and verify the fallback route. Track exceptions per hour and stop expansion if staff exceed their capacity.</p>
+<p>If the rehearsal cannot run by noon, retain the existing staffed workflow with enough supervision or reduce admissions. Record who can revisit the decision and when results are due. A missed deadline does not turn an untested assumption into evidence.</p>
+<div class="review"><div class="eyebrow">Choose the next measurement</div>
+<p>You learn that both scanner models persist IDs correctly, but one queues requests offline. What would you check before approving that model?</p>
+<details><summary>Show answer</summary><p>Disconnect one test device, use the same ticket at the second door and then reconnect the first. Verify that offline queues cannot authorise an unconfirmed entry, replay stale approvals or create a second admission. Device identity alone cannot settle the order of shared writes.</p></details>
+</div>
+</section>
+
+<section id="topic-126">
+<div class="eyebrow">126 / Cognitive biases</div>
+<h2>Look for evidence against your favourite design</h2>
+<p class="lead">A cognitive bias can distort which evidence receives attention. Naming a bias is useful when it changes the review process. A remark is a clue to inspect, never a diagnosis of a colleague.</p>
+<figure>
+<h3>Listen to the review</h3>
+<p>Choose a remark, identify what could be distorting the decision, then reveal a way to test the argument.</p>
+<div class="controls" id="remark" role="group" aria-label="Review remark">
+<button type="button" aria-pressed="true" data-action="anchor">The estimate</button>
+<button type="button" aria-pressed="false" data-action="confirm">The demo</button>
+<button type="button" aria-pressed="false" data-action="recent">The incident</button>
+<button type="button" aria-pressed="false" data-action="sunk">The prototype</button>
+</div>
+<p class="note" id="quote" aria-live="polite"></p>
+<details id="biasReveal"><summary>Identify the risk and test it</summary><p id="bias"></p></details>
+</figure>
+<p><strong>Anchoring</strong> gives the first number too much weight. <strong>Confirmation bias</strong> favours supportive evidence. <strong>Availability bias</strong> makes memorable events easier to mistake for frequent ones. <strong>Sunk-cost reasoning</strong> lets unrecoverable past effort determine future spending.</p>
+<p>Ask two reviewers to estimate independently before seeing the original estimate. Have the advocate present the strongest case against their own choice. Search for both normal and failed runs, and include how many attempts each set represents. If a scary incident has severe consequences, keep that severity visible even when its frequency is low.</p>
+<div class="review"><div class="eyebrow">Separate evidence from commitment</div>
+<p>A prototype took 100 hours and revealed an unsafe duplicate-entry path. Should the review ignore all evidence from those 100 hours?</p>
+<details><summary>Show answer</summary><p>No. Past expenditure is sunk, while the discovered failure and reusable components change future risk and effort. Estimate the remaining cost of each option from today, including repairing the failure, and give the negative finding as much weight as the successful demos.</p></details>
+</div>
+</section>
+
+<section id="topic-127">
+<div class="eyebrow">127 / Decision records and retrospective analysis</div>
+<h2>Judge the decision before learning the outcome</h2>
+<p class="lead">A decision record preserves what people knew, expected and chose at the time. A retrospective compares those predictions with later evidence. Outcome quality and decision quality can diverge.</p>
+<div class="terms">
+<div><b>Thursday, noon · D14 · Operations lead</b>Keep scanner lookup supervised at one door for two weeks. Retain the register as the authority and require attendant verification before entry. Keep the other entrance on the existing workflow with additional staff.</div>
+<div><b>Evidence and alternatives</b>The tested model retained its scan ID across restart. Two-door replay is unverified. The baseline peak is six exceptions per hour. Full automation would remove the attendant check. The pilot preserves that safeguard and measures time spent per exception.</div>
+<div><b>Prediction and reversal</b>Expect no duplicate admissions and at most 15 staff minutes of exceptions in the busiest pilot hour. Stop at a duplicate or a mismatched scan. Reassess staffing after any peak above budget. Review the register, gate observations and timing sample in two weeks.</div>
+</div>
+<figure>
+<h3>Open the retrospective</h3>
+<div class="controls" id="outcome" role="group" aria-label="Later evidence">
+<button type="button" aria-pressed="true" data-action="bad">D14 · A bad day</button>
+<button type="button" aria-pressed="false" data-action="good">D14 · A quiet fortnight</button>
+<button type="button" aria-pressed="false" data-action="lucky">Alternative · A lucky launch</button>
+</div>
+<div id="judge" class="note" aria-live="polite"></div>
+<figcaption>These are alternative fictional histories. The third changes both the decision and its result. Compare each decision with the evidence available on Thursday.</figcaption>
+</figure>
+<p>Keep D14 intact. Append observed outcomes, surprises, comparable workloads and the new decision with its owner. If a duplicate occurs despite the agreed safeguards, investigate the missed mechanism and follow the stop rule. If the team ignored known evidence, repair the review process too. A single successful pilot cannot establish the absence of rare failures.</p>
+<p>In your next review, write one sentence that could turn out to be false and one action you would take if it did. Compare <a href="architecture-evolution.html#topic-49">a staged migration that keeps the previous implementation available</a>. To see how reasoning survives a change in direction, read <a href="technical-writing.html#topic-143">an architecture decision record and its successor</a>.</p>
+<div class="review"><div class="eyebrow">Audit a later judgement</div>
+<p>Six months later every scanner reliably stores a scan ID. Does that prove the original one-door restriction was wasteful?</p>
+<details><summary>Show answer</summary><p>Check the versions, evidence and even the device models available when D14 was made. Reliability introduced by later fixes could justify widening the rollout today while leaving the original restriction reasonable. If strong evidence already existed and the review overlooked it, document how to surface that evidence next time.</p></details>
+</div>
+</section>
+</article></main>
+<footer><a href="../learning-path.md">← Learning path</a><a href="#top">↑ Back to the case</a></footer>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const tabs=[...document.querySelectorAll('nav a')];
+function current(){
+  let active=tabs[0];
+  for(const t of tabs) if(el(t.hash.slice(1)).getBoundingClientRect().top<Math.min(innerHeight*.35,210))active=t;
+  tabs.forEach(tab=>tab===active?tab.setAttribute('aria-current','location'):tab.removeAttribute('aria-current'));
+}
+current();
+addEventListener('scroll',current,{passive:true});
+addEventListener('resize',current);
+function pick(id,action){
+  const buttons=[...el(id).querySelectorAll('button')];
+  function choose(b){
+    buttons.forEach(item=>item.setAttribute('aria-pressed',String(b===item)));
+    action(b.dataset.action);
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>choose(b)));
+  choose(buttons[0]);
+  return ()=>action(el(id).querySelector('[aria-pressed=true]').dataset.action);
+}
+function watch(ids,f){ids.forEach(id=>el(id).addEventListener('input',f));f();}
+function compact(n){return Number(n.toFixed(2)).toLocaleString('en-GB');}
+watch(['peak'],()=>{
+ const n=Number(el('peak').value);el('peakText').value=n;
+ el('staffBars').innerHTML=[['Available',15],['Manual',4*n],['Assisted',n]].map(([label,m])=>'<div class="tick"><span>'+label+'</span><span class="rail"><span class="pulse '+(m>15?'problem':'')+'" style="--w:'+100*m/72+'%;--left:0"></span></span><span>'+m+' min</span></div>').join('');
+ el('staffCall').textContent=n>15?'Neither option fits. Add capacity or change the workflow before opening.':4*n>15?'Only scanner lookup fits the workload budget. Verify the assumed handling time under a real burst.':'Both workflows fit. Retaining the current process avoids a build if the other benefits are small.';
+});
+watch(['daily','saved'],()=>{
+ const n=Number(el('daily').value),m=Number(el('saved').value),hours=n*m*5,value=hours*24,net=value-4320;
+ el('dailyVal').value=n;el('savedVal').value=m;
+ el('hours').textContent=compact(hours)+' h';el('benefit').textContent='£'+compact(value);el('net').textContent=(net<0?'−':'')+'£'+compact(Math.abs(net));
+ el('breakEven').textContent='Break-even is about '+compact(36/m)+' exceptions per open day. '+(net>0?'The estimated value of freed time exceeds first-year cost.':net===0?'The estimated savings just cover the cost.':'Time savings alone fall short of the cost.');
+});
+pick('allocate',v=>{
+ const [labels,consequence]={
+  full:[Array(6).fill('Scanner'),'The display waits six weeks. Check who needs help navigating in the meantime and whether support is actually staffed.'],
+  both:[['Display','Display','Display','Display','Pilot','Pilot'],'The display ships. A supervised pilot estimates how much time scanner lookup saves. The full reduction in exception handling waits.'],
+  study:[['Display','Display','Display','Display','Investigate','Investigate'],'The display ships. The other 16 hours test why replies disappear. If a repair prevents most exceptions, the proposed scanner change may be worth less.']
+ }[v];
+ el('blocks').innerHTML=labels.map(x=>'<span>'+x+' · 8 h</span>').join('');el('displaced').textContent=consequence;
+});
+watch(['moment'],()=>{
+ const n=Number(el('moment').value);
+ const steps=['Compare privately','Commit admission','Show advice','Allow passage'];
+ el('momentVal').value=n+' of 4';
+ el('stages').innerHTML=steps.slice(0,n).map(x=>'<span>'+x+'</span>').join('');
+ el('undo').textContent=['Stop the comparison. No real admission decision has changed. Delete temporary test data according to its retention policy.','The register records an admission. If the reply is lost, recover the stored decision for this scan. Any authorised correction needs evidence and a reason. Keep the original history.','The attendant now has permission to admit the visitor. Withdraw the instruction, confirm the visitor is still outside and reconcile the recorded admission. A person may already rely on what was displayed.','The person has entered. Changing the record cannot undo the visit. Reconcile actual capacity and investigate any mistaken admission.'][n-1];
+});
+pick('constraint',v=>{
+ const staffed=v!=='alone',small=v==='small';
+ const assessments=[['Manual lookup',staffed?(small?'Eight staff minutes. Fits.':'24 staff minutes. Over budget.'):'Nobody is present to verify passage.'],['Scanner lookup',staffed?(small?'Two minutes. Fits at extra cost.':'Six minutes. Fits.'):'The register result still requires an attendant.'],['Automated gate','Needs reliable passage evidence, safe failure handling and remote support.']];
+ el('fit').innerHTML=assessments.map(([label,line])=>'<dt>'+label+'</dt><dd>'+line+'</dd>').join('');
+ el('simplest').textContent=small?'Retain manual lookup if its busiest periods remain manageable.':staffed?'Try assisted lookup. Verify that a lost reply leads to a lookup under the original identity.':'Neither staffed option works here. Test the entire automated path before opening without an attendant, or retain a staffed entrance.';
+});
+pick('identity',v=>{
+ const scoped=v==='scoped';el('museum').textContent=scoped?'City · 1042 · used':'1042 · used';el('gallery').textContent=scoped?'Harbour · 1042 · unused':'1042 · unused';
+ el('identityResult').textContent=scoped?'The register can now distinguish the two tickets. Verify the issuer from trusted data when reading the code.':'A lookup of 1042 alone cannot establish whether this visitor has an unused entitlement.';
+});
+watch(['weeks','minutes'],()=>{
+ const w=Number(el('weeks').value),m=Number(el('minutes').value);
+ el('weeksVal').value=w;el('minutesVal').value=m+' min';
+ el('paid').textContent=compact(w*m/60)+' h';el('recover').textContent=compact(480/m)+' weeks';
+ el('debtCall').textContent='If the report will run for another 12 weeks, maintenance costs '+compact(12*m/60)+' additional hours. '+(m>40?'The repair saves effort over that remaining period.':m===40?'The options tie on future effort.':'Maintenance takes less time than the repair over that remaining period.');
+});
+pick('probe',v=>{
+ el('next').textContent={happy:'The ordinary path works in this sample. The disputed restart window remains untested. Keep the current pilot limits.',survive:'The original ID and one matching admission survive the interruption. Check concurrent door behaviour and retain supervision during a limited extension.',lost:'The scanner forgets the original ID. Pause expansion. Restore the identity before sending or introduce a verified recovery lookup, then rerun the test.'}[v];
+});
+pick('remark',v=>{
+ const [quote,bias]={
+  anchor:['“Someone guessed two days. Can we make all estimates fit that?”','Anchoring. Independently estimate scanner work, recovery, testing and rollout, then reconcile differences against completed changes.'],
+  confirm:['“Skip the restart case. Everyone loved the last three demos.”','Confirmation bias. Ask which specific state would make the proposal unsafe. Deliberately interrupt the flow and compare the register result with the screen.'],
+  recent:['“We had a queue yesterday. This must happen every morning.”','Availability bias. Compare exceptions per visitor across ordinary mornings, sold-out days and group arrivals. Weigh yesterday’s harm separately from its frequency.'],
+  sunk:['“We already spent three weeks on the gate controller. We have to deploy it.”','Sunk-cost reasoning. Compare future testing, maintenance and safety obligations against the assisted alternative. Reuse valuable components where possible.']
+ }[v];
+ el('biasReveal').open=false;el('quote').textContent=quote;el('bias').textContent=bias;
+});
+pick('outcome',v=>{
+ el('judge').textContent={
+  bad:'One coach brings 19 exceptions in an hour. The pilot exceeds its staffing budget. Review whether coach schedules were knowable, adjust staffing and restrict admissions until capacity is verified. The adverse outcome exposes a workload assumption.',
+  good:'No duplicate admissions occurred, but the busiest hour had only two exceptions. D14 preserved the safeguard. The quiet period provides little evidence for a six-case peak. Repeat the trial under representative demand.',
+  lucky:'Both doors went live without testing concurrent scans. No duplicate appeared because no one used a ticket twice. The outcome was favourable. The team still accepted an unexamined risk it could have tested cheaply.'
+ }[v];
+});
+const picker=el('decisionNav');
+picker.addEventListener('change',()=>location.hash=picker.value);
+function syncSelect(){
+ const current=tabs.find(t=>t.getAttribute('aria-current'));
+ if(document.activeElement!==picker&&current)picker.value=current.hash;
+}
+addEventListener('scroll',syncSelect,{passive:true});
+picker.addEventListener('blur',syncSelect);
+</script>
+</body>
+</html>

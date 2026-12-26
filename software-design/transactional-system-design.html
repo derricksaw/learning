@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transactional system design · A day at the repair shop</title>
+<style>
+:root{--ink:#182c3a;--ink2:#526273;--paper:#f8f6ef;--line:#ced9d8;--accent:#245ab2;--light:#e6efff;--gold:#a84423;--green:#007356;--code:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:.2em}a:hover{text-decoration-thickness:2px}
+a,code{overflow-wrap:anywhere}
+button,input{font:inherit;cursor:pointer;accent-color:var(--accent)}
+:focus-visible{outline:3px solid #b94d12;outline-offset:3px}
+header,nav,main,footer{max-width:980px;margin:auto;padding:0 5%}
+header,nav,main,footer{width:min(100%,980px);padding-inline:clamp(16px,4vw,44px)}
+header{padding-block:32px 16px}
+h1,h2,h3,p,ul{margin:0 0 1rem}
+h1,h2,h3{line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(2.6rem,7vw,4.9rem);max-width:17ch;margin-top:1.3rem}
+h1 em{color:var(--accent);font-weight:650}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);max-width:28ch}
+h3{font-size:1.23rem;letter-spacing:-.02em;line-height:1.35}
+p,ul,details{max-width:74ch}
+header p{font-size:1.13rem;max-width:64ch}
+nav,.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav a,button{background:white;color:var(--ink);border:1px solid #adbdc4;border-radius:7px;padding:9px 13px;font-weight:620;font-size:.91rem;text-decoration:none;line-height:1.4;min-height:42px}
+nav a:hover,button:hover{border-color:var(--accent);color:var(--accent)}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+section{border-top:1px solid var(--line);margin-top:44px;padding-top:32px}
+.tag,header>a,footer>a{font:650 .84rem/1.4 var(--code);text-transform:uppercase;letter-spacing:.045em;color:var(--accent);display:block;margin-bottom:12px}
+figure{margin:24px 0;padding:clamp(14px,3vw,28px);background:#fff;border-radius:14px;border:1px solid var(--line);box-shadow:0 5px 16px #16314906}
+figcaption{font-weight:680;margin-bottom:14px;font-size:1.1rem;line-height:1.35}
+label{font-size:.94rem;font-weight:570;display:flex;align-items:center;gap:.5em;min-height:42px}
+label.range{align-items:stretch;flex-direction:column;gap:0}
+input[type=range]{width:100%;margin:5px 0;height:26px}
+input[type=checkbox]{width:20px;height:20px;flex:none}
+output,.number{font-family:var(--code);font-weight:650;font-variant-numeric:tabular-nums}
+.panel,.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,174px),1fr));gap:10px;margin-block:15px}
+.panel>div,.box{padding:14px;background:#eef4f7;border-radius:8px;line-height:1.45;font-size:.92rem;overflow-wrap:anywhere}
+.panel b,.box b{display:block;font-size:1.18rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+small,.muted,figure p{font-size:.93rem;color:var(--ink2);line-height:1.55}
+figure p{margin-top:1em;margin-bottom:0}
+.track{height:18px;display:flex;position:relative;background:#edf0ef;border-radius:4px;overflow:hidden}
+.track i,.fill{background:var(--accent);display:block;height:100%}
+.track i.wait,.wait{background:repeating-linear-gradient(-45deg,#eb9671 0 4px,#fdc09e 4px 7px)}
+.track i.good,.good{background:var(--green)}
+.track i.hot,.hot{background:var(--gold)}
+.bar{display:grid;gap:12px;grid-template-columns:120px 1fr 95px;font-size:.91rem;margin:12px 0;align-items:center}
+.bar strong{text-align:right;font-variant-numeric:tabular-nums}
+.prompt{margin-top:1.25rem;padding:12px 16px;border-left:3px solid var(--green);background:#e5f2ed;border-radius:0 8px 8px 0}
+.prompt p{margin:0 0 .4em}
+summary{font-weight:670;cursor:pointer;color:#005d48;min-height:32px}
+details p{margin-top:.6em!important}
+footer{padding-block:32px 54px}
+code{font-size:.93em;font-family:var(--code)}
+@media(max-width:570px){
+body{font-size:16px}
+.bar{grid-template-columns:1fr auto;row-gap:3px}
+.bar .track{grid-area:2/1/3/3}
+.panel{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel>div{padding:9px;font-size:.84rem}
+.panel b{font-size:1rem}
+}
+@media print{section,figure{break-inside:avoid}body{background:white}nav{display:none}}
+
+h1,h2{font-family:Georgia,serif;font-weight:500}
+h1{max-width:20ch}
+header .lead{padding:18px;margin-block:20px;border-radius:12px;background:var(--ink);color:#fcfcfc;font-weight:520;font-size:1rem}
+.flow{display:flex;gap:20px;align-items:stretch;margin-block:1rem}
+.flow>div{flex:1;position:relative;background:var(--light);border-radius:8px;padding:12px;line-height:1.4;font-size:.92rem}
+.flow div+div:before{content:"→";position:absolute;top:calc(50% - .7em);left:-18px;color:var(--ink)}
+.flow b{display:block;margin-bottom:.3em;font-size:1rem}
+.flow .alert{background:#ffe4d5}
+.flow .ok{background:#dcefe7}
+.flow .idle{background:#edf0f2}
+.note{margin-top:1rem;color:var(--ink);padding:12px 14px;background:#f3f6f9;border-radius:6px;font-size:.96rem}
+.grid2{display:grid;gap:16px;grid-template-columns:1fr 1fr;margin-block:20px}
+.grid2>div{padding:16px;background:white;border:1px solid var(--line);border-radius:8px}
+.grid2 p{font-size:1rem;margin:0}
+.grid2 h3{font-size:1.05rem;margin:0 0 .4em}
+.check{margin-top:1rem}
+.timeline{list-style:none;max-width:none;margin:18px 0;padding:0}
+.timeline li{display:grid;grid-template-columns:104px 1fr;gap:15px;align-items:start;font-size:.94rem;line-height:1.5;padding-block:10px;border-bottom:1px solid var(--line)}
+.timeline li>b{font-family:var(--code);font-size:.9rem}
+.timeline .fail b{color:var(--gold)}
+.timeline .pass b{color:var(--green)}
+figure h3{margin-top:16px}
+@media(max-width:650px){
+.flow{flex-direction:column}
+.flow div+div:before{content:"↓";top:-20px;left:50%}
+.grid2{grid-template-columns:1fr}
+.timeline li{grid-template-columns:1fr;gap:3px}
+}
+
+.stock{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:17px 0}
+.stock div{text-align:center;background:#dcefe7;padding:12px 4px;line-height:1.4;border-radius:5px;font-size:.88rem}
+.stock b{display:block;font:600 1.2rem var(--code)}
+.stock .res{background:#ffe4d5}
+.stock .sold{background:#e5e5ea}
+@media(max-width:515px){.stock{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<a href="../learning-path.md">← Learning path · 128–134</a>
+<h1>Who can promise the <em>last part?</em></h1>
+<p>At a repair shop, a customer uploads a photo, chooses a time and pays a deposit. Another repair needs the last matching part. A supplier’s confirmation arrives late. Work through seven decisions the software has to make.</p>
+<div class="lead">The shop can begin with one application, a relational database, private file storage and background workers. Each case identifies a fact the database can decide and a fact the shop must learn from somewhere else. The policies and data are fictional.</div>
+</header>
+<nav aria-label="Choose a case">
+<a href="#topic-128">128 Files</a><a href="#topic-129">129 Booking</a><a href="#topic-130">130 Stock</a><a href="#topic-131">131 Money</a><a href="#topic-132">132 Messages</a><a href="#topic-133">133 Reports</a><a href="#topic-134">134 Approvals</a>
+</nav>
+<main>
+<section id="topic-128">
+<div class="tag">128 / File upload and export</div>
+<h2>The ZIP exists. May we share it?</h2>
+<p>A customer uploads damage photos. A technician later requests a private ZIP for repair R8. The ZIP takes minutes to generate and can include only the photos approved at request time that the technician is still allowed to download.</p>
+<div class="grid2">
+<div><h3>Ingest the originals</h3><p>Authorise R8, reserve an opaque upload key and enforce size limits. Upload to private quarantine. Verify the actual file format, size, integrity and scan result against one immutable object version. Bind that version to R8. Replacing the bytes requires a new review.</p></div>
+<div><h3>Define one export</h3><p>In a short transaction create job J7, store a manifest of approved version IDs and record work for a worker. Retry the same submission under the same job ID. A worker can rebuild exactly that set even after another photo arrives.</p></div>
+</div>
+<figure>
+<figcaption>A worker writes an object and disappears</figcaption>
+<div id="uploadModes" class="controls"><button>Before upload</button><button>After upload</button><button>After publication</button></div>
+<label><input type="checkbox" id="accessLost">The technician loses access before download</label>
+<div id="uploadState" aria-live="polite"></div>
+<p>The database records the worker generation and expected object key before an upload. Only the current generation may publish. A complete upload carries an immutable version and a worker-produced manifest reference and checksum.</p>
+</figure>
+<p>Acquire an expired job with a conditional update that advances the worker generation. Inspect the previous attempt’s recorded key. Verify the exact object version against trusted job metadata before adopting it. If verification is impossible, build under a fresh attempt key. Publish the version pointer and mark J7 ready in one guarded transaction. A late worker cannot replace that pointer.</p>
+<p>At download, recheck access to the job and all manifest entries. If a photo has been withdrawn, revoke the old export and regenerate an authorised subset. Mediate the download when immediate revocation matters. A signed URL can be copied and remain valid until expiry. Sweep unreferenced versions after checking active attempts, retention holds and references.</p>
+<p>For a small export, streaming directly from a request avoids retained ZIPs but forces retries to rebuild. For longer jobs, the retained manifest makes failures inspectable. See <a href="../production/file-systems-oss-nas-and-production-file-handling.html#sec-3">the file data path</a> and <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html">S3 conditional writes</a>.</p>
+<div class="prompt"><p>The export worker finds a file with the expected name and byte count. Is that enough to adopt it?</p><details><summary>Review the evidence</summary><p>Two same-size files can contain different customers’ data. Check the trusted attempt, manifest, object version and integrity evidence. If those cannot be established, keep it private and rebuild. A filename is a locator.</p></details></div>
+</section>
+<section id="topic-129">
+<div class="tag">129 / Appointment booking</div>
+<h2>Two people saw the same free slot</h2>
+<p>The booking screen shows availability from a read model. A single authoritative slot row for mechanic M4 decides who can reserve the next 30 minutes. A five-minute hold lets a customer finish checkout without keeping a database transaction open.</p>
+<figure>
+<figcaption>Replay the last slot under different arrival orders</figcaption>
+<div class="controls" id="bookingModes"><button>A confirms first</button><button>B takes over</button><button>Exactly at expiry</button></div>
+<div id="booking" aria-live="polite"></div>
+<p>These are decision times at the booking authority. The hold is valid strictly before its expiry. Each operation locks the slot and evaluates the current time after acquiring the lock.</p>
+</figure>
+<p>Give each successful hold a fresh ID and generation. Confirm only if the holder, generation, expiry and status all match. Commit the booking and its notification intent together. A repeated successful confirmation returns the saved booking. If the deposit arrives after the slot is lost, resolve that payment and offer another slot or a refund. A background expiry sweep is useful for cleanup, but correctness cannot depend on its schedule.</p>
+<h3>The slot also needs a clock</h3>
+<p>At a New York night shift on 2 November 2025, 01:30 occurs twice. The first occurrence is 05:30 UTC and the second 06:30 UTC. Show the offset and require a choice. Reject nonexistent spring-forward times or offer the next valid slot explicitly. Store the instant, duration, intended local time and named zone. A subsequent zone-rule change needs a declared policy for preserving the local appointment or the instant, plus conflict checks and customer notification.</p>
+<p>For arbitrary durations, two bookings starting at different instants can still overlap. Guard half-open intervals per mechanic so adjacent appointments can touch. Use a shared scheduling lock or a <a href="https://www.postgresql.org/docs/current/rangetypes.html#RANGETYPES-CONSTRAINT">range exclusion constraint</a> over active intervals. Retire expired holds within the claim transaction.</p>
+<div class="prompt"><p>An appointment requires two mechanics. Reserving the first succeeds and the second fails. What should the customer see?</p><details><summary>Choose the transaction boundary</summary><p>In one database acquire both schedules in a consistent order and commit both reservations together, or release both on failure. With independent calendars use expiring provisional holds and expose a pending request until both are confirmed. Track compensation if only one calendar commits.</p></details></div>
+</section>
+<section id="topic-130">
+<div class="tag">130 / Inventory management</div>
+<h2>Cancellation meets the dispatch scanner</h2>
+<p>A depot received five batteries. Two have shipped, two are free and one is reserved for R8. Treat these five units as a closed example with no returns or losses. The shop calls a unit sold when it ships. <strong>Available + reserved + sold = five.</strong> A cancellation request alone tells us nothing about what left the depot.</p>
+<figure>
+<figcaption>Inspect the units after the shop asks to cancel R8</figcaption>
+<div class="controls" id="stockModes"><button>Awaiting reply</button><button>Stop confirmed</button><button>Late dispatch</button><button>Conflicting records</button></div>
+<div id="inventory" aria-live="polite"></div>
+</figure>
+<p>The stock service conditionally moves one unit from available to reserved and writes reservation R8-B in the same transaction. Store a movement for each accepted change. Deduplicate by operation and reject a second terminal movement for the same reservation. Releasing twice could turn a physical count of five into six promises.</p>
+<p>If the shop controls dispatch in the same database, cancellation and shipping can compete to change one reserved row. Here a separate depot controls the scanner. Require the depot to serialise “stop” and “ship” for R8-B and report a final decision. Keep the unit reserved during uncertainty. A timeout triggers a lookup, then escalation. A late event is matched to its reservation and depot sequence before changing totals.</p>
+<p>If a confirmed stop and a later dispatch genuinely conflict, compare the scanner log, dispatch manifest and physical count. Suspend allocation of disputed units. Record a correcting movement with the evidence and operator, then reconcile the customer’s order separately. An already shipped part needs a return path.</p>
+<div class="prompt"><p>The warehouse finds one damaged unit among the two free ones. Should the team record a sale to make available stock equal one?</p><details><summary>Repair the model</summary><p>Record a separate quarantine movement. The expanded equation includes one quarantined, one available, one reserved and two sold. A fictional sale would distort fulfilment, revenue and the recovery trail.</p></details></div>
+</section>
+<section id="topic-131">
+<div class="tag">131 / Payments and refunds</div>
+<h2>How much is safe to refund?</h2>
+<p>The provider confirms a £100 capture for R8. The shop issues £30 for an unused part and then requests another £50 after a dispute. A timeout leaves the second refund uncertain. Reserving the pending amount prevents two operators promising the same money.</p>
+<figure>
+<figcaption>Compare the shop ledger with independent provider evidence</figcaption>
+<div class="controls" id="moneyModes"><button>Timeout</button><button>Duplicate success</button><button>Definitive failure</button><button>Statement differs</button></div>
+<div id="money" aria-live="polite"></div>
+<p>Captured = confirmed refunds + pending refunds + remaining unallocated amount. This simplified case has one currency, no fees or chargebacks and no other refunds. A discrepancy can suspend further payouts even when arithmetic leaves room.</p>
+</figure>
+<p>Store currency and integer minor units. In one transaction lock the capture balance, check remaining capacity, record the requested amount and allocate one refund ID. Send that ID to a provider that supports deduplication. A timeout preserves the reservation. Query the original operation before considering another attempt and respect the provider’s key retention period.</p>
+<p>Verify incoming callbacks using the provider’s documented method, store each event ID once, then match the provider object, amount, currency and merchant account. Two distinct events can still describe the same refund. Guard the transition for the refund ID so an old pending callback cannot reverse success. Resolve contradictory evidence through provider lookup.</p>
+<p>Reconcile by operation against an independent, complete provider statement for the same cutoff. Separate timing differences from amount mismatches. Keep both records and assign unresolved discrepancies to finance. See <a href="reliable-asynchronous-operations.md#topic-68">operation identity</a> and the Stripe examples for <a href="https://docs.stripe.com/refunds">partial refunds</a> and <a href="https://docs.stripe.com/webhooks">event delivery</a>.</p>
+<div class="prompt"><p>Two operators each request £40 when only £50 remains. They choose different refund IDs. Will provider deduplication protect the cap?</p><details><summary>Locate the competing writes</summary><p>Each request is distinct. Enforce the balance check and reservation together against the same capture. After the first £40 commits, the second sees £10 and must decline or request new approval. A duplicate filter alone has no knowledge of the shared cap.</p></details></div>
+</section>
+<section id="topic-132">
+<div class="tag">132 / Notifications</div>
+<h2>Should the shop send a second text?</h2>
+<p>A repair is ready at 17:30. A reminder is useful only until collection. An optional service offer is useful only while the customer wants it. The SMS provider occasionally accepts a message but loses the reply. A fallback email could be either helpful or an unwanted duplicate.</p>
+<figure>
+<figcaption>The SMS submission timed out. There is no provider status query.</figcaption>
+<div class="controls" id="messageModes"><button>Collection reminder</button><button>Service offer</button></div>
+<label><input id="email" type="checkbox" checked>Email permitted for this purpose</label>
+<label><input id="expired" type="checkbox">The message is obsolete</label>
+<div id="notification" aria-live="polite"></div>
+<p>In this example the customer permitted the original text. Shop policy allows one alternate email after five minutes for a still-needed reminder. The shop accepts the risk of two different messages about collection.</p>
+</figure>
+<p>Record a notification intent with a purpose, recipient, business event ID, template version, expiry and total attempt budget. Create it atomically with the repair change. Use separate per-channel attempt records for submitted, accepted, delivered, bounced and unknown outcomes. Acceptance by a gateway cannot prove a person read a message.</p>
+<p>Before each dispatch recheck current permissions, suppressions, destination ownership and whether collection already happened. Consult an authoritative preference source or defer if permission cannot be established. Store the policy decision and minimise message content. Point to the authenticated repair page instead of including private details.</p>
+<p>If the provider supports lookup or safe replay, resolve uncertainty there first. For a definite transient refusal, schedule a bounded retry with delay and jitter. Permanent bounces suppress that endpoint. Reserve a shared budget across channels so a slow provider cannot multiply work. Measure useful deliveries before expiry and unwanted duplicates separately.</p>
+<div class="prompt"><p>A delivery receipt arrives after the fallback email was sent. Can marking the text delivered repair the duplicate?</p><details><summary>Identify the remaining action</summary><p>The receipt improves the record and should suppress further sends. Both messages may already have reached the customer. Count the duplicate, inspect the fallback delay against observed receipt lag and decide whether changing it would leave too many timely reminders unsent.</p></details></div>
+</section>
+<section id="topic-133">
+<div class="tag">133 / Reporting and analytics</div>
+<h2>Two correct totals on the same day</h2>
+<p>The service desk wants a dashboard no more than one minute behind. Finance needs to reproduce the report it signed at closing. First define the unit. A repair can have several payments, and one payment can have several refunds. Counting rows after joining those tables can multiply the repair total and the captured amount.</p>
+<figure>
+<figcaption>Replay a late refund across the 18:00 close</figcaption>
+<div class="controls" id="reportModes"><button>At close</button><button>After delayed event</button><button>After restatement</button></div>
+<div id="report" aria-live="polite"></div>
+<p>One repair R8 has one £100 capture and one £30 refund known at close. Another £50 refund took effect at 17:59 but reaches reporting at 18:04. These are gross cash movements without fees.</p>
+</figure>
+<p><strong>Choose the reporting grain.</strong> Count repairs once by repair ID. Compute net receipts from one signed movement per unique payment operation. Aggregate refunds before joining them to a capture, or sum the movement ledger directly. Maintain both effective time and when the reporting system learned the fact.</p>
+<p>For the desk, apply new movements to a queryable summary, record source positions with the update, and show the last confirmed position. A fresh consumer position cannot prove an upstream provider has reported every event. For a small shop, a consistent query on the source may be simpler if it stays within the read budget.</p>
+<p>For finance, record the period, time zone, currency, inclusion rules, report code revision and immutable input snapshot. Preserve the issued file and its integrity metadata. An amended report refers to its predecessor, records the reason and includes a reconciliation of differences. See <a href="../production/performance-in-practice.html#topic-89">late events and reprocessing</a>.</p>
+<div class="prompt"><p>A night job reruns the original query on current rows using the same 18:00 effective-time filter. Will that reproduce the signed report?</p><details><summary>Check both times</summary><p>The delayed £50 movement now qualifies for the old period. The query produces £20 instead of £70. Reopen the original snapshot or replay an immutable history only through the recorded knowledge cutoff with the same rules.</p></details></div>
+</section>
+<section id="topic-134">
+<div class="tag">134 / Workflow approval</div>
+<h2>Whose authority did the decision use?</h2>
+<p>Repair R9 needs a £480 goodwill credit. Policy 4 requires one supervisor below £500 and two at or above it. Policy 5 moves the threshold to £400. Supervisor Kai delegates credits up to £500 to Jo for the morning. The requester cannot approve their own request.</p>
+<figure>
+<figcaption>Jo and supervisor Rae act on revision 7 of the same request</figcaption>
+<div class="controls" id="policyModes"><button>Keep policy 4</button><button>Reassess under policy 5</button></div>
+<label><input type="checkbox" id="revoked">Kai revokes Jo’s delegation before Jo acts</label>
+<label><input type="checkbox" id="decline">Rae chooses reject</label>
+<div id="approval" aria-live="polite"></div>
+<p>Jo acts first. The server checks delegation at decision time. An accepted vote advances the revision. A rejection ends an open request. Two approvals must represent distinct authorised principals.</p>
+</figure>
+<p>Choose deliberately which facts are frozen. The shop can pin an ordinary policy at submission while evaluating employment and delegation at every vote. A mandatory new rule might instead invalidate pending work. Record an explicit reassessment and advance the revision so old screens cannot silently vote under changed terms.</p>
+<p>Under a lock or conditional write, check the open state, request revision, policy, amount, actor, principal, delegation scope and any earlier votes. Append the decision and new state together. On the transition to approved, record one payout intent. A second decision on a stale screen must reload the votes and the current terms. See <a href="state-machines-and-business-workflows.md#resolve-concurrent-decisions">concurrent decisions</a>.</p>
+<p>Preserve the exact amount, currency, rule revision, who acted, whose authority was used, the delegation record, decision time and resulting revision. A later change to Kai’s role should never rewrite the explanation of an earlier vote.</p>
+<div class="prompt"><p>Jo casts a valid delegated vote for Kai. Kai then logs in personally to supply the second approval. Is that sufficient?</p><details><summary>Check who counted</summary><p>Both votes represent Kai. Enforce uniqueness of represented principal for that request and policy cycle. Also check the human actor if the policy requires two different people. A second independent principal must approve the same terms.</p></details></div>
+</section>
+</main>
+<footer><a href="../learning-path.md#applied-system-design">← Applied system design</a></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const write=(id,html)=>$(id).innerHTML=html;
+const fmt=(x,n=2)=>x.toLocaleString('en-US',{maximumFractionDigits:n});
+const panels=items=>'<div class="panel">'+items.map(([label,value])=>'<div>'+label+'<b>'+value+'</b></div>').join('')+'</div>';
+const bar=(label,ratio,value,style='')=>'<div class="bar"><span>'+label+'</span><div class="track" aria-hidden="true"><i class="'+style+'" style="width:'+Math.min(100,100*ratio)+'%"></i></div><strong>'+value+'</strong></div>';
+function choices(id,f){
+  const buttons=Array.from($(id).querySelectorAll('button'));
+  function choose(i){
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    f(i);
+  }
+  buttons.forEach((b,i)=>b.addEventListener('click',()=>choose(i)));
+  choose(0);
+}
+function watch(ids,f){
+  for(const id of ids)$(id).addEventListener('input',f);
+  f();
+}
+const flow=nodes=>'<div class="flow">'+nodes.map(([head,body,state])=>'<div class="'+(state||'')+'"><b>'+head+'</b>'+body+'</div>').join('')+'</div>';
+const steps=nodes=>'<ol class="timeline">'+nodes.map(([head,body,state])=>'<li class="'+(state||'')+'"><b>'+head+'</b><span>'+body+'</span></li>').join('')+'</ol>';
+const note=text=>'<div class="note">'+text+'</div>';
+let crash=0;
+function showUpload(){
+  const lost=$('accessLost').checked;
+  const status=crash===2?'Ready · version 4':'Running · attempt 1';
+  const next=['Generation 2 rebuilds from the same manifest under a new key.','Generation 2 verifies attempt 1’s immutable version 4 and adopts it without regenerating the ZIP.','A repeated delivery sees J7 ready. Reuse the published version instead of starting another job.'][crash];
+  write('uploadState',flow([['Job J7',status],['Private store',crash?'Complete version 4':'No complete ZIP',crash?'ok':'idle'],['At the crash',crash===2?'Published pointer':'No public result',crash===2?'ok':'alert']])+
+    note('<b>Recovery.</b> '+next+'<br><b>Download.</b> '+(lost?'Deny access even after publication. The worker cannot grant a former technician permission.':'After publication, verify current permission and serve the exact version in the job record.')));
+}
+choices('uploadModes',i=>{crash=i;showUpload()});
+$('accessLost').addEventListener('input',showUpload);
+choices('bookingModes',i=>{
+  const rows=[
+    [['10:04:59','A confirms H1 while it is valid. The slot becomes booked.','pass'],['10:05:01','B requests a hold. The slot is booked and cannot be claimed.','fail']],
+    [['10:05:01','B sees H1 expired and claims H2, generation 2.','pass'],['10:05:02','A’s delayed confirmation carries H1. It cannot change H2.','fail']],
+    [['10:05:00','A confirms at the expiry instant. The strict time test fails.','fail'],['10:05:01','B obtains H2 for five minutes.','pass']]
+  ];
+  write('booking',steps([['10:00:00','A obtains H1, generation 1. It expires at 10:05:00.'],['10:00:01','B also tries. H1 still protects the slot.','fail'],...rows[i]])+
+    note(i?'The slot is held for B until 10:10:01. A has no booking.':'A owns the confirmed booking. Expiring H1 later cannot release it.'));
+});
+choices('stockModes',i=>{
+  const state=['Reserved','Free','Sold','Disputed'][i];
+  const units=['Sold','Sold','Free','Free',state];
+  write('inventory','<div class="stock">'+units.map((state,j)=>'<div class="'+(state==='Free'?'':state==='Sold'?'sold':'res')+'"><b>B'+(j+1)+'</b>'+state+'</div>').join('')+'</div>'+
+    panels([['Available',i===1?3:2],['Reserved',i===0||i===3?1:0],['Sold',i===2?3:2]])+
+    note(['Hold B5 out of the free pool while the depot checks its scanner.','The depot confirms it stopped R8-B before dispatch. Insert one release movement. A duplicate stop notice changes nothing.','A delayed event proves B5 shipped before the stop request arrived. Move one reserved unit to sold and arrange a return.','The depot reports both a stop and a shipment for R8-B. Keep B5 in a disputed reservation pending a physical check. The counts show the shop ledger, not a verified physical count.'][i]));
+});
+choices('moneyModes',i=>{
+  const paid=[30,80,30,80][i],pending=i===0?50:0,room=100-paid-pending;
+  write('money',steps([['Capture C1','£100 confirmed.'],['Refund F1','£30 confirmed.'],['Refund F2',['£50 pending after the lost reply.','Two success events for one £50 refund. Apply once.','Verified terminal failure. Release £50.','Shop records a £50 success.'][i]],['Provider',['Current status unavailable.','F1 £30 and F2 £50 both confirmed.','F1 £30 confirmed and F2 failed.','Completed statement lists F1 £30 and F2 £40.'][i],i===3?'fail':'']])+
+    panels([['Refunded','£'+paid],['Pending','£'+pending],['Unallocated','£'+room]])+
+    note(['At most £20 more may be reserved. Do not retry under a new identity.','The second callback has no effect on the remaining £20.','The failure frees £50, so £70 remains unallocated.','Freeze further refunds. A £10 discrepancy needs investigation before either balance can be trusted.'][i]));
+});
+let offer=false;
+function sendPolicy(){
+  const email=$('email').checked,obsolete=$('expired').checked;
+  const reason=obsolete?'The repair is collected or the offer has expired.':offer?'The duplicate cost outweighs the value of another promotional send.':!email?'The fallback lacks current permission.':'One email is permitted if the reminder still matters after five minutes.';
+  const send=!offer&&email&&!obsolete;
+  write('notification',flow([['SMS','Outcome unknown','alert'],['Current policy',reason],['Next action',send?'Schedule one email, then stop.':'Suppress the fallback.',send?'ok':'idle']])+note('Keep the original outcome unknown. A later receipt can still resolve it.'));
+}
+choices('messageModes',i=>{offer=i===1;sendPolicy()});
+watch(['expired','email'],sendPolicy);
+choices('reportModes',i=>{
+  write('report',flow([['Operations',i?'C1 +£100<br>F1 −£30<br>F2 −£50':'C1 +£100<br>F1 −£30'],['Live dashboard','One repair<br>Net £'+(i?'20':'70')],['Signed exports','Original £70'+(i===2?'<br>Revision 2 £20':''),i===1?'alert':'ok']])+
+    note(['The dashboard and signed snapshot agree at the observed cutoff.','The desk sees net £20. The issued report remains £70 while finance reviews the £50 difference.','Finance issues a separate £20 revision. Both files and the £50 explanation remain available.'][i]));
+});
+let reassess=false;
+function approval(){
+  const revoke=$('revoked').checked,reject=$('decline').checked;
+  let version=7,count=0,outcome='Open';
+  const rows=[['Submission','Revision 7 under policy 4. Both reviewers load this version.']];
+  if(reassess){
+    version++;
+    rows.push(['Rule change','Revision 8 under policy 5 now requires two approvals. Jo refreshes the request.']);
+  }
+  if(revoke)rows.push(['Jo','No current delegation. Decline the vote without changing the request.','fail']);
+  else{
+    count++;
+    version++;
+    if(!reassess)outcome='Approved';
+    rows.push(['Jo','Count one vote for Kai. Revision '+version+' is '+outcome.toLowerCase()+'.','pass']);
+  }
+  if(outcome==='Approved')rows.push(['Rae','Revision 7 is stale and the credit is already approved. A new vote cannot reopen this decision.','fail']);
+  else{
+    if(version>7)rows.push(['Rae','Stale revision 7. Reload and review the current policy and votes.','fail']);
+    version++;
+    if(reject)outcome='Rejected';
+    else if(++count>=(reassess?2:1))outcome='Approved';
+    rows.push(['Rae',reject?'Reject the open request.':'Count one vote for Rae.']);
+  }
+  write('approval',steps(rows)+panels([['Current revision',version],['Votes for credit',count+' of '+(reassess?2:1)],['State',outcome]])+
+    note(outcome==='Approved'?'Record one credit instruction in this transaction.':outcome==='Rejected'?'Keep the decision record. No payout is due.':'Wait for a different authorised principal. The payout remains blocked.'));
+}
+choices('policyModes',i=>{reassess=i===1;approval()});
+watch(['revoked','decline'],approval);
+</script>
+</body>
+</html>
