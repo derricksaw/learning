@@ -1,0 +1,1320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Database design &amp; SQL optimisation · Order Lab</title>
+<style>
+:root{
+  color-scheme:light;
+  --paper:#f8f8f3;--card:#fffffc;--ink:#192a29;--muted:#536462;--line:#d3d9d2;--pale:#eaece5;
+  --hot:#da4920;--bright:#ff693d;--orange:#ff8c5f;--light:#ffede1;--rust:#b43a12;
+  --green:#176355;--mint:#d6eee4;--blue:#d6e4e2;--grid:#bac6bd;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+:root.dark{color-scheme:dark;--paper:#111e20;--card:#19292c;--ink:#f5f5e9;--muted:#afc2bf;--pale:#243739;--line:#405454;--hot:#ff8054;--bright:#ff8054;--orange:#df673d;--light:#442e27;--rust:#ff9b78;--green:#84d5bc;--mint:#183e36;--blue:#3d6563;--grid:#5a7374}
+*{box-sizing:border-box}
+main:focus{outline:none}
+html{scroll-padding-top:94px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.58 var(--sans);-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit;accent-color:var(--hot)}
+a,button,select,summary,input[type=range]{cursor:pointer}
+button,a{touch-action:manipulation}
+button{border:none;background:transparent;padding:0}
+a{color:var(--green);text-underline-offset:4px}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:4px}
+a:hover,summary:hover{color:var(--rust)}
+h1,h2,h3,h4,p,ul,ol,figure,pre{margin:0}
+h1,h2,h3,h4{line-height:1.11;text-wrap:balance}
+h1{font-size:clamp(40px,5vw,66px);font-weight:600;letter-spacing:-.057em}
+h2{font-size:clamp(25px,3vw,36px);letter-spacing:-.042em}
+h3{font-size:23px;letter-spacing:-.031em}
+p{margin:14px 0;text-wrap:pretty}
+svg{display:block;max-width:100%}
+[hidden]{display:none!important}
+.wrap{width:min(1200px,89%);margin:auto}
+header{position:sticky;top:0;z-index:8;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar,.row,.brand,nav,.tools,.action,.link,.eyebrow,.lineup,.mini,.switch,.chip,.control{display:flex;align-items:center}
+.bar,.lineup{justify-content:space-between;gap:14px}
+.bar{height:76px}
+.brand,.link,.action,nav>a{color:var(--ink);text-decoration:none}
+.brand{gap:10px;font-size:23px;font-weight:700;letter-spacing:-1px;white-space:nowrap}
+.brand span,.eyebrow,.micro,.counter{font:600 12px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.brand span{border-left:1px solid var(--line);padding:3px 0 3px 19px;margin-left:10px;color:var(--muted);font-weight:500}
+nav{gap:28px;font-weight:500;font-size:15px}
+nav button,nav a{display:flex;align-items:center;gap:8px}
+nav button:hover,nav a:hover,.link:hover{color:var(--rust)}
+.ico{width:19px;height:19px;flex:none}
+#mode{border:1px solid var(--line);border-radius:50%;width:37px;height:37px;justify-content:center}
+#mode:hover{border-color:currentColor}
+#menu{position:absolute;top:calc(100% - 4px);right:5.5%;background:var(--card);width:min(348px,89%);max-height:78vh;overflow:auto;box-shadow:0 12px 50px #192a291a;border-radius:14px;padding:10px;border:1px solid var(--line);z-index:10}
+#menu a{display:flex;padding:10px 12px;gap:13px;font-size:16px;text-decoration:none;color:var(--ink);border-radius:7px;align-items:center}
+#menu a:is(:hover,[aria-current]){background:var(--pale)}
+.num{font:500 13px var(--mono);color:var(--rust)}
+.hero{display:grid;grid-template-columns:55% 45%;align-items:center;padding:clamp(42px,4.3vw,70px) 0 clamp(42px,4.45vw,74px);position:relative}
+.eyebrow{gap:11px;color:var(--rust);margin-bottom:21px;letter-spacing:.112em}
+.eyebrow:before{content:"";height:2px;width:30px;background:var(--hot)}
+.hero h1{font-size:clamp(39px,5.62vw,77px);line-height:1.025;letter-spacing:-.064em;text-wrap:initial}
+.amp{font:italic 1.02em/.9 Georgia,"Times New Roman",serif;color:var(--hot);padding-right:.03em}
+.hero p,.lead{color:var(--muted);font-size:clamp(18px,1.5vw,21px);line-height:1.52;letter-spacing:-.014em;max-width:560px;margin:23px 0 29px}
+.hero p{max-width:520px;width:95%}
+.tools{gap:24px;flex-wrap:wrap}
+.action,.link,.control{gap:10px;font-weight:600;font-size:15px;justify-content:center;line-height:1.4;min-height:45px}
+.action,.control{border-radius:9px;padding:13px 20px}
+.action{background:#d94318;color:#fff;gap:18px}
+.action:hover{color:white;background:#b73612}
+.control{border:1px solid var(--line);background:var(--card);padding:10px 14px}
+.control:hover,.control[aria-pressed=true]{border-color:var(--hot);color:var(--rust)}
+.plate{position:relative;color:var(--ink);isolation:isolate}
+.plate:before,.drawing:before{content:"";position:absolute;inset:-2% -3%;z-index:-1;background:radial-gradient(circle,var(--grid) .9px,transparent 1.2px) center/15px 15px;mask-image:radial-gradient(ellipse at center,#000 35%,transparent 74%)}
+.plate>svg{width:107%;max-width:none;margin-left:-2%}
+.map{border-top:1px solid var(--line);padding-top:29px}
+.map h2{font-size:28px;letter-spacing:-.04em}
+.sub{font-size:14px;line-height:1.5;color:var(--muted)}
+.counter{font-weight:500;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;margin:22px 0 55px}
+.tile{background:var(--card);color:var(--ink);padding:19px 21px 23px;border-radius:14px;border:1px solid var(--line);text-decoration:none;transition:transform .2s,border-color .2s}
+.tile .ico{color:var(--muted)}
+.tile:hover{border-color:var(--hot);transform:translateY(-3px);color:var(--ink)}
+.tile:hover .ico{color:var(--hot)}
+.tile h3{margin:8px 0 7px;font-size:21px;font-weight:600}
+.tile p{margin:0;font-size:15px;color:var(--muted);line-height:1.46}
+.drawing{position:relative;isolation:isolate;height:104px;display:grid;place-items:center}
+.drawing svg{height:90px;width:100%}
+.drawing:before{inset:0;background-size:11px 11px;opacity:.7}
+.tile .num{font-size:13px;font-weight:600}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:14px}
+footer .lineup{flex-wrap:wrap}
+.lesson{margin:0 auto;max-width:940px;padding-top:40px}
+.lesson>.eyebrow{margin:26px 0 14px}
+.lesson>.lead{max-width:800px}
+.lesson>.lineup{margin-bottom:25px}
+.trail{display:flex;gap:9px;align-items:center;color:var(--muted);font-size:14px;text-decoration:none}
+.steps{display:flex;gap:5px}
+.steps a{width:26px;height:24px;display:flex;align-items:center}
+.steps a:before{content:"";width:100%;height:5px;border-radius:2px;background:var(--line)}
+.steps a:is(:hover,[aria-current]):before{background:var(--hot)}
+.lab{padding:clamp(16px,3vw,32px);margin:32px 0;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.lab h2{font-size:26px;letter-spacing:-.034em}
+.lab h3{font-size:20px}
+.lab>.lineup,.lab .tools{flex-wrap:wrap}
+.lab .lineup{margin-bottom:17px}
+.lab .lineup:last-child{margin-bottom:0}
+.micro{color:var(--muted);font-size:11px}
+.hot{color:var(--rust)}
+.good{color:var(--green)}
+.lab .micro+h2{margin-top:6px}
+.switch{background:var(--pale);border-radius:9px;padding:4px;gap:3px;width:fit-content;max-width:100%;flex-wrap:wrap}
+.switch button{color:var(--muted);padding:9px 13px;border:1px solid transparent;border-radius:6px;font-size:14px;line-height:1.3;font-weight:600;flex:auto}
+.switch button[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:0 1px 3px #2139390e}
+.switch button:hover{color:var(--rust)}
+.lesson section{margin:48px auto;max-width:800px}
+.lesson section>h2{margin-bottom:19px}
+.lesson section>h3{margin:28px 0 10px}
+.lesson p:last-child{margin-bottom:0}
+code,pre,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+code{font-size:.88em;background:var(--pale);border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}
+pre{font-size:14px;line-height:1.65;background:#122827;color:#e6efe7;padding:20px;border-radius:10px;overflow:auto;tab-size:3;max-height:480px}
+details{border-bottom:1px solid var(--line);margin:15px 0;padding:0 0 12px}
+summary{color:var(--green);font-size:16px;font-weight:600;padding:7px 0}
+details[open]>summary{margin-bottom:5px}
+details p{font-size:16px}
+.tileDone{color:var(--green)}
+.grid2,.stats,.split{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin:20px 0}
+.split{grid-template-columns:1.02fr 1fr;gap:22px}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.box{min-width:0;background:var(--paper);padding:20px;border:1px solid var(--line);border-radius:11px}
+.box p{font-size:16px}
+.stat{border:1px solid var(--line);border-radius:9px;padding:15px 17px}
+.stat b{display:block;margin-top:7px;letter-spacing:-.045em;font-size:clamp(21px,3.35vw,35px);line-height:1.2;font-variant-numeric:tabular-nums}
+.notice{margin:18px 0 0;padding:15px 19px;border-left:3px solid var(--hot);background:var(--light);font-size:16px;border-radius:0 9px 9px 0}
+.notice.ok{background:var(--mint);border-color:var(--green)}
+.scroll{overflow:auto;margin:15px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;text-align:left;line-height:1.5;font-variant-numeric:tabular-nums}
+td,th{padding:12px 11px;vertical-align:top;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font:600 12px/1.5 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+td:first-child{font-weight:600}
+tr.warn,td.warn,.warn{background:var(--light);color:var(--rust)}
+tr.ok,td.ok,.ok{background:var(--mint);color:var(--green)}
+.row{gap:12px;flex-wrap:wrap}
+input[type=range]{width:100%;min-height:28px;margin:10px 0}
+label{font-size:15px;font-weight:600}
+.reading{margin-top:29px;color:var(--muted);font-size:14px;line-height:2}
+.reading a{display:inline-block;margin-right:14px}
+.next{padding:23px 0 42px;border-top:1px solid var(--line);margin-top:44px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.next a{font-size:15px}
+.recall>li{padding-left:6px;margin-top:16px}
+.recall details{margin-top:2px}
+.recall{padding-left:25px}
+.node{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin:5px 0;border:1px solid var(--line);width:100%;text-align:left;border-radius:8px;font-size:15px;line-height:1.36}
+.node small{font-size:12px;font-family:var(--mono);flex:none}
+.node[aria-pressed=true],.node:hover{border-color:var(--hot);color:var(--rust);background:var(--light)}
+.node strong{font-weight:600}
+#planDetail h3{margin:9px 0 14px}
+#planDetail td{font-size:14px;padding:9px 4px}
+#planDetail td:last-child{text-align:right;font-family:var(--mono)}
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:14px 0}
+.cell{border:1px solid var(--line);border-radius:6px;padding:12px 0;text-align:center;font:500 13px/1.6 var(--mono)}
+.cell.hit{background:var(--mint);color:var(--green);border-color:var(--green)}
+.cell.skip{background:var(--light);color:var(--rust);border-color:var(--orange)}
+.rangebar{display:flex;border-radius:5px;height:15px;overflow:hidden;background:var(--pale);margin:12px 0}
+.rangebar i{background:var(--green);min-width:2px}
+.rangebar i:first-child{background:var(--orange);min-width:0}
+.cards{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
+.token{font:500 14px var(--mono);padding:9px 12px;border-radius:6px;border:1px solid var(--line)}
+.choice{width:100%;text-align:left;padding:14px;border-radius:9px;border:1px solid var(--line);margin:5px 0;display:flex;gap:14px;align-items:baseline;font-size:16px}
+.choice:not(:disabled):hover{border-color:var(--hot)}
+.choice:disabled{cursor:default;opacity:1}
+.choice .num{color:inherit}
+.quizNav{margin-top:21px}
+#quiz h3{line-height:1.35;margin:15px 0 20px;font-size:23px;text-wrap:pretty}
+#quiz .lineup{flex-wrap:wrap}
+dialog{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;width:min(650px,93vw);padding:26px;max-height:85dvh}
+dialog::backdrop{background:#07181775}
+dialog ul{padding-left:19px;font-size:16px}
+dialog li{margin:12px 0}
+dialog .reading{margin-top:2px}
+dialog .reading a{margin-right:9px}
+#close{padding:10px}
+#sourcesTitle{font-size:29px}
+@media(max-width:1100px){
+ .wrap{width:91%}.tiles{gap:12px}.tile{padding:16px}.tile h3{font-size:19px}.hero h1{font-size:5.82vw}.hero p{font-size:18px}
+}
+@media(max-width:880px){
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:19px}.hero .tools{gap:15px}.hero .link{font-size:14px}.hero .action{padding:11px 15px;gap:10px}.brand span{display:none}
+ .bar{height:65px}nav{gap:17px}.split{grid-template-columns:1fr}.hero p{font-size:17px}.drawing{height:95px}
+}
+@media(max-width:720px){
+ .hero{display:flex;flex-direction:column;align-items:start;padding:38px 0 20px}.hero h1{font-size:clamp(32px,9.96vw,62px)}.hero p{width:100%;font-size:17px;margin:18px 0 20px}.plate{width:min(100%,410px);margin:10px auto -3px}.plate>svg{max-width:100%;margin:0}.bar{height:60px}.eyebrow{font-size:11px;margin-bottom:15px}
+ .grid2{grid-template-columns:1fr}.lab{margin:24px 0}.wrap{width:91%}.lesson{padding-top:22px}.brand{font-size:20px;gap:7px}.brand svg{width:26px}
+ nav{font-size:14px;gap:15px}nav .hideSm{display:none}
+ .steps a{width:15px}.steps{gap:4px}.map{padding-top:22px}.map h2{font-size:24px}.tiles{margin-top:18px}.tile{padding:14px}.drawing svg{height:74px}.drawing{height:80px}.tile p{font-size:14px}
+ .stat{padding:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats>*:last-child:nth-child(odd){grid-column:span 2}.stat b{font-size:25px}.strip{grid-template-columns:repeat(6,minmax(0,1fr))}.lesson section{margin:36px 0}
+ .next a{font-size:14px}.next .action{padding:12px;gap:8px}.row{gap:8px}
+}
+@media(max-width:460px){
+ nav{gap:13px}nav .ico{width:18px}#openMenu{gap:4px}#openMenu .ico:first-child{display:none}
+ .switch button{font-size:13px;padding:8px 9px}.tile h3{font-size:18px}.tile{padding:12px}.tiles{gap:9px}.counter{font-size:10px}.cell{font-size:12px}
+ .hero .tools{gap:13px}.hero .link,.hero .action{font-size:14px}.row .control{font-size:14px}
+ .box{padding:14px}td,th{padding:10px 7px}.lab h2{font-size:23px}.lesson h1{font-size:38px}.lab{padding:15px}.stepText{display:none}
+}
+@media(max-width:370px){.hero .tools{gap:5px 12px}.hero .link{font-size:13px}.tiles{grid-template-columns:1fr}.hero .action{font-size:13px}.steps a{width:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="#home" aria-label="Order Lab home">
+    <svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><path fill="currentColor" d="m1 24 15 8 15-8-5-2.7L16 27 6 21.3zm0-8 15 8 15-8-5-2.7L16 19 6 13.3z"/><path fill="var(--hot)" d="m1 8 15 8 15-8-15-8z"/></svg>
+    Order Lab<span>Field guides</span>
+  </a>
+  <nav aria-label="Guide">
+    <button id="openMenu" aria-controls="menu" aria-expanded="false"><i data-icon="list"></i>Chapters<i data-icon="down"></i></button>
+    <button id="openSources" aria-label="Sources"><i data-icon="book"></i><span class="hideSm">Sources</span></button>
+    <button id="mode" aria-label="Use dark theme"></button>
+  </nav></div>
+  <div id="menu" hidden></div>
+</header>
+<main id="main" class="wrap" tabindex="-1"></main>
+<dialog id="sources" aria-labelledby="sourcesTitle">
+  <div class="lineup"><h2 id="sourcesTitle">Sources &amp; evidence</h2><button id="close" aria-label="Close sources"><i data-icon="close"></i></button></div>
+  <p>The two query plans come from a disposable copy of Order Lab. Other diagrams and experiments use small, illustrative data sets.</p>
+  <div id="refs"></div>
+</dialog>
+<footer class="wrap"><div class="lineup"><span>Order Lab &nbsp; / &nbsp; Database design &amp; SQL optimisation</span><button class="link" id="top">Back to top <i data-icon="up"></i></button></div></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-US');
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const icons={
+  list:'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
+  book:'M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-5-2-10 1v14',
+  up:'M12 20V4m-7 7 7-7 7 7',down:'m6 9 6 6 6-6',go:'M4 12h16m-7-7 7 7-7 7',
+  back:'M20 12H4m7-7-7 7 7 7',out:'M5 19 19 5M6 5h13v13',
+  moon:'M20.9 14.3A9 9 0 0 1 9.7 3.1a9 9 0 1 0 11.2 11.2Z',
+  sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+  close:'m6 6 12 12M18 6 6 18',check:'m4 12 5 5L20 6',
+  bars:'M4 4v16h17M9 15V9m5 6V5m5 10v-3'
+};
+function icon(k){return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`}
+document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+const chapters=[
+  ['schema','Data modelling','Move a shared fact to the table that owns it.'],
+  ['plans','Query plans','Decode two real PostgreSQL runs, node by node.'],
+  ['indexes','B-tree indexes','Test how key order changes a search.'],
+  ['pages','Pagination','Insert an order between pages and watch what moves.'],
+  ['joins','Joins & reports','Keep missing invoices and catch double counting.'],
+  ['scale','Partitioning & shards','Route a query and count the places it visits.'],
+  ['freshness','Caching & freshness','Race a slow cache fill against a new write.'],
+  ['review','Knowledge check','Recall the rules and test eight production decisions.']
+];
+const num=i=>String(i+1).padStart(2,'0');
+const pg='https://www.postgresql.org/docs/17/';
+const references={
+ schema:[['Dependencies & normal forms','https://www.db-book.com/slides-dir/PDF-dir/ch7.pdf#page=60'],['Database fundamentals','https://public.dhe.ibm.com/software/dw/db2/express-c/wiki/Database_fundamentals.pdf#page=98'],['Constraints','ddl-constraints'],['Rolling migrations','https://docs.gitlab.com/development/database/avoiding_downtime_in_migrations/#dropping-columns']],
+ plans:[['Reading a plan','using-explain'],['EXPLAIN options','sql-explain'],['Statistics','planner-stats']],
+ indexes:[['Multicolumn keys','indexes-multicolumn'],['Sort order','indexes-ordering'],['Index-only scans','indexes-index-only-scans'],['Trigram search','pgtrgm']],
+ pages:[['LIMIT and OFFSET','queries-limit'],['Transaction isolation','transaction-iso'],['Combining orders','queries-order']],
+ joins:[['Joins','queries-table-expressions'],['Subqueries','functions-subquery'],['Aggregates','functions-aggregate'],['Spring JDBC','https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html']],
+ scale:[['Partition pruning & uniqueness','ddl-partitioning'],['Citus distribution keys','https://docs.citusdata.com/en/stable/sharding/data_modeling.html']],
+ freshness:[['Materialized views','rules-materializedviews'],['Refresh rules','sql-refreshmaterializedview'],['Cache-aside','https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside'],['Redis expiry','https://redis.io/docs/latest/commands/expire/']]
+};
+const links=id=>(references[id]||[]).map(([label,path])=>`<a href="${path.startsWith('https')?path:pg+path+'.html'}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join('');
+$('refs').innerHTML=chapters.slice(0,-1).map(([id,title])=>`<b>${title}</b><div class="reading">${links(id)}</div>`).join('')+
+  '<p class="sub">Order Lab reference revision 045afc8. See the V5, V8 and V9 SQL migrations, OrderHistoryRepository.java, seed-production-query-workload.sql and explain-order-history.sql in practice/order-service.</p>';
+function read(key,def){try{return JSON.parse(localStorage.getItem('orderlab.sql.v1.'+key))??def}catch{return def}}
+function save(key,value){try{localStorage.setItem('orderlab.sql.v1.'+key,JSON.stringify(value))}catch{}}
+let dark=read('dark',false),seen=new Set(read('seen',[]));
+function theme(){
+  document.documentElement.classList.toggle('dark',dark);
+  $('mode').innerHTML=icon(dark?'sun':'moon');
+  $('mode').setAttribute('aria-label',dark?'Use light theme':'Use dark theme');
+}
+theme();
+$('mode').onclick=()=>{dark=!dark;save('dark',dark);theme()};
+$('openSources').onclick=()=>$('sources').showModal();
+$('close').onclick=()=>$('sources').close();
+$('top').onclick=()=>{window.scrollTo(0,0);$('main').focus({preventScroll:true})};
+function menu(open){
+  $('menu').hidden=!open;
+  $('openMenu').setAttribute('aria-expanded',open);
+}
+$('openMenu').onclick=()=>menu($('menu').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('#openMenu'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden){menu(false);$('openMenu').focus()}});
+document.addEventListener('focusin',e=>{if(!e.target.closest('header'))menu(false)});
+
+// The cover and the chapter diagrams share the same pen, hatch and accent colours.
+function plate(){
+  const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  const tier=(y,top,side,lines)=>`<g transform="translate(279 ${y})">
+    <path d="M-103 0v42a103 45 0 0 0 206 0V0" fill="${side}"/>
+    <path d="M-103 0v42a103 45 0 0 0 206 0V0" fill="url(#shade)" stroke="none"/>
+    ${repeat(32,i=>{const t=(i/31)*1.32;return `<path stroke="${lines}" opacity="0.46" stroke-width="1" d="M${103*Math.cos(t)} ${45*Math.sin(t)}v42"/>`})}
+    <ellipse rx="103" ry="45" fill="${top}"/>
+    <path d="M-95 47Q-78 69-29 77" fill="none" stroke="${lines}" opacity=".45" stroke-width="1.1"/>
+    ${repeat(3,i=>`<ellipse cx="${-78+i*14}" cy="${49+i*4.6-i*i*.38}" rx="3.2" ry="4" fill="${i===0?'#ff7941':'#fffcf1'}"/>`)}
+    </g>`;
+  const slab=(x,y,w,h,color)=>`<g transform="translate(${x} ${y})">
+    <path d="M${-w} 0v${h}l${w} ${w/2} ${w} ${-w/2}v${-h}" fill="${color}"/>
+    <path d="M0 ${w/2}v${h}l${w} ${-w/2}v${-h}Z" fill="url(#hatch)"/>
+    <path d="M0 ${-w/2}l${w} ${w/2} ${-w} ${w/2} ${-w} ${-w/2}Z" fill="${color}"/></g>`;
+  return `<svg viewBox="0 0 560 410" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none">
+    <defs>
+      <pattern id="hatch" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(27)"><path stroke="currentColor" stroke-width="1.4" d="M0 0V4"/></pattern>
+      <linearGradient id="shade"><stop stop-color="#162527" stop-opacity=".1"/><stop offset=".35" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#142626" stop-opacity=".24"/></linearGradient>
+    </defs>
+    <g stroke-width="1.25" opacity=".64">
+      <path stroke-dasharray="4 5" d="m28 219 298-149 196 98M54 302l265 84 187-97M101 125l246 123 186-93M114 336l362-181M91 247l247 124 136-68"/>
+      <path d="M97 90h12m-6-6v12m401 102h12m-6-6v12M151 368h12m-6-6v12M366 39h12m-6-6v12M41 253h12m-6-6v12"/>
+    </g>
+    <path stroke="var(--hot)" stroke-width="2.3" d="m222 184-62 31-79-39v-30m219 118 48 24 107-54 39 19v33m-173-117 56-28V85l52-26"/>
+    <path stroke-width="1.7" d="m251 288-77 39-80-40m304-102 46-23v-48m-256 47-47-24v-31l-42-21"/>
+    <g fill="var(--bright)"><circle cx="99" cy="85" r="5"/><circle cx="377" cy="115" r="5"/><circle cx="145" cy="313" r="5"/><circle cx="494" cy="286" r="5"/></g>
+    <g stroke="#1b2e2c">
+    <ellipse cx="280" cy="314" rx="107" ry="47" fill="url(#hatch)" stroke="none" opacity=".6"/>
+    ${tier(245,'#526664','#263d3c','#8ba5a0')}
+    <path d="M184 215v35M374 219v31" stroke-dasharray="4 3"/>
+    ${tier(170,'#fffef5','#eeeede','#30413c')}
+    <ellipse cx="279" cy="176" rx="82" ry="34" stroke-width="1.2" stroke-dasharray="5 5"/>
+    <path d="M184 140v34M374 144v31" stroke-dasharray="4 3"/>
+    ${tier(94,'#ff8856','#ff602c','#512c1b')}
+    <ellipse cx="279" cy="94" rx="88" ry="35" stroke-width="1.2"/>
+    <g transform="translate(279 91) scale(1 .49)" fill="#203433" stroke="none"><path d="M-37 0 0-36 37 0 0 36ZM-37 17l6-6 31 31 31-31 6 6L0 54z"/></g>
+    ${slab(80,151,48,10,'#fffef4')}
+    <g transform="matrix(1 .5 -1 .5 80 127)" stroke-width="1.45"><path fill="#ff7440" d="M0 0h48v12H0z"/><path d="M0 24h48M0 36h48M15 12v36M33 12v36"/></g>
+    ${slab(94,274,25,29,'#ff7b45')}
+    ${slab(444,98,38,9,'#f5f4e9')}${slab(444,84,38,9,'#f5f4e9')}${slab(444,70,38,9,'#ff7d4b')}
+    ${slab(443,297,43,13,'#f7f6e9')}
+    ${[0,1,2].map((i)=>slab(421+i*22,299-i*22,10,9+i*11,i===2?'#ff7440':'#d5e5dd')).join('')}
+    </g></svg>`;
+}
+function mini(i){
+  const box=(x,y,w,h,color='var(--card)',r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}"/>`;
+  const orange='var(--orange)',blue='var(--blue)',paper='var(--card)';
+  const entity=(x,y,c)=>`<g transform="translate(${x} ${y})">${box(0,0,47,51)}<path fill="${c}" d="M0 12V3Q0 0 3 0H44Q47 0 47 3V12Z"/><path stroke-width="1.1" d="M0 25H47M0 38H47M14 12V51M19 19h17m-17 12h12m-12 13h20"/><circle cx="7" cy="19" r="1.5" fill="currentColor"/></g>`;
+  const pics=[
+    `<path d="M51 31h26v28h27"/><circle cx="54" cy="31" r="3" fill="currentColor"/><path d="m98 54-8 5 8 5"/>${entity(7,8,orange)}${entity(98,29,blue)}`,
+    `<path d="M75 23v11H32v13M75 34h41v13m0 14v12H85" stroke-dasharray="4 3"/>${box(52,4,46,19,orange)}${box(10,45,44,18,blue)}${box(93,45,44,18)}${box(66,66,28,14)}<path d="M61 14h27M20 54h16m65 0h23"/>`,
+    `<path d="M75 18v14M26 44V32h98v12M26 53 9 68m17-15 17 15M124 53l-17 15m17-15 17 15M75 32v36"/>${box(54,5,42,16,blue)}${box(9,40,34,14,paper)}${box(107,40,34,14,orange)}<path stroke="var(--hot)" d="M75 21v11h49v8m0 14 17 14"/>${[10,42,75,108,140].map(x=>box(x-9,66,18,13,x===140?orange:paper)).join('')}`,
+    `${[0,1,2].map(j=>`<g transform="translate(${15+33*j} ${5+j*10})">${box(0,0,55,54,j===2?orange:paper)}<path d="M8 12h38M8 22h29M8 32h32M8 42h20"/></g>`).join('')}`,
+    `<circle cx="57" cy="43" r="31" fill="${blue}"/><circle cx="94" cy="43" r="31" fill="var(--card)"/><path d="M75.5 18.1a31 31 0 0 1 0 49.8 31 31 0 0 1 0-49.8Z" fill="${orange}"/>`,
+    `<path d="M75 20v15M26 51V35h98v16M75 35v16"/>${box(42,4,66,16,blue)}${[9,58,107].map((x,j)=>box(x,49,34,29,j===1?orange:paper)+`<path d="M${x+6} 59h22m-22 8h14"/>`).join('')}`,
+    `${box(21,24,48,40,blue)}${box(79,24,48,40,orange)}<path d="M36 17Q75-6 111 17m-4-11 4 11-13 1M111 70Q75 91 36 70m4 11-4-11 13-1M32 38h23M32 47h14"/><path fill="var(--card)" d="m106 29-13 16h8l-2 13 14-18h-9z"/>`,
+    `<g transform="rotate(-13 65 48)">${box(33,12,65,60,blue)}</g>${box(49,9,68,65)}<path d="M62 24h40M62 33h24"/><circle cx="88" cy="52" r="14" fill="${orange}"/><path d="m81 52 5 5 9-11"/>`
+  ];
+  return `<div class="drawing"><svg viewBox="0 0 150 86" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true">${pics[i]}</svg></div>`;
+}
+function home(){
+  const resume=[...seen].at(-1);
+  const idx=chapters.findIndex(([id])=>id===resume);
+  return `<div class="hero">
+    <div><div class="eyebrow">Interactive guide &nbsp; / &nbsp; PostgreSQL 17</div>
+      <h1>Database design<br><span class="amp">&amp;</span> SQL optimisation</h1>
+      <p>Follow an order from schema design to a slow query. Read real execution plans, test an index and see how a single write can change a page of results.</p>
+      <div class="tools">
+        <a class="action" href="#${idx>=0?resume:'schema'}">${idx>=0?'Resume '+num(idx):'Start learning'} ${icon('go')}</a>
+        <a class="link" href="#plans">${icon('bars')} Explore query plans</a>
+      </div>
+    </div>
+    <figure class="plate">${plate()}</figure>
+  </div>
+  <div class="map"><div class="lineup"><h2>Chapters</h2><span class="counter">${seen.size} of 8 visited</span></div>
+    <div class="tiles">${chapters.map(([id,title,desc],i)=>`<a href="#${id}" class="tile">
+      <div class="lineup"><span class="num">${num(i)}</span>${seen.has(id)?'<span class="good" aria-label="Visited">'+icon('check')+'</span>':icon('out')}</div>
+      ${mini(i)}<h3>${title}</h3><p>${desc}</p></a>`).join('')}
+    </div></div>`;
+}
+const table=(head,rows)=>`<div class="scroll"><table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const stat=(title,value,cls='')=>`<div class="stat"><span class="micro">${title}</span><b class="${cls}">${value}</b></div>`;
+const code=(label,src)=>`<details><summary>${label}</summary><pre tabindex="0">${esc(src)}</pre></details>`;
+const control=(name,label)=>`<button class="control" id="${name}">${label}</button>`;
+const switches=(name,label,items)=>`<div class="switch" id="${name}" role="group" aria-label="${label}">${items.map((item,i)=>`<button aria-pressed="${i===0}">${item}</button>`).join('')}</div>`;
+function bind(id,onChange,initial=0){
+  const buttons=Array.from($(id).children);
+  function choose(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));onChange(i)}
+  buttons.forEach((b,i)=>b.onclick=()=>choose(i));choose(initial);
+}
+const lab=(type,title,buttons,body)=>`<div class="lab"><div class="lineup"><div><div class="micro hot">${type}</div><h2>${title}</h2></div>${buttons}</div>${body}</div>`;
+const lessons={};
+function render(){
+  const id=location.hash.slice(1);
+  const i=chapters.findIndex(c=>c[0]===id);
+  const root=$('main');
+  $('menu').innerHTML=[['home','Overview'],...chapters].map(([k,title],j)=>`<a href="#${k}" ${k===(i<0?'home':id)?'aria-current="page"':''}><span class="num">${j?num(j-1):'00'}</span>${title}</a>`).join('');
+  if(i<0){
+    root.innerHTML=home();
+    document.title='Database design & SQL optimisation · Order Lab';
+  }else{
+    seen.delete(id);seen.add(id);save('seen',[...seen]);
+    const item=lessons[id];
+    document.title=chapters[i][1]+' · Order Lab';
+    const next=chapters[i+1];
+    root.innerHTML=`<article class="lesson">
+      <div class="lineup"><a class="trail" href="#home">${icon('back')} All chapters</a>
+      <div class="steps">${chapters.map(([k,t],j)=>`<a href="#${k}" title="${t}" aria-label="${t}" ${i===j?'aria-current="page"':''}></a>`).join('')}</div></div>
+      <div class="eyebrow">${num(i)} / 08 &nbsp; ${chapters[i][1]}</div><h1>${item.title}</h1><p class="lead">${item.intro}</p>
+      ${item.body()}
+      ${id==='review'?'':`<section><div class="micro">Check your understanding</div>
+      <ol class="recall"><li>${item.ask}<details><summary>Show answer</summary><p>${item.answer}</p></details></li></ol>
+      <div class="reading"><div class="micro">Further reading</div>${links(id)}</div></section>`}
+      <div class="next"><a class="link" href="#${i?chapters[i-1][0]:'home'}">${icon('back')} ${i?'Previous':'Overview'}</a><a class="action" href="#${next?next[0]:'home'}">${next?next[1]:'Back to overview'} ${icon('go')}</a></div>
+    </article>`;
+    item.start();
+  }
+  menu(false);window.scrollTo(0,0);
+  root.focus({preventScroll:true});
+}
+
+
+lessons.schema={
+ title:'Where does a fact belong?',
+ intro:'Two products share the same supplier. When its email changes, how many rows must you edit? A good schema makes it difficult to give the same fact two different values.',
+ body:()=>lab('Try it · V8 and V9','A supplier changes email',switches('version','Schema version',['V8 · Repeated','V9 · Normalised']),`
+   <p class="sub">The tote and mug use supplier LOCAL. Change one stored email, then switch schemas to compare what shoppers see.</p>
+   <div class="row">${control('update','Change one email')}${control('undo','Reset')}</div>
+   <div id="suppliers" aria-live="polite"></div>`)+`
+   <section><h2>Start with the business rule</h2>
+    <p>One supplier code identifies one <em>current</em> email. In database terms, <code>supplier_code → email</code> is a <strong>functional dependency</strong>. Two rows with the same code must agree on the email. The reverse needn’t hold. Two suppliers could share a mailbox.</p>
+    <p>A key identifies a whole row. A <strong>candidate key</strong> is a minimal set of columns that does so. A <strong>superkey</strong> can include extra columns. A primary key is the candidate key you choose as the table’s main identifier.</p>
+    <p>Order Lab’s V8 placed the contact on the product. In V9 the supplier owns the contact, and a foreign key makes each product point to an existing supplier. A historical invoice might instead need a copy of the address used at billing time. That copy records a different fact.</p>
+    ${code('Inspect the relevant V9 constraints · executed SQL',`CREATE TABLE supplier (
+    code VARCHAR(40) PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    email VARCHAR(160) NOT NULL
+);
+
+-- After the backfill
+ALTER TABLE inventory
+    DROP COLUMN supplier_name,
+    DROP COLUMN supplier_email,
+    ADD CONSTRAINT fk_inventory_supplier
+        FOREIGN KEY (supplier_code) REFERENCES supplier(code);
+
+CREATE INDEX inventory_supplier_code_idx ON inventory (supplier_code);`)}
+    <p class="sub">The referencing index helps find a supplier’s products. PostgreSQL creates an index for the primary key automatically. The foreign key alone would not create the inventory index.</p>
+   </section>
+   <section><h2>Four tests for a table</h2>
+    <p>Normal forms describe which dependencies a table permits. Start by writing down what each row represents and all the ways to identify it. Adding a generated ID won’t remove a dependency between two other columns.</p>
+    ${table(['Form','Test','Look for'],[
+    ['1NF','One value per attribute in its intended domain.','A comma-separated list of separately managed contacts. Use contact rows when each needs an identity.'],
+    ['2NF','After 1NF, every non-key attribute depends on the whole of each candidate key.','In a line keyed by (order, product), the product name depends on product alone.'],
+    ['3NF','For each nontrivial X → A, X identifies a row or A belongs to a candidate key.','In V8, supplier_code determines email but cannot identify a product. Email belongs to no product key.'],
+    ['BCNF','Every nontrivial dependency has a superkey on its left.','Even a dependency between columns that participate in candidate keys can break this rule.']])}
+    <p class="sub">Here “non-key” means outside every candidate key. A dependency is nontrivial when its right-hand attribute isn’t already in the left-hand set.</p>
+    <details><summary>A table that passes 3NF and fails BCNF</summary>
+    <p>Consider a training roster (learner, subject, tutor). Each learner gets one tutor per subject. Each tutor teaches one subject. The candidate keys are (learner, subject) and (learner, tutor). Tutor determines subject, but doesn’t identify a single learner. Subject belongs to a key, so 3NF allows the dependency. BCNF rejects it.</p>
+    <p>Splitting out (tutor, subject) lets you reconstruct the roster by joining on tutor. Enforcing one tutor per learner and subject now requires checking across the split. This is the cost of losing dependency preservation.</p></details>
+   </section>
+   <section><h2>Changing a running system</h2>
+    <p>Order Lab’s V9 migration checks for conflicting contact pairs before backfilling. Picking a minimum name and a minimum email without that check could invent a contact. V9 also drops the old columns in the same migration. A running V8 binary could fail immediately.</p>
+    <p>For a rolling release, <strong>expand</strong> with compatible tables first. Keep both write paths consistent during backfill, compare values under concurrent updates, then switch readers. <strong>Contract</strong> only after every writer, reader and supported rollback version can live without the old columns.</p>
+   </section>`,
+ start(){
+   let normal=false,changed=false;
+   function paint(){
+     const email=changed?'help@local.example':'orders@local.example';
+     const products=['Canvas tote','Ceramic mug'];
+     $('suppliers').innerHTML=`<div class="micro" style="margin-top:22px">${normal?'Inventory joined to supplier':'Inventory'} · illustrative rows</div>`+
+       table(['Product','Supplier','Email displayed'],products.map((p,i)=>[p,'LOCAL',`<span style="overflow-wrap:anywhere" class="${changed?(!i||normal?'good':'hot'):''}">${!i||normal?email:'orders@local.example'}</span>`]))+
+       (normal?`<div class="row"><span class="micro">Contact stored once</span><span style="overflow-wrap:anywhere" class="mono sub">LOCAL → ${email}</span></div>`:'')+
+       `<div class="notice ${normal?'ok':''}">${normal?(changed?'Both products now show the new email. One update changed the supplier row.':'Both products read one supplier contact. A new product only needs the code.'):(changed?'Update anomaly. A customer buying the mug still sees the old email. The product primary key allows both versions to coexist.':'Two independent copies agree today. The next edit can leave them inconsistent.')}</div>`;
+     $('update').textContent=changed?'Restore old email':'Change one email';
+   }
+   bind('version',i=>{normal=!!i;paint()});
+   $('update').onclick=()=>{changed=!changed;paint()};
+   $('undo').onclick=()=>{changed=false;paint()};
+ },
+ ask:'Can a foreign key alone keep two copies of a supplier email identical?',
+ answer:'A foreign key on supplier_code checks that the supplier exists. It says nothing about copied emails. Store the current email on the supplier and read it through that relationship.'
+};
+// Native EXPLAIN output, preserved so the reader can audit every displayed counter.
+
+const capture=[
+{
+  "Plan": {
+    "Node Type": "Limit",
+    "Parallel Aware": false,
+    "Async Capable": false,
+    "Startup Cost": 1599.34,
+    "Total Cost": 6593.94,
+    "Plan Rows": 26,
+    "Plan Width": 302,
+    "Actual Startup Time": 40.93,
+    "Actual Total Time": 73.792,
+    "Actual Rows": 26,
+    "Actual Loops": 1,
+    "Shared Hit Blocks": 1764,
+    "Shared Read Blocks": 0,
+    "Shared Dirtied Blocks": 0,
+    "Shared Written Blocks": 0,
+    "Local Hit Blocks": 0,
+    "Local Read Blocks": 0,
+    "Local Dirtied Blocks": 0,
+    "Local Written Blocks": 0,
+    "Temp Read Blocks": 0,
+    "Temp Written Blocks": 0,
+    "Plans": [
+      {
+        "Node Type": "Result",
+        "Parent Relationship": "Outer",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Startup Cost": 1599.34,
+        "Total Cost": 5764599.34,
+        "Plan Rows": 30000,
+        "Plan Width": 302,
+        "Actual Startup Time": 40.928,
+        "Actual Total Time": 73.784,
+        "Actual Rows": 26,
+        "Actual Loops": 1,
+        "Shared Hit Blocks": 1764,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "Plans": [
+          {
+            "Node Type": "Sort",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 1599.34,
+            "Total Cost": 1674.34,
+            "Plan Rows": 30000,
+            "Plan Width": 301,
+            "Actual Startup Time": 37.718,
+            "Actual Total Time": 37.726,
+            "Actual Rows": 26,
+            "Actual Loops": 1,
+            "Sort Key": [
+              "o.created_at DESC",
+              "o.id"
+            ],
+            "Sort Method": "top-N heapsort",
+            "Sort Space Used": 32,
+            "Sort Space Type": "Memory",
+            "Shared Hit Blocks": 282,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Hash Join",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Join Type": "Inner",
+                "Startup Cost": 1.09,
+                "Total Cost": 744.28,
+                "Plan Rows": 30000,
+                "Plan Width": 301,
+                "Actual Startup Time": 0.327,
+                "Actual Total Time": 28.208,
+                "Actual Rows": 30000,
+                "Actual Loops": 1,
+                "Inner Unique": true,
+                "Hash Cond": "(o.product_id = i.product_id)",
+                "Shared Hit Blocks": 282,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "purchase_order",
+                    "Alias": "o",
+                    "Startup Cost": 0,
+                    "Total Cost": 581,
+                    "Plan Rows": 30000,
+                    "Plan Width": 43,
+                    "Actual Startup Time": 0.088,
+                    "Actual Total Time": 18.641,
+                    "Actual Rows": 30000,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 281,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Hash",
+                    "Parent Relationship": "Inner",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 1.04,
+                    "Total Cost": 1.04,
+                    "Plan Rows": 4,
+                    "Plan Width": 266,
+                    "Actual Startup Time": 0.112,
+                    "Actual Total Time": 0.113,
+                    "Actual Rows": 4,
+                    "Actual Loops": 1,
+                    "Hash Buckets": 1024,
+                    "Original Hash Buckets": 1024,
+                    "Hash Batches": 1,
+                    "Original Hash Batches": 1,
+                    "Peak Memory Usage": 9,
+                    "Shared Hit Blocks": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Seq Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Relation Name": "inventory",
+                        "Alias": "i",
+                        "Startup Cost": 0,
+                        "Total Cost": 1.04,
+                        "Plan Rows": 4,
+                        "Plan Width": 266,
+                        "Actual Startup Time": 0.097,
+                        "Actual Total Time": 0.098,
+                        "Actual Rows": 4,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 1,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Node Type": "Aggregate",
+            "Strategy": "Plain",
+            "Partial Mode": "Simple",
+            "Parent Relationship": "SubPlan",
+            "Subplan Name": "SubPlan 1",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 192.07,
+            "Total Cost": 192.08,
+            "Plan Rows": 1,
+            "Plan Width": 8,
+            "Actual Startup Time": 1.385,
+            "Actual Total Time": 1.385,
+            "Actual Rows": 1,
+            "Actual Loops": 26,
+            "Shared Hit Blocks": 1482,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "order_invoice",
+                "Alias": "v",
+                "Startup Cost": 0,
+                "Total Cost": 192,
+                "Plan Rows": 30,
+                "Plan Width": 0,
+                "Actual Startup Time": 1.383,
+                "Actual Total Time": 1.383,
+                "Actual Rows": 0,
+                "Actual Loops": 26,
+                "Filter": "((order_id)::text = (o.id)::text)",
+                "Rows Removed by Filter": 6000,
+                "Shared Hit Blocks": 1482,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "Planning": {
+    "Shared Hit Blocks": 0,
+    "Shared Read Blocks": 0,
+    "Shared Dirtied Blocks": 0,
+    "Shared Written Blocks": 0,
+    "Local Hit Blocks": 0,
+    "Local Read Blocks": 0,
+    "Local Dirtied Blocks": 0,
+    "Local Written Blocks": 0,
+    "Temp Read Blocks": 0,
+    "Temp Written Blocks": 0
+  },
+  "Planning Time": 3.985,
+  "Triggers": [],
+  "Execution Time": 73.911
+},
+{
+  "Plan": {
+    "Node Type": "Limit",
+    "Parallel Aware": false,
+    "Async Capable": false,
+    "Startup Cost": 3849182.18,
+    "Total Cost": 3854176.78,
+    "Plan Rows": 26,
+    "Plan Width": 302,
+    "Actual Startup Time": 29824.556,
+    "Actual Total Time": 29863.735,
+    "Actual Rows": 26,
+    "Actual Loops": 1,
+    "Shared Hit Blocks": 1141764,
+    "Shared Read Blocks": 0,
+    "Shared Dirtied Blocks": 0,
+    "Shared Written Blocks": 0,
+    "Local Hit Blocks": 0,
+    "Local Read Blocks": 0,
+    "Local Dirtied Blocks": 0,
+    "Local Written Blocks": 0,
+    "Temp Read Blocks": 285,
+    "Temp Written Blocks": 301,
+    "Plans": [
+      {
+        "Node Type": "Result",
+        "Parent Relationship": "Outer",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Startup Cost": 7182.18,
+        "Total Cost": 5770182.18,
+        "Plan Rows": 30000,
+        "Plan Width": 302,
+        "Actual Startup Time": 54.971,
+        "Actual Total Time": 29862.064,
+        "Actual Rows": 20026,
+        "Actual Loops": 1,
+        "Shared Hit Blocks": 1141764,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 285,
+        "Temp Written Blocks": 301,
+        "Plans": [
+          {
+            "Node Type": "Sort",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 7182.18,
+            "Total Cost": 7257.18,
+            "Plan Rows": 30000,
+            "Plan Width": 301,
+            "Actual Startup Time": 53.534,
+            "Actual Total Time": 72.636,
+            "Actual Rows": 20026,
+            "Actual Loops": 1,
+            "Sort Key": [
+              "o.created_at DESC",
+              "o.id"
+            ],
+            "Sort Method": "external merge",
+            "Sort Space Used": 2400,
+            "Sort Space Type": "Disk",
+            "Shared Hit Blocks": 282,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 285,
+            "Temp Written Blocks": 301,
+            "Plans": [
+              {
+                "Node Type": "Hash Join",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Join Type": "Inner",
+                "Startup Cost": 1.09,
+                "Total Cost": 744.28,
+                "Plan Rows": 30000,
+                "Plan Width": 301,
+                "Actual Startup Time": 0.073,
+                "Actual Total Time": 10.541,
+                "Actual Rows": 30000,
+                "Actual Loops": 1,
+                "Inner Unique": true,
+                "Hash Cond": "(o.product_id = i.product_id)",
+                "Shared Hit Blocks": 282,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "purchase_order",
+                    "Alias": "o",
+                    "Startup Cost": 0,
+                    "Total Cost": 581,
+                    "Plan Rows": 30000,
+                    "Plan Width": 43,
+                    "Actual Startup Time": 0.009,
+                    "Actual Total Time": 4.113,
+                    "Actual Rows": 30000,
+                    "Actual Loops": 1,
+                    "Shared Hit Blocks": 281,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  },
+                  {
+                    "Node Type": "Hash",
+                    "Parent Relationship": "Inner",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Startup Cost": 1.04,
+                    "Total Cost": 1.04,
+                    "Plan Rows": 4,
+                    "Plan Width": 266,
+                    "Actual Startup Time": 0.008,
+                    "Actual Total Time": 0.01,
+                    "Actual Rows": 4,
+                    "Actual Loops": 1,
+                    "Hash Buckets": 1024,
+                    "Original Hash Buckets": 1024,
+                    "Hash Batches": 1,
+                    "Original Hash Batches": 1,
+                    "Peak Memory Usage": 9,
+                    "Shared Hit Blocks": 1,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0,
+                    "Plans": [
+                      {
+                        "Node Type": "Seq Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Relation Name": "inventory",
+                        "Alias": "i",
+                        "Startup Cost": 0,
+                        "Total Cost": 1.04,
+                        "Plan Rows": 4,
+                        "Plan Width": 266,
+                        "Actual Startup Time": 0.005,
+                        "Actual Total Time": 0.006,
+                        "Actual Rows": 4,
+                        "Actual Loops": 1,
+                        "Shared Hit Blocks": 1,
+                        "Shared Read Blocks": 0,
+                        "Shared Dirtied Blocks": 0,
+                        "Shared Written Blocks": 0,
+                        "Local Hit Blocks": 0,
+                        "Local Read Blocks": 0,
+                        "Local Dirtied Blocks": 0,
+                        "Local Written Blocks": 0,
+                        "Temp Read Blocks": 0,
+                        "Temp Written Blocks": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "Node Type": "Aggregate",
+            "Strategy": "Plain",
+            "Partial Mode": "Simple",
+            "Parent Relationship": "SubPlan",
+            "Subplan Name": "SubPlan 1",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 192.07,
+            "Total Cost": 192.08,
+            "Plan Rows": 1,
+            "Plan Width": 8,
+            "Actual Startup Time": 1.485,
+            "Actual Total Time": 1.485,
+            "Actual Rows": 1,
+            "Actual Loops": 20026,
+            "Shared Hit Blocks": 1141482,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "order_invoice",
+                "Alias": "v",
+                "Startup Cost": 0,
+                "Total Cost": 192,
+                "Plan Rows": 30,
+                "Plan Width": 0,
+                "Actual Startup Time": 1.382,
+                "Actual Total Time": 1.482,
+                "Actual Rows": 0,
+                "Actual Loops": 20026,
+                "Filter": "((order_id)::text = (o.id)::text)",
+                "Rows Removed by Filter": 6000,
+                "Shared Hit Blocks": 1141482,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "Planning": {
+    "Shared Hit Blocks": 0,
+    "Shared Read Blocks": 0,
+    "Shared Dirtied Blocks": 0,
+    "Shared Written Blocks": 0,
+    "Local Hit Blocks": 0,
+    "Local Read Blocks": 0,
+    "Local Dirtied Blocks": 0,
+    "Local Written Blocks": 0,
+    "Temp Read Blocks": 0,
+    "Temp Written Blocks": 0
+  },
+  "Planning Time": 0.176,
+  "Triggers": [],
+  "Execution Time": 29865.377
+},
+];
+const baselineSql="EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)\nSELECT o.id, o.product_id, i.product_name, o.quantity, o.status, o.created_at,\n       (SELECT count(*) FROM order_invoice v\n        WHERE v.order_id::text = o.id::text) > 0 AS has_invoice\nFROM purchase_order o JOIN inventory i ON i.product_id = o.product_id\nWHERE 1 = 1\nORDER BY o.created_at DESC, o.id ASC\nLIMIT (25 + 1) OFFSET 0;";
+const runtimes=[[63.182, 73.911, 77.136], [28830.882, 29865.377, 34223.391]];
+
+lessons.plans={
+ title:'Why do 26 rows take 30 seconds?',
+ intro:'An execution plan is a tree of operations. Each parent asks its children for rows. In Order Lab the first page and a deep page return the same number of orders, but the work below the limit changes dramatically.',
+ body:()=>lab('Measured · PostgreSQL 17.11','Order history, V1',switches('offset','Measured offset',['First page','Offset 20,000']),`
+  <p class="sub">The API asks for 25 rows plus one to detect a next page. Switch pages and select a node to inspect its work.</p>
+  <div class="stats" id="metrics" aria-live="polite"></div>
+  <div class="split"><div><div class="micro">Execution tree · output at top</div><div id="tree"></div></div><div id="planDetail" class="box" aria-live="polite"></div></div>
+  <div id="calculation" class="notice"></div>
+  <details><summary>Inspect the executed SQL</summary><pre id="sql" tabindex="0"></pre></details>
+  <details><summary>Inspect the captured JSON plan · median run</summary><pre id="planJSON" tabindex="0"></pre></details>`)+`
+  <section><h2>Read from the leaves up</h2>
+    <p><code>EXPLAIN</code> shows PostgreSQL’s proposed operations and estimates. <code>ANALYZE</code> actually runs the statement. <code>BUFFERS</code> counts block accesses. Use a disposable database for expensive work. Adding ANALYZE to a write executes the write too.</p>
+    <p><strong>1. Find the input.</strong> A sequential scan steps through a relation. Here PostgreSQL builds a tiny lookup table from four inventory rows, then probes it for each of 30,000 orders. This hash join produces 30,000 rows on both pages.</p>
+    <p><strong>2. Find the stopping point.</strong> A sort consumes those rows to produce the requested order. The first page keeps a small set of leaders in memory. The deep run writes temporary data. Its parent takes 20,026 rows, computes the invoice flag for each and discards 20,000 before returning 26.</p>
+    <p><strong>3. Find the repeated work.</strong> A correlated subquery uses a value from the current outer row. Here each invoice count reads all 6,000 invoices. The query compares UUIDs converted to text. The ordinary UUID index cannot directly seek on that expression. Check the scan type and its filter in the plan.</p>
+    <div class="notice ok"><b>Try a prediction.</b> If every invoice block were in memory, would that solve the delay? Both plans already recorded zero shared reads. Cached blocks still cost CPU to scan, cast and compare.</div>
+  </section>
+  <section><h2>Three easy misreadings</h2>
+    <p><strong>Zero rows can hide matches.</strong> PostgreSQL 17 displays the average rows per execution rounded to whole rows here. A separate check found 5 matches in the first 26 orders, or 0.19 per loop. The plan prints 0. The deep run had 4,006 matches across the 20,026 evaluated orders, including 6 among the final 26.</p>
+    <p><strong>Parent times overlap child times.</strong> Multiply a node’s reported average time by its loops for an approximate total at that node. Adding the parent and child totals would double count. Buffer hits are already totals and can count the same page many times. A shared read can still come from the operating system’s cache.</p>
+    <p><strong>A limit can stop a child early.</strong> Plan rows estimate what the node would emit if fully consumed. A parent stopping at 26 cannot establish the full result size. Compare the estimates on a fully consumed branch, such as the hash join. Planner cost units are separate from milliseconds.</p>
+   </section>
+   <section><h2>Reproduce the comparison</h2>
+    <p>Order Lab at revision <code>045afc8</code>, with migrations V1–V10 including both development seeds, applied directly in order. The synthetic workload added 30,000 orders and 6,000 invoices. Product 1 received 28,000 orders. Products 2 and 3 received 1,000 each. Product 4 received none.</p>
+    ${table(['Offset','Run 1 · ms','Run 2 · ms','Run 3 · ms'],runtimes.map((times,j)=>[j?'20,000':'0',...times.map(t=>fmt(t))]))}
+    <p>Each round ran offset 0 first on the same connection. Round two was the median for each query. PostgreSQL 17.11 on Linux used 4 MB of work memory and 128 MB of shared buffers with 8 KiB blocks. JIT was unavailable. Seeding and analysis had touched the data. Caches were never reset.</p>
+    <p>These are instrumented server execution times on one development machine. Planning, network transfer, JDBC mapping and browser rendering add separate costs. Compare plans and results on your own data before setting a latency target.</p>
+    ${code('Reproduction commands · psql equivalent',`-- From practice/order-service in a fresh, migrated DEVELOPMENT database.
+-- The first script inserts the synthetic workload.
+\\i scripts/seed-production-query-workload.sql
+\\set page_offset 0
+\\i scripts/explain-order-history.sql
+\\set page_offset 20000
+\\i scripts/explain-order-history.sql
+-- Repeat the two page queries twice more.
+-- The captures above add FORMAT JSON to the EXPLAIN options.`)}
+    <p class="sub">For exercise 007, keep V1 intact. Record SQL, bind values, row identities, data distribution and schema state before adding an index. Try a selective filter and a rare search separately. Their plans are open questions.</p>
+   </section>`,
+ start(){
+   let selected=8;
+   bind('offset',j=>{
+     const raw=capture[j],root=raw.Plan,nodes=[];
+     function flatten(node,depth){nodes.push([node,depth]);(node.Plans||[]).forEach(c=>flatten(c,depth+1))}
+     flatten(root,0);
+     const sort=nodes[2][0],scan=nodes[8][0],loops=scan['Actual Loops'];
+     $('metrics').innerHTML=stat('Rows returned',root['Actual Rows'])+stat('Invoice scans',fmt(loops),'hot')+stat('Median duration',j?(raw['Execution Time']/1000).toFixed(2)+' s':raw['Execution Time'].toFixed(1)+' ms');
+     $('sql').textContent=baselineSql.replace('OFFSET 0','OFFSET '+(j?20000:0));
+     $('planJSON').textContent=JSON.stringify([raw],null,2);
+     $('calculation').innerHTML=`<b>${fmt(loops)} scans × 6,000 invoices = ${fmt(loops*6000)} invoice rows examined.</b> Each count scans the entire fixture. ${j?'That is over 770 times the invoice work for the same page size.':'Now select the deep page. Which branch changes the most?'}`;
+     const names=['Limit','Compute invoice flag','Sort','Hash join','Scan orders','Build hash','Scan inventory','Count invoices','Scan invoices'];
+     const notes=[
+      'The first 25 orders form the response. The 26th tells the API there is another page. Offset rows still pass through the child.',
+      'Result evaluates the invoice subquery for each row requested by Limit, including the skipped rows.',
+      `${sort['Sort Method']} used ${fmt(sort['Sort Space Used'])} kB ${j?'on disk, with 285 temp blocks read and 301 written.':'in memory.'} All 30,000 input rows had to be considered.`,
+      'A product ID probes the inventory hash table. One inventory row can match each order. Neither page narrows the input here.',
+      'No filter was supplied. PostgreSQL reads all 30,000 orders in this plan.',
+      'PostgreSQL builds a temporary lookup structure in memory from the four product rows.',
+      'Reading the four products takes one shared block access. An index lookup is unnecessary here.',
+      'COUNT returns one number even when no invoice matches. It requests all matching rows from the scan below it.',
+      `One full scan per evaluated order. The displayed zero is a rounded average. A separate count found ${j?'4,006':'5'} matches across these loops.`
+     ];
+     $('tree').innerHTML=nodes.map(([n,d],i)=>`<button class="node" style="padding-left:${9+d*9}px"><strong>${d?'<svg style="display:inline;vertical-align:middle" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1v8h9m-3-3 3 3-3 3" stroke="currentColor" fill="none" stroke-width="1.4"/></svg> ':''}${names[i]}</strong><small>× ${fmt(n['Actual Loops'])}</small></button>`).join('');
+     bind('tree',i=>{
+       selected=i;const n=nodes[i][0];
+       $('planDetail').innerHTML=`<div class="micro hot">${n['Node Type']} ${n['Relation Name']||''}</div><h3>${names[i]}</h3>
+       <table><tbody>${[['Est. rows / loop','Plan Rows'],['Actual rows / loop','Actual Rows'],['Loops','Actual Loops'],['Avg. ms / loop','Actual Total Time'],['Shared hits','Shared Hit Blocks'],['Shared reads','Shared Read Blocks']].map(([label,key])=>`<tr><td>${label}</td><td>${fmt(n[key])}</td></tr>`).join('')}</tbody></table><p>${notes[i]}</p>`;
+     },selected);
+   });
+ },
+ ask:'The sort spilled to disk. What evidence suggests that tuning only sort memory would leave substantial work?',
+ answer:'The deep run still has 20,026 complete invoice scans. Each averages about 1.48 ms in the median plan, or roughly 29.7 seconds in total. The sort itself reports about 73 ms inclusive of its children. A separate measured run would be needed to establish any improvement.'
+};
+lessons.indexes={
+ title:'How an index narrows a search',
+ intro:'A B-tree keeps keys in order. Internal pages direct a search towards a leaf page. From there the database can walk neighbouring entries. The order of columns decides which matches sit together.',
+ body:()=>lab('Model · 12 index entries','Find one product’s latest orders',switches('key','Leading column',['Product first','Time first']),`
+    <p class="sub">Each cell shows a product letter above a time slot. Find product B from the newest slot down to the cutoff. This model uses one continuous index range and a filter.</p>
+    <label for="cut">Earliest included slot <output id="slot"></output></label>
+    <input type="range" id="cut" min="1" max="4" value="2">
+    <div id="indexResult" aria-live="polite"></div>`)+`
+    <section><h2>Equality, then range</h2>
+     <p>With product first, all the B entries form one run. The equality condition locates that run and the time bound cuts it short. With time first, A and C entries lie between the B entries. That order might be ideal for a different request, such as the latest orders across all products.</p>
+     <p>PostgreSQL 17 can scan a B-tree backwards, reversing every sort direction. A forward key ordered by time descending and ID ascending also supports time ascending and ID descending in reverse. A simple reversal cannot flip only one of them.</p>
+     <p><strong>Selectivity</strong> describes the fraction of rows that match. In the measured fixture, product 1 covers 28,000 of 30,000 orders. A sequential scan can beat thousands of scattered table lookups. Test both common and rare values and consider the requested ordering and page size.</p>
+    </section>
+    <section><h2>Make a predicate searchable</h2>
+     <p>A searchable predicate lets the database turn a condition into an index lookup or range. Wrapping a timestamp in a date conversion changes the indexed expression. A half-open interval uses the original key and includes every instant before the next day, even fractional seconds.</p>
+     ${code('Compare two UTC date filters · illustrative SQL',`-- A separate example on an event log, with recorded_at timestamptz.
+WHERE (recorded_at AT TIME ZONE 'UTC')::date = DATE '2026-01-02'
+
+-- Same UTC day, expressed as a range on the stored value.
+WHERE recorded_at >= TIMESTAMPTZ '2026-01-02 00:00:00+00'
+  AND recorded_at <  TIMESTAMPTZ '2026-01-03 00:00:00+00'`)}
+     <p>For local calendar days, compute both boundaries in that zone. Daylight-saving transitions can change the duration. For arbitrary substring search, test a trigram index with a supported operator such as <code>ILIKE</code>. Very short patterns may give it little to work with. Preserve literal wildcard semantics when changing a search API.</p>
+     <h3>When covering still touches the table</h3>
+     <p>An index can carry extra result columns with <code>INCLUDE</code>. For an index-only scan, the visibility map tells PostgreSQL when it can skip checking the table itself. A recently updated page can force heap visits. Check <code>Heap Fetches</code>, read costs, index size and write throughput before keeping an extra index.</p>
+    </section>`,
+ start(){
+  let mode=0;
+  function draw(){
+    const n=+$('cut').value;$('slot').textContent=' · '+n;
+    let cells=[];for(let t=4;t>0;t--)for(const p of 'ABC')cells.push({p,t});
+    if(!mode)cells.sort((a,b)=>a.p.localeCompare(b.p));
+    const count=(5-n)*(mode?3:1);
+    $('indexResult').innerHTML=`<div class="strip">${cells.map(({p,t})=>`<div class="cell ${t<n?'':p==='B'?'hit':mode?'skip':''}">${p}<br>${t}</div>`).join('')}</div>
+     <div class="row sub"><span class="good">B in green · kept</span><span class="hot">A or C in orange · checked and rejected</span><span>Plain · outside range</span></div>
+     <div class="stats">${stat('Entries visited',count)}${stat('Returned',5-n,'good')}${stat('Rejected',count-(5-n),'hot')}</div>
+     <p class="sub">${mode?'The range starts at the newest time and covers every product in the interval.':'Seek directly to the first B and stop at the time bound.'} Counts exclude tree navigation, page reads and visibility checks. The planner may choose a different access path.</p>`;
+  }
+  $('cut').oninput=draw;bind('key',i=>{mode=i;draw()});
+ },
+ ask:'Why might the product-first index still need a sort for an unfiltered history page?',
+ answer:'It orders rows inside each product group. The newest rows across all groups are interleaved in time. A plain walk through product groups cannot supply that global order.'
+};
+lessons.pages={
+ title:'When the next page moves',
+ intro:'Offset pagination skips a number of positions. A keyset cursor remembers the last ordering value you saw. Insert an order between two page requests to see the difference.',
+ body:()=>lab('Experiment · 3 rows per page','A change between reads',switches('change','Between requests',['Unchanged','Insert newest','Delete first']),`
+  <p class="sub">These short IDs stand in for UUIDs. Sort by time descending, then ID ascending. The first request returned A, B and C.</p>
+  <div id="pageResult" aria-live="polite"></div>`)+`
+  <section><h2>The boundary has two parts</h2>
+    <p>Orders C and D share a timestamp. If a cursor saved only the time, a strict “older than” comparison would skip D. An inclusive time comparison could repeat C. The unique second key decides which tied rows come next.</p>
+    <p>For a page of three, request four rows. The fourth proves another page exists. Build the cursor from the third row, preserving the timestamp’s full precision and the ID. Carry every filter to the next request and reset the cursor when filters change.</p>
+    <p>Each read can see a newer database snapshot. New rows before the cursor stay behind it. A row whose ordering value changes can still cross the boundary. A stable export needs a separate snapshot or a carefully defined cutoff policy.</p>
+  </section>
+  ${lab('Cost model · ideal ordered access','How much does offset skip?','',`
+   <label for="depth">Rows to skip <output id="depthOut"></output></label><input type="range" min="0" max="100000" step="1000" id="depth" value="20000">
+   <div id="depthResult" aria-live="polite"></div>`)}
+  <section><h2>Why a cursor can help</h2>
+    <p>With a matching index and a usable seek condition, the engine can descend the tree and scan a short range. A simplified model is logarithmic navigation plus the entries examined. Unlike deep offset, the amount skipped needn’t grow with page depth. Filters, poor locality or an awkward predicate can still force extra work.</p>
+    <p>Offset remains useful when someone must jump directly to a numbered page. A cursor needs a known boundary. Verify the candidate plan at the same logical position and compare the IDs returned, including ties.</p>
+  </section>`,
+ start(){
+  const all=['A','B','C','D','E','F','G','H'];
+  const times={X:'10:05',A:'10:04',B:'10:03',C:'10:02',D:'10:02',E:'10:01',F:'10:00',G:'09:59',H:'09:58'};
+  const cards=ids=>`<div class="cards">${ids.map(k=>`<span class="token ${k==='C'?'warn':k==='D'?'ok':''}">${k} · ${times[k]}</span>`).join('')}</div>`;
+  bind('change',i=>{
+   const list=i===1?['X',...all]:i===2?all.slice(1):all;
+   const cursor=list.filter(k=>times[k]<times.C||(times[k]===times.C&&k>'C'));
+   $('pageResult').innerHTML=`<div class="micro">Current order</div>${cards(list)}
+    <div class="grid2"><div class="box"><h3>Skip three positions</h3>${cards(list.slice(3,6))}<p>${['Page two starts at D.','C appears a second time. X pushed it into position four.','D moved up to position three and disappeared from the next page.'][i]}</p></div>
+    <div class="box"><h3>Continue after C</h3>${cards(cursor.slice(0,3))}<p>D follows C at the same time. The ID breaks the tie.</p></div></div>`;
+  });
+  $('depth').oninput=()=>{
+    const v=+$('depth').value;$('depthOut').textContent=' · '+fmt(v);
+    $('depthResult').innerHTML=`<div class="rangebar"><i style="width:${v/(v+26)*100}%"></i><i style="flex:1"></i></div>
+      <div class="row sub"><span class="hot">${fmt(v)} skipped</span><span class="good">26 fetched</span></div>
+      <p>Offset needs <b>${fmt(v+26)} qualifying rows</b>. A cursor with a direct seek needs 26 after the boundary in this ideal case.</p><p class="sub">Illustrative counts with enough matching rows. No execution times are inferred. The green segment has a minimum display width.</p>`;
+  };$('depth').oninput();
+ },
+ ask:'Why does the extra row tell you whether to continue, yet make a poor cursor?',
+ answer:'That row has not appeared on screen. Seeking strictly past it would lose it. Save the last displayed row and leave the extra row eligible for the next page.'
+};
+
+lessons.joins={
+ title:'Count the right thing once',
+ intro:'A join combines rows that match. The grain is what one output row represents. Decide whether that is a product, an order or an invoice before you add up money.',
+ body:()=>lab('Model · fixed MYR amounts','Two orders, one invoice',switches('joinMode','Join type',['Left join','Inner join','Add tags']),`
+   <p class="sub">Order A has two units and an invoice for RM 20. B has one unit and no invoice. The last tab adds an illustrative one-to-many tag table.</p>
+   <div id="joinResult" aria-live="polite"></div>`)+`
+   <section><h2>Read the constraint first</h2>
+    <p>In Order Lab, <code>order_invoice.order_id</code> is unique, non-null and references an order. That gives an order zero or one invoice. An inner join removes orders with no match. A left join keeps them and puts nulls on the invoice side. A later <code>WHERE</code> condition rejecting those nulls can silently remove them again.</p>
+    <p>For an existence question, <code>EXISTS</code> is true when at least one matching row exists. PostgreSQL can stop at the first match or plan a join. An execution plan tells you which strategy ran. For an absence question, consider <code>NOT EXISTS</code>. If a nullable list contains a null, <code>NOT IN</code> can return unknown for an otherwise unmatched value, which a filter discards.</p>
+    <h3>The empty product test</h3>
+    <p>Product 4 in the fixture has no orders. A product report should still show it with zeroes. Once the catalog row is preserved, counting all rows also counts its empty placeholder. Count a non-null child identifier instead. A sum over no non-null amounts yields null, so choose an explicit zero where required.</p>
+    <p>A second child collection can multiply rows even when invoices are unique. Aggregate each collection at the required grain before combining it, or keep a separate bounded lookup. Deduplicating amounts can erase two legitimate invoices with the same price.</p>
+   </section>
+   <section><h2>Database loops and network trips</h2>
+    <p>Querying a page and then issuing one request for every invoice is called N+1. A page of 25 can create 26 database round trips. In the captured plan, thousands of internal loops happened inside one SQL statement. These are different costs and need different measurements.</p>
+    <p>A local join can return the page in one statement. A bounded batch can also work when another service owns invoicing. An invoice might be created between requests. Decide whether that newer result is acceptable. Under PostgreSQL’s usual Read Committed isolation even two queries in one transaction can see different committed states.</p>
+    ${code('A bounded read with Spring JdbcTemplate · illustrative Java',`// Inspect one supplier, independently of the order history exercise.
+// Assumes an injected JdbcTemplate called jdbc.
+record Contact(String name, String email) {}
+
+List<Contact> contacts = jdbc.query(
+    "SELECT name, email FROM supplier WHERE code = ?",
+    (rs, row) -> new Contact(rs.getString("name"), rs.getString("email")),
+    "LOCAL"
+);`)}
+    <p class="sub">JdbcTemplate binds the value to the question mark and calls the row mapper for each returned row. The supplier primary key bounds this result to one row. Named placeholders such as <code>:code</code> require an API such as NamedParameterJdbcTemplate.</p>
+   </section>`,
+ start(){bind('joinMode',mode=>{
+   const rows=[['A',2,'RM 20'],['B',1,'—']];
+   const data=mode===0?rows:mode===1?rows.slice(0,1):[[...rows[0],'Gift'],[...rows[0],'Express'],[...rows[1],'—']];
+   $('joinResult').innerHTML=table(['Order','Units','Invoice',...(mode===2?['Tag']:[])],data)+
+     `<div class="stats">${stat('Output rows',data.length)}${stat('Summed units',data.reduce((a,b)=>a+b[1],0),mode?'hot':'good')}${stat('Billed','RM '+data.filter(r=>r[2]!=='—').length*20,mode===2?'hot':'good')}</div>
+      <div class="notice ${mode?'':'ok'}">${['Both orders survive. The unique order reference prevents invoice duplicates.','Order B is missing. The billed total looks fine but the ordered quantity is too low.','Two tags produce two copies of A. A sum sees the same invoice twice, even though the database stores it only once.'][mode]}</div>`;
+ })},
+ ask:'A report shows the right invoice total but fewer units than expected. Where would you look first?',
+ answer:'Check whether orders with no invoice disappeared at an inner join or a later filter. Reconcile order IDs and quantities before aggregating, and include a product with zero orders.'
+};
+lessons.scale={
+ title:'Which data can you leave alone?',
+ intro:'Partitioning divides a logical table into smaller pieces. Sharding distributes data across database nodes. A useful key keeps common requests local and keeps heavily used nodes within capacity.',
+ body:()=>lab('Routing model · illustrative','One month or one account?',switches('route','Query scope',['January','Account 42','Both','All data']),`
+  <p class="sub">Imagine a multi-account order system with four monthly partitions on each of three shards. Account 42 routes to shard B. Order Lab itself runs on one database.</p>
+  <div id="routeResult" aria-live="polite"></div>`)+`
+  <section><h2>Pruning by time</h2>
+    <p>Partition pruning skips partitions whose bounds cannot contain a match. A January time range can exclude February through April even without an index. An index inside January may still help a selective query. Read the plan and count the partitions actually executed.</p>
+    <p>Time partitions can also simplify retention. Retiring an old partition avoids deleting its rows individually. Plan for locks and for new date ranges. A missing partition can reject an insert unless a default partition accepts it.</p>
+    <div class="notice"><b>A schema trap.</b> On a PostgreSQL 17 partitioned table, a parent primary or unique key must include all partition key columns. Range partitioning orders by time affects the existing ID-only primary key and anything that references it. Adding time to a key changes what uniqueness means.</div>
+  </section>
+  <section><h2>Routing by ownership</h2>
+    <p>With account-based sharding, keep an account’s orders and invoices together and carry the account key through their relationships. The router can then send a scoped lookup to one node. An all-account leaderboard may need results from every node, followed by a merge.</p>
+    <p>A very large account can overload one shard. In the real fixture, placing each product on one shard would send at least 28,000 of 30,000 orders to the node holding product 1. A poor key keeps that imbalance even after you add machines.</p>
+    <h3>Moving a hot shard</h3>
+    <p>Copy a consistent baseline, replay changes and check lag and totals. At cutover, establish one write owner and reject stale routes. A rollback needs a way to preserve writes accepted after the cutover. Measure cross-node requests, hot-key load and recovery time before taking on this work.</p>
+   </section>`,
+ start(){bind('route',i=>{
+   const monthly=i===0||i===2,account=i===1||i===2;
+   $('routeResult').innerHTML=table(['Node','Jan','Feb','Mar','Apr'],['A','B','C'].map((s,j)=>[s,...[0,1,2,3].map(k=>(!monthly||k===0)&&(!account||j===1)?'<span class="token ok" style="padding:4px">Read</span>':'—')]))+
+    `<div class="stats">${stat('Shards reached',account?1:3)}${stat('Pieces read',(account?1:3)*(monthly?1:4),'good')}${stat('Pieces skipped',12-(account?1:3)*(monthly?1:4))}</div>
+     <p class="sub">${['Time prunes three months on each node. The router still contacts every node.','The router reaches one node. Without a date bound it considers every month there.','The account chooses a node and the date chooses a partition.','No key in this model excludes a shard or a month.'][i]} These are routing counts. Actual work also depends on rows per piece.</p>`;
+ })},
+ ask:'Would sharding by product eliminate the repeated invoice scans in the measured plan?',
+ answer:'Moving rows does not fix a repeated full scan. A shard key can narrow a local data set, but the common product already holds most orders. Verify local access paths and repeated work before distributing it.'
+};
+lessons.freshness={
+ title:'How old is this total?',
+ intro:'A live query reads a database snapshot. A materialized view stores the result of an earlier query. A cache keeps an extra copy for reuse. Each has its own clock.',
+ body:()=>lab('Step through a race','A late cache fill',switches('policy','Cache policy',['Accept late fill','Check version']),`
+   <p class="sub">An invoice arrives while another request is calculating the billed total. Try both policies at step four.</p>
+   <div id="race" aria-live="polite"></div>
+   <div class="lineup quizNav">${control('prevRace','Back')}<span class="micro" id="step"></span>${control('nextRace','Next event →')}</div>`)+`
+   <section><h2>Choose what a reader can trust</h2>
+    <p><strong>Live SQL.</strong> A new statement can include the latest committed invoice visible to its snapshot. For a billing decision, decide precisely which transaction must see which writes. A timestamp on a dashboard cannot enforce a financial rule.</p>
+    <p><strong>Materialized view.</strong> PostgreSQL saves query results. An ordinary refresh can block readers. Concurrent refresh lets them continue but requires a populated view and an eligible unique index on ordinary columns covering every row. Only one refresh can run on a view at a time. Publish successful refresh metadata with the result and distinguish snapshot time from completion time.</p>
+    <p><strong>Cache-aside.</strong> The application checks Redis and computes a missing result from an authoritative source. A time to live (TTL) limits how long that entry survives after insertion. A delayed writer can insert an old value with a brand-new TTL. Include query version, filters and access scope in the key.</p>
+    <p>When a popular key expires, many simultaneous misses can overload the database. Coalesce duplicate requests, stagger expiries and cap fallback concurrency. If Redis fails, label a live fallback honestly or return an explicit failure. Track stale age, miss cost and database load alongside the hit rate.</p>
+   </section>`,
+ start(){
+  let s=0,guard=false;
+  function draw(){
+   const stale=!guard&&s>=3&&s<=5;
+   const entry=stale?'RM 20':s===4||s===5?'RM 30':'Empty';
+   const text=[
+     'The live table and the saved view agree. Redis has no entry.',
+     'A reader misses Redis and reads RM 20 at source version 1. Its cache write is delayed.',
+     'A new invoice commits. Live data moves to version 2. The writer invalidates the report cache. The view has not refreshed.',
+     guard?'The late fill sees that version 1 is obsolete. An atomic check rejects it.':'The delayed reader writes RM 20 after invalidation. A fresh TTL now protects a stale value.',
+     guard?'A new request misses, reads RM 30 from live SQL and caches it.':'A new request hits the stale RM 20. Invalidation already happened, so the old value survives.',
+     'The view refreshes from version 2. Refreshing the view does not change an independent Redis entry.',
+     'The cache entry expires. The next reader will pay for a new computation.'
+   ];
+   $('race').innerHTML=`<div class="stats">${stat('Live SQL',s>=2?'RM 30':'RM 20','good')}${stat('Saved view',s>=5?'RM 30':'RM 20',s>=2&&s<5?'hot':'')}${stat('Redis',entry,stale?'hot':'')}</div>
+   <div class="notice ${guard&&s===3?'ok':''}">${text[s]}</div><p class="sub">This model assumes an authoritative version and an atomic check at publication. A separate check followed by an unconditional write leaves a race.</p>`;
+   $('step').textContent='Step '+(s+1)+' / 7';
+   $('prevRace').disabled=s===0;$('prevRace').style.opacity=s===0?'.45':'1';
+   $('nextRace').textContent=s===6?'Replay':'Next event →';
+  }
+  $('nextRace').onclick=()=>{s=(s+1)%7;draw()};
+  $('prevRace').onclick=()=>{s=Math.max(0,s-1);draw()};
+  bind('policy',i=>{guard=!!i;draw()});
+ },
+ ask:'If a view is one hour old when a cache fills from it, does a ten-second TTL guarantee data at most ten seconds old?',
+ answer:'The source was already an hour old. Expiry can cause another read of that same old source. Report the source snapshot age and monitor refresh failures independently of cache expiry.'
+};
+const quiz=[
+ ['Two products with the same supplier show different current emails. Which change directly prevents this anomaly?',['Give every inventory row a new UUID.','Store one contact per supplier and reference its code.','Index both copies of the email.'],1,'A unique supplier code determines one contact. An index can speed up access without enforcing that dependency.'],
+ ['A scan reports 0 actual rows over 26 loops, yet five orders have invoices. How can these agree?',['The scan figure is a rounded per-loop average.','PostgreSQL counts only the final invoice.','Buffer hits hide matching rows.'],0,'Five divided by 26 is about 0.19. The PostgreSQL 17 plan prints 0. A separate count establishes the exact value.'],
+ ['A query takes seconds and reports zero shared reads. Which evidence would you inspect next?',['Only the client network.','Only the table size on disk.','Repeated scans, shared hits, CPU and temporary blocks.'],2,'Cached blocks can be revisited many times. Conversion, sorting and comparison still consume resources.'],
+ ['A B-tree starts with product, then time. What can a simple ordered walk deliver directly?',['The newest orders for one specified product.','Every product mixed in global time order.','Any arbitrary substring match.'],0,'Equality on product selects a contiguous run ordered by time. The separate product runs do not form a global time order.'],
+ ['A page displays 25 rows and fetches a 26th. Which boundary should the next request use?',['The time of row 26.','The full sort key of row 25.','The time alone of row 25.'],1,'The extra row still belongs to the next page. The unique tie-breaker separates orders with identical timestamps.'],
+ ['A billed total doubles after adding order tags. Where should you investigate?',['Whether an invoice is unique per order.','Whether join output now has one row per tag.','Whether the cache TTL is too short.'],1,'A unique invoice can appear on several joined rows. Check the grain before aggregating.'],
+ ['A query filters only by month. Orders are sharded by account and partitioned locally by month. What can be skipped?',['All but one shard.','Every shard except the largest.','Other months on each relevant shard.'],2,'A date bound limits local partitions. It supplies no account routing key.'],
+ ['A reader fills Redis after a newer write invalidated the key. What can prevent that old fill from winning?',['Check an authoritative version atomically when publishing.','Set a new TTL on the old result.','Refresh the materialized view tomorrow.'],0,'A delayed fill can undo invalidation. A version comparison must be coupled to publication, with a reliable source of version changes.']
+];
+lessons.review={
+ title:'Test your decisions',
+ intro:'Pick the next move in eight situations from the guide. Each answer includes the reasoning. Revisit a chapter to investigate a mistake, then return to your score.',
+ body:()=>`<div class="lab" id="quiz" aria-live="polite"></div>
+ <section><h2>Recall without hints</h2><p>Explain each answer aloud before opening it.</p><ol class="recall">${chapters.slice(0,-1).map(([id])=>`<li>${lessons[id].ask}<details><summary>Show answer</summary><p>${lessons[id].answer}</p></details></li>`).join('')}</ol></section>
+ <section><h2>Take it back to Order Lab</h2><p>Open exercise 007 and compare a product filter with a rare search. Record the SQL and bind values, predict which node will change, then capture the plan. Check row identities and order before comparing work. Preserve that evidence before trying an optimisation in V2.</p><p class="sub">Only the two V1 plans and schema excerpts here are from executed SQL. The small simulations, Java example and alternative date predicates are teaching examples. No exercise implementation is changed by this guide.</p></section>`,
+ start(){paintQuiz()}
+};
+let answers=read('answers',[]),q=Math.min(answers.length,8);
+function paintQuiz(){
+  const score=answers.filter((a,i)=>a===quiz[i][2]).length;
+  const head=`<div class="lineup"><div class="micro hot">${q===8?'Results':'Question '+(q+1)+' / 8'}</div><b>${score} / 8 correct</b></div>`;
+  if(q===8){
+    $('quiz').innerHTML=head+`<h2>${score===8?'All eight correct':'Review your reasoning'}</h2><ol class="recall">${quiz.map(([question,options,right],i)=>`<li class="sub">${question} <b class="${answers[i]===right?'good':'hot'}">${answers[i]===right?'Correct':'Revisit'}</b> · <a href="#${chapters[[0,1,1,2,3,4,5,6][i]][0]}">Read chapter</a></li>`).join('')}</ol><div class="row quizNav">${control('reviewQuiz','Review answers')}${control('resetQuiz','Try again')}</div>`;
+    $('resetQuiz').onclick=()=>{answers=[];save('answers',answers);q=0;paintQuiz()};
+    $('reviewQuiz').onclick=()=>{q=0;paintQuiz()};
+  }else{
+    const [question,options,right,why]=quiz[q],given=answers[q],locked=given!==undefined;
+    $('quiz').innerHTML=head+`<h3>${question}</h3>${options.map((a,j)=>`<button class="choice ${locked?(right===j?'ok':j===given?'warn':''):''}" ${locked?'disabled':''}><span class="num">${'ABC'[j]}</span><span>${a} ${locked&&j===given?'(your choice)':''} ${locked&&j===right?'✓':''}</span></button>`).join('')}
+    ${locked?`<div class="notice ${right===given?'ok':''}"><b>${right===given?'Correct.':'Correct answer '+ 'ABC'[right]+'.'}</b> ${why}</div>`:''}
+    <div class="lineup quizNav">${q?control('prevQ','Previous question'):'<span></span>'}${locked?control('nextQ',q===7?'See results':'Next question →'):''}</div>`;
+    $('quiz').querySelectorAll('.choice').forEach((b,j)=>b.onclick=()=>{answers[q]=j;save('answers',answers);paintQuiz();$('nextQ').focus({preventScroll:true})});
+    if(q)$('prevQ').onclick=()=>{q--;paintQuiz()};
+    if(locked)$('nextQ').onclick=()=>{q++;paintQuiz()};
+  }
+  if($('quiz').getBoundingClientRect().top<60)$('quiz').scrollIntoView();
+}
+window.addEventListener('hashchange',render);
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+render();
+</script>
+</body>
+</html>
