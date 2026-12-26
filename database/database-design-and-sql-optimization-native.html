@@ -3,476 +3,1184 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>Database design &amp; SQL optimisation · Order Lab</title>
+<title>Database design &amp; SQL optimisation — Visual Notes</title>
 <style>
 :root{
-  color-scheme:light;
-  --paper:#f8f8f3;--card:#fffffc;--ink:#192a29;--muted:#536462;--line:#d3d9d2;--pale:#eaece5;
-  --hot:#da4920;--bright:#ff693d;--orange:#ff8c5f;--light:#ffede1;--rust:#b43a12;
-  --green:#176355;--mint:#d6eee4;--blue:#d6e4e2;--grid:#bac6bd;
-  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
-  --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+ --ink:#18223b;--muted:#505e79;--blue:#384ed2;--coral:#c84636;--teal:#007c69;--line:#dce0eb;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ --paper:#f8f8fc;--card:#fff;--night:#101938;--lime:#dcff84;--lilac:#b2bafa;
+ --serif:Georgia,"Times New Roman",serif;--lav:#ecedff;--mint:#d5f6e9;--peach:#ffebe3
 }
-:root.dark{color-scheme:dark;--paper:#111e20;--card:#19292c;--ink:#f5f5e9;--muted:#afc2bf;--pale:#243739;--line:#405454;--hot:#ff8054;--bright:#ff8054;--orange:#df673d;--light:#442e27;--rust:#ff9b78;--green:#84d5bc;--mint:#183e36;--blue:#3d6563;--grid:#5a7374}
 *{box-sizing:border-box}
-main:focus{outline:none}
-html{scroll-padding-top:94px}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.58 var(--sans);-webkit-font-smoothing:antialiased}
-button,select,input{font:inherit;color:inherit;accent-color:var(--hot)}
-a,button,select,summary,input[type=range]{cursor:pointer}
-button,a{touch-action:manipulation}
-button{border:none;background:transparent;padding:0}
-a{color:var(--green);text-underline-offset:4px}
-button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:4px}
-a:hover,summary:hover{color:var(--rust)}
-h1,h2,h3,h4,p,ul,ol,figure,pre{margin:0}
-h1,h2,h3,h4{line-height:1.11;text-wrap:balance}
-h1{font-size:clamp(40px,5vw,66px);font-weight:600;letter-spacing:-.057em}
-h2{font-size:clamp(25px,3vw,36px);letter-spacing:-.042em}
-h3{font-size:23px;letter-spacing:-.031em}
-p{margin:14px 0;text-wrap:pretty}
+html{scroll-padding-top:30px}
+body{color:var(--ink);background:#fafafe;margin:0;font:17px/1.62 "Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:4px}
+button,select,input{color:inherit;font:inherit;accent-color:var(--blue);cursor:pointer}
+button{background:none;border:0;padding:0}
+button:disabled{opacity:.45;cursor:default}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #918bfb;outline-offset:4px}
+h1,h2,h3,h4,p,ol,ul,figure,pre{margin:0}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.047em;line-height:1.02;text-wrap:balance}
+h3,h4{font-weight:600;line-height:1.22;letter-spacing:-.028em}
+h3{font-size:24px;margin:32px 0 10px}
+h4{font-size:19px}
+p{margin:15px 0;text-wrap:pretty}
+p:last-child{margin-bottom:0}
 svg{display:block;max-width:100%}
 [hidden]{display:none!important}
-.wrap{width:min(1200px,89%);margin:auto}
-header{position:sticky;top:0;z-index:8;background:var(--paper);border-bottom:1px solid var(--line)}
-.bar,.row,.brand,nav,.tools,.action,.link,.eyebrow,.lineup,.mini,.switch,.chip,.control{display:flex;align-items:center}
-.bar,.lineup{justify-content:space-between;gap:14px}
-.bar{height:76px}
-.brand,.link,.action,nav>a{color:var(--ink);text-decoration:none}
-.brand{gap:10px;font-size:23px;font-weight:700;letter-spacing:-1px;white-space:nowrap}
-.brand span,.eyebrow,.micro,.counter{font:600 12px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase}
-.brand span{border-left:1px solid var(--line);padding:3px 0 3px 19px;margin-left:10px;color:var(--muted);font-weight:500}
-nav{gap:28px;font-weight:500;font-size:15px}
-nav button,nav a{display:flex;align-items:center;gap:8px}
-nav button:hover,nav a:hover,.link:hover{color:var(--rust)}
-.ico{width:19px;height:19px;flex:none}
-#mode{border:1px solid var(--line);border-radius:50%;width:37px;height:37px;justify-content:center}
-#mode:hover{border-color:currentColor}
-#menu{position:absolute;top:calc(100% - 4px);right:5.5%;background:var(--card);width:min(348px,89%);max-height:78vh;overflow:auto;box-shadow:0 12px 50px #192a291a;border-radius:14px;padding:10px;border:1px solid var(--line);z-index:10}
-#menu a{display:flex;padding:10px 12px;gap:13px;font-size:16px;text-decoration:none;color:var(--ink);border-radius:7px;align-items:center}
-#menu a:is(:hover,[aria-current]){background:var(--pale)}
-.num{font:500 13px var(--mono);color:var(--rust)}
-.hero{display:grid;grid-template-columns:55% 45%;align-items:center;padding:clamp(42px,4.3vw,70px) 0 clamp(42px,4.45vw,74px);position:relative}
-.eyebrow{gap:11px;color:var(--rust);margin-bottom:21px;letter-spacing:.112em}
-.eyebrow:before{content:"";height:2px;width:30px;background:var(--hot)}
-.hero h1{font-size:clamp(39px,5.62vw,77px);line-height:1.025;letter-spacing:-.064em;text-wrap:initial}
-.amp{font:italic 1.02em/.9 Georgia,"Times New Roman",serif;color:var(--hot);padding-right:.03em}
-.hero p,.lead{color:var(--muted);font-size:clamp(18px,1.5vw,21px);line-height:1.52;letter-spacing:-.014em;max-width:560px;margin:23px 0 29px}
-.hero p{max-width:520px;width:95%}
-.tools{gap:24px;flex-wrap:wrap}
-.action,.link,.control{gap:10px;font-weight:600;font-size:15px;justify-content:center;line-height:1.4;min-height:45px}
-.action,.control{border-radius:9px;padding:13px 20px}
-.action{background:#d94318;color:#fff;gap:18px}
-.action:hover{color:white;background:#b73612}
-.control{border:1px solid var(--line);background:var(--card);padding:10px 14px}
-.control:hover,.control[aria-pressed=true]{border-color:var(--hot);color:var(--rust)}
-.plate{position:relative;color:var(--ink);isolation:isolate}
-.plate:before,.drawing:before{content:"";position:absolute;inset:-2% -3%;z-index:-1;background:radial-gradient(circle,var(--grid) .9px,transparent 1.2px) center/15px 15px;mask-image:radial-gradient(ellipse at center,#000 35%,transparent 74%)}
-.plate>svg{width:107%;max-width:none;margin-left:-2%}
-.map{border-top:1px solid var(--line);padding-top:29px}
-.map h2{font-size:28px;letter-spacing:-.04em}
-.sub{font-size:14px;line-height:1.5;color:var(--muted)}
-.counter{font-weight:500;color:var(--muted)}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;margin:22px 0 55px}
-.tile{background:var(--card);color:var(--ink);padding:19px 21px 23px;border-radius:14px;border:1px solid var(--line);text-decoration:none;transition:transform .2s,border-color .2s}
-.tile .ico{color:var(--muted)}
-.tile:hover{border-color:var(--hot);transform:translateY(-3px);color:var(--ink)}
-.tile:hover .ico{color:var(--hot)}
-.tile h3{margin:8px 0 7px;font-size:21px;font-weight:600}
-.tile p{margin:0;font-size:15px;color:var(--muted);line-height:1.46}
-.drawing{position:relative;isolation:isolate;height:104px;display:grid;place-items:center}
-.drawing svg{height:90px;width:100%}
-.drawing:before{inset:0;background-size:11px 11px;opacity:.7}
-.tile .num{font-size:13px;font-weight:600}
-footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:14px}
-footer .lineup{flex-wrap:wrap}
-.lesson{margin:0 auto;max-width:940px;padding-top:40px}
-.lesson>.eyebrow{margin:26px 0 14px}
-.lesson>.lead{max-width:800px}
-.lesson>.lineup{margin-bottom:25px}
-.trail{display:flex;gap:9px;align-items:center;color:var(--muted);font-size:14px;text-decoration:none}
-.steps{display:flex;gap:5px}
-.steps a{width:26px;height:24px;display:flex;align-items:center}
-.steps a:before{content:"";width:100%;height:5px;border-radius:2px;background:var(--line)}
-.steps a:is(:hover,[aria-current]):before{background:var(--hot)}
-.lab{padding:clamp(16px,3vw,32px);margin:32px 0;border:1px solid var(--line);border-radius:16px;background:var(--card)}
-.lab h2{font-size:26px;letter-spacing:-.034em}
-.lab h3{font-size:20px}
-.lab>.lineup,.lab .tools{flex-wrap:wrap}
-.lab .lineup{margin-bottom:17px}
-.lab .lineup:last-child{margin-bottom:0}
-.micro{color:var(--muted);font-size:11px}
-.hot{color:var(--rust)}
-.good{color:var(--green)}
-.lab .micro+h2{margin-top:6px}
-.switch{background:var(--pale);border-radius:9px;padding:4px;gap:3px;width:fit-content;max-width:100%;flex-wrap:wrap}
-.switch button{color:var(--muted);padding:9px 13px;border:1px solid transparent;border-radius:6px;font-size:14px;line-height:1.3;font-weight:600;flex:auto}
-.switch button[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:0 1px 3px #2139390e}
-.switch button:hover{color:var(--rust)}
-.lesson section{margin:48px auto;max-width:800px}
-.lesson section>h2{margin-bottom:19px}
-.lesson section>h3{margin:28px 0 10px}
-.lesson p:last-child{margin-bottom:0}
-code,pre,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
-code{font-size:.88em;background:var(--pale);border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}
-pre{font-size:14px;line-height:1.65;background:#122827;color:#e6efe7;padding:20px;border-radius:10px;overflow:auto;tab-size:3;max-height:480px}
-details{border-bottom:1px solid var(--line);margin:15px 0;padding:0 0 12px}
-summary{color:var(--green);font-size:16px;font-weight:600;padding:7px 0}
-details[open]>summary{margin-bottom:5px}
-details p{font-size:16px}
-.tileDone{color:var(--green)}
-.grid2,.stats,.split{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin:20px 0}
-.split{grid-template-columns:1.02fr 1fr;gap:22px}
-.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.box{min-width:0;background:var(--paper);padding:20px;border:1px solid var(--line);border-radius:11px}
-.box p{font-size:16px}
-.stat{border:1px solid var(--line);border-radius:9px;padding:15px 17px}
-.stat b{display:block;margin-top:7px;letter-spacing:-.045em;font-size:clamp(21px,3.35vw,35px);line-height:1.2;font-variant-numeric:tabular-nums}
-.notice{margin:18px 0 0;padding:15px 19px;border-left:3px solid var(--hot);background:var(--light);font-size:16px;border-radius:0 9px 9px 0}
-.notice.ok{background:var(--mint);border-color:var(--green)}
-.scroll{overflow:auto;margin:15px 0}
-table{border-collapse:collapse;width:100%;font-size:15px;text-align:left;line-height:1.5;font-variant-numeric:tabular-nums}
-td,th{padding:12px 11px;vertical-align:top;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font:600 12px/1.5 var(--mono);letter-spacing:.04em;text-transform:uppercase}
-td:first-child{font-weight:600}
-tr.warn,td.warn,.warn{background:var(--light);color:var(--rust)}
-tr.ok,td.ok,.ok{background:var(--mint);color:var(--green)}
-.row{gap:12px;flex-wrap:wrap}
-input[type=range]{width:100%;min-height:28px;margin:10px 0}
-label{font-size:15px;font-weight:600}
-.reading{margin-top:29px;color:var(--muted);font-size:14px;line-height:2}
-.reading a{display:inline-block;margin-right:14px}
-.next{padding:23px 0 42px;border-top:1px solid var(--line);margin-top:44px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.next a{font-size:15px}
-.recall>li{padding-left:6px;margin-top:16px}
-.recall details{margin-top:2px}
-.recall{padding-left:25px}
-.node{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin:5px 0;border:1px solid var(--line);width:100%;text-align:left;border-radius:8px;font-size:15px;line-height:1.36}
-.node small{font-size:12px;font-family:var(--mono);flex:none}
-.node[aria-pressed=true],.node:hover{border-color:var(--hot);color:var(--rust);background:var(--light)}
-.node strong{font-weight:600}
-#planDetail h3{margin:9px 0 14px}
-#planDetail td{font-size:14px;padding:9px 4px}
-#planDetail td:last-child{text-align:right;font-family:var(--mono)}
-.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:14px 0}
-.cell{border:1px solid var(--line);border-radius:6px;padding:12px 0;text-align:center;font:500 13px/1.6 var(--mono)}
-.cell.hit{background:var(--mint);color:var(--green);border-color:var(--green)}
-.cell.skip{background:var(--light);color:var(--rust);border-color:var(--orange)}
-.rangebar{display:flex;border-radius:5px;height:15px;overflow:hidden;background:var(--pale);margin:12px 0}
-.rangebar i{background:var(--green);min-width:2px}
-.rangebar i:first-child{background:var(--orange);min-width:0}
-.cards{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
-.token{font:500 14px var(--mono);padding:9px 12px;border-radius:6px;border:1px solid var(--line)}
-.choice{width:100%;text-align:left;padding:14px;border-radius:9px;border:1px solid var(--line);margin:5px 0;display:flex;gap:14px;align-items:baseline;font-size:16px}
-.choice:not(:disabled):hover{border-color:var(--hot)}
-.choice:disabled{cursor:default;opacity:1}
-.choice .num{color:inherit}
-.quizNav{margin-top:21px}
-#quiz h3{line-height:1.35;margin:15px 0 20px;font-size:23px;text-wrap:pretty}
-#quiz .lineup{flex-wrap:wrap}
-dialog{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;width:min(650px,93vw);padding:26px;max-height:85dvh}
-dialog::backdrop{background:#07181775}
-dialog ul{padding-left:19px;font-size:16px}
-dialog li{margin:12px 0}
-dialog .reading{margin-top:2px}
-dialog .reading a{margin-right:9px}
-#close{padding:10px}
-#sourcesTitle{font-size:29px}
-@media(max-width:1100px){
- .wrap{width:91%}.tiles{gap:12px}.tile{padding:16px}.tile h3{font-size:19px}.hero h1{font-size:5.82vw}.hero p{font-size:18px}
+::selection{background:#d8dbff;color:var(--night)}
+.shell{width:min(90%,1300px);margin:auto}
+.flex,.spread,.btn,.seg,.topbar,.brand,.actions,.start,.legend,.trigger,.navLink,.stackLabel{display:flex;align-items:center}
+.flex,.spread,.legend{gap:12px;flex-wrap:wrap}
+.spread,.topbar{justify-content:space-between}
+.kicker,.mono,.label,.micro,pre,code{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.kicker,.label,.micro{font-size:12px;font-weight:600;line-height:1.45;text-transform:uppercase;letter-spacing:.105em}
+.micro{font-size:11px;color:var(--muted)}
+.titleblock{background:var(--night);color:#fff;isolation:isolate;position:relative;overflow:hidden}
+.titleblock:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 76% 50%,#233270 0%,transparent 48%),linear-gradient(120deg,#121934,#0d1533);z-index:-2}
+.topbar{height:75px;border-bottom:1px solid #ffffff25;gap:15px}
+.brand{gap:12px;font-size:20px;font-weight:600;letter-spacing:-.8px}
+.brand svg{width:35px}
+.actions{gap:32px;font-size:15px}
+.actions a,.titleblock button{color:#e8edff;text-decoration:none;line-height:1.4}
+.actions a:hover,.titleblock button:hover{color:var(--lime)}
+.trigger{gap:6px}
+.hero{display:grid;grid-template-columns:50% 50%;align-items:center;gap:0;padding:54px 0 56px}
+.coverCopy{padding-right:12px;z-index:1}
+.kicker{display:flex;align-items:center;gap:12px;color:var(--blue);margin-bottom:16px}
+.coverCopy .kicker{color:var(--lime);margin-bottom:26px}
+.kicker:before{content:"";width:28px;height:2px;background:currentColor}
+h1{font-size:clamp(46px,5.54vw,81px);line-height:1.06;letter-spacing:-.056em}
+h1 em{color:#c1c6ff;font-weight:400;letter-spacing:-.055em}
+.coverCopy p{font-size:clamp(17px,1.42vw,21px);line-height:1.58;color:#c6cde6;max-width:490px;margin:23px 0 32px;letter-spacing:-.012em}
+.start{gap:23px;flex-wrap:wrap;font-size:14px;color:#c2cce7}
+.start a{display:inline-flex;align-items:center;gap:21px;text-decoration:none;color:var(--night);font-weight:600;font-size:16px;background:var(--lime);padding:13px 22px;border-radius:30px}
+.start a:hover{background:#edffc0}
+.cover{position:relative;isolation:isolate;min-width:0;padding:6px 0}
+.cover:before{content:"";position:absolute;inset:-10% -12%;background-image:radial-gradient(#c7bcff52 .9px,transparent 1px);background-size:17px 17px;mask-image:radial-gradient(ellipse,#000 20%,transparent 72%);z-index:-1}
+#tree{width:100%;overflow:visible}
+#tree .leaf{cursor:pointer}
+#tree .leaf:hover rect,#tree .leaf:focus rect{stroke:var(--lime);stroke-width:3}
+#tree .leaf:focus{outline:0}
+#tree .wire{stroke-linecap:round;stroke-linejoin:round;fill:none}
+#tree .beacon{filter:drop-shadow(0 0 7px #d6ff6b88)}
+#tree .signal{stroke-dasharray:1;animation:trace .46s ease-out both;filter:drop-shadow(0 0 7px #cbff8366)}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.treeBar{display:flex;align-items:center;background:#09112887;border:1px solid #b2bbff45;border-radius:14px;padding:11px 13px;gap:13px;width:97%;margin:auto}
+.treeBar .read{color:#d1dafe;font-size:14px;line-height:1.4;flex:1}
+.treeBar select{background:#263261;color:#fbfcff;border:1px solid #aeb6da57;border-radius:7px;padding:8px;font:600 14px var(--mono)}
+.treeBar button{color:var(--lime);width:32px;height:32px;display:grid;place-items:center;border-radius:50%}
+.treeBar button:hover{background:#34447f}
+.treeBar b{color:var(--lime)}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(36px,6vw,94px);align-items:start;padding-top:58px}
+aside{position:sticky;top:38px;padding-top:3px}
+aside nav{margin-top:19px;border-left:1px solid var(--line)}
+.navLink{color:var(--muted);padding:10px 0 10px 17px;border-left:2px solid transparent;margin-left:-1px;gap:13px;font-size:15px;text-decoration:none;line-height:1.4}
+.navLink span{font:12px var(--mono);color:#727c98}
+.navLink:hover,.navLink[aria-current],.navLink[aria-current] span{color:var(--blue)}
+.navLink[aria-current]{font-weight:600;border-left-color:var(--blue)}
+.sidefoot{margin-top:24px;border-top:1px solid var(--line);padding-top:16px;line-height:1.35}
+.sidefoot button,.sidefoot a{font-size:14px;font-weight:500;color:var(--muted);text-decoration:none}
+.sidefoot button:hover,.sidefoot a:hover{color:var(--blue)}
+main{min-width:0;padding-bottom:30px}
+section{margin-bottom:74px;scroll-margin-top:15px}
+section+section{padding-top:55px;border-top:1px solid #c9cfe0}
+h2{font-size:clamp(38px,4.22vw,60px)}
+.lede{font-size:clamp(18px,1.55vw,21px);max-width:760px;line-height:1.5;margin:18px 0 26px;color:#3d4964;letter-spacing:-.012em}
+.prose{max-width:760px}
+.viz{border:1px solid var(--line);border-radius:19px;background:var(--card);margin:27px 0 30px;padding:clamp(18px,2.1vw,31px);box-shadow:0 4px 0 #25336904,0 8px 30px #25336904}
+.fighead{display:flex;gap:12px;justify-content:space-between;align-items:baseline;margin-bottom:20px;flex-wrap:wrap}
+.fighead h3{font-size:22px;margin:0}
+.fignum{font:12px var(--mono);color:var(--muted)}
+.caption,figcaption{font-size:14px;line-height:1.53;color:var(--muted);margin:13px 0 0}
+.seg{gap:3px;padding:4px;border-radius:10px;background:#eff0f8;width:fit-content;max-width:100%;flex-wrap:wrap}
+.seg button,.btn{font:600 14px/1.35 "Helvetica Neue",Arial,sans-serif;min-height:38px;border-radius:7px;padding:8px 13px;transition:background .2s;color:var(--muted)}
+.seg button{flex:1 0 auto}
+.seg button:hover{color:var(--blue)}
+.seg button[aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 1px 5px #27336721}
+.btn{background:var(--blue);color:#fff;gap:8px;justify-content:center;text-decoration:none}
+.btn:hover:not(:disabled){background:#273ba9}
+.btn.light{border:1px solid var(--line);background:white;color:var(--ink)}
+.btn.light:hover:not(:disabled){background:var(--lav);color:var(--blue)}
+.flex label,.spread label,label.flex{font-size:15px;font-weight:600}
+input[type=range]{height:28px;min-width:0;max-width:100%}
+input[type=checkbox]{width:17px;height:17px;margin:0}
+details{margin-top:13px;border-bottom:1px solid var(--line);padding:0 0 9px}
+summary{cursor:pointer;color:var(--blue);font-size:16px;font-weight:600;line-height:1.45;padding:6px 0}
+details p{font-size:16px;margin:7px 0 12px}
+details[open] summary{margin-bottom:10px}
+code{background:#e9ebf6;border-radius:4px;padding:2px 4px;font-size:.88em;overflow-wrap:anywhere}
+pre{border-radius:11px;background:#111b38;color:#e1e7ff;font:14px/1.65 var(--mono);padding:19px;white-space:pre;overflow:auto;tab-size:2;max-height:420px}
+.mark{color:var(--blue)}
+.tip{border-left:3px solid var(--blue);background:#eef0ff;padding:15px 20px;font-size:16px;margin:21px 0;border-radius:0 10px 10px 0}
+.links{display:flex;gap:7px 16px;flex-wrap:wrap;align-items:baseline;margin-top:26px;font-size:14px}
+.links a{text-decoration:none;border-bottom:1px solid #919cf1}
+.links a:hover{border-color:currentColor}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.slide{margin:18px 0;padding:17px 20px;background:var(--paper);border-radius:12px}
+.slide p{margin:8px 0 0;font-size:15px}
+.legend{color:var(--muted);font-size:13px;line-height:1.4;gap:7px 18px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+ol{padding-left:22px}
+li{margin:10px 0}
+dialog{border:none;border-radius:20px;width:min(590px,92%);max-height:84vh;color:var(--ink);padding:25px}
+dialog::backdrop{background:#0b102574}
+dialog h2{font-size:36px}
+dialog .links{margin:4px 0 18px}
+dialog .navLink{font-size:17px;padding:10px 0}
+dialog .navLink:hover{background:var(--paper)}
+footer{padding:30px 0 60px;border-top:1px solid var(--line);font-size:15px;color:var(--muted)}
+#floating{display:none}
+@media(max-width:1150px){
+ .shell{width:92%}.layout{gap:32px;grid-template-columns:198px minmax(0,1fr)}.navLink{gap:9px;padding-left:12px}
+ .hero{padding:44px 0}.treeBar{gap:10px}.treeBar .read{font-size:13px}
+ .coverCopy p{max-width:435px}
 }
-@media(max-width:880px){
- .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:19px}.hero .tools{gap:15px}.hero .link{font-size:14px}.hero .action{padding:11px 15px;gap:10px}.brand span{display:none}
- .bar{height:65px}nav{gap:17px}.split{grid-template-columns:1fr}.hero p{font-size:17px}.drawing{height:95px}
+@media(max-width:1000px){
+ aside{display:none}.layout{display:block;max-width:880px;padding-top:44px}
+ #floating{display:flex;position:fixed;z-index:8;right:12px;bottom:14px;background:var(--night);color:white;padding:11px;border-radius:30px;box-shadow:0 2px 14px #070d2735}
+ #floating[hidden]{display:none}
+ .actions{gap:22px}.treeBar{padding:9px}.start{gap:15px}.coverCopy{padding-right:18px}
 }
-@media(max-width:720px){
- .hero{display:flex;flex-direction:column;align-items:start;padding:38px 0 20px}.hero h1{font-size:clamp(32px,9.96vw,62px)}.hero p{width:100%;font-size:17px;margin:18px 0 20px}.plate{width:min(100%,410px);margin:10px auto -3px}.plate>svg{max-width:100%;margin:0}.bar{height:60px}.eyebrow{font-size:11px;margin-bottom:15px}
- .grid2{grid-template-columns:1fr}.lab{margin:24px 0}.wrap{width:91%}.lesson{padding-top:22px}.brand{font-size:20px;gap:7px}.brand svg{width:26px}
- nav{font-size:14px;gap:15px}nav .hideSm{display:none}
- .steps a{width:15px}.steps{gap:4px}.map{padding-top:22px}.map h2{font-size:24px}.tiles{margin-top:18px}.tile{padding:14px}.drawing svg{height:74px}.drawing{height:80px}.tile p{font-size:14px}
- .stat{padding:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats>*:last-child:nth-child(odd){grid-column:span 2}.stat b{font-size:25px}.strip{grid-template-columns:repeat(6,minmax(0,1fr))}.lesson section{margin:36px 0}
- .next a{font-size:14px}.next .action{padding:12px;gap:8px}.row{gap:8px}
+@media(max-width:820px){
+ .hero{display:flex;flex-direction:column;align-items:start;padding:36px 0 30px;gap:16px}.coverCopy{padding:0}
+ h1{font-size:clamp(39px,10.03vw,72px)}.coverCopy p{max-width:600px;margin:16px 0 21px}.coverCopy .kicker{margin-bottom:18px}
+ .cover{width:min(100%,540px);margin:auto}.topbar{height:62px}.actions{font-size:14px;gap:15px}
+ .grid{grid-template-columns:1fr;gap:13px}.shell{width:90%}.start a{padding:11px 17px;font-size:15px}
 }
-@media(max-width:460px){
- nav{gap:13px}nav .ico{width:18px}#openMenu{gap:4px}#openMenu .ico:first-child{display:none}
- .switch button{font-size:13px;padding:8px 9px}.tile h3{font-size:18px}.tile{padding:12px}.tiles{gap:9px}.counter{font-size:10px}.cell{font-size:12px}
- .hero .tools{gap:13px}.hero .link,.hero .action{font-size:14px}.row .control{font-size:14px}
- .box{padding:14px}td,th{padding:10px 7px}.lab h2{font-size:23px}.lesson h1{font-size:38px}.lab{padding:15px}.stepText{display:none}
+@media(max-width:560px){
+ body{font-size:16px}.brand{font-size:18px;gap:8px}.brand svg{width:29px}.actions a{display:none}.actions{gap:16px}
+ .treeBar{width:100%;gap:9px}.treeBar select{font-size:13px;padding:7px 5px}
+ .treeBar .read{font-size:12px}.treeBar button{width:25px}.hero{gap:6px}
+ .layout{padding-top:35px}.kicker{font-size:11px}.start{font-size:13px;gap:13px}
+ .viz{padding:15px;border-radius:14px;margin:22px 0}.fighead{gap:5px;margin-bottom:15px}
+ .fighead h3{font-size:20px}.fignum{font-size:11px}
+ section{margin-bottom:40px}section+section{padding-top:33px}h2{font-size:38px}h3{font-size:22px}
+ .seg button,.btn{font-size:13px;padding:8px 10px}.slide{padding:14px}
 }
-@media(max-width:370px){.hero .tools{gap:5px 12px}.hero .link{font-size:13px}.tiles{grid-template-columns:1fr}.hero .action{font-size:13px}.steps a{width:12px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:370px){h1{font-size:9.93vw}.start{gap:10px;font-size:12px}.actions{gap:11px}.treeBar .read{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{aside,.actions,#floating,.start,.treeBar{display:none!important}.layout{display:block}.viz{break-inside:avoid}.titleblock{print-color-adjust:exact}section{margin-bottom:30px}}
+
+.treeBar{margin-top:12px}
+#slots{display:grid;gap:6px;grid-template-columns:repeat(12,minmax(0,1fr));margin:20px 0;position:relative}
+.slot{text-align:center;line-height:2;padding:8px 1px;font:600 15px/2 var(--mono);color:#71809d;background:#eceef7;border-radius:6px;transition:background .35s}
+.slot.discard{background:#ffd4c7;color:#942c18}
+.slot.keep{background:#c9f3e6;color:#035a4c}
+.slide strong{color:var(--blue)}
+#planPath{display:flex;align-items:center;margin:32px auto 24px;justify-content:center}
+.op{width:27%;border-radius:12px;border:1px solid #c6cde4;background:var(--paper);padding:15px 4px;line-height:1.3;min-width:0;font-size:16px}
+.op b,.op span{display:block}
+.op span{margin-top:6px;font:13px/1.4 var(--mono)}
+.op svg{margin:0 auto 12px}
+.op[aria-pressed=true],.op:hover{background:#e9edff;border-color:var(--blue);color:#243dbb}
+.flowline{flex:1;max-width:20%;border-bottom:2px solid var(--blue);height:26px;margin-bottom:26px;position:relative;text-align:center;font:600 13px var(--mono);color:var(--blue)}
+.flowline:after{content:"";position:absolute;right:2px;bottom:-5px;border-top:2px solid var(--blue);border-right:2px solid var(--blue);width:7px;height:7px;transform:rotate(45deg)}
+.flowline:before{content:"";position:absolute;left:0;bottom:-4px;width:7px;height:7px;border-radius:50%;background:var(--blue);animation:run 1.1s ease 2}
+@keyframes run{from{left:0}to{left:94%}}
+#hitPlot{display:grid;grid-template-columns:repeat(50,minmax(0,1fr));gap:clamp(1.5px,.33vw,6px);margin:19px 0}
+#hitPlot i{display:block;background:#edf0f8;border-radius:50%;aspect-ratio:1;transition:background .28s}
+#hitPlot i.used{background:#aab7fa}
+#hitPlot i.few{background:#384ed2;box-shadow:0 0 0 2px #cbd6fb}
+.metrics{padding-top:13px;border-top:1px solid var(--line)}
+.metrics b{display:block;font-size:25px;letter-spacing:-.04em;line-height:1.15}
+.metrics span{font-size:13px;color:var(--muted)}
+.runs{margin:20px 0}
+.runs>div{display:grid;grid-template-columns:23% 41% 36%;gap:0;border-bottom:1px solid var(--line);padding:10px 0;font:14px/1.4 var(--mono)}
+.runs b{font:600 14px/1.4 Arial,sans-serif}
+@media(max-width:680px){
+ #slots{grid-template-columns:repeat(6,1fr)}.slot{padding:3px 1px;font-size:14px}
+ .op{font-size:13px;position:relative;width:26%;padding:12px 3px}.op span{font-size:11px}
+ .op svg{max-width:88%;height:29px}.flowline{font-size:11px}
+ .metrics{display:grid;grid-template-columns:1fr 1fr}.metrics b{font-size:21px}
+ .runs>div{font-size:12px}.runs b{font-size:13px}.runs>div span{overflow-wrap:anywhere}
+}
+
+
+#ribbons,#shards,#timeline{margin:18px auto;max-width:795px}
+#timeline .legend{justify-content:center}
+#ribbons svg,#shards svg{max-height:390px}
+.moving{stroke-dasharray:1;animation:trace .48s ease-out both}
+.scope{gap:14px 25px}.scope label{display:flex;align-items:center;gap:7px;cursor:pointer}
+#tags,#days{width:105px}
+@media(max-width:560px){.scope{gap:10px}.scope label{font-size:13px}.scope input{width:15px;height:15px}}
+
+
+#quiz h3{margin:12px 0 18px;line-height:1.3;outline:none}
+.progress{display:flex;gap:6px;margin:12px 0 22px}
+.progress i{height:6px;flex:1;border-radius:4px;background:var(--line)}
+.progress i.right{background:var(--teal)}
+.progress i.wrong{background:var(--coral)}
+.choice{width:100%;text-align:left;display:flex;gap:14px;align-items:center;margin:9px 0;border:1px solid var(--line);padding:15px;border-radius:11px;font-size:16px;line-height:1.45}
+.choice b{font:600 15px var(--mono);color:var(--blue)}
+.choice:not(:disabled):hover{border-color:var(--blue);background:var(--lav)}
+.choice:disabled{opacity:1}
+.choice.right{background:var(--mint);border-color:var(--teal)}
+.choice.wrong{background:var(--peach);border-color:var(--coral)}
+.reflection details{margin:2px 0 19px}
+@media(max-width:480px){.choice{font-size:15px;padding:12px}.scope label{font-size:14px}}
+
+
+@media(max-width:1000px){
+ #floating{top:0;bottom:auto;right:0;left:0;width:100%;border-radius:0;justify-content:space-between;align-items:center;padding:10px 5%;font-size:14px}
+ #floating[hidden]{display:none}
+ html{scroll-padding-top:48px}
+ section{scroll-margin-top:0}
+}
+
 </style>
 </head>
 <body>
-<header><div class="wrap bar">
-  <a class="brand" href="#home" aria-label="Order Lab home">
-    <svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><path fill="currentColor" d="m1 24 15 8 15-8-5-2.7L16 27 6 21.3zm0-8 15 8 15-8-5-2.7L16 19 6 13.3z"/><path fill="var(--hot)" d="m1 8 15 8 15-8-15-8z"/></svg>
-    Order Lab<span>Field guides</span>
-  </a>
-  <nav aria-label="Guide">
-    <button id="openMenu" aria-controls="menu" aria-expanded="false"><i data-icon="list"></i>Chapters<i data-icon="down"></i></button>
-    <button id="openSources" aria-label="Sources"><i data-icon="book"></i><span class="hideSm">Sources</span></button>
-    <button id="mode" aria-label="Use dark theme"></button>
-  </nav></div>
-  <div id="menu" hidden></div>
-</header>
-<main id="main" class="wrap" tabindex="-1"></main>
-<dialog id="sources" aria-labelledby="sourcesTitle">
-  <div class="lineup"><h2 id="sourcesTitle">Sources &amp; evidence</h2><button id="close" aria-label="Close sources"><i data-icon="close"></i></button></div>
-  <p>The two query plans come from a disposable copy of Order Lab. Other diagrams and experiments use small, illustrative data sets.</p>
-  <div id="refs"></div>
-</dialog>
-<footer class="wrap"><div class="lineup"><span>Order Lab &nbsp; / &nbsp; Database design &amp; SQL optimisation</span><button class="link" id="top">Back to top <i data-icon="up"></i></button></div></footer>
+<div class="titleblock" id="home">
+ <div class="shell">
+ <header class="topbar">
+  <div class="brand"><svg width="36" height="34" viewBox="0 0 36 34" fill="none" aria-hidden="true">
+   <path d="M2 6 15 10V32L2 27Z" fill="#b4bfff"/><path d="M18 10 32 4V26L18 32Z" fill="#dfff89"/><path d="M8 1 17 5 26 1v4l-9 4-9-4z" fill="white"/>
+  </svg>Visual Notes</div>
+  <nav class="actions" aria-label="Guide controls"><button class="trigger" data-dialog="contents">Contents <svg width="15" height="15" viewBox="0 0 20 20"><path d="m4 7 6 6 6-6" stroke="currentColor" fill="none" stroke-width="1.8"/></svg></button><button data-dialog="sources">Sources</button><a href="#review">Self-check</a></nav>
+ </header>
+ <div class="hero">
+  <div class="coverCopy">
+   <div class="kicker">A visual guide to databases</div>
+   <h1>Database design<br><em>&amp; SQL optimisation</em></h1>
+   <p>How does a database find five rows among 100,000? Follow the search, change the index and see what PostgreSQL actually reads.</p>
+   <div class="start"><a href="#schema">Start reading <svg width="17" height="19" viewBox="0 0 18 20"><path d="M9 2v15M2 10l7 7 7-7" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></a><span>7 chapters &nbsp;·&nbsp; 8 questions</span></div>
+  </div>
+  <figure class="cover" aria-label="An interactive B-tree index with three levels">
+   <svg viewBox="0 0 612 346" id="tree" role="group" aria-label="A B-tree. Select any of the 12 keys at the bottom."></svg>
+   <div class="treeBar">
+    <select id="find" aria-label="Find a key in the tree"></select>
+    <div class="read" id="routeText" aria-live="polite"></div>
+    <button id="replay" title="Replay the lookup" aria-label="Replay the lookup"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
+   </div>
+  </figure>
+ </div></div>
+</div>
+<button aria-label="Open contents" data-dialog="contents" id="floating" hidden><span id="currentTopic"></span><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+<div class="layout shell">
+ <aside><div class="label">On this page</div><nav id="rail" aria-label="Chapter links"></nav><div class="sidefoot spread"><button data-dialog="sources">Sources</button><a href="#home">Top ↑</a></div></aside>
+ <main>
+ <section id="schema" data-name="Data modelling">
+  <div class="kicker">01 &nbsp; Data modelling</div>
+  <h2>One fact, one place</h2>
+  <p class="lede">A publisher changes its name. If a hundred books store that name separately, a single correction becomes a hundred updates to coordinate.</p>
+  <figure class="viz">
+   <div class="fighead"><h3>Where should the name live?</h3><span class="fignum">FIG. 01 &nbsp; / &nbsp; Dependencies</span></div>
+   <div id="schemaHost"></div>
+  </figure>
+  <div class="prose">
+   <p>First decide what one row represents. In a catalogue, a <strong>book ID</strong> identifies a book. A <strong>publisher ID</strong> identifies a publisher. Several books can share one publisher, so a publisher ID alone cannot identify a book.</p>
+   <p>The rule <code>publisher_id → name</code> is a <strong>functional dependency</strong>. Whenever two rows have the same publisher ID, their current publisher names must agree. Two different publishers may still have the same name.</p>
+   <p><strong>Normalisation</strong> uses rules like this to separate facts. Give each publisher a single row. The book’s foreign key then points to an existing publisher. A join brings the name back when you display the catalogue.</p>
+   <div class="tip"><strong>What if a book needs its original imprint?</strong> The name printed on an old edition is a historical fact. Store it on that edition if later renames must leave it intact.</div>
+   <h3>Four tests for a table</h3>
+   <p>A <strong>superkey</strong> is a set of columns that identifies a row. Remove redundant columns until no more can be removed and you have a <strong>candidate key</strong>. Pick one as the primary key. An attribute is called prime if it belongs to any candidate key.</p>
+   <div class="norms">
+    <details><summary>1NF &nbsp;·&nbsp; One value in each field</summary><p>Use one value per attribute in its intended domain. If a book has several authors and each needs an identity, a comma-separated string makes individual references hard to enforce. Give each book–author relationship its own row.</p></details>
+    <details><summary>2NF &nbsp;·&nbsp; Depend on the whole key</summary><p>After 1NF, no non-prime attribute should depend on just part of a candidate key. In a book–author link identified by both IDs, the author’s birth date depends only on the author. Keep it in the author table.</p></details>
+    <details><summary>3NF &nbsp;·&nbsp; Remove the indirect dependency</summary><p>For every nontrivial dependency X → A, either X is a superkey or A is prime. In the repeated design above, the publisher ID cannot identify a book, yet determines the non-prime current name. That is the violation. Adding a generated book ID would leave it in place.</p></details>
+    <details><summary>BCNF &nbsp;·&nbsp; Every determinant identifies a row</summary><p>A dependency is nontrivial when the right-hand attribute is outside the left-hand set. Boyce–Codd normal form requires that left-hand set to be a superkey, even when the dependent attribute is prime.</p><p>Imagine (learner, subject, tutor), where each learner has one tutor per subject and each tutor teaches one subject. The keys are (learner, subject) and (learner, tutor). Tutor determines subject without identifying a learner. This passes 3NF but fails BCNF. Separating (tutor, subject) preserves the original rows through a join, although checking the first rule now spans tables.</p></details>
+   </div>
+   <h3>Changing a live database</h3>
+   <p>Find conflicting names for each ID first. Choosing the alphabetically first name could silently discard the right one. During a rolling release, add the new table, coordinate old and new writers, backfill it and compare reads. Remove the repeated column once old readers and rollback versions no longer need it.</p>
+   <details><summary>Find conflicting publisher names · illustrative SQL</summary><pre tabindex="0">-- Assumes publisher_id and publisher_name are NOT NULL.
+SELECT publisher_id, count(DISTINCT publisher_name)
+FROM book
+GROUP BY publisher_id
+HAVING count(DISTINCT publisher_name) &gt; 1;</pre></details>
+  </div>
+ </section>
+
+ <section id="indexes" data-name="B-tree indexes">
+  <div class="kicker">02 &nbsp; B-tree indexes</div>
+  <h2>Turn a search into a short walk</h2>
+  <p class="lede">An index stores keys in a useful order. In a B-tree, each branching page tells you which smaller range to visit next. The leaf pages contain the entries you came to find.</p>
+  <div class="prose">
+   <p>Try <a href="#home">the tree at the top</a> with key 42. The first split rules out everything below 40. The second rules out everything from 60 onwards. Only one of four leaf pages is left to search. Real pages typically hold many more entries than this drawing.</p>
+   <p>A <strong>composite index</strong> sorts by several keys, much like a directory sorted by surname and then first name. Suppose a library needs one member’s most recent loans. Which key should come first?</p>
+  </div>
+  <figure class="viz">
+   <div class="fighead"><h3>Same 24 loans, different order</h3><span class="fignum">FIG. 02 &nbsp; / &nbsp; Index range</span></div>
+   <div class="spread">
+    <div class="seg" id="keyMode" role="group" aria-label="Sort the leaf entries"><button>Member first</button><button>Day first</button></div>
+    <label class="flex" for="days">Last <output id="daysOut">3</output> days <input id="days" type="range" min="1" max="6" value="3"></label>
+   </div>
+   <p class="caption">Find member B’s loans. Read left to right across each row, then down. B6 means member B borrowed a book on day 6, the newest day.</p>
+   <div id="slots" aria-label="Sorted index entries"></div>
+   <div class="legend"><span><i style="background:#c9f3e6"></i>Return</span><span><i style="background:#ffd4c7"></i>Check and discard</span><span><i style="background:#eceef7"></i>Skip</span></div>
+   <div id="rangeResult" class="slide" aria-live="polite"></div>
+   <figcaption>A model of one continuous range with an inclusive day bound. Counts exclude navigation, checks for the end of the range and row visibility. PostgreSQL can choose other strategies.</figcaption>
+  </figure>
+  <div class="prose">
+   <p>When the member comes first, B’s loans are neighbours. Equality locates that group and the date bound stops the scan. With the day first, B’s entries are scattered among other members. For a report covering everyone today, the second ordering could be preferable.</p>
+   <h3>Make the index fit the question</h3>
+   <p>A B-tree can be scanned backwards, which reverses every direction together. For the newest loans with the smallest ID first on a tie, use a descending timestamp and an ascending ID. This gives a deterministic order even if two books were borrowed in the same instant.</p>
+   <p>PostgreSQL may prefer a sequential scan when most rows match. Every extra index also occupies space and adds work to writes. Test representative values, including unusually busy members, before deciding to keep it.</p>
+   <details><summary>Dates, expressions and substring searches</summary>
+    <p>An expression around a column can prevent a direct lookup in a plain index on that column. A half-open range keeps the stored timestamp intact. For a local day, calculate the two midnights separately because daylight saving can change the duration.</p>
+    <pre tabindex="0">-- Illustrative UTC filter on a timestamptz column
+WHERE borrowed_at &gt;= TIMESTAMPTZ '2025-12-07 00:00:00+00'
+  AND borrowed_at &lt;  TIMESTAMPTZ '2025-12-08 00:00:00+00'</pre>
+    <p>For a search like <code>ILIKE '%tide%'</code>, a regular B-tree cannot seek to a known prefix. A PostgreSQL trigram index can narrow candidates for supported patterns. Short search terms may give it few usable trigrams. Verify the actual filter and plan.</p>
+   </details>
+  </div>
+ </section>
+
+ <section id="plans" data-name="Reading a plan">
+  <div class="kicker">03 &nbsp; Execution plans</div>
+  <h2>Five rows out. How much work in?</h2>
+  <p class="lede">A query plan is a tree of operations that produce rows. To see what a matching index changes, compare the same query before and after creating one in PostgreSQL 17.11.</p>
+  <div class="prose">
+   <p>The library has 100,000 loans across 1,000 members. Member 42 has 100 loans. We need the newest five. The fifth and sixth have the same timestamp, so the loan ID decides which one gets in.</p>
+   <details><summary>Inspect the measured query and index</summary>
+    <pre tabindex="0">SELECT loan_id, borrowed_at
+FROM loan
+WHERE member_id = 42
+ORDER BY borrowed_at DESC, loan_id ASC
+LIMIT 5;
+
+-- Add this only after recording the baseline.
+CREATE INDEX loan_member_recent_idx
+ON loan (member_id, borrowed_at DESC, loan_id ASC);</pre>
+   </details>
+  </div>
+  <figure class="viz measured">
+   <div class="fighead"><h3>Follow the rows</h3><span class="fignum">FIG. 03 &nbsp; / &nbsp; Measured in PostgreSQL</span></div>
+   <div class="spread"><div class="seg" id="planMode" role="group" aria-label="Query plan"><button>Primary key only</button><button>With index</button></div><span class="micro" id="duration"></span></div>
+   <div id="planPath"></div>
+   <div class="legend"><span><i style="background:#c0c9fe"></i>One shared-buffer hit</span><span>Each full row represents 50 hits.</span></div>
+   <div id="hitPlot"></div>
+   <div class="spread metrics" id="planTotals" aria-live="polite"></div>
+   <div class="slide" id="nodeInfo" aria-live="polite"></div>
+   <figcaption>Pick any operation to inspect it. Counts above each arrow show rows emitted. The dots count accesses to blocks already cached in PostgreSQL, including repeated visits.</figcaption>
+  </figure>
+  <div class="prose">
+   <h3>Read the flow before the clock</h3>
+   <p>With only the primary key, PostgreSQL reads the entire table. It rejects 99,900 rows, considers all 100 matches and keeps the five leaders in a small in-memory sort. <strong>A limit of five did not limit the scan to five.</strong></p>
+   <p>The new index groups a member’s loans in the required order. Once the parent has five entries it stops asking for more. The sort vanishes. The plan estimates 100 matching rows, and the scan emits five. That difference alone says nothing about the quality of the estimate because the scan stopped early.</p>
+   <p>The query needs only values in the index. PostgreSQL still has to know which rows are visible to the transaction. In this run its visibility map allowed an <strong>index-only scan</strong> with no table lookups. New writes can change that. Check <code>Heap Fetches</code> on an actively updated table.</p>
+   <div class="tip"><strong>Check correctness first.</strong> Both plans returned 98083, 98084, 96083, 96084 and 94083 in order. Loan 94084 tied with 94083 on time and correctly stayed outside the page.</div>
+   <h3>What the measurements mean</h3>
+   <p><code>EXPLAIN</code> reports a proposed plan. Adding <code>ANALYZE</code> executes the statement, including writes. <code>BUFFERS</code> reports block accesses. A shared read can be served by the operating system cache. Neither reading nor hitting a buffer directly measures time on physical storage.</p>
+   <div class="runs">
+    <div><b>Three runs</b><b>Primary key only</b><b>With index</b></div>
+    <div><span>First</span><span>7.538 ms</span><span>0.055 ms</span></div>
+    <div><span>Second</span><span>5.663 ms</span><span>0.022 ms</span></div>
+    <div><span>Third</span><span>5.775 ms</span><span>0.022 ms</span></div>
+   </div>
+   <p>These are warm, instrumented execution times from one machine. They exclude planning, network transfer and application work. The useful comparison is how many operations disappeared and whether the results stayed correct.</p>
+   <details><summary>Reproduce the run · setup and executed SQL</summary>
+    <p>Use a disposable database with autocommit enabled. The synthetic test used PostgreSQL 17.11 on x86-64 Linux, 8 KiB blocks, 4 MB work memory, 128 MB shared buffers and no JIT. The client ran a normal read to warm each variant, then three measured reads. The third plan represents the median for each.</p>
+    <pre tabindex="0">-- Run on a new disposable PostgreSQL database with autocommit enabled.
+SET TIME ZONE 'UTC';
+CREATE TABLE loan (
+    loan_id integer PRIMARY KEY,
+    member_id integer NOT NULL,
+    borrowed_at timestamptz NOT NULL,
+    book_id integer NOT NULL
+);
+
+-- One two-book checkout every ten minutes, rotating through 1,000 members.
+INSERT INTO loan (loan_id, member_id, borrowed_at, book_id)
+SELECT n,
+       1 + ((n - 1) / 2) % 1000,
+       TIMESTAMPTZ '2025-01-01 00:00:00+00'
+           + ((n - 1) / 2) * INTERVAL '10 minutes',
+       1 + (37 * n) % 20011
+FROM generate_series(1, 100000) AS s(n);
+
+VACUUM (ANALYZE) loan;
+
+-- Primary key only. Read the five rows, then measure three times.
+SELECT loan_id, borrowed_at
+FROM loan
+WHERE member_id = 42
+ORDER BY borrowed_at DESC, loan_id ASC
+LIMIT 5;
+
+EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)
+SELECT loan_id, borrowed_at
+FROM loan
+WHERE member_id = 42
+ORDER BY borrowed_at DESC, loan_id ASC
+LIMIT 5;
+
+EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)
+SELECT loan_id, borrowed_at
+FROM loan
+WHERE member_id = 42
+ORDER BY borrowed_at DESC, loan_id ASC
+LIMIT 5;
+
+EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)
+SELECT loan_id, borrowed_at
+FROM loan
+WHERE member_id = 42
+ORDER BY borrowed_at DESC, loan_id ASC
+LIMIT 5;
+
+-- Add a matching B-tree index. Repeat with identical inputs.
+CREATE INDEX loan_member_recent_idx
+ON loan (member_id, borrowed_at DESC, loan_id ASC);
+ANALYZE loan;
+
+SELECT loan_id, borrowed_at
+FROM loan
+WHERE member_id = 42
+ORDER BY borrowed_at DESC, loan_id ASC
+LIMIT 5;
+
+EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)
+SELECT loan_id, borrowed_at
+FROM loan
+WHERE member_id = 42
+ORDER BY borrowed_at DESC, loan_id ASC
+LIMIT 5;
+
+EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)
+SELECT loan_id, borrowed_at
+FROM loan
+WHERE member_id = 42
+ORDER BY borrowed_at DESC, loan_id ASC
+LIMIT 5;
+
+EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)
+SELECT loan_id, borrowed_at
+FROM loan
+WHERE member_id = 42
+ORDER BY borrowed_at DESC, loan_id ASC
+LIMIT 5;</pre>
+   </details>
+   <details><summary>Inspect both captured JSON plans</summary><p>Primary key only, followed by the matching index.</p><pre id="planRaw" tabindex="0"></pre></details>
+   <details><summary>Optional case study · Order Lab and repeated scans</summary>
+    <p>Another common source of work is a subquery that runs once per outer row. In a separate PostgreSQL 17.11 test with 30,000 synthetic orders and 6,000 invoices, two pages returned 26 orders each. The offset changed from 0 to 20,000.</p>
+    <div class="runs"><div><b>Offset</b><b>Invoice scans</b><b>Median time</b></div><div><span>0</span><span>26</span><span>73.911 ms</span></div><div><span>20,000</span><span>20,026</span><span>29,865.377 ms</span></div></div>
+    <p>The plan calculated a correlated count even for skipped rows. A text conversion on the UUID keys prevented a direct probe of the ordinary UUID index. Each scan examined all 6,000 invoices. The deep run examined 120,156,000 invoice rows and its sort also spilled 2,400 kB to disk.</p>
+    <p>In these plans, multiply the node’s average time by its loops. Parent time already includes child work. Buffer counts already include all loops. Five invoices matched the first 26 orders, yet the scan showed zero rows because PostgreSQL 17 rounded the per-loop average of 0.19.</p>
+    <p>Order Lab revision 045afc8, V1–V10 including development fixtures and seed-production-query-workload.sql. Three alternating rounds on the same connection with no cache reset. Both median plans below came from round two. The deep query used the same SQL with OFFSET 20000.</p>
+    <pre id="orderEvidence" tabindex="0"></pre>
+   </details>
+  </div>
+ </section>
+
+ <section id="joins" data-name="Joins &amp; totals">
+  <div class="kicker">04 &nbsp; Joins and aggregation</div>
+  <h2>How two loans turn into six</h2>
+  <p class="lede">A join produces one row for every matching pair. Before adding up any value, ask what a single row represents. That unit is called the <strong>grain</strong> of the result.</p>
+  <figure class="viz">
+   <div class="fighead"><h3>How long was <em>Drift</em> on loan?</h3><span class="fignum">FIG. 04 &nbsp; / &nbsp; Join fan-out</span></div>
+   <div class="spread">
+    <div class="seg" role="group" aria-label="Combine tags" id="combine"><button>Join raw tags</button><button>Group tags first</button></div>
+    <label class="flex" for="tags">Tags <output id="numTags">3</output><input id="tags" type="range" min="0" max="4" value="3"></label>
+   </div>
+   <div id="ribbons"></div>
+   <div class="slide" id="joinSum" aria-live="polite"></div>
+   <figcaption>The two loans lasted four days and seven days. Both belong to the same book. The ribbons trace each loan into the result of a left join on book ID. A missing tag leaves one unmatched row per loan.</figcaption>
+  </figure>
+  <div class="prose">
+   <p>With three tags, each loan appears three times. A sum of the joined days reports 33 even though the book was out for only 11 days. To keep one row per loan, first combine the tags into one record per book. The relationship on the right now has at most one match.</p>
+   <p><code>SUM(DISTINCT days)</code> is a tempting shortcut. If both loans lasted four days, it would count four once and report half the correct eight days. Distinct values and distinct events are different things.</p>
+   <details><summary>Group the tags before joining · illustrative SQL</summary>
+    <pre tabindex="0">WITH tags AS (
+    SELECT book_id, count(*) AS tag_count
+    FROM book_tag
+    GROUP BY book_id
+)
+SELECT l.loan_id, l.days, coalesce(t.tag_count, 0) AS tag_count
+FROM completed_loan l
+LEFT JOIN tags t ON t.book_id = l.book_id;</pre>
+    <p>This example uses a separate completed-loan relation with durations. An inner join would lose untagged books. A condition on the right-hand columns in <code>WHERE</code> can also discard unmatched rows after a left join.</p>
+   </details>
+   <h3>Do you need all the matches?</h3>
+   <p>When the question is simply whether a book has any tags, <code>EXISTS</code> lets the database stop at a match or choose a join plan. For absence, <code>NOT EXISTS</code> avoids a trap with <code>NOT IN</code>. An unmatched value compared to a list containing a null can produce unknown, which a filter discards.</p>
+   <p>Loading a page and then requesting tags separately for each book creates N+1 round trips. One bounded batch for the page can replace N calls. If the second query sees a newer snapshot, a tag created between reads can appear. Decide whether both reads must agree as of one instant.</p>
+   <details><summary>Spring JDBC example · one bounded read</summary>
+    <pre tabindex="0">// Illustrative Java with an injected JdbcTemplate called jdbc
+record RecentLoan(int id, OffsetDateTime borrowedAt) {}
+
+List&lt;RecentLoan&gt; recent = jdbc.query("""
+    SELECT loan_id, borrowed_at FROM loan
+    WHERE member_id = ?
+    ORDER BY borrowed_at DESC, loan_id ASC LIMIT 5
+    """, (rs, n) -&gt; new RecentLoan(rs.getInt("loan_id"),
+        rs.getObject("borrowed_at", OffsetDateTime.class)), 42);</pre>
+    <p>The question mark is a parameter. JdbcTemplate binds 42 and invokes the row mapper once per returned row. A loop inside a query plan runs on the server. A Java loop that calls JDBC repeatedly adds network trips.</p>
+   </details>
+  </div>
+ </section>
+ <section id="pages" data-name="Pagination">
+  <div class="kicker">05 &nbsp; Pagination</div>
+  <h2>The page moved while you read it</h2>
+  <p class="lede">Offset pagination remembers a position. A cursor remembers the last value you saw. They agree until an earlier row moves.</p>
+  <figure class="viz">
+   <div class="fighead"><h3>Two requests, one changing list</h3><span class="fignum">FIG. 05 &nbsp; / &nbsp; Page drift</span></div>
+   <p class="caption" style="margin:0 0 18px">The first page of loan history contained #41, #42 and #43. Sort by newest time first, then smallest ID. See what happens to page two if a loan arrives or disappears. Switch off the ID to test a tie.</p>
+   <div id="pageHost"></div>
+  </figure>
+  <div class="prose">
+   <p>Loans #43 and #44 share the time 10:02. A cursor containing just that time cannot put one on each side of a boundary. A strict “older than” rule skips #44. Including all of 10:02 repeats #43.</p>
+   <details><summary>Continue through a tie · illustrative SQL</summary>
+    <pre tabindex="0">-- :at and :id are the last displayed timestamp and loan ID.
+SELECT loan_id, borrowed_at
+FROM loan
+WHERE member_id = :member
+  AND (borrowed_at &lt; :at
+       OR (borrowed_at = :at AND loan_id &gt; :id))
+ORDER BY borrowed_at DESC, loan_id ASC
+LIMIT 4;</pre>
+    <p>For three visible rows, request a fourth to tell whether another page exists. Save row three’s full timestamp and ID as the next cursor. The comparison directions differ because time descends and ID ascends. Keep all filters unchanged between requests.</p>
+   </details>
+   <h3>Depth and cost</h3>
+   <p>Offset still requires the server to compute skipped rows. A cursor can let a suitable index seek near the boundary and scan a short range. In an ideal B-tree model that costs a tree descent plus the entries examined. A complex predicate can still leave many rows to filter. Inspect the plan at the same logical position.</p>
+   <p>Use offset when direct page-number jumps matter. Use a cursor for sequential browsing. A cursor alone cannot freeze the list. Updates to the ordering key can move a row across the boundary. For a consistent export, define a snapshot policy.</p>
+  </div>
+ </section>
+ <section id="scale" data-name="Partitioning &amp; shards">
+  <div class="kicker">06 &nbsp; Partitioning and sharding</div>
+  <h2>Which data can stay untouched?</h2>
+  <p class="lede">Partitioning divides a table into pieces. Sharding places pieces across database nodes. A query can avoid work only when its filters say where the matching data could live.</p>
+  <figure class="viz">
+   <div class="fighead"><h3>Route the library’s query</h3><span class="fignum">FIG. 06 &nbsp; / &nbsp; Routing and pruning</span></div>
+   <div class="flex scope">
+    <label><input id="memberFilter" type="checkbox" checked> Member 42 only</label>
+    <label><input id="monthFilter" type="checkbox" checked> January only</label>
+   </div>
+   <div id="shards"></div>
+   <div class="slide" id="routing" aria-live="polite"></div>
+   <figcaption>Illustrative architecture. A router maps each member to a node. Each node stores four monthly partitions. The highlighted pieces are candidates to read, regardless of how many rows they contain.</figcaption>
+  </figure>
+  <div class="prose">
+   <h3>Two independent decisions</h3>
+   <p><strong>Routing</strong> picks machines. By keeping a member’s related loans together, a member-specific query can stay on one machine. A catalogue-wide ranking may need every node to compute local results, then a coordinator to combine them.</p>
+   <p><strong>Pruning</strong> uses partition boundaries to exclude pieces. A January date range can rule out the other months even when there is no index. A local index can then narrow the rows inside January.</p>
+   <div class="tip"><strong>Watch the primary key.</strong> PostgreSQL 17 requires a unique or primary key on a partitioned parent to include all partition key columns. Adding time to an ID-only key changes the guarantee. Two rows with the same ID and different times would satisfy the new combined key.</div>
+   <p>Measure load by key before distributing data. If one busy member accounts for half the writes, sending that member to one node preserves the hotspot. Moving it requires copying a consistent baseline, replaying changes and handing write ownership to one destination. Plan how to preserve new writes if you reverse the move.</p>
+  </div>
+ </section>
+ <section id="freshness" data-name="Data freshness">
+  <div class="kicker">07 &nbsp; Caching and freshness</div>
+  <h2>A new cache entry can be stale</h2>
+  <p class="lede">A live query reads a database snapshot. A materialized view saves an earlier result. A cache stores an extra copy for reuse. Each answer has a time attached to it.</p>
+  <figure class="viz">
+   <div class="fighead"><h3>Race a slow reader against a writer</h3><span class="fignum">FIG. 07 &nbsp; / &nbsp; Cache-aside</span></div>
+   <div class="seg" id="policy" role="group" aria-label="Cache publication rule"><button>Accept late fill</button><button>Check version</button></div>
+   <div id="timeline"></div>
+   <div class="spread"><button id="prev" class="btn light">Back</button><span class="micro" id="step"></span><button class="btn" id="next">Next event →</button></div>
+   <input type="range" min="0" max="6" value="3" id="event" aria-label="Event in the race" style="width:100%;margin:14px 0 0">
+   <div id="eventInfo" class="slide" aria-live="polite"></div>
+   <figcaption>The figures are counts of active loans. Move the timeline to event four and switch policies. The guarded model assumes an authoritative version and an atomic check when publishing the value.</figcaption>
+  </figure>
+  <div class="prose">
+   <h3>What the clock measures</h3>
+   <p>With <strong>cache-aside</strong>, the application checks the cache, reads the source on a miss and stores the result. A time to live (TTL) limits how long the entry lasts from insertion. It says nothing about how old the underlying snapshot was at insertion.</p>
+   <p>Deleting a cache key after a write leaves a race with a delayed reader. Checking a version before a separate write leaves another gap. A versioned strategy needs an authority that makes the check and publication safe together. Include filters, data version and access scope in cache identity.</p>
+   <p>When many callers miss at once, coalesce requests and bound fallback traffic to avoid overloading the database. Record the source time alongside the cache fill time. Monitor stale age and miss cost as well as hit rate.</p>
+   <h3>When the database keeps the copy</h3>
+   <p>A PostgreSQL <strong>materialized view</strong> stores a query result until it is refreshed. An ordinary refresh can block readers. Concurrent refresh lets them continue, but requires a populated view and an eligible unique index on ordinary columns covering every row. Only one refresh per view can run at once.</p>
+   <p>A write after the refresh snapshot may be absent even when the refresh just finished. Record which snapshot the result represents and when refresh succeeded. A dashboard can display that age. A checkout that enforces a borrowing limit must check the authoritative state with appropriate concurrency control.</p>
+  </div>
+ </section>
+
+ <section id="review" data-name="Self-check">
+  <div class="kicker">08 &nbsp; Self-check</div>
+  <h2>Predict the result</h2>
+  <p class="lede">Eight short decisions to test your understanding. Pick an answer to reveal the reasoning, or practise without choices below.</p>
+  <div id="quiz" class="viz" aria-live="polite"></div>
+  <div class="prose">
+   <h3>Explain it in your own words</h3>
+   <ol class="reflection">
+    <li>A new publisher ID is added to every book. Why can the same name still drift?
+     <details><summary>Show answer</summary><p>If the book still stores an independently editable copy, the ID does not keep those copies synchronised. Store one current name in the publisher row and enforce a reference from the book.</p></details></li>
+    <li>Why should the fifth loan be reproducible when two checkouts tie on time?
+     <details><summary>Show answer</summary><p>Ordering only by timestamp leaves their relative order undefined. The loan ID supplies a unique second key. Preserve both fields when turning a boundary into a cursor.</p></details></li>
+    <li>What would you measure before keeping the new index?
+     <details><summary>Show answer</summary><p>Compare returned IDs, representative filters, sort and buffer work, heap fetches and latency across repeated runs. Include disk usage and the extra work imposed on inserts and updates.</p></details></li>
+    <li>How could a cache with a ten-second TTL serve an hour-old value?
+     <details><summary>Show answer</summary><p>The fill could read a materialized view that was last refreshed an hour ago. The TTL starts at insertion. It does not reset the age of the source data.</p></details></li>
+   </ol>
+   <h3>About the evidence</h3>
+   <p>Chapter 3 contains the measured SQL and optional case study. The other diagrams use small, illustrative data sets. The additional SQL and Java snippets are teaching examples and were not executed. All figures run locally. Links to reference documents require an internet connection.</p>
+  </div>
+ </section>
+</main></div>
+<dialog id="contents" aria-labelledby="tocT"><div class="spread"><h2 id="tocT">Contents</h2><button class="btn light">Close</button></div><nav id="contentsBody"></nav></dialog>
+<dialog id="sources" aria-labelledby="srcT"><div class="spread"><h2 id="srcT">Sources</h2><button class="btn light">Close</button></div><p class="caption">The SQL and captured plans are embedded in chapter 3. These external references open online.</p><div id="sourceBody" style="margin-top:18px"></div></dialog>
+<footer class="shell spread"><span>Visual Notes &nbsp; / &nbsp; Database design &amp; SQL optimisation</span><a href="#home">Back to the tree ↑</a></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('en-US');
-const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const icons={
-  list:'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
-  book:'M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-5-2-10 1v14',
-  up:'M12 20V4m-7 7 7-7 7 7',down:'m6 9 6 6 6-6',go:'M4 12h16m-7-7 7 7-7 7',
-  back:'M20 12H4m7-7-7 7 7 7',out:'M5 19 19 5M6 5h13v13',
-  moon:'M20.9 14.3A9 9 0 0 1 9.7 3.1a9 9 0 1 0 11.2 11.2Z',
-  sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
-  close:'m6 6 12 12M18 6 6 18',check:'m4 12 5 5L20 6',
-  bars:'M4 4v16h17M9 15V9m5 6V5m5 10v-3'
-};
-function icon(k){return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`}
-document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
-const chapters=[
-  ['schema','Data modelling','Move a shared fact to the table that owns it.'],
-  ['plans','Query plans','Decode two real PostgreSQL runs, node by node.'],
-  ['indexes','B-tree indexes','Test how key order changes a search.'],
-  ['pages','Pagination','Insert an order between pages and watch what moves.'],
-  ['joins','Joins & reports','Keep missing invoices and catch double counting.'],
-  ['scale','Partitioning & shards','Route a query and count the places it visits.'],
-  ['freshness','Caching & freshness','Race a slow cache fill against a new write.'],
-  ['review','Knowledge check','Recall the rules and test eight production decisions.']
-];
-const num=i=>String(i+1).padStart(2,'0');
+const svg=(w,h,body,description)=>`<svg role="img" aria-label="${description}" viewBox="0 0 ${w} ${h}" width="100%">${body}</svg>`;
+const txt=(x,y,t,size=14,color='var(--ink)',weight=500,anchor='middle')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${color}" font-weight="${weight}" text-anchor="${anchor}" font-family="var(--mono)">${t}</text>`;
+const rect=(x,y,w,h,r,fill,stroke='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}"/>`;
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+function seg(id,cb,init=0){
+ const buttons=Array.from($(id).children);
+ function set(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));cb(i)}
+ buttons.forEach((b,i)=>b.onclick=()=>set(i));set(init)
+}
+function cover(){
+ const keys=[5,10,15,20,25,30,40,42,47,60,63,68],leaves=[79,231,381,533],branch=[155,457];
+ const tree=$('tree'),choose=$('find');
+ choose.innerHTML=keys.map(k=>`<option value="${k}">Find ${k}</option>`).join('');
+ const route=(x,y,b,c)=>`M${x} ${y}V${y+11}C${x} ${c-15} ${b} ${y+20} ${b} ${c}`;
+ const node=(x,y,w,fill,edge)=>{
+  const h=45,r=9;
+  return `<g stroke-width="1.6">${rect(x-w/2,y+9,w,h,r,'#101735',edge)}
+   ${rect(x-w/2,y+5,w,h,r,'#222d58',edge)}${rect(x-w/2,y,w,h,r,fill,edge)}</g>`;
+ };
+ function draw(key,focus=false){
+  const pos=keys.indexOf(key),parent=+(key>=40),leaf=Math.floor(pos/3);
+  choose.value=key;
+  const lime='#deff88',white='#f4f5ff',pale='#c1c9ff',edge='#7989d4';
+  let wires='',lit='';
+  for(let i=0;i<6;i++){
+   const top=i<2,j=i-2;
+   const line=top?route(306,68,branch[i],144):route(branch[Math.floor(j/2)],188,leaves[j],267);
+   const selected=top?i===parent:j===leaf;
+   wires+=`<path d="${line}" class="wire" stroke="#6979bc" stroke-width="2.3"/>`;
+   if(selected) lit+=`<path d="${line}" pathLength="1" stroke="${lime}" stroke-width="4" class="wire signal" style="animation-delay:${top?0:.42}s"/>`;
+  }
+  const gate=(x,y,v,on)=>node(x,y,122,on?'#4557bc':'#24346e',on?lime:edge)+
+   txt(x,y+30,v,23,white,600)+`<path d="M${x-34} ${y+17}l-6 6 6 6m68-12 6 6-6 6" stroke="${on?lime:pale}" stroke-width="2" fill="none"/>`;
+  let boxes=gate(306,24,40,true)+gate(155,144,20,!parent)+gate(457,144,60,parent);
+  boxes+=txt(193,95,'< 40'.replace('<','&lt;'),17,parent?pale:lime)+txt(417,95,'≥ 40',17,parent?lime:pale);
+  for(let i=0;i<4;i++){
+   const x=leaves[i],on=i===leaf;
+   boxes+=node(x,267,136,on?'#ecedff':'#303e77',on?lime:edge);
+   boxes+=txt(x+(i%2?21:-21),232,(i%2?'≥ ':'&lt; ')+(i<2?20:60),16,on?lime:pale);
+   boxes+=repeat(3,j=>{
+    const k=i*3+j,mid=x+(j-1)*43;
+    return `<g class="leaf" role="button" aria-label="Find key ${keys[k]}" aria-pressed="${pos===k}" tabindex="0" data-k="${keys[k]}">
+     ${rect(mid-20,271,40,37,6,pos===k?lime:'transparent')}
+     ${txt(mid,297,keys[k],20,on?'#152048':white,k===pos?800:500)}</g>`;
+   });
+  }
+  tree.innerHTML=`<g>${wires}${lit}</g>${boxes}
+    ${txt(217,54,'ROOT',14,'#a5b2e2',500,'end')}
+    ${txt(240,173,'BRANCH',14,'#a5b2e2',500,'start')}
+    ${txt(306,344,'SELECT A KEY TO TRACE ITS PATH',14,'#a5b2e2')}`;
+  $('routeText').innerHTML=`<b>${key}</b> ${parent?'≥':'&lt;'} 40, then ${leaf%2?'≥':'&lt;'} ${parent?60:20}. Leaf ${leaf+1} of 4.`;
+  if(focus)tree.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+ }
+ choose.onchange=()=>draw(+choose.value);
+ $('replay').onclick=()=>draw(+choose.value);
+ tree.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)draw(+b.dataset.k)});
+ tree.addEventListener('keydown',e=>{
+  const b=e.target.closest('[data-k]');if(!b)return;
+  if(['Enter',' '].includes(e.key)){e.preventDefault();draw(+b.dataset.k,true)}
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();draw(keys[(keys.indexOf(+b.dataset.k)+(e.key==='ArrowRight'?1:11))%12],true)
+  }
+ });
+ draw(42);
+}
+cover();
+const chapters=[...document.querySelectorAll('main section')].map(s=>[s.id,s.dataset.name]);
+const nav=chapters.map(([id,name],i)=>`<a class="navLink" href="#${id}"><span>0${i+1}</span>${name}</a>`).join('');
+$('rail').innerHTML=nav;$('contentsBody').innerHTML=nav+'<a class="navLink" href="#home">Back to the tree ↑</a>';
+document.querySelectorAll('[data-dialog]').forEach(b=>b.onclick=()=>$(b.dataset.dialog).showModal());
+document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target.closest('a,button'))d.close()});
+let lastPage;
+function updateRail(){
+ const current=chapters.filter(([k])=>$(k).getBoundingClientRect().top<=innerHeight*.38).at(-1)?.[0]||'schema';
+ if(current!==lastPage){
+  $('rail').querySelectorAll('a').forEach(a=>{if(a.hash==='#'+current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+  $('currentTopic').textContent=chapters.find(c=>c[0]===current)[1];lastPage=current;
+ }
+ $('floating').hidden=$('home').getBoundingClientRect().bottom>0;
+}
+addEventListener('scroll',updateRail,{passive:true});updateRail();
+
 const pg='https://www.postgresql.org/docs/17/';
 const references={
  schema:[['Dependencies & normal forms','https://www.db-book.com/slides-dir/PDF-dir/ch7.pdf#page=60'],['Database fundamentals','https://public.dhe.ibm.com/software/dw/db2/express-c/wiki/Database_fundamentals.pdf#page=98'],['Constraints','ddl-constraints'],['Rolling migrations','https://docs.gitlab.com/development/database/avoiding_downtime_in_migrations/#dropping-columns']],
  plans:[['Reading a plan','using-explain'],['EXPLAIN options','sql-explain'],['Statistics','planner-stats']],
  indexes:[['Multicolumn keys','indexes-multicolumn'],['Sort order','indexes-ordering'],['Index-only scans','indexes-index-only-scans'],['Trigram search','pgtrgm']],
- pages:[['LIMIT and OFFSET','queries-limit'],['Transaction isolation','transaction-iso'],['Combining orders','queries-order']],
+ pages:[['LIMIT and OFFSET','queries-limit'],['Transaction isolation','transaction-iso'],['Sort direction','queries-order']],
  joins:[['Joins','queries-table-expressions'],['Subqueries','functions-subquery'],['Aggregates','functions-aggregate'],['Spring JDBC','https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html']],
  scale:[['Partition pruning & uniqueness','ddl-partitioning'],['Citus distribution keys','https://docs.citusdata.com/en/stable/sharding/data_modeling.html']],
  freshness:[['Materialized views','rules-materializedviews'],['Refresh rules','sql-refreshmaterializedview'],['Cache-aside','https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside'],['Redis expiry','https://redis.io/docs/latest/commands/expire/']]
 };
-const links=id=>(references[id]||[]).map(([label,path])=>`<a href="${path.startsWith('https')?path:pg+path+'.html'}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join('');
-$('refs').innerHTML=chapters.slice(0,-1).map(([id,title])=>`<b>${title}</b><div class="reading">${links(id)}</div>`).join('')+
-  '<p class="sub">Order Lab reference revision 045afc8. See the V5, V8 and V9 SQL migrations, OrderHistoryRepository.java, seed-production-query-workload.sql and explain-order-history.sql in practice/order-service.</p>';
-function read(key,def){try{return JSON.parse(localStorage.getItem('orderlab.sql.v1.'+key))??def}catch{return def}}
-function save(key,value){try{localStorage.setItem('orderlab.sql.v1.'+key,JSON.stringify(value))}catch{}}
-let dark=read('dark',false),seen=new Set(read('seen',[]));
-function theme(){
-  document.documentElement.classList.toggle('dark',dark);
-  $('mode').innerHTML=icon(dark?'sun':'moon');
-  $('mode').setAttribute('aria-label',dark?'Use light theme':'Use dark theme');
-}
-theme();
-$('mode').onclick=()=>{dark=!dark;save('dark',dark);theme()};
-$('openSources').onclick=()=>$('sources').showModal();
-$('close').onclick=()=>$('sources').close();
-$('top').onclick=()=>{window.scrollTo(0,0);$('main').focus({preventScroll:true})};
-function menu(open){
-  $('menu').hidden=!open;
-  $('openMenu').setAttribute('aria-expanded',open);
-}
-$('openMenu').onclick=()=>menu($('menu').hidden);
-document.addEventListener('click',e=>{if(!e.target.closest('#openMenu'))menu(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden){menu(false);$('openMenu').focus()}});
-document.addEventListener('focusin',e=>{if(!e.target.closest('header'))menu(false)});
+const links=id=>(references[id]||[]).map(([label,path])=>`<a href="${path.startsWith('https')?path:pg+path+'.html'}" target="_blank" rel="noopener noreferrer">${label}</a>`).join('');
 
-// The cover and the chapter diagrams share the same pen, hatch and accent colours.
-function plate(){
-  const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
-  const tier=(y,top,side,lines)=>`<g transform="translate(279 ${y})">
-    <path d="M-103 0v42a103 45 0 0 0 206 0V0" fill="${side}"/>
-    <path d="M-103 0v42a103 45 0 0 0 206 0V0" fill="url(#shade)" stroke="none"/>
-    ${repeat(32,i=>{const t=(i/31)*1.32;return `<path stroke="${lines}" opacity="0.46" stroke-width="1" d="M${103*Math.cos(t)} ${45*Math.sin(t)}v42"/>`})}
-    <ellipse rx="103" ry="45" fill="${top}"/>
-    <path d="M-95 47Q-78 69-29 77" fill="none" stroke="${lines}" opacity=".45" stroke-width="1.1"/>
-    ${repeat(3,i=>`<ellipse cx="${-78+i*14}" cy="${49+i*4.6-i*i*.38}" rx="3.2" ry="4" fill="${i===0?'#ff7941':'#fffcf1'}"/>`)}
-    </g>`;
-  const slab=(x,y,w,h,color)=>`<g transform="translate(${x} ${y})">
-    <path d="M${-w} 0v${h}l${w} ${w/2} ${w} ${-w/2}v${-h}" fill="${color}"/>
-    <path d="M0 ${w/2}v${h}l${w} ${-w/2}v${-h}Z" fill="url(#hatch)"/>
-    <path d="M0 ${-w/2}l${w} ${w/2} ${-w} ${w/2} ${-w} ${-w/2}Z" fill="${color}"/></g>`;
-  return `<svg viewBox="0 0 560 410" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none">
-    <defs>
-      <pattern id="hatch" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(27)"><path stroke="currentColor" stroke-width="1.4" d="M0 0V4"/></pattern>
-      <linearGradient id="shade"><stop stop-color="#162527" stop-opacity=".1"/><stop offset=".35" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#142626" stop-opacity=".24"/></linearGradient>
-    </defs>
-    <g stroke-width="1.25" opacity=".64">
-      <path stroke-dasharray="4 5" d="m28 219 298-149 196 98M54 302l265 84 187-97M101 125l246 123 186-93M114 336l362-181M91 247l247 124 136-68"/>
-      <path d="M97 90h12m-6-6v12m401 102h12m-6-6v12M151 368h12m-6-6v12M366 39h12m-6-6v12M41 253h12m-6-6v12"/>
-    </g>
-    <path stroke="var(--hot)" stroke-width="2.3" d="m222 184-62 31-79-39v-30m219 118 48 24 107-54 39 19v33m-173-117 56-28V85l52-26"/>
-    <path stroke-width="1.7" d="m251 288-77 39-80-40m304-102 46-23v-48m-256 47-47-24v-31l-42-21"/>
-    <g fill="var(--bright)"><circle cx="99" cy="85" r="5"/><circle cx="377" cy="115" r="5"/><circle cx="145" cy="313" r="5"/><circle cx="494" cy="286" r="5"/></g>
-    <g stroke="#1b2e2c">
-    <ellipse cx="280" cy="314" rx="107" ry="47" fill="url(#hatch)" stroke="none" opacity=".6"/>
-    ${tier(245,'#526664','#263d3c','#8ba5a0')}
-    <path d="M184 215v35M374 219v31" stroke-dasharray="4 3"/>
-    ${tier(170,'#fffef5','#eeeede','#30413c')}
-    <ellipse cx="279" cy="176" rx="82" ry="34" stroke-width="1.2" stroke-dasharray="5 5"/>
-    <path d="M184 140v34M374 144v31" stroke-dasharray="4 3"/>
-    ${tier(94,'#ff8856','#ff602c','#512c1b')}
-    <ellipse cx="279" cy="94" rx="88" ry="35" stroke-width="1.2"/>
-    <g transform="translate(279 91) scale(1 .49)" fill="#203433" stroke="none"><path d="M-37 0 0-36 37 0 0 36ZM-37 17l6-6 31 31 31-31 6 6L0 54z"/></g>
-    ${slab(80,151,48,10,'#fffef4')}
-    <g transform="matrix(1 .5 -1 .5 80 127)" stroke-width="1.45"><path fill="#ff7440" d="M0 0h48v12H0z"/><path d="M0 24h48M0 36h48M15 12v36M33 12v36"/></g>
-    ${slab(94,274,25,29,'#ff7b45')}
-    ${slab(444,98,38,9,'#f5f4e9')}${slab(444,84,38,9,'#f5f4e9')}${slab(444,70,38,9,'#ff7d4b')}
-    ${slab(443,297,43,13,'#f7f6e9')}
-    ${[0,1,2].map((i)=>slab(421+i*22,299-i*22,10,9+i*11,i===2?'#ff7440':'#d5e5dd')).join('')}
-    </g></svg>`;
+for (const [key,title] of chapters){
+ if(!references[key]) continue;
+ const list='<div class="links">'+links(key)+'</div>';
+ $(key).insertAdjacentHTML('beforeend','<div class="links"><span class="micro">Sources</span>'+links(key)+'</div>');
+ $('sourceBody').insertAdjacentHTML('beforeend','<b>'+title+'</b>'+list);
 }
-function mini(i){
-  const box=(x,y,w,h,color='var(--card)',r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}"/>`;
-  const orange='var(--orange)',blue='var(--blue)',paper='var(--card)';
-  const entity=(x,y,c)=>`<g transform="translate(${x} ${y})">${box(0,0,47,51)}<path fill="${c}" d="M0 12V3Q0 0 3 0H44Q47 0 47 3V12Z"/><path stroke-width="1.1" d="M0 25H47M0 38H47M14 12V51M19 19h17m-17 12h12m-12 13h20"/><circle cx="7" cy="19" r="1.5" fill="currentColor"/></g>`;
-  const pics=[
-    `<path d="M51 31h26v28h27"/><circle cx="54" cy="31" r="3" fill="currentColor"/><path d="m98 54-8 5 8 5"/>${entity(7,8,orange)}${entity(98,29,blue)}`,
-    `<path d="M75 23v11H32v13M75 34h41v13m0 14v12H85" stroke-dasharray="4 3"/>${box(52,4,46,19,orange)}${box(10,45,44,18,blue)}${box(93,45,44,18)}${box(66,66,28,14)}<path d="M61 14h27M20 54h16m65 0h23"/>`,
-    `<path d="M75 18v14M26 44V32h98v12M26 53 9 68m17-15 17 15M124 53l-17 15m17-15 17 15M75 32v36"/>${box(54,5,42,16,blue)}${box(9,40,34,14,paper)}${box(107,40,34,14,orange)}<path stroke="var(--hot)" d="M75 21v11h49v8m0 14 17 14"/>${[10,42,75,108,140].map(x=>box(x-9,66,18,13,x===140?orange:paper)).join('')}`,
-    `${[0,1,2].map(j=>`<g transform="translate(${15+33*j} ${5+j*10})">${box(0,0,55,54,j===2?orange:paper)}<path d="M8 12h38M8 22h29M8 32h32M8 42h20"/></g>`).join('')}`,
-    `<circle cx="57" cy="43" r="31" fill="${blue}"/><circle cx="94" cy="43" r="31" fill="var(--card)"/><path d="M75.5 18.1a31 31 0 0 1 0 49.8 31 31 0 0 1 0-49.8Z" fill="${orange}"/>`,
-    `<path d="M75 20v15M26 51V35h98v16M75 35v16"/>${box(42,4,66,16,blue)}${[9,58,107].map((x,j)=>box(x,49,34,29,j===1?orange:paper)+`<path d="M${x+6} 59h22m-22 8h14"/>`).join('')}`,
-    `${box(21,24,48,40,blue)}${box(79,24,48,40,orange)}<path d="M36 17Q75-6 111 17m-4-11 4 11-13 1M111 70Q75 91 36 70m4 11-4-11 13-1M32 38h23M32 47h14"/><path fill="var(--card)" d="m106 29-13 16h8l-2 13 14-18h-9z"/>`,
-    `<g transform="rotate(-13 65 48)">${box(33,12,65,60,blue)}</g>${box(49,9,68,65)}<path d="M62 24h40M62 33h24"/><circle cx="88" cy="52" r="14" fill="${orange}"/><path d="m81 52 5 5 9-11"/>`
+function schemaFigure(host) {
+  const books = ['Drift', 'Tides', 'Dunes'];
+  const covers = [
+    '<circle cx="28" cy="16" r="6" fill="#f6db80"/><path d="M5 37 L18 12 L23 37Z" fill="#fff"/><path d="M22 20 L34 37 L25 37Z" fill="#c8d4ff"/><path d="M4 40 H38 L31 44 H11Z" fill="white"/>',
+    '<circle cx="18" cy="13" r="5" fill="#f6db80"/>' +
+      [0,5,10,15,20].map(n => '<path d="M4 '+(23+n)+' q6 6 16 0 t19 -1" stroke="#e2fff1" stroke-width="2" fill="none"/>').join(''),
+    '<circle cx="27" cy="13" r="6" fill="#fff0c0"/><path d="M4 31 Q16 12 39 29 V50 H4Z" fill="#ffcf91"/><path d="M4 39 Q26 38 39 23 V50 H4Z" fill="#f99b66"/><path d="M4 36 Q22 39 39 49 H4Z" fill="#963b41"/>'
   ];
-  return `<div class="drawing"><svg viewBox="0 0 150 86" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true">${pics[i]}</svg></div>`;
-}
-function home(){
-  const resume=[...seen].at(-1);
-  const idx=chapters.findIndex(([id])=>id===resume);
-  return `<div class="hero">
-    <div><div class="eyebrow">Interactive guide &nbsp; / &nbsp; PostgreSQL 17</div>
-      <h1>Database design<br><span class="amp">&amp;</span> SQL optimisation</h1>
-      <p>Follow an order from schema design to a slow query. Read real execution plans, test an index and see how a single write can change a page of results.</p>
-      <div class="tools">
-        <a class="action" href="#${idx>=0?resume:'schema'}">${idx>=0?'Resume '+num(idx):'Start learning'} ${icon('go')}</a>
-        <a class="link" href="#plans">${icon('bars')} Explore query plans</a>
+  const book = (title,i) => `
+    <div class="sf-book">
+      <svg aria-hidden="true" viewBox="0 0 40 54">
+        <rect y="3" width="40" height="51" rx="3" fill="#18223b"/>
+        <rect x="2" y="4" width="37" height="48" rx="2" fill="#f4ebd7"/>
+        <rect width="40" height="50" rx="3" fill="${['#4253b6','#037069','#cd543e'][i]}"/>
+        ${covers[i]}
+        <path d="M3 0 V50" stroke="#091327" stroke-opacity=".35" stroke-width="2"/>
+        <path d="M5 0 V50" stroke="white" stroke-opacity=".3"/>
+      </svg>
+      <div><span class="sf-key">B${i+1}</span><strong>${title}</strong></div>
+      <div class="sf-ref"><span><span class="sf-full">Publisher </span>ID</span><b>P7</b></div>
+    </div>`;
+  host.innerHTML = `
+    <style>
+      .sf-root{container-type:inline-size;line-height:1.35;color:var(--ink)}
+      .sf-head,.sf-key,.sf-ref b,.sf-pk{font:600 13px/1.35 var(--mono)}
+      .sf-tools,.sf-head,.sf-book,.sf-pub,.sf-status{display:flex;align-items:center}
+      .sf-tools,.sf-head{justify-content:space-between;gap:10px;flex-wrap:wrap}
+      .sf-tools .btn{display:flex;gap:8px;align-items:center;justify-content:center}
+      .sf-tools .btn svg{width:16px;height:16px;flex:none}
+      .sf-stage{--h:clamp(66px,11cqi,82px);--g:12px;--book:52%;--pub:36%;margin:23px 0 18px;position:relative}
+      .sf-head{margin-bottom:10px;color:var(--muted);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+      .sf-head span:last-child{width:var(--pub)}
+      .sf-map{position:relative;display:grid;gap:var(--g)}
+      .sf-book,.sf-pub{box-sizing:border-box;height:var(--h);border:1px solid var(--line);border-radius:11px;background:var(--card);gap:clamp(10px,2cqi,18px);padding:0 clamp(12px,2cqi,22px);font-size:clamp(16px,2.5cqi,19px)}
+      .sf-book{width:var(--book);background:var(--paper)}
+      .sf-book svg{height:66%;width:auto;flex:none;filter:drop-shadow(1px 2px 1px #18223b24)}
+      .sf-key{display:block;color:var(--muted);font-weight:500}
+      .sf-ref{text-align:center;margin-left:auto;border-left:1px solid var(--line);padding-left:clamp(12px,2cqi,22px)}
+      .sf-ref>span{font-size:12px;display:block;color:var(--muted)}
+      .sf-ref b,.sf-pk{font-size:16px;color:var(--blue)}
+      .sf-pub{position:absolute;right:0;width:var(--pub);border:1px dashed color-mix(in srgb,var(--blue) 60%,var(--line));background:color-mix(in srgb,var(--blue) 5%,var(--card));justify-content:center;gap:10px;transition:transform .55s cubic-bezier(.6,0,.2,1),opacity .18s .2s}
+      .sf-pub[data-n="0"]{top:0}
+      .sf-pub[data-n="1"]{top:calc(var(--h) + var(--g));z-index:1}
+      .sf-pub[data-n="2"]{bottom:0}
+      .sf-pk{display:none;padding:3px 8px;background:color-mix(in srgb,var(--blue) 10%,var(--card));border-radius:5px}
+      .sf-shared .sf-pk{display:block}
+      .sf-shared .sf-pub{border:2px solid var(--blue)}
+      .sf-shared .sf-pub[data-n="0"]{transform:translateY(calc(100% + var(--g)));opacity:0}
+      .sf-shared .sf-pub[data-n="2"]{transform:translateY(calc(-100% - var(--g)));opacity:0}
+      .sf-pub.sf-edited{background:color-mix(in srgb,var(--teal) 7%,var(--card));border:2px solid var(--teal);color:var(--teal)}
+      .sf-pub.sf-stale{background:color-mix(in srgb,var(--coral) 6%,var(--card));border-color:var(--coral);color:var(--coral)}
+      .sf-status{background:var(--paper);border-radius:10px;align-items:flex-start;gap:10px;padding:14px 16px}
+      .sf-status svg{flex:none;width:19px;height:19px;margin-top:1px}
+      .sf-status strong{display:block;font-size:16px;margin-bottom:3px}
+      .sf-status .caption{line-height:1.45}
+      .sf-wires{position:absolute;pointer-events:none;left:var(--book);width:calc(100% - var(--book) - var(--pub));height:100%;color:var(--blue);overflow:visible}
+      .sf-wires path{vector-effect:non-scaling-stroke}
+      .sf-fork{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .45s ease}
+      .sf-shared .sf-fork{stroke-dashoffset:0;transition-delay:.14s}
+      .sf-tip{opacity:0;transition:opacity .1s}
+      .sf-shared .sf-tip{opacity:1;transition-delay:.45s}
+      .sf-copy{opacity:1;transition:opacity .1s .28s}
+      .sf-shared .sf-copy{opacity:0;transition-delay:0s}
+      .sf-shared.sf-renamed .sf-wires{color:var(--teal)}
+      @container (max-width:600px){
+        .sf-tools .seg,.sf-tools .btn{width:100%}
+        .sf-tools .seg button{flex:1;justify-content:center;line-height:1.25;font-size:14px;padding-inline:3px}
+        .sf-book,.sf-pub{font-size:15px;gap:8px;padding:0 9px}
+        .sf-ref{padding-left:8px}
+        .sf-ref span,.sf-key,.sf-head{font-size:11px}
+        .sf-pub{flex-direction:column;gap:3px}
+        .sf-pk,.sf-ref b{font-size:14px}
+        .sf-pk{padding:1px 6px}
+      }
+      @container (max-width:430px){
+        .sf-stage{--book:51%;--pub:38%;--g:10px;margin:18px 0 14px}
+        .sf-book,.sf-pub{font-size:14px;padding:0 6px;gap:5px}
+        .sf-book svg{height:51%}
+        .sf-ref{padding-left:5px}
+        .sf-head{font-size:11px;letter-spacing:0;text-transform:none}
+        .sf-head span:last-child{text-align:center}
+        .sf-status{padding:12px 10px;gap:7px}
+        .sf-ref .sf-full{display:none}
+        .sf-ref>span:before{content:"Pub "}
+        .sf-head span:last-child{width:auto}
+      }
+      @media(prefers-reduced-motion:reduce){.sf-root .sf-map *{transition:none!important}}
+    </style>
+    <div class="sf-root">
+      <div class="sf-tools">
+        <div class="seg" role="group" aria-label="How the library stores its publisher">
+          <button type="button" aria-pressed="true">Repeated name</button>
+          <button type="button" aria-pressed="false">Shared publisher</button>
+        </div>
+        <button type="button" class="btn">
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 13 14 2l4 4L7 17l-5 1zM11 5l4 4"/></svg>
+          <span>Rename once</span>
+        </button>
       </div>
-    </div>
-    <figure class="plate">${plate()}</figure>
-  </div>
-  <div class="map"><div class="lineup"><h2>Chapters</h2><span class="counter">${seen.size} of 8 visited</span></div>
-    <div class="tiles">${chapters.map(([id,title,desc],i)=>`<a href="#${id}" class="tile">
-      <div class="lineup"><span class="num">${num(i)}</span>${seen.has(id)?'<span class="good" aria-label="Visited">'+icon('check')+'</span>':icon('out')}</div>
-      ${mini(i)}<h3>${title}</h3><p>${desc}</p></a>`).join('')}
-    </div></div>`;
-}
-const table=(head,rows)=>`<div class="scroll"><table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-const stat=(title,value,cls='')=>`<div class="stat"><span class="micro">${title}</span><b class="${cls}">${value}</b></div>`;
-const code=(label,src)=>`<details><summary>${label}</summary><pre tabindex="0">${esc(src)}</pre></details>`;
-const control=(name,label)=>`<button class="control" id="${name}">${label}</button>`;
-const switches=(name,label,items)=>`<div class="switch" id="${name}" role="group" aria-label="${label}">${items.map((item,i)=>`<button aria-pressed="${i===0}">${item}</button>`).join('')}</div>`;
-function bind(id,onChange,initial=0){
-  const buttons=Array.from($(id).children);
-  function choose(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));onChange(i)}
-  buttons.forEach((b,i)=>b.onclick=()=>choose(i));choose(initial);
-}
-const lab=(type,title,buttons,body)=>`<div class="lab"><div class="lineup"><div><div class="micro hot">${type}</div><h2>${title}</h2></div>${buttons}</div>${body}</div>`;
-const lessons={};
-function render(){
-  const id=location.hash.slice(1);
-  const i=chapters.findIndex(c=>c[0]===id);
-  const root=$('main');
-  $('menu').innerHTML=[['home','Overview'],...chapters].map(([k,title],j)=>`<a href="#${k}" ${k===(i<0?'home':id)?'aria-current="page"':''}><span class="num">${j?num(j-1):'00'}</span>${title}</a>`).join('');
-  if(i<0){
-    root.innerHTML=home();
-    document.title='Database design & SQL optimisation · Order Lab';
-  }else{
-    seen.delete(id);seen.add(id);save('seen',[...seen]);
-    const item=lessons[id];
-    document.title=chapters[i][1]+' · Order Lab';
-    const next=chapters[i+1];
-    root.innerHTML=`<article class="lesson">
-      <div class="lineup"><a class="trail" href="#home">${icon('back')} All chapters</a>
-      <div class="steps">${chapters.map(([k,t],j)=>`<a href="#${k}" title="${t}" aria-label="${t}" ${i===j?'aria-current="page"':''}></a>`).join('')}</div></div>
-      <div class="eyebrow">${num(i)} / 08 &nbsp; ${chapters[i][1]}</div><h1>${item.title}</h1><p class="lead">${item.intro}</p>
-      ${item.body()}
-      ${id==='review'?'':`<section><div class="micro">Check your understanding</div>
-      <ol class="recall"><li>${item.ask}<details><summary>Show answer</summary><p>${item.answer}</p></details></li></ol>
-      <div class="reading"><div class="micro">Further reading</div>${links(id)}</div></section>`}
-      <div class="next"><a class="link" href="#${i?chapters[i-1][0]:'home'}">${icon('back')} ${i?'Previous':'Overview'}</a><a class="action" href="#${next?next[0]:'home'}">${next?next[1]:'Back to overview'} ${icon('go')}</a></div>
-    </article>`;
-    item.start();
+      <div class="sf-stage">
+        <div class="sf-head"><span>Books · 3 rows</span><span>Name on book</span></div>
+        <div class="sf-map" role="img">
+          ${books.map(book).join('')}
+          <svg class="sf-wires" aria-hidden="true" viewBox="0 0 100 300" preserveAspectRatio="none" stroke="currentColor" stroke-width="1.8" fill="none">
+            <path class="sf-copy" d="M0 45H100M0 150H100M0 255H100" stroke-dasharray="4 3"/>
+            <path class="sf-fork" pathLength="1" d="M0 150H94"/>
+            <path class="sf-fork" pathLength="1" d="M0 45H22Q48 45 48 62V133Q48 150 73 150H94"/>
+            <path class="sf-fork" pathLength="1" d="M0 255H22Q48 255 48 238V167Q48 150 73 150H94"/>
+            <path class="sf-tip" d="M100 150L89 145V155Z" fill="currentColor" stroke="none"/>
+          </svg>
+          ${books.map((_,i)=>`<div class="sf-pub" data-n="${i}"><span class="sf-pk">P7</span><strong>North Press</strong></div>`).join('')}
+        </div>
+      </div>
+      <div class="sf-status" role="status" aria-atomic="true">
+        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="8.6"/><path/></svg>
+        <div><strong></strong><div class="caption"></div></div>
+      </div>
+    </div>`;
+  let shared=false, renamed=false;
+  const root=host.querySelector('.sf-root');
+  const choices=root.querySelectorAll('.seg button');
+  const edit=root.querySelector('.btn');
+  const names=root.querySelectorAll('.sf-pub');
+  function paint(){
+    root.classList.toggle('sf-shared',shared);
+    root.classList.toggle('sf-renamed',renamed);
+    choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(Boolean(i)===shared)));
+    edit.querySelector('span').textContent=renamed?'Undo rename':'Rename once';
+    root.querySelector('.sf-head span:last-child').textContent=shared?'Publisher · 1 row':'Name on book';
+    names.forEach((el,i)=>{
+      const changed=renamed && i===(shared?1:0);
+      el.classList.toggle('sf-edited',changed);
+      el.classList.toggle('sf-stale',renamed && !shared && !changed);
+      el.querySelector('strong').textContent=changed?'Pine Press':'North Press';
+    });
+    const [title,detail]=shared
+      ?renamed?['One edit reaches all three books','All three lookups now return Pine Press. Each book still points to P7.']
+              :['One name, three references','Each book stores the foreign key P7. Rename the publisher once and check all three lookups.']
+      :renamed?['Two books still show the old name','Drift now says Pine Press. Switch designs to replay the same edit on a clean copy.']
+              :['Three copies of the same fact','P7 has one current name. Try renaming North Press to Pine Press in a single row.'];
+    const status=root.querySelector('.sf-status');
+    const color=shared?'teal':renamed?'coral':'blue';
+    status.querySelector('svg').style.color='var(--'+color+')';
+    status.querySelector('path').setAttribute('d',shared?'M6 10l3 3 5-6':renamed?'M10 5v6M10 14v.3':'M10 9v5M10 6v.3');
+    status.querySelector('strong').textContent=title;
+    status.querySelector('.caption').textContent=detail;
+    root.querySelector('.sf-map').setAttribute('aria-label','Books B1 Drift, B2 Tides and B3 Dunes all have publisher ID P7. '+(shared?'One publisher row stores the name '+(renamed?'Pine Press.':'North Press.'):renamed?'Drift shows Pine Press. Tides and Dunes show North Press.':'All three books store separate copies of North Press.'));
   }
-  menu(false);window.scrollTo(0,0);
-  root.focus({preventScroll:true});
+  choices.forEach((b,i)=>b.addEventListener('click',()=>{shared=Boolean(i);paint()}));
+  edit.addEventListener('click',()=>{renamed=!renamed;paint()});
+  paint();
 }
 
+schemaFigure($("schemaHost"));
+function pageFigure(host) {
+  const rows = [4,3,2,2,1,0,-1].map((minute,i) => ({id:41+i,minute}));
+  const initial = rows.slice(0,3), end = initial[2];
+  const clock = row => row.minute < 0 ? '09:59' : '10:0'+row.minute;
+  const ids = list => list.map(row => '#'+row.id).join('  ');
+  const ink='var(--ink)',muted='var(--muted)',blue='var(--blue)',red='var(--coral)',green='var(--teal)';
+  const line='var(--line)',paper='var(--paper)',card='var(--card)';
+  const mix = (color,n) => 'color-mix(in srgb, '+color+' '+n+'%, '+card+')';
+  let change = 'insert', w = 0;
+  host.innerHTML = `
+    <style>
+      .page-demo{font-variant-numeric:tabular-nums;color:var(--ink)}
+      .page-demo .pd-ctrl,.page-demo label{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+      .page-demo .pd-ctrl{justify-content:space-between}
+      .page-demo .seg{max-width:100%;flex-wrap:wrap}
+      .page-demo .seg button{font-size:13px;padding:9px 11px;white-space:nowrap}
+      .page-demo label{font-size:14px;gap:8px;cursor:pointer;font-weight:550}
+      .page-demo input{accent-color:var(--blue);width:17px;height:17px;margin:0}
+      .page-demo .pd-map{margin:14px 0;width:100%}
+      .page-demo svg{width:100%;display:block;overflow:visible}
+      .page-demo .pd-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:14px 22px;border-top:1px solid var(--line);padding-top:16px;}
+      .page-demo .pd-out b{font-size:14px;font-weight:650}
+      .page-demo .pd-out strong{font:600 14px var(--mono);white-space:pre;margin-left:12px}
+      .page-demo .pd-out p{margin:5px 0 0;line-height:1.5;font-size:14px;color:var(--muted)}
+      .page-demo .pd-out span{display:inline-block}
+      @media(prefers-reduced-motion:no-preference){
+        @keyframes pd-flow{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+        .page-demo .pd-move{animation:pd-flow .48s ease-out both}
+      }
+    </style>
+    <div class="page-demo">
+      <div class="pd-ctrl">
+        <div class="seg" role="group" aria-label="Change between page requests">
+          <button type="button" data-op="same">No change</button>
+          <button type="button" data-op="insert">Insert #48</button>
+          <button type="button" data-op="delete">Delete #42</button>
+        </div>
+        <label><input type="checkbox" checked>Include ID in cursor</label>
+      </div>
+      <div class="pd-map"></div>
+      <div class="pd-out" aria-live="polite" aria-atomic="true"></div>
+    </div>`;
+  const panel = host.querySelector('.pd-map'), box = host.querySelector('input');
+  const choices = host.querySelectorAll('[data-op]');
+  function draw(animate=false) {
+    w=panel.clientWidth;
+    if (!w) return;
+    const now = change === 'same' ? rows : change === 'insert'
+      ? [{id:48,minute:5},...rows] : rows.filter(r=>r.id!==42);
+    const start=now.findIndex(r=>r.minute<end.minute || (box.checked && r.minute===end.minute && r.id>end.id));
+    const offset=now.slice(3,6), cursor=now.slice(start,start+3);
+    const altered=change==='insert'?43:change==='delete'?44:null;
+    choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.op===change)));
+    const tall=w<610, narrow=w<350;
+    const step=tall?43:w/8;
+    const h=tall?8*step+34:318;
+    const cellW=tall?Math.min(128,w*.32):Math.min(step-8,100),cellH=tall?34:58;
+    const p1=tall?24+cellW/2:68,p2=tall?w-24-cellW/2:206;
+    const pos=i=>(tall?30:0)+(i+.5)*step;
+    const label=(x,y,txt,color,size=13,weight=600,mono=true,more='')=>
+      `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" font-family="${mono?'var(--mono)':'inherit'}" text-anchor="middle" dominant-baseline="middle" ${more}>${txt}</text>`;
+    const lineAt=(x,y,X,Y,color,stroke=1,attrs='')=>
+      `<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" stroke="${color}" stroke-width="${stroke}" ${attrs}/>`;
+    const band=(index,axis,color,title,side)=>{
+      const left=pos(index)-step/2+5,right=pos(index+2)+step/2-5,center=(left+right)/2;
+      const rule=tall?lineAt(axis,left,axis,right,color,2.8):lineAt(left,axis,right,axis,color,2.8);
+      const cap=x=>tall?lineAt(axis,x,axis-5*side,x,color,2):lineAt(x,axis,x,axis-5*side,color,2);
+      const baseline=axis+side*(tall?10:12);
+      return rule+cap(left)+cap(right)+label(center,baseline,title,color,11.5,650,true,tall?
+        `stroke-width="4" stroke="var(--card)" paint-order="stroke" transform="translate(${baseline} ${center}) rotate(-90) translate(${-center} ${-baseline})"`:'');
+    };
+    const desc = 'Read from '+(tall?'left to right':'top to bottom')+'. First page '+ids(initial)+
+      '. '+(change==='same'?'Unchanged':change==='insert'?'Inserted #48':'Deleted #42')+
+      '. New order '+ids(now)+'. Both #43 and #44 have time 10:02. Offset gives '+ids(offset)+'. Cursor gives '+ids(cursor)+'.';
+    let s=`<svg role="img" aria-label="${desc}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+    function bands(){
+    if(tall) {
+      s+=label(p1,12,'Before',muted,13,600,false)+label(p2,12,'After',muted,13,600,false);
+      s+=band(0,17,blue,'PAGE 1',-1)+band(3,w-24-cellW-7,red,'OFFSET 3',-1)+band(start,w-17,green,'CURSOR',1);
+    } else {
+      s+=label(w-47,18,'Before',muted,13,600,false);
+      s+=label(36,254,'After',muted,13,600,false);
+      s+=band(0,28,blue,'PAGE 1',-1)+band(3,248,red,'OFFSET 3',1)+band(start,285,green,'CURSOR',1);
+    }
+    }
+    function edge(from,to){
+      const a=tall?p1+cellW/2:p1+cellH/2;
+      const b=tall?p2-cellW/2:p2-cellH/2;
+      const x1=pos(from),x2=pos(to);
+      const m=a+(b-a)*.54, n=b-(b-a)*.54;
+      return tall?`M${a} ${x1} C${m} ${x1},${n} ${x2},${b} ${x2}`:
+                  `M${x1} ${a} C${x1} ${m},${x2} ${n},${x2} ${b}`;
+    }
+    rows.forEach((r,i)=>{
+      const j=now.findIndex(q=>q.id===r.id);
+      if(j<0)return;
+      const color=r.id===altered||(!box.checked && r.id===44)?red:i<3?blue:i<6?green:muted;
+      const path=edge(i,j);
+      s+=`<path d="${path}" fill="none" stroke="${color}" opacity=".1" stroke-width="${tall?12:Math.min(26,step*.25)}"/>
+          <path d="${path}" fill="none" stroke="${color}" opacity=".8" stroke-width="${color===red?2.5:1.7}" pathLength="1" stroke-dasharray="1" class="${animate?'pd-move':''}"/>`;
+    });
+    bands();
+    function row(r,i,before){
+      const axis=before?p1:p2;
+      const x=tall?axis:pos(i), y=tall?pos(i):axis;
+      const removed=before&&r.id===42&&change==='delete';
+      const newRow=r.id===48;
+      const accent=before&&i<3?blue:r.id===altered||(!box.checked&&r.id===44)?red:(!before&&i>=start&&i<start+3)?green:null;
+      const tint=newRow?ink:removed?paper:accent?mix(accent,7):card;
+      const outline=newRow?ink:removed?muted:accent?mix(accent,55):line;
+      const textColor=newRow?card:removed?muted:accent||ink;
+      s+=`<g transform="translate(${x} ${y})"><rect x="${-cellW/2}" y="${-cellH/2}" width="${cellW}" height="${cellH}" rx="7" fill="${tint}" stroke="${outline}" ${removed?'stroke-dasharray="4 3"':''}/>`;
+      const size=tall?(narrow?12:13):16;
+      s+=label(tall?-cellW*.25:0,tall?1:-8,'#'+r.id,textColor,size,650);
+      s+=label(tall?cellW*.18:0,tall?1:12,clock(r),newRow?card:muted,tall?size-1:12,500);
+      if(removed)s+=lineAt(-cellW*.43,0,cellW*.43,0,red,1.6);
+      if(newRow&&!tall)s+=label(cellW/2-10,-18,'+',card,12,700);
+      s+='</g>';
+    }
+    rows.forEach((r,i)=>row(r,i,true));
+    now.forEach((r,i)=>row(r,i,false));
+    panel.innerHTML=s+'</svg>';
+    const reason=change==='same'?'The first three positions still hold the same rows.':
+      change==='insert'?'The insert pushes #43 into page two. You read it twice.':
+      'The deletion pulls #44 into the first three positions. You miss it.';
+    const found=box.checked?'The ID breaks the tie at 10:02. The next row is #44.':
+      'A time earlier than 10:02 excludes #44, which shares the boundary time.';
+    const result=(title,color,list,message)=>`<div><span><b style="color:${color}">${title}</b><strong>${ids(list)}</strong></span><p>${message}</p></div>`;
+    host.querySelector('.pd-out').innerHTML=result('Offset',red,offset,reason)+result('Cursor',green,cursor,found);
+  }
+  choices.forEach(b=>b.addEventListener('click',()=>{change=b.dataset.op;draw(true)}));
+  box.addEventListener('change',()=>draw(true));
+  new ResizeObserver(()=>{if(panel.clientWidth!==w)draw()}).observe(panel);
+  draw();
+}
 
-lessons.schema={
- title:'Where does a fact belong?',
- intro:'Two products share the same supplier. When its email changes, how many rows must you edit? A good schema makes it difficult to give the same fact two different values.',
- body:()=>lab('Try it · V8 and V9','A supplier changes email',switches('version','Schema version',['V8 · Repeated','V9 · Normalised']),`
-   <p class="sub">The tote and mug use supplier LOCAL. Change one stored email, then switch schemas to compare what shoppers see.</p>
-   <div class="row">${control('update','Change one email')}${control('undo','Reset')}</div>
-   <div id="suppliers" aria-live="polite"></div>`)+`
-   <section><h2>Start with the business rule</h2>
-    <p>One supplier code identifies one <em>current</em> email. In database terms, <code>supplier_code → email</code> is a <strong>functional dependency</strong>. Two rows with the same code must agree on the email. The reverse needn’t hold. Two suppliers could share a mailbox.</p>
-    <p>A key identifies a whole row. A <strong>candidate key</strong> is a minimal set of columns that does so. A <strong>superkey</strong> can include extra columns. A primary key is the candidate key you choose as the table’s main identifier.</p>
-    <p>Order Lab’s V8 placed the contact on the product. In V9 the supplier owns the contact, and a foreign key makes each product point to an existing supplier. A historical invoice might instead need a copy of the address used at billing time. That copy records a different fact.</p>
-    ${code('Inspect the relevant V9 constraints · executed SQL',`CREATE TABLE supplier (
-    code VARCHAR(40) PRIMARY KEY,
-    name VARCHAR(120) NOT NULL,
-    email VARCHAR(160) NOT NULL
-);
-
--- After the backfill
-ALTER TABLE inventory
-    DROP COLUMN supplier_name,
-    DROP COLUMN supplier_email,
-    ADD CONSTRAINT fk_inventory_supplier
-        FOREIGN KEY (supplier_code) REFERENCES supplier(code);
-
-CREATE INDEX inventory_supplier_code_idx ON inventory (supplier_code);`)}
-    <p class="sub">The referencing index helps find a supplier’s products. PostgreSQL creates an index for the primary key automatically. The foreign key alone would not create the inventory index.</p>
-   </section>
-   <section><h2>Four tests for a table</h2>
-    <p>Normal forms describe which dependencies a table permits. Start by writing down what each row represents and all the ways to identify it. Adding a generated ID won’t remove a dependency between two other columns.</p>
-    ${table(['Form','Test','Look for'],[
-    ['1NF','One value per attribute in its intended domain.','A comma-separated list of separately managed contacts. Use contact rows when each needs an identity.'],
-    ['2NF','After 1NF, every non-key attribute depends on the whole of each candidate key.','In a line keyed by (order, product), the product name depends on product alone.'],
-    ['3NF','For each nontrivial X → A, X identifies a row or A belongs to a candidate key.','In V8, supplier_code determines email but cannot identify a product. Email belongs to no product key.'],
-    ['BCNF','Every nontrivial dependency has a superkey on its left.','Even a dependency between columns that participate in candidate keys can break this rule.']])}
-    <p class="sub">Here “non-key” means outside every candidate key. A dependency is nontrivial when its right-hand attribute isn’t already in the left-hand set.</p>
-    <details><summary>A table that passes 3NF and fails BCNF</summary>
-    <p>Consider a training roster (learner, subject, tutor). Each learner gets one tutor per subject. Each tutor teaches one subject. The candidate keys are (learner, subject) and (learner, tutor). Tutor determines subject, but doesn’t identify a single learner. Subject belongs to a key, so 3NF allows the dependency. BCNF rejects it.</p>
-    <p>Splitting out (tutor, subject) lets you reconstruct the roster by joining on tutor. Enforcing one tutor per learner and subject now requires checking across the split. This is the cost of losing dependency preservation.</p></details>
-   </section>
-   <section><h2>Changing a running system</h2>
-    <p>Order Lab’s V9 migration checks for conflicting contact pairs before backfilling. Picking a minimum name and a minimum email without that check could invent a contact. V9 also drops the old columns in the same migration. A running V8 binary could fail immediately.</p>
-    <p>For a rolling release, <strong>expand</strong> with compatible tables first. Keep both write paths consistent during backfill, compare values under concurrent updates, then switch readers. <strong>Contract</strong> only after every writer, reader and supported rollback version can live without the old columns.</p>
-   </section>`,
- start(){
-   let normal=false,changed=false;
-   function paint(){
-     const email=changed?'help@local.example':'orders@local.example';
-     const products=['Canvas tote','Ceramic mug'];
-     $('suppliers').innerHTML=`<div class="micro" style="margin-top:22px">${normal?'Inventory joined to supplier':'Inventory'} · illustrative rows</div>`+
-       table(['Product','Supplier','Email displayed'],products.map((p,i)=>[p,'LOCAL',`<span style="overflow-wrap:anywhere" class="${changed?(!i||normal?'good':'hot'):''}">${!i||normal?email:'orders@local.example'}</span>`]))+
-       (normal?`<div class="row"><span class="micro">Contact stored once</span><span style="overflow-wrap:anywhere" class="mono sub">LOCAL → ${email}</span></div>`:'')+
-       `<div class="notice ${normal?'ok':''}">${normal?(changed?'Both products now show the new email. One update changed the supplier row.':'Both products read one supplier contact. A new product only needs the code.'):(changed?'Update anomaly. A customer buying the mug still sees the old email. The product primary key allows both versions to coexist.':'Two independent copies agree today. The next edit can leave them inconsistent.')}</div>`;
-     $('update').textContent=changed?'Restore old email':'Change one email';
-   }
-   bind('version',i=>{normal=!!i;paint()});
-   $('update').onclick=()=>{changed=!changed;paint()};
-   $('undo').onclick=()=>{changed=false;paint()};
- },
- ask:'Can a foreign key alone keep two copies of a supplier email identical?',
- answer:'A foreign key on supplier_code checks that the supplier exists. It says nothing about copied emails. Store the current email on the supplier and read it through that relationship.'
-};
-// Native EXPLAIN output, preserved so the reader can audit every displayed counter.
-
+pageFigure($("pageHost"));
+const beforePlan=[
+ {
+  "Plan": {
+   "Node Type": "Limit",
+   "Parallel Aware": false,
+   "Async Capable": false,
+   "Startup Cost": 1888.66,
+   "Total Cost": 1888.67,
+   "Plan Rows": 5,
+   "Plan Width": 12,
+   "Actual Startup Time": 5.763,
+   "Actual Total Time": 5.765,
+   "Actual Rows": 5,
+   "Actual Loops": 1,
+   "Shared Hit Blocks": 637,
+   "Shared Read Blocks": 0,
+   "Shared Dirtied Blocks": 0,
+   "Shared Written Blocks": 0,
+   "Local Hit Blocks": 0,
+   "Local Read Blocks": 0,
+   "Local Dirtied Blocks": 0,
+   "Local Written Blocks": 0,
+   "Temp Read Blocks": 0,
+   "Temp Written Blocks": 0,
+   "Plans": [
+    {
+     "Node Type": "Sort",
+     "Parent Relationship": "Outer",
+     "Parallel Aware": false,
+     "Async Capable": false,
+     "Startup Cost": 1888.66,
+     "Total Cost": 1888.91,
+     "Plan Rows": 100,
+     "Plan Width": 12,
+     "Actual Startup Time": 5.762,
+     "Actual Total Time": 5.763,
+     "Actual Rows": 5,
+     "Actual Loops": 1,
+     "Sort Key": [
+      "borrowed_at DESC",
+      "loan_id"
+     ],
+     "Sort Method": "top-N heapsort",
+     "Sort Space Used": 25,
+     "Sort Space Type": "Memory",
+     "Shared Hit Blocks": 637,
+     "Shared Read Blocks": 0,
+     "Shared Dirtied Blocks": 0,
+     "Shared Written Blocks": 0,
+     "Local Hit Blocks": 0,
+     "Local Read Blocks": 0,
+     "Local Dirtied Blocks": 0,
+     "Local Written Blocks": 0,
+     "Temp Read Blocks": 0,
+     "Temp Written Blocks": 0,
+     "Plans": [
+      {
+       "Node Type": "Seq Scan",
+       "Parent Relationship": "Outer",
+       "Parallel Aware": false,
+       "Async Capable": false,
+       "Relation Name": "loan",
+       "Alias": "loan",
+       "Startup Cost": 0,
+       "Total Cost": 1887,
+       "Plan Rows": 100,
+       "Plan Width": 12,
+       "Actual Startup Time": 0.01,
+       "Actual Total Time": 5.736,
+       "Actual Rows": 100,
+       "Actual Loops": 1,
+       "Filter": "(member_id = 42)",
+       "Rows Removed by Filter": 99900,
+       "Shared Hit Blocks": 637,
+       "Shared Read Blocks": 0,
+       "Shared Dirtied Blocks": 0,
+       "Shared Written Blocks": 0,
+       "Local Hit Blocks": 0,
+       "Local Read Blocks": 0,
+       "Local Dirtied Blocks": 0,
+       "Local Written Blocks": 0,
+       "Temp Read Blocks": 0,
+       "Temp Written Blocks": 0
+      }
+     ]
+    }
+   ]
+  },
+  "Planning": {
+   "Shared Hit Blocks": 0,
+   "Shared Read Blocks": 0,
+   "Shared Dirtied Blocks": 0,
+   "Shared Written Blocks": 0,
+   "Local Hit Blocks": 0,
+   "Local Read Blocks": 0,
+   "Local Dirtied Blocks": 0,
+   "Local Written Blocks": 0,
+   "Temp Read Blocks": 0,
+   "Temp Written Blocks": 0
+  },
+  "Planning Time": 0.041,
+  "Triggers": [],
+  "Execution Time": 5.775
+ }
+];
+const afterPlan=[
+ {
+  "Plan": {
+   "Node Type": "Limit",
+   "Parallel Aware": false,
+   "Async Capable": false,
+   "Startup Cost": 0.42,
+   "Total Cost": 0.7,
+   "Plan Rows": 5,
+   "Plan Width": 12,
+   "Actual Startup Time": 0.012,
+   "Actual Total Time": 0.013,
+   "Actual Rows": 5,
+   "Actual Loops": 1,
+   "Shared Hit Blocks": 4,
+   "Shared Read Blocks": 0,
+   "Shared Dirtied Blocks": 0,
+   "Shared Written Blocks": 0,
+   "Local Hit Blocks": 0,
+   "Local Read Blocks": 0,
+   "Local Dirtied Blocks": 0,
+   "Local Written Blocks": 0,
+   "Temp Read Blocks": 0,
+   "Temp Written Blocks": 0,
+   "Plans": [
+    {
+     "Node Type": "Index Only Scan",
+     "Parent Relationship": "Outer",
+     "Parallel Aware": false,
+     "Async Capable": false,
+     "Scan Direction": "Forward",
+     "Index Name": "loan_member_recent_idx",
+     "Relation Name": "loan",
+     "Alias": "loan",
+     "Startup Cost": 0.42,
+     "Total Cost": 6.17,
+     "Plan Rows": 100,
+     "Plan Width": 12,
+     "Actual Startup Time": 0.011,
+     "Actual Total Time": 0.012,
+     "Actual Rows": 5,
+     "Actual Loops": 1,
+     "Index Cond": "(member_id = 42)",
+     "Rows Removed by Index Recheck": 0,
+     "Heap Fetches": 0,
+     "Shared Hit Blocks": 4,
+     "Shared Read Blocks": 0,
+     "Shared Dirtied Blocks": 0,
+     "Shared Written Blocks": 0,
+     "Local Hit Blocks": 0,
+     "Local Read Blocks": 0,
+     "Local Dirtied Blocks": 0,
+     "Local Written Blocks": 0,
+     "Temp Read Blocks": 0,
+     "Temp Written Blocks": 0
+    }
+   ]
+  },
+  "Planning": {
+   "Shared Hit Blocks": 0,
+   "Shared Read Blocks": 0,
+   "Shared Dirtied Blocks": 0,
+   "Shared Written Blocks": 0,
+   "Local Hit Blocks": 0,
+   "Local Read Blocks": 0,
+   "Local Dirtied Blocks": 0,
+   "Local Written Blocks": 0,
+   "Temp Read Blocks": 0,
+   "Temp Written Blocks": 0
+  },
+  "Planning Time": 0.046,
+  "Triggers": [],
+  "Execution Time": 0.022
+ }
+];
 const capture=[
 {
   "Plan": {
@@ -1018,303 +1726,223 @@ const capture=[
 const baselineSql="EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)\nSELECT o.id, o.product_id, i.product_name, o.quantity, o.status, o.created_at,\n       (SELECT count(*) FROM order_invoice v\n        WHERE v.order_id::text = o.id::text) > 0 AS has_invoice\nFROM purchase_order o JOIN inventory i ON i.product_id = o.product_id\nWHERE 1 = 1\nORDER BY o.created_at DESC, o.id ASC\nLIMIT (25 + 1) OFFSET 0;";
 const runtimes=[[63.182, 73.911, 77.136], [28830.882, 29865.377, 34223.391]];
 
-lessons.plans={
- title:'Why do 26 rows take 30 seconds?',
- intro:'An execution plan is a tree of operations. Each parent asks its children for rows. In Order Lab the first page and a deep page return the same number of orders, but the work below the limit changes dramatically.',
- body:()=>lab('Measured · PostgreSQL 17.11','Order history, V1',switches('offset','Measured offset',['First page','Offset 20,000']),`
-  <p class="sub">The API asks for 25 rows plus one to detect a next page. Switch pages and select a node to inspect its work.</p>
-  <div class="stats" id="metrics" aria-live="polite"></div>
-  <div class="split"><div><div class="micro">Execution tree · output at top</div><div id="tree"></div></div><div id="planDetail" class="box" aria-live="polite"></div></div>
-  <div id="calculation" class="notice"></div>
-  <details><summary>Inspect the executed SQL</summary><pre id="sql" tabindex="0"></pre></details>
-  <details><summary>Inspect the captured JSON plan · median run</summary><pre id="planJSON" tabindex="0"></pre></details>`)+`
-  <section><h2>Read from the leaves up</h2>
-    <p><code>EXPLAIN</code> shows PostgreSQL’s proposed operations and estimates. <code>ANALYZE</code> actually runs the statement. <code>BUFFERS</code> counts block accesses. Use a disposable database for expensive work. Adding ANALYZE to a write executes the write too.</p>
-    <p><strong>1. Find the input.</strong> A sequential scan steps through a relation. Here PostgreSQL builds a tiny lookup table from four inventory rows, then probes it for each of 30,000 orders. This hash join produces 30,000 rows on both pages.</p>
-    <p><strong>2. Find the stopping point.</strong> A sort consumes those rows to produce the requested order. The first page keeps a small set of leaders in memory. The deep run writes temporary data. Its parent takes 20,026 rows, computes the invoice flag for each and discards 20,000 before returning 26.</p>
-    <p><strong>3. Find the repeated work.</strong> A correlated subquery uses a value from the current outer row. Here each invoice count reads all 6,000 invoices. The query compares UUIDs converted to text. The ordinary UUID index cannot directly seek on that expression. Check the scan type and its filter in the plan.</p>
-    <div class="notice ok"><b>Try a prediction.</b> If every invoice block were in memory, would that solve the delay? Both plans already recorded zero shared reads. Cached blocks still cost CPU to scan, cast and compare.</div>
-  </section>
-  <section><h2>Three easy misreadings</h2>
-    <p><strong>Zero rows can hide matches.</strong> PostgreSQL 17 displays the average rows per execution rounded to whole rows here. A separate check found 5 matches in the first 26 orders, or 0.19 per loop. The plan prints 0. The deep run had 4,006 matches across the 20,026 evaluated orders, including 6 among the final 26.</p>
-    <p><strong>Parent times overlap child times.</strong> Multiply a node’s reported average time by its loops for an approximate total at that node. Adding the parent and child totals would double count. Buffer hits are already totals and can count the same page many times. A shared read can still come from the operating system’s cache.</p>
-    <p><strong>A limit can stop a child early.</strong> Plan rows estimate what the node would emit if fully consumed. A parent stopping at 26 cannot establish the full result size. Compare the estimates on a fully consumed branch, such as the hash join. Planner cost units are separate from milliseconds.</p>
-   </section>
-   <section><h2>Reproduce the comparison</h2>
-    <p>Order Lab at revision <code>045afc8</code>, with migrations V1–V10 including both development seeds, applied directly in order. The synthetic workload added 30,000 orders and 6,000 invoices. Product 1 received 28,000 orders. Products 2 and 3 received 1,000 each. Product 4 received none.</p>
-    ${table(['Offset','Run 1 · ms','Run 2 · ms','Run 3 · ms'],runtimes.map((times,j)=>[j?'20,000':'0',...times.map(t=>fmt(t))]))}
-    <p>Each round ran offset 0 first on the same connection. Round two was the median for each query. PostgreSQL 17.11 on Linux used 4 MB of work memory and 128 MB of shared buffers with 8 KiB blocks. JIT was unavailable. Seeding and analysis had touched the data. Caches were never reset.</p>
-    <p>These are instrumented server execution times on one development machine. Planning, network transfer, JDBC mapping and browser rendering add separate costs. Compare plans and results on your own data before setting a latency target.</p>
-    ${code('Reproduction commands · psql equivalent',`-- From practice/order-service in a fresh, migrated DEVELOPMENT database.
--- The first script inserts the synthetic workload.
-\\i scripts/seed-production-query-workload.sql
-\\set page_offset 0
-\\i scripts/explain-order-history.sql
-\\set page_offset 20000
-\\i scripts/explain-order-history.sql
--- Repeat the two page queries twice more.
--- The captures above add FORMAT JSON to the EXPLAIN options.`)}
-    <p class="sub">For exercise 007, keep V1 intact. Record SQL, bind values, row identities, data distribution and schema state before adding an index. Try a selective filter and a rare search separately. Their plans are open questions.</p>
-   </section>`,
- start(){
-   let selected=8;
-   bind('offset',j=>{
-     const raw=capture[j],root=raw.Plan,nodes=[];
-     function flatten(node,depth){nodes.push([node,depth]);(node.Plans||[]).forEach(c=>flatten(c,depth+1))}
-     flatten(root,0);
-     const sort=nodes[2][0],scan=nodes[8][0],loops=scan['Actual Loops'];
-     $('metrics').innerHTML=stat('Rows returned',root['Actual Rows'])+stat('Invoice scans',fmt(loops),'hot')+stat('Median duration',j?(raw['Execution Time']/1000).toFixed(2)+' s':raw['Execution Time'].toFixed(1)+' ms');
-     $('sql').textContent=baselineSql.replace('OFFSET 0','OFFSET '+(j?20000:0));
-     $('planJSON').textContent=JSON.stringify([raw],null,2);
-     $('calculation').innerHTML=`<b>${fmt(loops)} scans × 6,000 invoices = ${fmt(loops*6000)} invoice rows examined.</b> Each count scans the entire fixture. ${j?'That is over 770 times the invoice work for the same page size.':'Now select the deep page. Which branch changes the most?'}`;
-     const names=['Limit','Compute invoice flag','Sort','Hash join','Scan orders','Build hash','Scan inventory','Count invoices','Scan invoices'];
-     const notes=[
-      'The first 25 orders form the response. The 26th tells the API there is another page. Offset rows still pass through the child.',
-      'Result evaluates the invoice subquery for each row requested by Limit, including the skipped rows.',
-      `${sort['Sort Method']} used ${fmt(sort['Sort Space Used'])} kB ${j?'on disk, with 285 temp blocks read and 301 written.':'in memory.'} All 30,000 input rows had to be considered.`,
-      'A product ID probes the inventory hash table. One inventory row can match each order. Neither page narrows the input here.',
-      'No filter was supplied. PostgreSQL reads all 30,000 orders in this plan.',
-      'PostgreSQL builds a temporary lookup structure in memory from the four product rows.',
-      'Reading the four products takes one shared block access. An index lookup is unnecessary here.',
-      'COUNT returns one number even when no invoice matches. It requests all matching rows from the scan below it.',
-      `One full scan per evaluated order. The displayed zero is a rounded average. A separate count found ${j?'4,006':'5'} matches across these loops.`
-     ];
-     $('tree').innerHTML=nodes.map(([n,d],i)=>`<button class="node" style="padding-left:${9+d*9}px"><strong>${d?'<svg style="display:inline;vertical-align:middle" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1v8h9m-3-3 3 3-3 3" stroke="currentColor" fill="none" stroke-width="1.4"/></svg> ':''}${names[i]}</strong><small>× ${fmt(n['Actual Loops'])}</small></button>`).join('');
-     bind('tree',i=>{
-       selected=i;const n=nodes[i][0];
-       $('planDetail').innerHTML=`<div class="micro hot">${n['Node Type']} ${n['Relation Name']||''}</div><h3>${names[i]}</h3>
-       <table><tbody>${[['Est. rows / loop','Plan Rows'],['Actual rows / loop','Actual Rows'],['Loops','Actual Loops'],['Avg. ms / loop','Actual Total Time'],['Shared hits','Shared Hit Blocks'],['Shared reads','Shared Read Blocks']].map(([label,key])=>`<tr><td>${label}</td><td>${fmt(n[key])}</td></tr>`).join('')}</tbody></table><p>${notes[i]}</p>`;
-     },selected);
-   });
- },
- ask:'The sort spilled to disk. What evidence suggests that tuning only sort memory would leave substantial work?',
- answer:'The deep run still has 20,026 complete invoice scans. Each averages about 1.48 ms in the median plan, or roughly 29.7 seconds in total. The sort itself reports about 73 ms inclusive of its children. A separate measured run would be needed to establish any improvement.'
-};
-lessons.indexes={
- title:'How an index narrows a search',
- intro:'A B-tree keeps keys in order. Internal pages direct a search towards a leaf page. From there the database can walk neighbouring entries. The order of columns decides which matches sit together.',
- body:()=>lab('Model · 12 index entries','Find one product’s latest orders',switches('key','Leading column',['Product first','Time first']),`
-    <p class="sub">Each cell shows a product letter above a time slot. Find product B from the newest slot down to the cutoff. This model uses one continuous index range and a filter.</p>
-    <label for="cut">Earliest included slot <output id="slot"></output></label>
-    <input type="range" id="cut" min="1" max="4" value="2">
-    <div id="indexResult" aria-live="polite"></div>`)+`
-    <section><h2>Equality, then range</h2>
-     <p>With product first, all the B entries form one run. The equality condition locates that run and the time bound cuts it short. With time first, A and C entries lie between the B entries. That order might be ideal for a different request, such as the latest orders across all products.</p>
-     <p>PostgreSQL 17 can scan a B-tree backwards, reversing every sort direction. A forward key ordered by time descending and ID ascending also supports time ascending and ID descending in reverse. A simple reversal cannot flip only one of them.</p>
-     <p><strong>Selectivity</strong> describes the fraction of rows that match. In the measured fixture, product 1 covers 28,000 of 30,000 orders. A sequential scan can beat thousands of scattered table lookups. Test both common and rare values and consider the requested ordering and page size.</p>
-    </section>
-    <section><h2>Make a predicate searchable</h2>
-     <p>A searchable predicate lets the database turn a condition into an index lookup or range. Wrapping a timestamp in a date conversion changes the indexed expression. A half-open interval uses the original key and includes every instant before the next day, even fractional seconds.</p>
-     ${code('Compare two UTC date filters · illustrative SQL',`-- A separate example on an event log, with recorded_at timestamptz.
-WHERE (recorded_at AT TIME ZONE 'UTC')::date = DATE '2026-01-02'
 
--- Same UTC day, expressed as a range on the stored value.
-WHERE recorded_at >= TIMESTAMPTZ '2026-01-02 00:00:00+00'
-  AND recorded_at <  TIMESTAMPTZ '2026-01-03 00:00:00+00'`)}
-     <p>For local calendar days, compute both boundaries in that zone. Daylight-saving transitions can change the duration. For arbitrary substring search, test a trigram index with a supported operator such as <code>ILIKE</code>. Very short patterns may give it little to work with. Preserve literal wildcard semantics when changing a search API.</p>
-     <h3>When covering still touches the table</h3>
-     <p>An index can carry extra result columns with <code>INCLUDE</code>. For an index-only scan, the visibility map tells PostgreSQL when it can skip checking the table itself. A recently updated page can force heap visits. Check <code>Heap Fetches</code>, read costs, index size and write throughput before keeping an extra index.</p>
-    </section>`,
- start(){
-  let mode=0;
-  function draw(){
-    const n=+$('cut').value;$('slot').textContent=' · '+n;
-    let cells=[];for(let t=4;t>0;t--)for(const p of 'ABC')cells.push({p,t});
-    if(!mode)cells.sort((a,b)=>a.p.localeCompare(b.p));
-    const count=(5-n)*(mode?3:1);
-    $('indexResult').innerHTML=`<div class="strip">${cells.map(({p,t})=>`<div class="cell ${t<n?'':p==='B'?'hit':mode?'skip':''}">${p}<br>${t}</div>`).join('')}</div>
-     <div class="row sub"><span class="good">B in green · kept</span><span class="hot">A or C in orange · checked and rejected</span><span>Plain · outside range</span></div>
-     <div class="stats">${stat('Entries visited',count)}${stat('Returned',5-n,'good')}${stat('Rejected',count-(5-n),'hot')}</div>
-     <p class="sub">${mode?'The range starts at the newest time and covers every product in the interval.':'Seek directly to the first B and stop at the time bound.'} Counts exclude tree navigation, page reads and visibility checks. The planner may choose a different access path.</p>`;
-  }
-  $('cut').oninput=draw;bind('key',i=>{mode=i;draw()});
- },
- ask:'Why might the product-first index still need a sort for an unfiltered history page?',
- answer:'It orders rows inside each product group. The newest rows across all groups are interleaved in time. A plain walk through product groups cannot supply that global order.'
-};
-lessons.pages={
- title:'When the next page moves',
- intro:'Offset pagination skips a number of positions. A keyset cursor remembers the last ordering value you saw. Insert an order between two page requests to see the difference.',
- body:()=>lab('Experiment · 3 rows per page','A change between reads',switches('change','Between requests',['Unchanged','Insert newest','Delete first']),`
-  <p class="sub">These short IDs stand in for UUIDs. Sort by time descending, then ID ascending. The first request returned A, B and C.</p>
-  <div id="pageResult" aria-live="polite"></div>`)+`
-  <section><h2>The boundary has two parts</h2>
-    <p>Orders C and D share a timestamp. If a cursor saved only the time, a strict “older than” comparison would skip D. An inclusive time comparison could repeat C. The unique second key decides which tied rows come next.</p>
-    <p>For a page of three, request four rows. The fourth proves another page exists. Build the cursor from the third row, preserving the timestamp’s full precision and the ID. Carry every filter to the next request and reset the cursor when filters change.</p>
-    <p>Each read can see a newer database snapshot. New rows before the cursor stay behind it. A row whose ordering value changes can still cross the boundary. A stable export needs a separate snapshot or a carefully defined cutoff policy.</p>
-  </section>
-  ${lab('Cost model · ideal ordered access','How much does offset skip?','',`
-   <label for="depth">Rows to skip <output id="depthOut"></output></label><input type="range" min="0" max="100000" step="1000" id="depth" value="20000">
-   <div id="depthResult" aria-live="polite"></div>`)}
-  <section><h2>Why a cursor can help</h2>
-    <p>With a matching index and a usable seek condition, the engine can descend the tree and scan a short range. A simplified model is logarithmic navigation plus the entries examined. Unlike deep offset, the amount skipped needn’t grow with page depth. Filters, poor locality or an awkward predicate can still force extra work.</p>
-    <p>Offset remains useful when someone must jump directly to a numbered page. A cursor needs a known boundary. Verify the candidate plan at the same logical position and compare the IDs returned, including ties.</p>
-  </section>`,
- start(){
-  const all=['A','B','C','D','E','F','G','H'];
-  const times={X:'10:05',A:'10:04',B:'10:03',C:'10:02',D:'10:02',E:'10:01',F:'10:00',G:'09:59',H:'09:58'};
-  const cards=ids=>`<div class="cards">${ids.map(k=>`<span class="token ${k==='C'?'warn':k==='D'?'ok':''}">${k} · ${times[k]}</span>`).join('')}</div>`;
-  bind('change',i=>{
-   const list=i===1?['X',...all]:i===2?all.slice(1):all;
-   const cursor=list.filter(k=>times[k]<times.C||(times[k]===times.C&&k>'C'));
-   $('pageResult').innerHTML=`<div class="micro">Current order</div>${cards(list)}
-    <div class="grid2"><div class="box"><h3>Skip three positions</h3>${cards(list.slice(3,6))}<p>${['Page two starts at D.','C appears a second time. X pushed it into position four.','D moved up to position three and disappeared from the next page.'][i]}</p></div>
-    <div class="box"><h3>Continue after C</h3>${cards(cursor.slice(0,3))}<p>D follows C at the same time. The ID breaks the tie.</p></div></div>`;
+$('orderEvidence').textContent=baselineSql+'\n\n'+JSON.stringify(capture,null,1);
+
+function indexes(){
+ const data=[];
+ for(let day=6;day>=1;day--)for(const member of 'ABCD')data.push({member,day});
+ const els=data.map(d=>{
+   const el=document.createElement('span');el.textContent=d.member+d.day;
+   $('slots').append(el);return el;
+ });
+ let byDay=false;
+ function show(animate){
+  const n=+$('days').value,targets=[...data];
+  if(!byDay)targets.sort((a,b)=>a.member.localeCompare(b.member));
+  const old=els.map(e=>e.getBoundingClientRect());
+  targets.forEach(d=>{
+   const el=els[data.indexOf(d)];$('slots').append(el);
+   el.className='slot '+(d.day<=6-n?'':d.member==='B'?'keep':byDay?'discard':'');
   });
-  $('depth').oninput=()=>{
-    const v=+$('depth').value;$('depthOut').textContent=' · '+fmt(v);
-    $('depthResult').innerHTML=`<div class="rangebar"><i style="width:${v/(v+26)*100}%"></i><i style="flex:1"></i></div>
-      <div class="row sub"><span class="hot">${fmt(v)} skipped</span><span class="good">26 fetched</span></div>
-      <p>Offset needs <b>${fmt(v+26)} qualifying rows</b>. A cursor with a direct seek needs 26 after the boundary in this ideal case.</p><p class="sub">Illustrative counts with enough matching rows. No execution times are inferred. The green segment has a minimum display width.</p>`;
-  };$('depth').oninput();
- },
- ask:'Why does the extra row tell you whether to continue, yet make a poor cursor?',
- answer:'That row has not appeared on screen. Seeking strictly past it would lose it. Save the last displayed row and leave the extra row eligible for the next page.'
-};
-
-lessons.joins={
- title:'Count the right thing once',
- intro:'A join combines rows that match. The grain is what one output row represents. Decide whether that is a product, an order or an invoice before you add up money.',
- body:()=>lab('Model · fixed MYR amounts','Two orders, one invoice',switches('joinMode','Join type',['Left join','Inner join','Add tags']),`
-   <p class="sub">Order A has two units and an invoice for RM 20. B has one unit and no invoice. The last tab adds an illustrative one-to-many tag table.</p>
-   <div id="joinResult" aria-live="polite"></div>`)+`
-   <section><h2>Read the constraint first</h2>
-    <p>In Order Lab, <code>order_invoice.order_id</code> is unique, non-null and references an order. That gives an order zero or one invoice. An inner join removes orders with no match. A left join keeps them and puts nulls on the invoice side. A later <code>WHERE</code> condition rejecting those nulls can silently remove them again.</p>
-    <p>For an existence question, <code>EXISTS</code> is true when at least one matching row exists. PostgreSQL can stop at the first match or plan a join. An execution plan tells you which strategy ran. For an absence question, consider <code>NOT EXISTS</code>. If a nullable list contains a null, <code>NOT IN</code> can return unknown for an otherwise unmatched value, which a filter discards.</p>
-    <h3>The empty product test</h3>
-    <p>Product 4 in the fixture has no orders. A product report should still show it with zeroes. Once the catalog row is preserved, counting all rows also counts its empty placeholder. Count a non-null child identifier instead. A sum over no non-null amounts yields null, so choose an explicit zero where required.</p>
-    <p>A second child collection can multiply rows even when invoices are unique. Aggregate each collection at the required grain before combining it, or keep a separate bounded lookup. Deduplicating amounts can erase two legitimate invoices with the same price.</p>
-   </section>
-   <section><h2>Database loops and network trips</h2>
-    <p>Querying a page and then issuing one request for every invoice is called N+1. A page of 25 can create 26 database round trips. In the captured plan, thousands of internal loops happened inside one SQL statement. These are different costs and need different measurements.</p>
-    <p>A local join can return the page in one statement. A bounded batch can also work when another service owns invoicing. An invoice might be created between requests. Decide whether that newer result is acceptable. Under PostgreSQL’s usual Read Committed isolation even two queries in one transaction can see different committed states.</p>
-    ${code('A bounded read with Spring JdbcTemplate · illustrative Java',`// Inspect one supplier, independently of the order history exercise.
-// Assumes an injected JdbcTemplate called jdbc.
-record Contact(String name, String email) {}
-
-List<Contact> contacts = jdbc.query(
-    "SELECT name, email FROM supplier WHERE code = ?",
-    (rs, row) -> new Contact(rs.getString("name"), rs.getString("email")),
-    "LOCAL"
-);`)}
-    <p class="sub">JdbcTemplate binds the value to the question mark and calls the row mapper for each returned row. The supplier primary key bounds this result to one row. Named placeholders such as <code>:code</code> require an API such as NamedParameterJdbcTemplate.</p>
-   </section>`,
- start(){bind('joinMode',mode=>{
-   const rows=[['A',2,'RM 20'],['B',1,'—']];
-   const data=mode===0?rows:mode===1?rows.slice(0,1):[[...rows[0],'Gift'],[...rows[0],'Express'],[...rows[1],'—']];
-   $('joinResult').innerHTML=table(['Order','Units','Invoice',...(mode===2?['Tag']:[])],data)+
-     `<div class="stats">${stat('Output rows',data.length)}${stat('Summed units',data.reduce((a,b)=>a+b[1],0),mode?'hot':'good')}${stat('Billed','RM '+data.filter(r=>r[2]!=='—').length*20,mode===2?'hot':'good')}</div>
-      <div class="notice ${mode?'':'ok'}">${['Both orders survive. The unique order reference prevents invoice duplicates.','Order B is missing. The billed total looks fine but the ordered quantity is too low.','Two tags produce two copies of A. A sum sees the same invoice twice, even though the database stores it only once.'][mode]}</div>`;
- })},
- ask:'A report shows the right invoice total but fewer units than expected. Where would you look first?',
- answer:'Check whether orders with no invoice disappeared at an inner join or a later filter. Reconcile order IDs and quantities before aggregating, and include a product with zero orders.'
-};
-lessons.scale={
- title:'Which data can you leave alone?',
- intro:'Partitioning divides a logical table into smaller pieces. Sharding distributes data across database nodes. A useful key keeps common requests local and keeps heavily used nodes within capacity.',
- body:()=>lab('Routing model · illustrative','One month or one account?',switches('route','Query scope',['January','Account 42','Both','All data']),`
-  <p class="sub">Imagine a multi-account order system with four monthly partitions on each of three shards. Account 42 routes to shard B. Order Lab itself runs on one database.</p>
-  <div id="routeResult" aria-live="polite"></div>`)+`
-  <section><h2>Pruning by time</h2>
-    <p>Partition pruning skips partitions whose bounds cannot contain a match. A January time range can exclude February through April even without an index. An index inside January may still help a selective query. Read the plan and count the partitions actually executed.</p>
-    <p>Time partitions can also simplify retention. Retiring an old partition avoids deleting its rows individually. Plan for locks and for new date ranges. A missing partition can reject an insert unless a default partition accepts it.</p>
-    <div class="notice"><b>A schema trap.</b> On a PostgreSQL 17 partitioned table, a parent primary or unique key must include all partition key columns. Range partitioning orders by time affects the existing ID-only primary key and anything that references it. Adding time to a key changes what uniqueness means.</div>
-  </section>
-  <section><h2>Routing by ownership</h2>
-    <p>With account-based sharding, keep an account’s orders and invoices together and carry the account key through their relationships. The router can then send a scoped lookup to one node. An all-account leaderboard may need results from every node, followed by a merge.</p>
-    <p>A very large account can overload one shard. In the real fixture, placing each product on one shard would send at least 28,000 of 30,000 orders to the node holding product 1. A poor key keeps that imbalance even after you add machines.</p>
-    <h3>Moving a hot shard</h3>
-    <p>Copy a consistent baseline, replay changes and check lag and totals. At cutover, establish one write owner and reject stale routes. A rollback needs a way to preserve writes accepted after the cutover. Measure cross-node requests, hot-key load and recovery time before taking on this work.</p>
-   </section>`,
- start(){bind('route',i=>{
-   const monthly=i===0||i===2,account=i===1||i===2;
-   $('routeResult').innerHTML=table(['Node','Jan','Feb','Mar','Apr'],['A','B','C'].map((s,j)=>[s,...[0,1,2,3].map(k=>(!monthly||k===0)&&(!account||j===1)?'<span class="token ok" style="padding:4px">Read</span>':'—')]))+
-    `<div class="stats">${stat('Shards reached',account?1:3)}${stat('Pieces read',(account?1:3)*(monthly?1:4),'good')}${stat('Pieces skipped',12-(account?1:3)*(monthly?1:4))}</div>
-     <p class="sub">${['Time prunes three months on each node. The router still contacts every node.','The router reaches one node. Without a date bound it considers every month there.','The account chooses a node and the date chooses a partition.','No key in this model excludes a shard or a month.'][i]} These are routing counts. Actual work also depends on rows per piece.</p>`;
- })},
- ask:'Would sharding by product eliminate the repeated invoice scans in the measured plan?',
- answer:'Moving rows does not fix a repeated full scan. A shard key can narrow a local data set, but the common product already holds most orders. Verify local access paths and repeated work before distributing it.'
-};
-lessons.freshness={
- title:'How old is this total?',
- intro:'A live query reads a database snapshot. A materialized view stores the result of an earlier query. A cache keeps an extra copy for reuse. Each has its own clock.',
- body:()=>lab('Step through a race','A late cache fill',switches('policy','Cache policy',['Accept late fill','Check version']),`
-   <p class="sub">An invoice arrives while another request is calculating the billed total. Try both policies at step four.</p>
-   <div id="race" aria-live="polite"></div>
-   <div class="lineup quizNav">${control('prevRace','Back')}<span class="micro" id="step"></span>${control('nextRace','Next event →')}</div>`)+`
-   <section><h2>Choose what a reader can trust</h2>
-    <p><strong>Live SQL.</strong> A new statement can include the latest committed invoice visible to its snapshot. For a billing decision, decide precisely which transaction must see which writes. A timestamp on a dashboard cannot enforce a financial rule.</p>
-    <p><strong>Materialized view.</strong> PostgreSQL saves query results. An ordinary refresh can block readers. Concurrent refresh lets them continue but requires a populated view and an eligible unique index on ordinary columns covering every row. Only one refresh can run on a view at a time. Publish successful refresh metadata with the result and distinguish snapshot time from completion time.</p>
-    <p><strong>Cache-aside.</strong> The application checks Redis and computes a missing result from an authoritative source. A time to live (TTL) limits how long that entry survives after insertion. A delayed writer can insert an old value with a brand-new TTL. Include query version, filters and access scope in the key.</p>
-    <p>When a popular key expires, many simultaneous misses can overload the database. Coalesce duplicate requests, stagger expiries and cap fallback concurrency. If Redis fails, label a live fallback honestly or return an explicit failure. Track stale age, miss cost and database load alongside the hit rate.</p>
-   </section>`,
- start(){
-  let s=0,guard=false;
-  function draw(){
-   const stale=!guard&&s>=3&&s<=5;
-   const entry=stale?'RM 20':s===4||s===5?'RM 30':'Empty';
-   const text=[
-     'The live table and the saved view agree. Redis has no entry.',
-     'A reader misses Redis and reads RM 20 at source version 1. Its cache write is delayed.',
-     'A new invoice commits. Live data moves to version 2. The writer invalidates the report cache. The view has not refreshed.',
-     guard?'The late fill sees that version 1 is obsolete. An atomic check rejects it.':'The delayed reader writes RM 20 after invalidation. A fresh TTL now protects a stale value.',
-     guard?'A new request misses, reads RM 30 from live SQL and caches it.':'A new request hits the stale RM 20. Invalidation already happened, so the old value survives.',
-     'The view refreshes from version 2. Refreshing the view does not change an independent Redis entry.',
-     'The cache entry expires. The next reader will pay for a new computation.'
-   ];
-   $('race').innerHTML=`<div class="stats">${stat('Live SQL',s>=2?'RM 30':'RM 20','good')}${stat('Saved view',s>=5?'RM 30':'RM 20',s>=2&&s<5?'hot':'')}${stat('Redis',entry,stale?'hot':'')}</div>
-   <div class="notice ${guard&&s===3?'ok':''}">${text[s]}</div><p class="sub">This model assumes an authoritative version and an atomic check at publication. A separate check followed by an unconditional write leaves a race.</p>`;
-   $('step').textContent='Step '+(s+1)+' / 7';
-   $('prevRace').disabled=s===0;$('prevRace').style.opacity=s===0?'.45':'1';
-   $('nextRace').textContent=s===6?'Replay':'Next event →';
-  }
-  $('nextRace').onclick=()=>{s=(s+1)%7;draw()};
-  $('prevRace').onclick=()=>{s=Math.max(0,s-1);draw()};
-  bind('policy',i=>{guard=!!i;draw()});
- },
- ask:'If a view is one hour old when a cache fills from it, does a ten-second TTL guarantee data at most ten seconds old?',
- answer:'The source was already an hour old. Expiry can cause another read of that same old source. Report the source snapshot age and monitor refresh failures independently of cache expiry.'
-};
-const quiz=[
- ['Two products with the same supplier show different current emails. Which change directly prevents this anomaly?',['Give every inventory row a new UUID.','Store one contact per supplier and reference its code.','Index both copies of the email.'],1,'A unique supplier code determines one contact. An index can speed up access without enforcing that dependency.'],
- ['A scan reports 0 actual rows over 26 loops, yet five orders have invoices. How can these agree?',['The scan figure is a rounded per-loop average.','PostgreSQL counts only the final invoice.','Buffer hits hide matching rows.'],0,'Five divided by 26 is about 0.19. The PostgreSQL 17 plan prints 0. A separate count establishes the exact value.'],
- ['A query takes seconds and reports zero shared reads. Which evidence would you inspect next?',['Only the client network.','Only the table size on disk.','Repeated scans, shared hits, CPU and temporary blocks.'],2,'Cached blocks can be revisited many times. Conversion, sorting and comparison still consume resources.'],
- ['A B-tree starts with product, then time. What can a simple ordered walk deliver directly?',['The newest orders for one specified product.','Every product mixed in global time order.','Any arbitrary substring match.'],0,'Equality on product selects a contiguous run ordered by time. The separate product runs do not form a global time order.'],
- ['A page displays 25 rows and fetches a 26th. Which boundary should the next request use?',['The time of row 26.','The full sort key of row 25.','The time alone of row 25.'],1,'The extra row still belongs to the next page. The unique tie-breaker separates orders with identical timestamps.'],
- ['A billed total doubles after adding order tags. Where should you investigate?',['Whether an invoice is unique per order.','Whether join output now has one row per tag.','Whether the cache TTL is too short.'],1,'A unique invoice can appear on several joined rows. Check the grain before aggregating.'],
- ['A query filters only by month. Orders are sharded by account and partitioned locally by month. What can be skipped?',['All but one shard.','Every shard except the largest.','Other months on each relevant shard.'],2,'A date bound limits local partitions. It supplies no account routing key.'],
- ['A reader fills Redis after a newer write invalidated the key. What can prevent that old fill from winning?',['Check an authoritative version atomically when publishing.','Set a new TTL on the old result.','Refresh the materialized view tomorrow.'],0,'A delayed fill can undo invalidation. A version comparison must be coupled to publication, with a reliable source of version changes.']
-];
-lessons.review={
- title:'Test your decisions',
- intro:'Pick the next move in eight situations from the guide. Each answer includes the reasoning. Revisit a chapter to investigate a mistake, then return to your score.',
- body:()=>`<div class="lab" id="quiz" aria-live="polite"></div>
- <section><h2>Recall without hints</h2><p>Explain each answer aloud before opening it.</p><ol class="recall">${chapters.slice(0,-1).map(([id])=>`<li>${lessons[id].ask}<details><summary>Show answer</summary><p>${lessons[id].answer}</p></details></li>`).join('')}</ol></section>
- <section><h2>Take it back to Order Lab</h2><p>Open exercise 007 and compare a product filter with a rare search. Record the SQL and bind values, predict which node will change, then capture the plan. Check row identities and order before comparing work. Preserve that evidence before trying an optimisation in V2.</p><p class="sub">Only the two V1 plans and schema excerpts here are from executed SQL. The small simulations, Java example and alternative date predicates are teaching examples. No exercise implementation is changed by this guide.</p></section>`,
- start(){paintQuiz()}
-};
-let answers=read('answers',[]),q=Math.min(answers.length,8);
-function paintQuiz(){
-  const score=answers.filter((a,i)=>a===quiz[i][2]).length;
-  const head=`<div class="lineup"><div class="micro hot">${q===8?'Results':'Question '+(q+1)+' / 8'}</div><b>${score} / 8 correct</b></div>`;
-  if(q===8){
-    $('quiz').innerHTML=head+`<h2>${score===8?'All eight correct':'Review your reasoning'}</h2><ol class="recall">${quiz.map(([question,options,right],i)=>`<li class="sub">${question} <b class="${answers[i]===right?'good':'hot'}">${answers[i]===right?'Correct':'Revisit'}</b> · <a href="#${chapters[[0,1,1,2,3,4,5,6][i]][0]}">Read chapter</a></li>`).join('')}</ol><div class="row quizNav">${control('reviewQuiz','Review answers')}${control('resetQuiz','Try again')}</div>`;
-    $('resetQuiz').onclick=()=>{answers=[];save('answers',answers);q=0;paintQuiz()};
-    $('reviewQuiz').onclick=()=>{q=0;paintQuiz()};
-  }else{
-    const [question,options,right,why]=quiz[q],given=answers[q],locked=given!==undefined;
-    $('quiz').innerHTML=head+`<h3>${question}</h3>${options.map((a,j)=>`<button class="choice ${locked?(right===j?'ok':j===given?'warn':''):''}" ${locked?'disabled':''}><span class="num">${'ABC'[j]}</span><span>${a} ${locked&&j===given?'(your choice)':''} ${locked&&j===right?'✓':''}</span></button>`).join('')}
-    ${locked?`<div class="notice ${right===given?'ok':''}"><b>${right===given?'Correct.':'Correct answer '+ 'ABC'[right]+'.'}</b> ${why}</div>`:''}
-    <div class="lineup quizNav">${q?control('prevQ','Previous question'):'<span></span>'}${locked?control('nextQ',q===7?'See results':'Next question →'):''}</div>`;
-    $('quiz').querySelectorAll('.choice').forEach((b,j)=>b.onclick=()=>{answers[q]=j;save('answers',answers);paintQuiz();$('nextQ').focus({preventScroll:true})});
-    if(q)$('prevQ').onclick=()=>{q--;paintQuiz()};
-    if(locked)$('nextQ').onclick=()=>{q++;paintQuiz()};
-  }
-  if($('quiz').getBoundingClientRect().top<60)$('quiz').scrollIntoView();
+  if(animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)els.forEach((e,i)=>{
+   const now=e.getBoundingClientRect();
+   e.animate([{transform:`translate(${old[i].left-now.left}px,${old[i].top-now.top}px)`},{transform:'none'}],{duration:530,easing:'cubic-bezier(.2,.7,.3,1)'});
+  });
+  $('daysOut').textContent=n;
+  $('rangeResult').innerHTML=`<strong>${byDay?4*n:n} checked · ${n} returned</strong><p>${byDay?'The day range includes loans for A, C and D too. Each of those entries has to be rejected.':'One lookup finds B’s newest loan. The next entries are already in descending day order for that member.'}</p>`;
+ }
+ seg('keyMode',i=>{byDay=!!i;show(true)});
+ $('days').oninput=()=>show(false);
 }
-window.addEventListener('hashchange',render);
-if('scrollRestoration' in history)history.scrollRestoration='manual';
-render();
+indexes();
+
+function plans(){
+ const raw=[beforePlan,afterPlan];
+ $('planRaw').textContent=raw.map(p=>JSON.stringify(p,null,2)).join('\n\n');
+ $('hitPlot').innerHTML=repeat(650,()=>'<i></i>');
+ $('hitPlot').setAttribute('aria-hidden','true');
+ const art=[
+  repeat(4,i=>repeat(6,j=>rect(3+j*9,1+i*8,7,6,1,(i===1&&j===2)||(i===3&&j===4)?'#008977':'#899af0'))),
+  repeat(5,i=>rect(5,1+i*7,46-i*8,5,1,'#6a7cde')),
+  repeat(5,i=>rect(3+i*11,4,8,25,2,'#229885')),
+  '<path d="M27 6V14H8V24M27 14H47V24M27 14V24" fill="none" stroke="#697fe6" stroke-width="2"/>'+rect(17,0,20,9,2,'#5569c0')+repeat(3,i=>rect(1+20*i,23,14,9,2,i===1?'#009877':'#95a3e7'))
+ ];
+ const text={
+ 'Seq Scan':['Table scan',0,'The only index is on loan_id. It cannot narrow the member range. The scan tests 100,000 rows, rejects 99,900 and sends the 100 matches to the sort.'],
+ 'Sort':['Sort',1,'A top-N heapsort considers all 100 matches but only needs 25 kB to maintain the leading rows. It outputs five in the requested order.'],
+ 'Limit':['Limit',2,'The parent requests only five rows. An ordered source can stop early. An unordered source must first determine which rows belong at the front.'],
+ 'Index Only Scan':['Index only',3,'The index contains both requested columns in order for this member. The visibility map allows zero heap fetches. The parent stops the scan after five matches.']
+ };
+ seg('planMode',i=>{
+  const plan=raw[i][0],hits=plan.Plan['Shared Hit Blocks'];
+  $('duration').textContent='Median '+plan['Execution Time'].toFixed(3)+' ms';
+  const nodes=[];for(let n=plan.Plan;n;n=n.Plans?.[0])nodes.unshift(n);
+  $('planPath').innerHTML=nodes.map((n,j)=>{
+    const [name,index]=text[n['Node Type']];
+    return (j?`<div class="flowline">${nodes[j-1]['Actual Rows']}</div>`:'')+
+      `<button class="op"><svg aria-hidden="true" width="56" height="34" viewBox="0 0 56 34">${art[index]}</svg><b>${name}</b><span>${n['Actual Rows']} out</span></button>`;
+  }).join('');
+  [...$('hitPlot').children].forEach((el,k)=>{el.className=k<hits?(i?'few':'used'):''});
+  $('planTotals').innerHTML=[['Rows returned',5],['Shared hits',hits],['Shared reads',0],['Sort memory',i?'No sort':'25 kB']].map(([key,val])=>`<div><b>${val}</b><span>${key}</span></div>`).join('');
+  const ops=[...$('planPath').querySelectorAll('.op')];
+  function inspect(j){
+   const node=nodes[j];
+   ops.forEach((op,k)=>op.setAttribute('aria-pressed',j===k));
+   $('nodeInfo').innerHTML=`<strong>${node['Node Type']} · ${node['Actual Loops']} loop</strong><p>${text[node['Node Type']][2]}</p><p class="mono">Est. rows ${node['Plan Rows']} · Actual rows ${node['Actual Rows']} · Inclusive time ${node['Actual Total Time']} ms</p>`;
+  }
+  ops.forEach((op,k)=>op.onclick=()=>inspect(k));inspect(0);
+ });
+}
+plans();
+
+function watchSize(el,draw){
+ let mobile;
+ new ResizeObserver(()=>{
+   if(!el.clientWidth)return;
+   const narrow=el.clientWidth<560;
+   if(mobile!==narrow){mobile=narrow;draw()}
+ }).observe(el);
+ draw();
+}
+function joins(){
+ let group=false;
+ function draw(){
+  const count=+$('tags').value,rows=group?1:Math.max(1,count);
+  $('numTags').textContent=count;
+  const compact=$('ribbons').clientWidth<560,w=compact?350:760,sw=compact?92:155,tw=compact?122:197;
+  const end=w-tw-4,start=sw+4;
+  const band=Math.max(98,rows*37),h=band*2+56;
+  let flow='',labels=txt(start/2,24,'Loans',15)+txt(w-tw/2-4,24,group?'Grouped':'Joined rows',15);
+  [4,7].forEach((days,i)=>{
+    const middle=43+band*(i+.5),color=['#3b54d3','#007c69'][i],soft=['#eaedff','#dbf5ef'][i];
+    labels+=rect(4,middle-31,sw,62,10,soft,color)+txt(4+sw/2,middle-5,'Loan '+(i+1),14,color,600)+txt(4+sw/2,middle+16,days+' days',15,color,600);
+    for(let j=0;j<rows;j++){
+      const y=middle+(j-(rows-1)/2)*37;
+      const y0=middle+(j-(rows-1)/2)*9;
+      const curve=`M${start} ${y0} C${start+(end-start)*.46} ${y0} ${start+(end-start)*.58} ${y} ${end} ${y}`;
+      flow+=`<path d="${curve}" stroke="${color}" stroke-opacity=".22" stroke-width="8" fill="none"/><path d="${curve}" class="moving" pathLength="1" stroke="${color}" stroke-width="2" fill="none"/>`;
+      const tag=count===0?'none':group?count+' tag'+(count===1?'':'s'):['Sea','Art','Maps','Poetry'][j];
+      labels+=rect(end,y-15,tw,30,6,soft)+txt(end+12,y+5,tag,14,color,600,'start')+txt(w-15,y+5,days+' d',14,color,600,'end');
+    }
+  });
+  $('ribbons').innerHTML=svg(w,h,flow+labels,'Two loans turn into '+2*rows+' rows. The sum is '+rows*11+' days.');
+  $('joinSum').innerHTML=`<strong style="color:var(--${rows>1?'coral':'teal'})">${rows*2} rows · ${rows*11} days summed · 11 actual days</strong><p>${!count?'The left join preserves both loans without tags. An inner join would return zero rows.':group?'One tag summary matches each loan. Each duration enters the sum once.':rows>1?'Each duration is copied '+rows+' times. Group the tags before joining to see what changes.':'One tag happens to give the right total. Add another tag to test the assumption.'}</p>`;
+ }
+ $('tags').oninput=draw;seg('combine',i=>{group=!!i;draw()});watchSize($('ribbons'),draw);
+}
+joins();
+function routeQuery(){
+ const byMember=$('memberFilter').checked,jan=$('monthFilter').checked;
+ const small=$('shards').clientWidth<560,w=small?332:760;
+ const box=small?101:205,gap=(w-3*box)/4,H=small?337:306;
+ let body='',paths='';
+ const sql=byMember?(jan?'Member 42 · Jan':'Member 42'):(jan?'All members · Jan':'All loans');
+ for(let i=0;i<3;i++){
+  const active=!byMember||i===1;
+  const x=gap+(box+gap)*i,b=x+box/2;
+  const color=active?'#354ac2':'#a7afc4';
+  paths+=`<path d="M${w/2} 54 C${w/2} 108 ${b} 69 ${b} 127" stroke="${color}" class="${active?'moving':''}" pathLength="1" stroke-width="${active?3:1.4}" fill="none"/>`;
+  body+=rect(x,124,box,H-140,13,active?'#eff1ff':'#f5f6fa',color)+txt(b,151,'Shard '+'ABC'[i],small?14:17,active?'#233dac':'#65728e',600);
+  body+=`<circle cx="${b}" cy="124" r="5" fill="${color}"/>`;
+  for(let k=0;k<4;k++){
+   const on=active&&(!jan||k===0),span=(box-23)/2;
+   const left=x+9+(k%2)*(span+5),y=169+Math.floor(k/2)*(small?70:54);
+   const height=small?61:46;
+   body+=rect(left,y,span,height,6,on?'#4058cb':'#e3e6f1');
+   body+=txt(left+span/2,y+height/2+1,['Jan','Feb','Mar','Apr'][k],small?13:15,on?'#fff':'#535f7a',600);
+   body+=repeat(3,n=>rect(left+span/2-11+8*n,y+height/2+8,5,3,1,on?'#d9ff87':'#b2b9ce'));
+  }
+ }
+ const visited=(byMember?1:3)*(jan?1:4);
+ $('shards').innerHTML=svg(w,H,paths+body+rect(w/2-94,9,188,49,13,'#151f42')+txt(w/2,39,sql,15,'#f4f6ff',600),sql+', '+visited+' candidate partitions');
+ $('routing').innerHTML=`<strong>${byMember?'1 shard':'3 shards'} · ${visited} of 12 partitions in scope</strong><p>${byMember?'Member 42 routes to shard B.':'Without a member ID, every shard is a candidate.'} ${jan?'The date excludes February through April.':'No month has been ruled out.'}</p>`;
+}
+$('memberFilter').onchange=routeQuery;$('monthFilter').onchange=routeQuery;
+watchSize($('shards'),routeQuery);
+function timeline(){
+ let safe=false;
+ const change=$('event');
+ function paint(){
+  const step=+change.value,tight=$('timeline').clientWidth<560;
+  const w=tight?350:760,left=tight?94:151,dx=(w-left-22)/6;
+  const stages=[
+   ['The view agrees with the live count','There are 20 active loans. The materialized view holds 20. The cache is empty.'],
+   ['A read starts','A cache miss sends a reader to live SQL. It reads 20 at version 1, then pauses before publishing.'],
+   ['A new loan commits','The authoritative count reaches 21 at version 2. The writer invalidates the cache. The saved view still holds 20.'],
+   safe?['The delayed fill is rejected','The reader holds version 1. The atomic version check sees version 2 and leaves the cache empty.']:['An old result arrives late','The first reader writes 20 into Redis after invalidation. A brand-new TTL now protects an outdated count.'],
+   safe?['A miss loads the new count','The next reader gets 21 from live SQL and publishes it at version 2.']:['A cache hit returns 20','The new reader sees an old answer. The write had already invalidated the key before the late fill arrived.'],
+   ['The saved view refreshes','The materialized result catches up with the live table. An independent Redis entry keeps its own value.'],
+   ['The entry expires','Redis has no answer. The next read must fetch a value again. Expiry alone cannot guarantee that the chosen source is current.']
+  ];
+  const rows=[[20,20,21,21,21,21,21],[20,20,20,20,20,21,21],[0,0,0,safe?0:20,safe?21:20,safe?21:20,0]];
+  let g=rect(left+dx*step-(tight?18:32),8,tight?36:64,247,12,'#ecefff');
+  for(let j=0;j<7;j++)g+=txt(left+dx*j,34,j+1,15,j===step?'#283dc2':'#536382',600);
+  rows.forEach((values,i)=>{
+   const y=77+70*i;
+   g+=txt(1,y+5,['Live SQL','View','Redis'][i],tight?14:16,'#283554',600,'start');
+   g+=`<path d="M${left} ${y}H${w-22}" stroke="#d3d8ec" stroke-width="2"/>`;
+   values.forEach((v,j)=>{
+    const tint=v===0?'#edeff8':v===rows[0][j]?'#d4f6eb':'#ffdfd6';
+    const color=v===0?'#66748f':v===rows[0][j]?'#066d55':'#ab3423';
+    const x=left+dx*j;
+    g+=`<g opacity="${j<=step?1:.55}"><circle cx="${x}" cy="${y}" r="${tight?15:22}" fill="${j<=step?tint:'#fff'}" stroke="${j===step?color:'#d2daeb'}" stroke-width="${j===step?2:1}"/>${txt(x,y+5,j>step?'·':v||'–',tight?13:17,color,600)}</g>`;
+   });
+  });
+  $('timeline').innerHTML=svg(w,265,g,'Loan counts up to event '+(step+1))+`<div class="legend"><span><i style="background:#b3eddc"></i>Current</span><span><i style="background:#ffcdbf"></i>Stale</span><span>– Empty</span><span>· Later</span></div>`;
+  $('step').textContent='Event '+(step+1)+' of 7';
+  $('prev').disabled=step===0;$('next').textContent=step===6?'Replay':'Next event →';
+  $('eventInfo').innerHTML=`<strong>${stages[step][0]}</strong><p>${stages[step][1]}</p><p class="mono">Live ${rows[0][step]} · View ${rows[1][step]} · Redis ${rows[2][step]||'empty'}</p>`;
+ }
+ $('prev').onclick=()=>{change.value=+change.value-1;paint()};
+ $('next').onclick=()=>{change.value=(+change.value+1)%7;paint()};
+ change.oninput=paint;
+ seg('policy',i=>{safe=!!i;paint()});watchSize($('timeline'),paint);
+}
+timeline();
+
+
+function review(){
+ const questions=[
+  ['schema','A publisher changes its current name. Which value should remain unchanged on the book?',['A second copy of the current publisher name','The reference to the same publisher ID','A text field used to look up the name'],1,'The ID identifies the publisher across a rename. The display name can change in one authoritative row.'],
+  ['indexes','Which index layout groups a single member’s newest loans together?',['Member, then descending time, then loan ID','Descending time, then member, then loan ID','Loan ID, then member, then time'],0,'An equality on the leading member key selects a continuous run already ordered by time and ID.'],
+  ['plans','The scan estimated 100 rows but emitted five under LIMIT 5. What can you conclude?',['The planner overestimated matches by a factor of 20.','Exactly five rows match the filter.','The limit may have stopped the scan before all matches were counted.'],2,'The estimate covers a fully consumed scan. Only five rows were requested. The fixture actually has 100 matching loans.'],
+  ['plans','An index-only scan reports heap fetches after a large update. Why?',['The index lost one of its columns.','The database may need to check row visibility in the table.','A sort necessarily wrote to disk.'],1,'The visibility map can no longer certify the visibility of every relevant page. PostgreSQL may consult the underlying rows.'],
+  ['joins','Two loans each lasted four days. Each matches three tags. What is the real total?',['4 days','24 days','8 days'],2,'The loan is the unit to sum. Deduplicating the duration loses a legitimate loan. Summing the joined rows counts each loan three times.'],
+  ['pages','A query fetches four rows to display three. What becomes the next cursor?',['The complete sort key of row three','The complete sort key of row four','The timestamp of row three alone'],0,'The extra row has not been shown. Continue immediately after the third displayed row, using the ID to resolve ties.'],
+  ['scale','The library asks for all January loans. Members are sharded by ID and partitioned by month. Which work can be excluded?',['All but the busiest shard','The other months on each shard','All remote queries'],1,'The time range permits partition pruning but contains no member ID for routing.'],
+  ['freshness','A slow reader tries to cache version 1 after version 2 commits. What protects publication in the illustrated model?',['A fresh TTL on version 1','An invalidation that already happened','An atomic comparison with the authoritative version'],2,'A delayed write can arrive after invalidation. A reliable version guard rejects an outdated publication.']
+ ];
+ const root=$('quiz');
+ let answers=[],at=0;
+ try{const a=JSON.parse(localStorage.getItem('visualsql.answers'));if(Array.isArray(a)&&a.length<=8&&a.every(x=>[0,1,2].includes(x)))answers=a}catch{}
+ at=answers.length;
+ const persist=()=>{try{localStorage.setItem('visualsql.answers',JSON.stringify(answers))}catch{}};
+ function show(focus=false){
+  const correct=answers.filter((a,i)=>a===questions[i][3]).length;
+  const score=`<div class="spread"><span class="micro">${at===8?'Results':'Question '+(at+1)+' of 8'}</span><b>${correct} / 8 correct</b></div>
+  <div class="progress">${repeat(8,i=>`<i class="${answers[i]===undefined?'':answers[i]===questions[i][3]?'right':'wrong'}"></i>`)}</div>`;
+  if(at===8){
+   root.innerHTML=score+`<h3 tabindex="-1">${correct===8?'All eight correct':'Review your answers'}</h3>
+   <ol>${questions.map(([key,title,options,right],i)=>`<li>${title} <b>${answers[i]===right?'Correct.':'Revisit.'}</b> <a href="#${key}">See chapter</a></li>`).join('')}</ol>
+   <div class="flex"><button id="retry" class="btn">Try again</button><button id="again" class="btn light">Read explanations</button></div>`;
+   $('retry').onclick=()=>{answers=[];persist();at=0;show(true)};
+   $('again').onclick=()=>{at=0;show(true)};
+  } else {
+   const [key,title,options,right,reason]=questions[at],chosen=answers[at],locked=chosen!==undefined;
+   root.innerHTML=score+`<h3 tabindex="-1">${title}</h3>${options.map((v,j)=>`<button class="choice ${locked?(j===right?'right':chosen===j?'wrong':''):''}" ${locked?'disabled':''}><b>${'ABC'[j]}</b><span>${v}${j===chosen?' (your answer)':''}</span></button>`).join('')}
+    ${locked?`<div class="slide"><strong>${chosen===right?'Correct.':'Answer '+ 'ABC'[right]+'.'}</strong> ${reason} <a href="#${key}">See chapter</a></div>`:''}
+    <div class="spread" style="margin-top:18px">${at?'<button id="backQ" class="btn light">Previous</button>':'<span></span>'}${locked?'<button id="nextQ" class="btn">'+(at===7?'See results':'Next question →')+'</button>':''}</div>`;
+   root.querySelectorAll('.choice').forEach((b,j)=>b.onclick=()=>{answers[at]=j;persist();show();$('nextQ').focus()});
+   if(at)$('backQ').onclick=()=>{at--;show(true)};
+   if(locked)$('nextQ').onclick=()=>{at++;show(true)};
+  }
+  if(focus){root.querySelector('h3').focus({preventScroll:true});root.scrollIntoView({block:'start'})}
+ }
+ show();
+}
+review();
+
 </script>
 </body>
 </html>
