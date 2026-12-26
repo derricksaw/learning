@@ -4,6 +4,8 @@ Choose a topic by the question you want to answer. The numbers are stable refere
 
 Use `/learn path 09` to extend a lesson or `/learn-deep path 09` for a separate NotebookLM research pass. **Linked titles open the lesson for that topic.** Links in descriptions offer related reading. See the [full note index](README.md#note-index) for more material.
 
+Topics 01–160 have lessons. [Planned paths](#planned-paths) outline possible next topics, starting with how to keep your place when a question changes halfway through a discussion.
+
 | Area | Topics | Area | Topics |
 |---|---|---|---|
 | [Technical modelling](#technical-modelling-fundamentals) | 01–08 | [System diagrams](#system-diagrams-and-visual-expression) | 09–25 |
@@ -239,10 +241,93 @@ Use `/learn path 09` to extend a lesson or `/learn-deep path 09` for a separate 
 - **“I lost track of what belongs to what.”** Try [152](software-design/finding-the-question.html#topic-152) and [154](software-design/relationship-reasoning.html#topic-154). Draw only the relevant arrows. Change one fact in [160](software-design/real-time-reasoning-drills.html#topic-160) and redraw only what changed.
 - **“I can see the risk but cannot decide.”** Use [153](software-design/finding-the-question.html#topic-153) to separate unknowns from failures, [115](software-design/operational-risk.html#topic-115) to weigh the exposure and [125](software-design/engineering-decisions.html#topic-125) to set a condition for revisiting the call.
 
-### Ideas for further paths
+### Planned paths
 
-These are proposed extensions. Each starts from an existing lesson and ends with a different kind of decision.
+Topics 161–208 are proposals. If a sudden question makes you lose the thread, start with **161 → 162 → 164 → 165**. If the relationships get tangled, try **166 → 169 → 172 → 178**. For a small risk before a release, try **197 → 199 → 200 → 202**.
 
-- **Causal reasoning.** Build on [hypothesis testing](software-design/engineering-reasoning.html#topic-111) with confounding, selection effects and counterfactuals. Given a release and a traffic surge at the same time, choose a comparison that could separate their effects.
-- **Quantitative judgement.** Extend [probability](software-design/engineering-reasoning.html#topic-113) with base rates, conditional counts and sensitivity to uncertain estimates. Given a noisy fraud alert, estimate how many real incidents reach the queue and decide when to intervene.
-- **Rules that interact.** Extend [necessary conditions](software-design/relationship-reasoning.html#topic-157) with nested exceptions, precedence and conflicting policies. Turn a refund policy into a decision table and take one unresolved row back to its owner.
+- [Following a question as it changes](#following-a-question-as-it-changes) · 161–165
+- [Reasoning about rules that interact](#reasoning-about-rules-that-interact) · 166–171
+- [Drawing complicated dependencies](#drawing-complicated-dependencies) · 172–178
+- [Checking whether a design can keep its promises](#checking-whether-a-design-can-keep-its-promises) · 179–184
+- [Quantitative judgement](#quantitative-judgement) · 185–190
+- [Causal reasoning](#causal-reasoning) · 191–196
+- [Choosing which risks to cover](#choosing-which-risks-to-cover) · 197–203
+- [Systems that handle late or corrected facts](#systems-that-handle-late-or-corrected-facts) · 204–208
+
+#### Following a question as it changes
+
+- **161 · Hidden premises.** Hear “Why did the retry charge them twice?” and identify what would establish two settled charges before looking for a cause.
+- **162 · Questions inside questions.** Separate “Can we ship, and if we do, can we undo it?” into decisions. Identify which answer the other depends on.
+- **163 · Missing comparisons.** Turn “Is this slower?” into a precise comparison by naming the baseline, workload and part of the request the speaker cares about.
+- **164 · Switching the question midstream.** Notice when a discussion moves from whether a failure is possible to whether it warrants a fix. Keep the relevant evidence and identify what the new decision needs.
+- **165 · Recovering after an interruption.** Reconstruct the last agreed fact, the branch still under discussion and the pending decision from a short scratch note. Resume without replaying the whole story.
+
+#### Reasoning about rules that interact
+
+Build on [necessary and sufficient conditions](software-design/relationship-reasoning.html#topic-157) when several rules apply at once.
+
+- **166 · Scope of a condition.** Compare “each invoice needs an approver” with “one approver must approve every invoice”. Draw the smallest batch where the outcomes differ.
+- **167 · Nested exceptions.** Parse a refund rule with a deadline, an extension and an exclusion from that extension. Identify exactly which condition each exception changes.
+- **168 · Rule precedence.** A regional policy permits a refund while an account hold blocks it. Identify the unresolved combination and who can decide which rule wins.
+- **169 · Constraint propagation.** Assign reviewers to cases with expertise, independence and availability requirements. Trace how one absence changes the remaining assignments.
+- **170 · Minimal conflicts.** When no assignment works, isolate a set of requirements that cannot all hold together. Test whether removing any one of them resolves that conflict.
+- **171 · Restoring feasibility.** Compare relaxing a requirement, adding capacity and changing a deadline. Identify which changes make a workable assignment possible and what each one costs.
+
+#### Drawing complicated dependencies
+
+- **172 · Sketching a dependency chain live.** Start from one blocked outcome and work backwards. Use named arrows to distinguish “needs approval from”, “reads from” and “must finish before”.
+- **173 · Dependency matrices.** Replace a tangle of arrows with rows and columns. Read across for prerequisites and down for affected consumers, using an explicit direction convention.
+- **174 · Cycles and release groups.** Find components that each require another component to upgrade first. Collapse each cycle into one group and draw where a compatibility change could break it.
+- **175 · Critical paths and slack.** Draw parallel tasks with durations and work backwards from a deadline. Find how much one task can slip before the finish date moves.
+- **176 · Shared resource constraints.** Two tasks can run in parallel on paper but need the same operator. Redraw the schedule and identify which delay additional staff could remove.
+- **177 · Fault trees.** Start with “neither recovery path works”. Use AND and OR branches to identify the smallest combinations of failures, including one dependency shared by both paths.
+- **178 · Consistency across diagrams.** Follow one request ID across a sequence diagram, a state machine and a deployment view. Locate a promised transition that no deployed component can perform.
+
+#### Checking whether a design can keep its promises
+
+- **179 · Safety and liveness.** Separate “a seat is never sold twice” from “every paid customer eventually gets a seat or a refund”. State the conditions each promise needs.
+- **180 · Reachable states.** Model two buyers, one seat and a payment timeout. Separate combinations the system can reach from combinations that merely fit the data fields.
+- **181 · Checking every transition.** Start from a valid state and examine each operation that can change it. Find which transition could first violate the seat guarantee.
+- **182 · Interleavings and counterexamples.** Interleave two valid booking histories and shorten a failing trace until only the steps needed to reproduce the violation remain.
+- **183 · Starvation and fairness.** Explain how the queue can keep moving while one booking waits forever. Identify the scheduling assumption that would allow that booking to progress.
+- **184 · Checking the model against reality.** Compare the model with a production trace that includes a manual override or a late callback. Decide whether the implementation broke a rule or the model omitted a permitted action.
+
+#### Quantitative judgement
+
+Extend [probabilistic thinking](software-design/engineering-reasoning.html#topic-113) from estimating frequency to deciding how much confidence to place in a number.
+
+- **185 · Base rates and false alarms.** Count true and false alerts in a fixed population. Distinguish the fraction of incidents detected from the fraction of alerts that represent incidents.
+- **186 · Updating a belief with evidence.** Start with a plausible incident rate and update it after a second check. Trace whether the check provides independent evidence or repeats the first signal.
+- **187 · Evidence for a rare-event target.** Work backwards from a one-in-10,000 reliability target. Ask what a clean pilot of a given size can establish and when repeated trials share the same blind spot.
+- **188 · Risk over repeated exposure.** Translate a per-request rate into the chance that a frequent customer encounters at least one failure. Test how the estimate changes when failures occur in bursts.
+- **189 · Ranges and sensitivity.** Estimate recovery effort using plausible ranges for volume, frequency and handling time. Find which uncertain input could reverse the staffing decision.
+- **190 · Decision thresholds.** Compare the costs of missing a genuine incident and intervening unnecessarily. Find when a noisy warning warrants automatic action, manual review or observation.
+
+#### Causal reasoning
+
+Build on [hypothesis-driven investigation](software-design/engineering-reasoning.html#topic-111) when a clean experiment is difficult.
+
+- **191 · Counterfactuals.** Specify what you want to know about the same traffic had a release never shipped. Identify the closest observable comparison and where it falls short.
+- **192 · Common causes.** Draw how customer size could influence both rollout order and latency. Decide which groups would make a fair comparison.
+- **193 · Mediators.** A release changes queue wait, which changes response time. Decide when holding queue wait constant would hide part of the effect you want to measure.
+- **194 · Selection effects.** A dashboard measures only completed jobs. Trace how a release that causes slow jobs to time out could appear to improve latency.
+- **195 · Rollouts without random assignment.** Compare the before-and-after changes at upgraded and unchanged sites. Check whether their earlier trends support using one group to estimate what would have happened to the other.
+- **196 · Spillover between groups.** A faster client increases pressure on a database shared with the comparison group. Choose an experiment boundary that makes this interference visible.
+
+#### Choosing which risks to cover
+
+- **197 · Mandatory safeguards.** Separate cases where policy or irreversible harm sets a minimum protection level from cases where cost and frequency can guide prioritisation.
+- **198 · Overlapping safeguards.** Map candidate fixes to the incident IDs each would have prevented. Count the additional cases covered by a second fix when the first is already in place.
+- **199 · Recovery before a deadline.** Draw the time spent waiting for detection, a responder, repair and verification. Identify the last moment a manual recovery can still protect the customer.
+- **200 · Value of more information.** Compare making the decision now with spending half a day on a targeted check. Identify which possible results would change the choice and what waiting costs.
+- **201 · Regret across scenarios.** Compare ship, restrict and delay under several plausible futures. Measure how far each choice falls behind the best choice in each future when probabilities are unreliable.
+- **202 · Choosing a set of fixes on a budget.** With two engineering days available, weigh combinations of prevention, detection and recovery. Account for overlapping coverage, implementation dependencies and the risks left exposed.
+- **203 · When to reopen a decision.** Compare a single severe event with a gradual rise in routine failures. Choose a trigger for each and decide how much evidence would justify lifting a temporary restriction.
+
+#### Systems that handle late or corrected facts
+
+- **204 · Effective time and recorded time.** Draw two timelines for a contract correction. Distinguish what was valid on the billing date from what the system knew when it issued the invoice.
+- **205 · Late events and closing a reporting period.** Define when a daily total becomes usable, which late arrivals can revise it and how readers learn that the total changed.
+- **206 · Corrections across dependent records.** Follow one corrected price into invoices, reports and payouts. Decide which results can be recomputed and which need an explicit adjustment.
+- **207 · Replaying historical decisions.** Reconstruct why an order was approved using the policy version and inputs available then. Compare that result with a fresh evaluation under today’s rules.
+- **208 · Backfills alongside live changes.** Draw where a historical repair and a live correction can touch the same record. Decide how to protect newer facts and demonstrate that the repair covered the intended population.

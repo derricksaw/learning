@@ -1,23 +1,41 @@
 # Learning notes
 
-Personal learning notes, organized into category folders, with runnable practice applications under `practice/`, starting with the [Spring Boot order service](practice/order-service/README.md).
+Visual notes on software engineering, system design and technical decisions. Browse the [note index](#note-index) or practise with [Order Lab](#practice-workspace).
 
 ## [Software engineering learning path](learning-path.md)
 
-Download the [offline HTML reader](learning-path.html) and open it in a browser. Choose **Find the question** for five short stops on reasoning under pressure. The reader bundles the 160 topics in this edition. The [source path](learning-path.md) links to each lesson individually.
+**[160 available topics](learning-path.md)** span 36 lessons. To read them offline, open the [HTML reader](learning-path.html), choose **Download raw file** on GitHub and open the saved file in a browser. Use the topic numbers to search or choose a route on the home screen.
 
-Browse 160 linked topics, including [drawing systems](learning-path.md#system-diagrams-and-visual-expression), [judging a rare failure](learning-path.md#engineering-judgement-and-decision-making) and [logical thinking in real time](learning-path.md#logical-thinking-in-real-time). Pick any topic by number. The [learning queue](#learning-queue) still tracks planned work.
+| What you want to practise | Route in the reader | Topics |
+|---|---|---|
+| Identify the question and track changing facts | [Find the question](learning-path.md#logical-thinking-in-real-time) | 151 → 152 → 154 → 159 → 160 |
+| Draw a system and trace a request | [Draw a system](learning-path.md#system-diagrams-and-visual-expression) | 09 → 13 → 14 → 16 → 24 |
+| Decide whether a rare failure warrants a fix | [Weigh a risk](learning-path.md#engineering-judgement-and-decision-making) | 114 → 115 → 121 → 125 |
 
-- `/learn path 09` opens the topic for refinement. New path lessons default to standalone HTML.
+### [48 planned topics](learning-path.md#planned-paths)
+
+Topics 161–208 are outlines for eight future paths. The offline reader covers topics 01–160.
+
+| Topic IDs | Planned path | Topic IDs | Planned path |
+|---|---|---|---|
+| 161–165 | [Following a changing question](learning-path.md#following-a-question-as-it-changes) | 185–190 | [Quantitative judgement](learning-path.md#quantitative-judgement) |
+| 166–171 | [Rules that interact](learning-path.md#reasoning-about-rules-that-interact) | 191–196 | [Causal reasoning](learning-path.md#causal-reasoning) |
+| 172–178 | [Drawing dependencies](learning-path.md#drawing-complicated-dependencies) | 197–203 | [Choosing which risks to cover](learning-path.md#choosing-which-risks-to-cover) |
+| 179–184 | [Checking design guarantees](learning-path.md#checking-whether-a-design-can-keep-its-promises) | 204–208 | [Late or corrected facts](learning-path.md#systems-that-handle-late-or-corrected-facts) |
+
+### Extend a lesson
+
+- `/learn path 09` requests a refinement of the diagram fundamentals lesson.
 - `/learn path 115 — focus on when manual recovery is enough` narrows the decision to study.
 - `/learn-deep path 16` uses NotebookLM to research sequence diagrams and build an interactive site.
 
-The subject shapes the lesson. You might build a diagram one arrow at a time, compare two query plans or reconsider a release decision after changing a single assumption. For a coding exercise, use [the separate practice workflow](#turn-learning-into-practice).
+See [how to capture a topic](#capture-a-topic) or the [learning queue](#learning-queue) for other work.
 
 ## Practice workspace
 
-The [Order Lab workspace](practice/order-service/README.md) includes a React frontend, two Spring API instances, PostgreSQL and Redis. See its [design document](practice/order-service/docs/design.md) and [runbook](practice/order-service/docs/runbook.md). From `practice/order-service/`, use `./scripts/init-env.sh` and `docker compose --profile app up -d --build --wait`, or the documented rootless runner. Open **http://localhost:5173**.
+For hands-on reasoning, try [015 — Can finance file this batch?](practice/order-service/requirements/015-billing-review.md). In **Invoices**, follow each order to its own invoice and document, then decide which order needs attention first. The exercise includes optional sample data and one policy method to complete.
 
+The [Order Lab workspace](practice/order-service/README.md) includes a React frontend, two Spring API instances, PostgreSQL and Redis. See its [design document](practice/order-service/docs/design.md) and [runbook](practice/order-service/docs/runbook.md). From `practice/order-service/`, use `./scripts/init-env.sh` and `docker compose --profile app up -d --build --wait`, or the documented rootless runner. Open **http://localhost:5173**.
 
 ## Note index
 
@@ -72,7 +90,7 @@ Use this index to find likely matches, then search the relevant notes for detail
 
 Use `$exercise` or `/exercise` to prepare a focused exercise for the topic you are discussing. You can also supply a topic, as in `/exercise Docker networking`. If the conversation has no clear topic, Codex asks for one. Codex prepares the surrounding application and marks the implementation gaps with inline TODOs for you to complete. Reuse the [order service](practice/order-service/README.md) where it fits; additional applications and microservices are allowed when a topic needs them.
 
-Start with [001 — Place orders without overselling](practice/order-service/requirements/001-place-orders.md). Track progress in the [requirements index](practice/order-service/requirements/README.md). The order service supplies the surrounding API and PostgreSQL infrastructure; the marked transaction and stock-reservation gaps are yours to complete.
+Browse the [requirements index](practice/order-service/requirements/README.md) for setup, tasks and review status. For transaction boundaries and stock reservations, start with [001 — Place orders without overselling](practice/order-service/requirements/001-place-orders.md).
 
 ## Learning queue
 
