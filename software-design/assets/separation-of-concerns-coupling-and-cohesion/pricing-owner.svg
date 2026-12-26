@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="332" viewBox="0 0 344 244" role="img" aria-label="A 10% discount on RM100 leaves RM90. At 15% it leaves RM85. The receipt layout stays the same." font-family="system-ui, sans-serif">
+<title>A 10% discount on RM100 leaves RM90. At 15% it leaves RM85. The receipt layout stays the same.</title>
+<rect x="0" y="0" width="344" height="244" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="16" y="28" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">One basket · two premium rates</text>
+<text x="17" y="60" text-anchor="start" font-size="16" font-weight="620" fill="#a63613">10% discount</text>
+<rect x="17" y="71" width="310" height="24" rx="2" fill="#ffebdc" stroke="none" stroke-width="1.5" />
+<rect x="17" y="71" width="279.0" height="24" rx="2" fill="#006960" stroke="none" stroke-width="1.5" />
+<text x="327" y="60" text-anchor="end" font-size="16" font-weight="620" fill="#006960">RM90 due</text>
+<text x="17" y="141" text-anchor="start" font-size="16" font-weight="620" fill="#a63613">15% discount</text>
+<rect x="17" y="152" width="310" height="24" rx="2" fill="#ffebdc" stroke="none" stroke-width="1.5" />
+<rect x="17" y="152" width="263.5" height="24" rx="2" fill="#006960" stroke="none" stroke-width="1.5" />
+<text x="327" y="141" text-anchor="end" font-size="16" font-weight="620" fill="#006960">RM85 due</text>
+<path d="M280.5 96V119M296 96V119" stroke="#a63613" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
+<rect x="17" y="196" width="310" height="33" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="218" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Same order · same mail template</text>
+</svg>

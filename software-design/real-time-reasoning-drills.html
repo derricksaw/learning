@@ -81,13 +81,6 @@ summary{color:var(--blue);font-weight:610;min-height:35px;line-height:1.45}
 .feedback details p{margin:6px 0 11px}
 .chart{margin-top:14px}
 .chart figcaption{font-weight:650;font-size:.88rem;margin-bottom:7px}
-.edge{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,1.1fr) minmax(0,1fr);font-size:.93rem;align-items:center;gap:7px;margin-block:8px}
-.node{display:grid;place-content:center;text-align:center;background:#f0f3f8;padding:9px 6px;min-height:45px;border-radius:7px;line-height:1.25;font-weight:620;overflow-wrap:anywhere}
-.changed .node:last-child{background:var(--leaf);color:var(--green);border:1px dashed currentColor}
-.edge .verb{text-align:center;font-size:.84rem;line-height:1.2;color:var(--muted)}
-.edge .verb:after{display:block;content:"";margin-top:3px;width:100%;height:9px;background:currentColor;clip-path:polygon(0 42%,92% 42%,92% 0,100% 50%,92% 100%,92% 58%,0 58%)}
-.changed .verb{color:var(--green)}
-.edge small{display:block;font-size:.76rem;color:var(--green);font-weight:640;margin-top:4px}
 .statusline{font-size:.92rem;color:var(--rust);margin:10px 0 0}
 footer{padding-block:34px 52px}
 footer p{margin-block:10px}
@@ -102,8 +95,6 @@ noscript p{margin:16px auto;padding:14px}
 @media(max-width:440px){
  body{font-size:16px}
  .card{padding:14px}
- .edge{font-size:.86rem;gap:5px}
- .edge .verb{font-size:.78rem}
  .bar{gap:5px}
  .bar select{width:100%}
  .claims .choice{flex-direction:column;font-size:.84rem}
@@ -117,6 +108,7 @@ noscript p{margin:16px auto;padding:14px}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+.case-sketch{display:block;width:min(100%,470px);height:auto;max-width:100%;margin:1rem auto;font-family:system-ui,sans-serif;letter-spacing:normal;font-variant-numeric:tabular-nums;line-height:1}
 </style>
 </head>
 <body>
@@ -142,7 +134,7 @@ noscript p{margin:16px auto;padding:14px}
 <section id="topic-160">
 <div class="overline">160 / Six changing situations</div>
 <h2>Track a changing set of facts</h2>
-<p>Read each arrow as a sentence. Change only the link the speaker updates. For each claim, try making it true, then false. Can both versions fit all the facts?</p>
+<p>Read each connection as a sentence. For the containers and train times, name what encloses or precedes what. Change only the link the speaker updates. For each claim, try making it true, then false. Can both versions fit all the facts?</p>
 <div class="order-lab" data-topic="160"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/015-billing-review.md" target="_blank" rel="noopener noreferrer">015 · Review a batch for finance →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="guide"><span><b>Follows</b> · must be true</span><span><b>Ruled out</b> · cannot be true</span><span><b>Open</b> · either is possible</span></div>
 <div id="relationships"></div>
@@ -242,7 +234,7 @@ const situations=[
  setup:'Each draft has one current reviewer. The writer and reviewer are different roles.',
  links:[['Jo’s draft','reviewed by','Lee','Noor'],['Kai’s draft','reviewed by','Lee']],
  update:'Noor takes over the review of Jo’s draft only.',
- hint:'Read from the draft toward the reviewer. Update one row, even though Lee appears twice.',
+ hint:'Read from the draft toward the reviewer. Update one link, even though both drafts started with Lee.',
  reply:'Noor reviews Jo’s draft. Lee still reviews Kai’s. We don’t know who reviews Lee’s own work.',
  checks:[
   ['Noor reviews Kai’s draft.',1,'Only Jo’s review moved. Kai’s one reviewer is still Lee.'],
@@ -312,6 +304,105 @@ const shuffle=arr=>{
 };
 const names=['Follows','Ruled out','Open'];
 const questions=['What needs answering now?','What kind of answer would help?','Which fact should you ask for?'];
+// Only reveal a sketch on request, after the learner has heard the question.
+const clueDrawings=[
+`<svg class="case-sketch" viewBox="0 0 344 142" role="img" aria-label="Compare 7:20 with the start of the actual film." font-family="system-ui, sans-serif">
+<title>Compare 7:20 with the start of the actual film.</title>
+<rect x="0" y="0" width="344" height="142" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<circle cx="68" cy="48" r="18" stroke="#18383b" stroke-width="2" fill="#ffffff"/>
+<path d="M68 36v12l9 5" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="276" cy="48" r="18" stroke="#18383b" stroke-width="2" fill="#ffffff"/>
+<path d="M276 36v12l9 5" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="68" y="96" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Seated · 7:20</text>
+<text x="276" y="96" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Film · ?</text>
+<text x="172" y="56" text-anchor="middle" font-size="24" font-weight="620" fill="#006960">≤</text>
+<text x="172" y="126" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Which time comes first?</text>
+</svg>`,
+`<svg class="case-sketch" viewBox="0 0 344 160" role="img" aria-label="Five seats at the café and twelve at the hall. Try two different group sizes." font-family="system-ui, sans-serif">
+<title>Five seats at the café and twelve at the hall. Try two different group sizes.</title>
+<rect x="0" y="0" width="344" height="160" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="14" y="24" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Smallest place that fits</text>
+<text x="12" y="62" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Café</text>
+<circle cx="86" cy="57" r="8" stroke="none" stroke-width="2" fill="#2254a3"/>
+<circle cx="107" cy="57" r="8" stroke="none" stroke-width="2" fill="#2254a3"/>
+<circle cx="128" cy="57" r="8" stroke="none" stroke-width="2" fill="#2254a3"/>
+<circle cx="149" cy="57" r="8" stroke="none" stroke-width="2" fill="#2254a3"/>
+<circle cx="170" cy="57" r="8" stroke="none" stroke-width="2" fill="#2254a3"/>
+<text x="12" y="108" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Hall</text>
+<circle cx="86" cy="103" r="8" stroke="none" stroke-width="2" fill="#2254a3"/>
+<circle cx="107" cy="103" r="8" stroke="none" stroke-width="2" fill="#2254a3"/>
+<circle cx="128" cy="103" r="8" stroke="none" stroke-width="2" fill="#2254a3"/>
+<circle cx="149" cy="103" r="8" stroke="none" stroke-width="2" fill="#2254a3"/>
+<circle cx="170" cy="103" r="8" stroke="none" stroke-width="2" fill="#2254a3"/>
+<circle cx="191" cy="103" r="8" stroke="none" stroke-width="2" fill="#006960"/>
+<circle cx="212" cy="103" r="8" stroke="none" stroke-width="2" fill="#006960"/>
+<circle cx="233" cy="103" r="8" stroke="none" stroke-width="2" fill="#006960"/>
+<circle cx="254" cy="103" r="8" stroke="none" stroke-width="2" fill="#006960"/>
+<circle cx="275" cy="103" r="8" stroke="none" stroke-width="2" fill="#006960"/>
+<circle cx="296" cy="103" r="8" stroke="none" stroke-width="2" fill="#006960"/>
+<circle cx="317" cy="103" r="8" stroke="none" stroke-width="2" fill="#006960"/>
+<text x="172" y="142" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Try counting 4 guests, then 7.</text>
+</svg>`,
+`<svg class="case-sketch" viewBox="0 0 344 181" role="img" aria-label="Compare a ten-minute and a twenty-five-minute extension after six." font-family="system-ui, sans-serif">
+<title>Compare a ten-minute and a twenty-five-minute extension after six.</title>
+<rect x="0" y="0" width="344" height="181" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="12" y="24" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Extra time · two possible arrivals</text>
+<path d="M42 38V146" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="42" y="50" width="90" height="22" rx="2" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="141" y="66" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">6:10</text>
+<text x="87.0" y="66" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">10 min</text>
+<rect x="42" y="103" width="225" height="22" rx="2" fill="#dcf2eb" stroke="#006960" stroke-width="1.5" />
+<text x="276" y="119" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">6:25</text>
+<text x="154.5" y="119" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">25 min</text>
+<text x="42" y="166" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">6:00</text>
+</svg>`,
+`<svg class="case-sketch" viewBox="0 0 344 171" role="img" aria-label="Two possible paths, an older file or a live page." font-family="system-ui, sans-serif">
+<title>Two possible paths, an older file or a live page.</title>
+<rect x="0" y="0" width="344" height="171" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<path d="M28 52h23l10 10v32h-33z" stroke="#006960" stroke-width="2" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M51 52v10h10 M35 69h18m-18 7h18m-18 7h10" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="43" y="118" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Menu</text>
+<path d="M68 72H122V35H165M122 72V110H165" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="163" y="18" width="170" height="33" rx="6" fill="#ffebdc" stroke="none" stroke-width="1.5" />
+<text x="248.0" y="40" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">Old attachment</text>
+<rect x="163" y="93" width="170" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="248.0" y="115" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Live page</text>
+<text x="172" y="156" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Which path did the guests use?</text>
+</svg>`,
+`<svg class="case-sketch" viewBox="0 0 344 150" role="img" aria-label="Only one box can go. Check the deadline on each label." font-family="system-ui, sans-serif">
+<title>Only one box can go. Check the deadline on each label.</title>
+<rect x="0" y="0" width="344" height="150" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="23" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Three boxes · one space</text>
+<path d="M16 57l25 -13 25 13v29l-25 13 -25 -13ZM16 57l25 13 25 -13m-25 13v28" stroke="#18383b" stroke-width="2" fill="#dcf2eb" stroke-linejoin="round" stroke-linecap="round" />
+<text x="28" y="82" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">?</text>
+<path d="M79 57l25 -13 25 13v29l-25 13 -25 -13ZM79 57l25 13 25 -13m-25 13v28" stroke="#18383b" stroke-width="2" fill="#dcf2eb" stroke-linejoin="round" stroke-linecap="round" />
+<text x="91" y="82" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">?</text>
+<path d="M142 57l25 -13 25 13v29l-25 13 -25 -13ZM142 57l25 13 25 -13m-25 13v28" stroke="#18383b" stroke-width="2" fill="#dcf2eb" stroke-linejoin="round" stroke-linecap="round" />
+<text x="154" y="82" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">?</text>
+<path d="M201 74L231 74" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M224 78L231 74L224 70" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="238" y="46" width="64" height="46" rx="6" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<path d="M302 59h16l10 17v16h-26Z" stroke="#2254a3" stroke-width="2" fill="#e5efff" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="256" cy="95" r="8" stroke="none" stroke-width="2" fill="#18383b"/>
+<circle cx="314" cy="95" r="8" stroke="none" stroke-width="2" fill="#18383b"/>
+<text x="172" y="135" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Which label identifies today’s box?</text>
+</svg>`,
+`<svg class="case-sketch" viewBox="0 0 344 163" role="img" aria-label="The lift is closed. A different step-free route might exist." font-family="system-ui, sans-serif">
+<title>The lift is closed. A different step-free route might exist.</title>
+<rect x="0" y="0" width="344" height="163" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<rect x="9" y="62" width="79" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="48.5" y="84" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Entry</text>
+<rect x="256" y="62" width="79" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="295.5" y="84" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Hall</text>
+<path d="M88 78H105V40H240V78H256" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="172" cy="40" r="12" stroke="none" stroke-width="2" fill="#a63613"/>
+<path d="M167 35l10 10m0 -10l-10 10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="172" y="19" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">Lift</text>
+<path d="M105 78V119H240V78" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<text x="172" y="109" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Another route?</text>
+<text x="172" y="146" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Check the entire step-free path.</text>
+</svg>`
+];
 function practice(id,cases,linked){
   const host=document.getElementById(id);
   const get=selector=>host.querySelector(selector);
@@ -360,11 +451,135 @@ function practice(id,cases,linked){
   picker.addEventListener('change',()=>move(+picker.value));
   function diagram(){
     const s=state(),item=task();
-    const rows=item.links.map(([left,verb,before,after])=>{
-      const changed=s.after&&!!after;
-      return '<div class="edge'+(changed?' changed':'')+'"><span class="node">'+left+'</span><span class="verb">'+verb+'</span><span class="node">'+(changed?after+'<small>Updated</small>':before)+'</span></div>';
-    });
-    get('.chart').innerHTML='<figcaption>'+(s.after?'After the update':'Before the update')+'</figcaption>'+rows.join('');
+    const reading=item.links.map(([left,verb,before,after])=>
+      left+' '+verb+' '+(s.after&&after?after:before)).join('. ');
+    const draw=[
+      ()=>`<svg class="case-sketch" viewBox="0 0 344 139" role="img" aria-label="${reading}" font-family="system-ui, sans-serif">
+<title>${reading}</title>
+<rect x="0" y="0" width="344" height="139" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="12" y="23" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Worn by</text>
+<path d="M25 39h35l-2 41h-9l-6 -23 -4 23h-12Z" stroke="#a63613" stroke-width="2" fill="#ffebdc" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M22 116q3 -29 22 -29t22 29h-44M18 116H70" stroke="#2254a3" stroke-width="3" fill="#e5efff" stroke-linejoin="round" stroke-linecap="round" />
+<text x="76" y="63" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Red scarf</text>
+<text x="76" y="110" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Blue hat</text>
+<path d="M162 57L211 57" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M204 61L211 57L204 53" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M162 105L211 105" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M204 109L211 105L204 101" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="216" y="40" width="117" height="33" rx="6" fill="${s.after?'#ffebdc':'#dcf2eb'}" stroke="none" stroke-width="1.5" />
+<text x="274.5" y="62" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${s.after?'Tali':'Maya'}</text>
+<rect x="216" y="88" width="117" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="274.5" y="110" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Nina</text>
+</svg>`,
+      ()=>`<svg class="case-sketch" viewBox="0 0 344 169" role="img" aria-label="${reading}" font-family="system-ui, sans-serif">
+<title>${reading}</title>
+<rect x="0" y="0" width="344" height="169" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="22" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Draft → current reviewer</text>
+<path d="M19 41h23l10 10v32h-33z" stroke="#006960" stroke-width="2" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M42 41v10h10 M26 58h18m-18 7h18m-18 7h10" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M19 114h23l10 10v32h-33z" stroke="#006960" stroke-width="2" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M42 114v10h10 M26 131h18m-18 7h18m-18 7h10" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="62" y="68" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Jo</text>
+<text x="62" y="141" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Kai</text>${s.after?`<path d="M111 62L230 62" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M223 66L230 62L223 58" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M111 134L230 134" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M223 138L230 134L223 130" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="232" y="117" width="101" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="282.5" y="139" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Lee</text>`:`<path d="M111 62L230 92" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M222.235 94.1675L230 92L224.19 86.4102" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M111 134L230 108" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M224.015 113.402L230 108L222.308 105.586" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="232" y="83" width="101" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="282.5" y="105" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Lee</text>`}${s.after?`<rect x="232" y="45" width="101" height="33" rx="6" fill="#ffebdc" stroke="none" stroke-width="1.5" />
+<text x="282.5" y="67" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">Noor</text>`:''}
+</svg>`,
+      ()=>`<svg class="case-sketch" viewBox="0 0 344 185" role="img" aria-label="${reading}" font-family="system-ui, sans-serif">
+<title>${reading}</title>
+<rect x="0" y="0" width="344" height="185" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<rect x="9" y="13" width="169" height="160" rx="6" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<rect x="185" y="13" width="150" height="160" rx="6" fill="#dcf2eb" stroke="#006960" stroke-width="1.5" />
+<text x="93" y="39" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Studio</text>
+<text x="260" y="39" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Garage</text>
+<rect x="20" y="50" width="147" height="107" rx="6" fill="#ffffff" stroke="#2254a3" stroke-width="1.5" />
+<text x="93" y="74" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Cupboard</text>
+<g transform="translate(${s.after?'198':'30'} 83)">
+<rect x="0" y="0" width="127" height="64" rx="6" fill="#ffebdc" stroke="#a63613" stroke-width="1.5" />
+<text x="64" y="22" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Sealed tin</text>
+<circle cx="22" cy="43" r="7" stroke="#18383b" stroke-width="2" fill="#ffffff"/>
+<path d="M29 43H44m-5 0v6" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="51" y="49" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Key</text>
+</g>
+</svg>`,
+      ()=>`<svg class="case-sketch" viewBox="0 0 344 148" role="img" aria-label="${reading}" font-family="system-ui, sans-serif">
+<title>${reading}</title>
+<rect x="0" y="0" width="344" height="148" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="25" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Bay station · local time</text>
+<path d="M28 100L318 100" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M311 104L318 100L311 96" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M50 94v12" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="50" y="129" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">10:05</text>
+<path d="M130 94v12" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="130" y="129" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">10:10</text>
+<path d="M210 94v12" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="210" y="129" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">10:15</text>
+<path d="M290 94v12" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="290" y="129" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">10:20</text>
+<path d="M130 56V100" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="130" cy="100" r="5" stroke="none" stroke-width="2" fill="#006960"/>
+<text x="130" y="48" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Pine in</text>
+<path d="M${s.after?'50':'290'} 81V100" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="${s.after?'50':'290'}" cy="100" r="5" stroke="none" stroke-width="2" fill="#a63613"/>
+<text x="${s.after?'50':'290'}" y="72" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">Elm out</text>
+</svg>`,
+      ()=>`<svg class="case-sketch" viewBox="0 0 344 165" role="img" aria-label="${reading}" font-family="system-ui, sans-serif">
+<title>${reading}</title>
+<rect x="0" y="0" width="344" height="165" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="23" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">File → team → lead</text>
+<path d="M23 46h23l10 10v32h-33z" stroke="#006960" stroke-width="2" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M46 46v10h10 M30 63h18m-18 7h18m-18 7h10" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="40" y="109" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Brief</text>
+<path d="M65 68L114 68" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M107 72L114 68L107 64" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="119" y="51" width="93" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="165.5" y="73" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Green</text>
+<path d="M217 68L241 68" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M234 72L241 68L234 64" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="246" y="51" width="89" height="33" rx="6" fill="${s.after?'#ffebdc':'#dcf2eb'}" stroke="none" stroke-width="1.5" />
+<text x="290.5" y="73" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${s.after?'Dev':'Kim'}</text>
+<rect x="119" y="114" width="93" height="33" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="165.5" y="136" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">Blue</text>
+<path d="M217 131L241 131" stroke="#2254a3" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M234 135L241 131L234 127" stroke="#2254a3" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="246" y="114" width="89" height="33" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="290.5" y="136" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">Sam</text>
+</svg>`,
+      ()=>`<svg class="case-sketch" viewBox="0 0 344 209" role="img" aria-label="${reading}" font-family="system-ui, sans-serif">
+<title>${reading}</title>
+<rect x="0" y="0" width="344" height="209" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="23" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Parcel → van → depot</text>
+<rect x="6" y="52" width="95" height="33" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<text x="53.5" y="74" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Parcel A</text>
+<path d="M103 69L122 69" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M115 73L122 69L115 65" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="126" y="52" width="78" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="165.0" y="74" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Van 1</text>
+<rect x="260" y="52" width="77" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="298.5" y="74" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Hill</text>
+<path d="M206 69L254 ${s.after?151:69}" stroke="#006960" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="6" y="134" width="95" height="33" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<text x="53.5" y="156" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Parcel B</text>
+<path d="M103 151L122 151" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M115 155L122 151L115 147" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="126" y="134" width="78" height="33" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="165.0" y="156" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">Van 2</text>
+<rect x="260" y="134" width="77" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="298.5" y="156" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Lake</text>
+<path d="M206 151L254 ${s.after?69:151}" stroke="#2254a3" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="164" y="45" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">Driver · ${s.after?'Bo':'Ira'}</text>
+<text x="172" y="194" text-anchor="middle" font-size="15" font-weight="620" fill="#526575">${s.after?'Depots swapped · driver changed':'Trace the two vans separately'}</text>
+</svg>`
+    ];
+    get('.chart').innerHTML='<figcaption>'+(s.after?'After the update':'Before the update')+'</figcaption>'+draw[index]();
     get('.switch').textContent=s.after?'See earlier links':'Apply the update';
   }
   function timer(){
@@ -386,7 +601,7 @@ function practice(id,cases,linked){
         '<div class="tools"><button class="switch"></button></div>':
         '<blockquote>“'+item.quote+'”</blockquote>')+
       (s.stage<2?'<div class="tools"><button class="quiet hint" aria-expanded="'+s.hint+'" aria-controls="'+id+'-tip">'+(s.hint?'Hide hint':'I’m stuck')+'</button><button class="timer"></button></div>'+
-        '<div class="tip" id="'+id+'-tip"'+(s.hint?'':' hidden')+'><b>Try this</b>'+item.hint+'</div>':'');
+        '<div class="tip" id="'+id+'-tip"'+(s.hint?'':' hidden')+'><b>Try this</b>'+item.hint+(linked?'':clueDrawings[index])+'</div>':'');
     if(linked){
       diagram();
       get('.switch').onclick=()=>{s.after=!s.after;diagram()};

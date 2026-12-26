@@ -118,6 +118,14 @@ footer{border-top:1px solid var(--line);border-bottom:0}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+
+/* The drawing keeps its labels at reading size, even inside a narrow panel. */
+.study-drawing{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,44px);margin:22px 0;flex-wrap:wrap}
+.study-drawing>svg{display:block;flex:0 1 356px;width:100%;height:auto;max-width:356px;min-width:0;margin:0}
+.study-drawing svg text{font-family:system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:normal}
+.study-drawing>.study-point{flex:1 1 260px;max-width:38ch;margin:0;color:#344963;font:400 16px/1.5 system-ui,sans-serif}
+.study-drawing .study-point b{display:block;font-weight:700;color:#192f46;margin-bottom:.35em}
+@media print{.study-drawing{break-inside:avoid}}
 </style>
 </head>
 <body id="top">
@@ -157,6 +165,29 @@ footer{border-top:1px solid var(--line);border-bottom:0}
 <button type="button" aria-pressed="false" data-action="hold">Another reader is waiting</button>
 <button type="button" aria-pressed="false" data-action="race">Two desks submit</button>
 </div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 234" role="img" aria-label="The application reads storage, asks the domain for a proposal, then attempts a guarded write." id="layerView">
+<rect x="28" y="5" width="244" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="150.0" y="26.5" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="deskFact">Desk · request R51</text>
+<path d="M81 41L81 77" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M81 77l-4 -8h8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M220 77L220 41" fill="none" stroke="#086859" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M220 41l-4 8h8Z" fill="#086859" stroke="#086859" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="43" y="64" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">Ask</text>
+<text x="257" y="64" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">Reply</text>
+<rect x="27" y="81" width="246" height="32" rx="5" fill="#dcf2ea" stroke="none" stroke-width="1.5"/>
+<text x="150.0" y="102.5" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">Application · coordinate</text>
+<path d="M80 113V143M220 113V143" fill="none" stroke="#304e92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="6" y="143" width="138" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="75.0" y="164.5" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">Storage</text>
+<rect x="156" y="143" width="138" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="225.0" y="164.5" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">Policy</text>
+<text x="75" y="198" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">1 · Read v7</text>
+<text x="225" y="198" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">2 · Decide</text>
+<text x="75" y="222" fill="#086859" font-size="16" font-weight="600" text-anchor="middle" id="loanGuard">3 · Write v8</text>
+<text x="225" y="222" fill="#086859" font-size="16" font-weight="600" text-anchor="middle" id="dueProposal">17 June</text>
+</svg>
+<p class="study-point"><b>Which layer asks for the write?</b>The application calls both storage and policy. A pure rule can return a candidate date without opening a database connection.</p></div>
 <dl class="trace" id="route"></dl>
 <p class="note" id="term" aria-live="polite"></p>
 <figcaption>This trace assumes membership has been verified for the decision. In the two-desk case, Sam makes two distinct requests. Replaying the same request ID would retrieve its recorded outcome.</figcaption>
@@ -182,15 +213,29 @@ footer{border-top:1px solid var(--line);border-bottom:0}
 <button type="button" aria-pressed="true" data-action="run">Runtime calls</button>
 <button type="button" aria-pressed="false" data-action="source">Source dependencies</button>
 </div>
-<div class="flow">
-<div class="unit"><b>Desk adapter</b><small>Converts an HTTP request</small></div>
-<div class="edge" id="incoming">Calls RenewLoan<span>→</span></div>
-<div class="unit core"><b>Application</b><small>Owns RenewLoan and MembershipCheck</small></div>
-<div class="edge" id="outgoing">Calls membership adapter<span>→</span></div>
-<div class="unit"><b>Membership adapter</b><small>Speaks the supplier’s protocol</small></div>
-</div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 330" role="img" aria-label="Runtime calls pass from the desk through the application to a membership adapter." id="hexArrows">
+<rect x="41" y="4" width="218" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="150.0" y="25.5" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">Desk adapter · HTTP</text>
+<path d="M44 93H256L291 148L256 203H44L9 148Z" fill="#dcf2ea" stroke="#086859" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M91 38L91 85" fill="none" stroke="#304e92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M91 85l-4 -8h8Z" fill="#304e92" stroke="#304e92" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="65" fill="#304e92" font-size="16" font-weight="600" text-anchor="start" id="incoming">Calls</text>
+<rect x="82" y="86" width="18" height="14" rx="1" fill="white" stroke="#086859" stroke-width="1.5"/>
+<text x="150" y="122" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">RenewLoan</text>
+<text x="150" y="151" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Application</text>
+<text x="150" y="181" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">MembershipCheck</text>
+<rect x="82" y="196" width="18" height="14" rx="1" fill="white" stroke="#086859" stroke-width="1.5"/>
+<path d="M91 216V257" fill="none" stroke="#304e92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="portArrow"/>
+<text x="108" y="240" fill="#304e92" font-size="16" font-weight="600" text-anchor="start" id="outgoing">Calls adapter</text>
+<rect x="25" y="267" width="250" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="150.0" y="288.5" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">Membership adapter</text>
+<text x="150" y="322" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">Supplier protocol</text>
+</svg>
+<p class="study-point"><b>Watch the lower arrow</b>The squares are ports. Both contracts belong to the library. Trace the request, then trace the source dependency across the same port.</p></div>
+
 <p id="read" class="note" aria-live="polite"></p>
-<figcaption>The centre defines both contracts. The startup code chooses a concrete implementation and supplies it to the use case. The provider sits beyond the right-hand adapter.</figcaption>
+<figcaption>The centre defines both contracts. The startup code chooses a concrete implementation and supplies it to the use case. The provider sits beyond the membership adapter.</figcaption>
 </figure>
 <h3>What must a replacement preserve?</h3>
 <p>The inbound port <code>RenewLoan</code> accepts the authenticated member, loan and operation ID. The outbound port <code>MembershipCheck</code> needs an eligibility answer for the request date, plus the evidence reference to store. The library distinguishes valid, invalid and unknown. A network failure gives no grounds to tell Sam their membership has expired.</p>
@@ -225,14 +270,23 @@ footer{border-top:1px solid var(--line);border-bottom:0}
 <button type="button" data-action="write" aria-pressed="false">Write across modules</button>
 <button type="button" data-action="event" aria-pressed="false">Publish a fact</button>
 </div>
-<div class="belt">
-<div class="eyebrow">One deployment · Library application</div>
-<div class="flow">
-<div class="unit core"><b>Circulation</b><small>Loan, hold queue and due dates</small></div>
-<div class="edge" id="edge"></div>
-<div class="unit"><b>Messaging</b><small>Contact choices and delivery log</small></div>
-</div>
-</div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 270" role="img" aria-label="Messaging reads the private loan table inside one deployment." id="seamView">
+<rect x="4" y="5" width="292" height="256" rx="11" fill="#f4f7fa" stroke="#495f77" stroke-width="1.5"/>
+<text x="150" y="29" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">One deployment</text>
+<rect x="19" y="42" width="262" height="68" rx="5" fill="white" stroke="#bfcede" stroke-width="1.5"/>
+<text x="150" y="66" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Circulation</text>
+<rect x="28" y="74" width="244" height="28" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="150" y="94" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">Loans and hold queue</text>
+<rect x="19" y="179" width="262" height="68" rx="5" fill="white" stroke="#bfcede" stroke-width="1.5"/>
+<text x="150" y="203" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Messaging</text>
+<rect x="28" y="211" width="244" height="28" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="150" y="231" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">Preferences and send log</text>
+<path d="M46 116V172" fill="none" stroke="#a13c22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="edgeDirection"/>
+<text x="63" y="150" fill="#a13c22" font-size="16" font-weight="600" text-anchor="start" id="edge">Reads loan table</text>
+</svg>
+<p class="study-point"><b>Trace the boundary</b>Which module must know the private storage layout of the other? Try publishing the renewal and see which records can change independently.</p></div>
+
 <p id="consequence" aria-live="polite" class="flag"></p>
 <figcaption>The arrow names the action and points at its target. Publishing a fact lets Messaging receive the agreed fields without reading the private loan table.</figcaption>
 </figure>
@@ -270,6 +324,30 @@ footer{border-top:1px solid var(--line);border-bottom:0}
 <div><b>30/min</b><small>Spare capacity during recovery</small></div>
 <div><b id="drain">4 min</b><small>Time to clear the backlog</small></div>
 </div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 222" role="img" aria-label="The queue grows during the outage then shrinks as spare capacity drains it." id="pendingPlot">
+<text x="13" y="22" fill="#182c42" font-size="16" font-weight="600" text-anchor="start">Receipts waiting</text>
+<path d="M40 38V168H282" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="33" y="133" fill="#495f77" font-size="16" font-weight="600" text-anchor="end">120</text>
+<path d="M40 128H280" fill="none" stroke="#bfcede" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<text x="33" y="93" fill="#495f77" font-size="16" font-weight="600" text-anchor="end">240</text>
+<path d="M40 88H280" fill="none" stroke="#bfcede" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<text x="33" y="53" fill="#495f77" font-size="16" font-weight="600" text-anchor="end">360</text>
+<path d="M40 48H280" fill="none" stroke="#bfcede" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<text x="40" y="190" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">0</text>
+<path d="M40 168v5" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="120" y="190" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">10</text>
+<path d="M120 168v5" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="200" y="190" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">20</text>
+<path d="M200 168v5" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="280" y="190" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">30</text>
+<path d="M280 168v5" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="160" y="216" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">Minutes since outage</text>
+<path d="M40 168L88 128" fill="none" stroke="#304e92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" id="queueUp"/>
+<path d="M88 128L120 168" fill="none" stroke="#086859" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" id="queueDown"/>
+<circle cx="88" cy="128" r="5" fill="#a13c22" stroke="white" stroke-width="2" id="restart"/>
+</svg>
+<p class="study-point"><b>Why is the second slope steeper?</b>Until restart, the queue gains 20 receipts a minute. From the dot onwards it loses 30 a minute because new renewals continue.</p></div>
 <div class="track" role="img" aria-label="Of 50 deliveries per minute during recovery, 20 handle new work and 30 can drain the backlog."><span style="width:40%"></span></div>
 <figcaption>Blue accounts for 20 new receipts each minute. Green accounts for 30 waiting receipts. This capacity model assumes steady rates, sufficient durable storage, one successful delivery per receipt and no additional retries.</figcaption>
 <p class="note" id="answer"></p>
@@ -311,6 +389,10 @@ function pick(id,action){
 }
 pick('renew',v=>{
   const hold=v==='hold', race=v==='race';
+  el('deskFact').textContent=race?'Desks · R51 and R52':'Desk · request R51';
+  el('loanGuard').textContent=hold?'3 · Log refusal':race?'3 · One wins':'3 · Write v8';
+  el('dueProposal').textContent=hold?'Keep 3 June':race?'17 June twice':'17 June';
+  el('layerView').setAttribute('aria-label',hold?'A queue blocks renewal. Record the refusal.':race?'Two desks read version seven and propose 17 June. One write wins.':'Read version seven, propose 17 June and commit version eight.');
   const trace=[
     ['Presentation', race?'Translate two desk requests for L30, R51 and R52. Each carries Sam’s authenticated identity.':'Translate the desk request into “renew L30 for Sam, request R51”.',''],
     ['Application','Check the operation ID and authority to renew. Load the current loan and waiting list for copy C8.',''],
@@ -324,9 +406,11 @@ pick('renew',v=>{
 });
 pick('arrows',v=>{
   const run=v==='run';
-  el('incoming').innerHTML=(run?'Calls RenewLoan':'Uses RenewLoan')+'<span>→</span>';
-  el('outgoing').innerHTML=run?'Calls membership adapter<span>→</span>':'Implements MembershipCheck<span>←</span>';
-  el('read').textContent=run?'Follow the call from desk to application to adapter. A slow supplier can still delay this request.':'The adapter compiles against the application’s contract. The application can build without the provider library. Only the right-hand dependency changes direction.';
+  el('incoming').textContent=run?'Calls':'Uses';
+  el('outgoing').textContent=run?'Calls adapter':'Implements port';
+  el('portArrow').setAttribute('d',run?'M91 213V263M85 255L91 263L97 255':'M91 263V213M85 221L91 213L97 221');
+  el('hexArrows').setAttribute('aria-label',run?'Desk calls the application, which calls the membership adapter.':'Both adapters depend on ports owned by the application.');
+  el('read').textContent=run?'Follow the call from desk to application to adapter. A slow supplier can still delay this request.':'The adapter compiles against the application’s contract. The application can build without the provider library. Only the lower dependency changes direction.';
 });
 pick('vendor',v=>{
   const [raw,result]={
@@ -344,12 +428,22 @@ pick('seam',v=>{
     write:['Sets delivery flags','→','Circulation updates the sender’s records without respecting its retry rules. The two modules now share authority over delivery state.'],
     event:['Publishes LoanRenewed','→','Circulation publishes an agreed fact. Messaging owns its delivery state. Both still depend on the event’s meaning, version and delivery guarantees.']
   }[v];
-  el('edge').innerHTML=edge+'<span>'+arrow+'</span>';
+  el('edge').textContent=edge;
+  el('edgeDirection').setAttribute('d',arrow==='←'?'M46 172V116M40 124L46 116L52 124':'M46 116V172M40 164L46 172L52 164');
+  el('edgeDirection').setAttribute('stroke',v==='event'?'#086859':'#a13c22');
+  el('edge').setAttribute('fill',v==='event'?'#086859':'#a13c22');
+  el('seamView').setAttribute('aria-label',edge+'. '+detail);
   el('consequence').textContent=detail;
   el('consequence').className=v==='event'?'ok':'flag';
 });
 function backlog(){
   const mins=Number(el('down').value),count=20*mins;
+  const x=40+8*mins,y=168-count/3;
+  el('queueUp').setAttribute('d','M40 168L'+x+' '+y);
+  el('queueDown').setAttribute('d','M'+x+' '+y+'L'+(x+8*count/30)+' 168H280');
+  el('restart').setAttribute('cx',x);
+  el('restart').setAttribute('cy',y);
+  el('pendingPlot').setAttribute('aria-label',count+' pending at minute '+mins+'. Queue empty at minute '+(mins+count/30)+'.');
   el('mins').value=mins+' minutes';
   el('pending').textContent=count;
   el('drain').textContent=count/30+' min';

@@ -38,6 +38,17 @@ A **concern** is an aspect of the problem; a **responsibility** gives behavior o
 
 Trace two changes through the same feature. A new discount rate tests which calculations belong together. A replacement email provider tests which outside details have leaked in. Look for the decisions that change together and who else must learn about each change.
 
+![A 10% discount on RM100 leaves RM90. At 15% it leaves RM85. The receipt layout stays the same.](assets/separation-of-concerns-coupling-and-cohesion/pricing-owner.svg)
+
+Where should a receipt get its total after the discount changes? · [SVG source](assets/separation-of-concerns-coupling-and-cohesion/pricing-owner.svg)
+
+<details>
+<summary>Show answer</summary>
+
+Use the total established by the pricing decision for that order. The template can render a new amount without learning either rate. Recomputing the discount in the receipt creates a second owner of the rule.
+
+</details>
+
 A class is cohesive when its behavior and data serve one meaningful purpose. Compare a miscellaneous utility class with a pricing policy:
 
 ```mermaid
@@ -152,6 +163,17 @@ Coupling is dependence between parts. Collaboration requires some coupling; the 
 **Information hiding** starts by picking a design decision likely to change. Write down what must remain true for callers if that decision changes. The email template identifier can stay private. The meaning of a successful send cannot, because it determines whether checkout should try again.
 
 Suppose provider A returns a tracking ID when it accepts a message. Provider B confirms acceptance but issues its tracking ID later. Both can satisfy a contract promising acceptance. A caller that immediately needs a provider tracking ID cannot use B unchanged. Inventing a tracking ID would hide a difference the caller needs to know.
+
+![Provider A returns an ID at acceptance. B issues it later. Both can promise acceptance.](assets/separation-of-concerns-coupling-and-cohesion/acceptance-and-id.svg)
+
+Which caller would break if the implementation switched to B? · [SVG source](assets/separation-of-concerns-coupling-and-cohesion/acceptance-and-id.svg)
+
+<details>
+<summary>Show answer</summary>
+
+A caller building an immediate tracking link needs the provider ID now. A caller that only records acceptance can continue. If delayed tracking is acceptable, expose the pending state and a way to resolve it.
+
+</details>
 
 ```mermaid
 flowchart LR
@@ -288,6 +310,17 @@ For example, premium customers now receive 15% only after five completed purchas
 
 ### Walk through a partial failure
 
+![When a notification times out, check whether the order committed before choosing what to recover.](assets/separation-of-concerns-coupling-and-cohesion/order-or-notification.svg)
+
+Should the notification adapter decide whether to repeat order placement? · [SVG source](assets/separation-of-concerns-coupling-and-cohesion/order-or-notification.svg)
+
+<details>
+<summary>Show answer</summary>
+
+No. The use case owns the acceptance policy. If the order committed, resolve notification status under its own identity. On an abort, first check whether any external effect escaped. If the commit result is unknown, resolve that before repeating work.
+
+</details>
+
 ```mermaid
 sequenceDiagram
     participant C as Caller
@@ -314,6 +347,17 @@ sequenceDiagram
 A **source dependency** exists when code needs another component’s types or declarations to build. A **runtime call** is an action taken during execution. Draw these separately. The two pictures can point in different directions.
 
 Imagine two packages. `customers` offers a savings preview and owns completed purchase counts. `pricing` owns discount eligibility. The preview calls pricing, and pricing imports the concrete customer store to fetch the count. Each package now needs the other to build. A single request can finish normally despite this source cycle.
+
+![The adapter imports the pricing port, while the running policy calls the adapter through that port.](assets/separation-of-concerns-coupling-and-cohesion/source-versus-call.svg)
+
+Can the policy call a customer adapter it never imports? · [SVG source](assets/separation-of-concerns-coupling-and-cohesion/source-versus-call.svg)
+
+<details>
+<summary>Show answer</summary>
+
+Yes. The application supplies an adapter that implements the pricing contract. At build time pricing knows its own interface. At runtime the supplied object answers the call.
+
+</details>
 
 | View | Before | After |
 |---|---|---|

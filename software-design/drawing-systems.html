@@ -89,6 +89,14 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+
+/* The drawing keeps its labels at reading size, even inside a narrow panel. */
+.study-drawing{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,44px);margin:22px 0;flex-wrap:wrap}
+.study-drawing>svg{display:block;flex:0 1 356px;width:100%;height:auto;max-width:356px;min-width:0;margin:0}
+.study-drawing svg text{font-family:system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:normal}
+.study-drawing>.study-point{flex:1 1 260px;max-width:38ch;margin:0;color:#344963;font:400 16px/1.5 system-ui,sans-serif}
+.study-drawing .study-point b{display:block;font-weight:700;color:#192f46;margin-bottom:.35em}
+@media print{.study-drawing{break-inside:avoid}}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -102,6 +110,30 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <h2>Who can say the ride ended?</h2>
 <p class="lead">A rider pushes a shared bike into a dock. The lock clicks. The app still shows a running fare. Support asks, “Did the return go through?” That could mean the bike locked, the ride closed or the screen caught up.</p>
 <div class="order-lab" data-topic="9"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 138" role="img" aria-label="The wheel is locked and the screen says active. The ledger outcome remains unknown.">
+<path d="M95 8V133M205 8V133" fill="none" stroke="#bfcede" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<circle cx="37" cy="62" r="28" fill="white" stroke="#182c42" stroke-width="2"/>
+<circle cx="37" cy="62" r="5" fill="#086859" stroke="none" stroke-width="2"/>
+<path d="M37 62L17 17H9M37 62H73" fill="none" stroke="#304e92" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="64" y="12" width="21" height="86" rx="5" fill="#f4f7fa" stroke="#495f77" stroke-width="1.5"/>
+<rect x="58" y="54" width="25" height="15" rx="5" fill="#dcf2ea" stroke="#086859" stroke-width="1.5"/>
+<path d="M66 30l5 5 10-12" fill="none" stroke="#086859" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M117 27V82C117 100 183 100 183 82V27Z" fill="#e8effe" stroke="#304e92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M117 27C117 9 183 9 183 27C183 45 117 45 117 27Z" fill="white" stroke="#304e92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M117 48C117 65 183 65 183 48M117 69C117 86 183 86 183 69" fill="none" stroke="#304e92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="175" cy="78" r="15" fill="white" stroke="#a13c22" stroke-width="2"/>
+<text x="175" y="85" fill="#a13c22" font-size="20" font-weight="600" text-anchor="middle">?</text>
+<rect x="223" y="9" width="59" height="90" rx="8" fill="white" stroke="#182c42" stroke-width="1.5"/>
+<path d="M246 17H260M244 91H260" fill="none" stroke="#495f77" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="230" y="27" width="45" height="53" rx="5" fill="#f4f7fa" stroke="none" stroke-width="1.5"/>
+<path d="M236 69L247 55L253 58L268 35M260 35H268V43" fill="none" stroke="#a13c22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="47" y="123" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">Locked</text>
+<text x="150" y="123" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">Closed?</text>
+<text x="251" y="123" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle">Active</text>
+</svg>
+<p class="study-point"><b>Which fact is missing?</b>Draw the physical lock, the stored ride and the displayed fare separately. The rider can see the first and last. Which component can supply the evidence in the middle?</p></div>
+
 <h3>Start with one arrow</h3>
 <p>Write “Did the operator record the return?” above your sketch. Start with the system that reports the lock. Put the listener at the other end of the arrow. Give the line a verb and read it as a sentence.</p>
 <figure>
@@ -111,6 +143,18 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <label><span>Start box</span><select id="arrowFrom"></select></label>
 <label><span>Arrow label</span><select id="arrowVerb"></select></label>
 <label><span>Target box</span><select id="arrowTo"></select></label>
+</div>
+<div id="draftPreview" hidden><div class="study-drawing">
+<svg viewBox="0 0 300 139" role="img" aria-label="Your proposed arrow." id="draftGraphic">
+<rect x="33" y="4" width="234" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="150.0" y="25.5" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="draftStart">Start</text>
+<path d="M50 39L50 99" fill="none" stroke="#304e92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M50 99l-4 -8h8Z" fill="#304e92" stroke="#304e92" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="68" y="75" fill="#304e92" font-size="16" font-weight="600" text-anchor="start" id="draftAction">Choose a verb</text>
+<rect x="33" y="102" width="234" height="32" rx="5" fill="#dcf2ea" stroke="none" stroke-width="1.5"/>
+<text x="150.0" y="123.5" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="draftEnd">Target</text>
+</svg>
+<p class="study-point"><b>Read back your line</b>Follow the arrowhead and read the labels aloud. For the reply, does the side that knows the fare send it to the screen?</p></div>
 </div>
 <div class="callout" id="strokeResult" role="status"><b id="strokeVerdict"></b><p id="strokeTip"></p></div>
 <figcaption>Each prompt describes one part of the proposed design. Switch between the fare request and its reply. Why do the same two boxes need opposite arrows?</figcaption>
@@ -172,7 +216,34 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="panel">
 <div id="views" class="tools"><button>Who owns it?</button><button>Which came first?</button><button>What is legal?</button><button>How many?</button><button>What could fail together?</button></div>
 <div class="pair"><div id="thumb"></div><div aria-live="polite"><div id="vType" class="tag"></div><h3 id="vTitle"></h3><p id="vUse"></p><div class="callout"><b>Blind spot</b><p id="vMiss"></p></div></div></div></div>
-<h3>Some questions take a pair</h3>
+<h3>Some questions take a pair</h3><div class="study-drawing">
+<svg viewBox="0 0 300 198" role="img" aria-label="One legal transition from Active to Closed. Two callers both read Active before either attempts its write.">
+<rect x="9" y="6" width="92" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="55.0" y="27.5" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">Active</text>
+<path d="M106 22L194 22" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M194 22l-8 -4v8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="199" y="6" width="92" height="32" rx="5" fill="#dcf2ea" stroke="none" stroke-width="1.5"/>
+<text x="245.0" y="27.5" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">Closed</text>
+<text x="150" y="57" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">Valid return</text>
+<path d="M10 73H290" fill="none" stroke="#bfcede" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="12" y="98" fill="#182c42" font-size="16" font-weight="600" text-anchor="start">Two requests · time moves right</text>
+<text x="16" y="141" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">A</text>
+<path d="M38 135L290 135" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 135l-8 -4v8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="60" cy="135" r="6" fill="#304e92" stroke="none" stroke-width="2"/>
+<circle cx="183" cy="135" r="6" fill="#086859" stroke="none" stroke-width="2"/>
+<text x="60" y="123" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">Read</text>
+<text x="183" y="123" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">Write</text>
+<text x="16" y="189" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">B</text>
+<path d="M38 183L290 183" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 183l-8 -4v8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="140" cy="183" r="6" fill="#304e92" stroke="none" stroke-width="2"/>
+<circle cx="263" cy="183" r="6" fill="#a13c22" stroke="none" stroke-width="2"/>
+<text x="140" y="171" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">Read</text>
+<text x="263" y="171" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle">Write</text>
+</svg>
+<p class="study-point"><b>Where should the second close fail?</b>Two callers can obey the same state diagram while working from old reads. Recheck Active at the shared write. The second attempt then finds a closed ride.</p></div>
+
 <p>“Can two docks close the same ride?” requires a rule and an interleaving. Use a state machine to show that only an active ride may close. Then use <a href="behaviour-diagrams.html#topic-22">two callers on a timeline</a> to see whether both can read “active” before either writes. Only a check at the shared write, or another mechanism with an equivalent guarantee, settles that race. A clean state drawing by itself cannot enforce anything.</p>
 <p>Use an activity diagram to reason about branching work across several objects. Switch to a data flow when tracking the journey of a personal field across trust boundaries. Use a <a href="c4-system-views.html#topic-12">context view</a> to show relationships with other systems and a component view when the answer depends on how one application is built.</p>
 <details><summary>Support asks which customer records leave the company. Is a deployment diagram enough?</summary><p>It can identify hosts outside the company. It cannot tell you whether an identifier was removed before transmission. Start with a field-level data flow, label the transformation and check an example outgoing payload. Add a deployment view if network location also matters.</p></details>
@@ -249,6 +320,11 @@ let stroke=0;
 function checkArrow(){
  const [source,verb,target]=attempts[stroke], [,correct,fromHint,verbHint,toHint,why]=strokes[stroke];
  const done=!attempts[stroke].includes(-1);
+ $('draftPreview').hidden=attempts[stroke].every(index=>index<0);
+ $('draftStart').textContent=actors[source]||'Start box';
+ $('draftEnd').textContent=actors[target]||'Target box';
+ $('draftAction').textContent=actions[verb]||'Arrow label';
+ $('draftGraphic').setAttribute('aria-label',[$('draftStart'),$('draftAction'),$('draftEnd')].map(el=>el.textContent).join(' · '));
  let title='Build the sentence',tip='Choose the two boxes and the arrow label. The arrow points from the start to the target.',kind='';
  if(done){
   title='Check the line';
@@ -317,7 +393,7 @@ const questions=[
  ['Data · entity relationship','How many attempts can a ride have?','Connect a ride to zero or more return attempts. Each logged attempt points to one ride in this model. A ride can exist before any return.','Cardinality says how many attempts are allowed. To prevent double charging, specify a uniqueness rule for the accepted effect.',box(228,52,'Ride',185,1)+box(228,244,'Return attempt',230,2)+'<path d="M228 77V219" stroke="#3451ab" stroke-width="2"/>'+text(211,103,'1')+text(266,203,'0..*')+text(124,150,'receives')+text(228,309,'Each attempt carries a ride ID.',16)],
  ['Placement · deployment','Will another API instance help?','Separate API instances survive one process failure. If both require the same ledger, losing that store stops both write paths.','Placement alone says nothing about recovery time or outstanding writes. Test the cut in a safe environment.',outline(5,15,209,125)+outline(246,15,209,125)+text(110,44,'Host A')+text(350,44,'Host B')+box(110,88,'API 1',155,1)+box(350,88,'API 2',155,1)+edge('M110 114V175H193V223')+edge('M350 114V175H267V223')+box(230,251,'Shared ledger',202,2)]
 ];
-tabs('views',i=>{const [t,q,a,b,d]=questions[i];$('vType').textContent=t;$('vTitle').textContent=q;$('vUse').textContent=a;$('vMiss').textContent=b;$('thumb').innerHTML=svg(326,d)});
+tabs('views',i=>{const [t,q,a,b,d]=questions[i];$('vType').textContent=t;$('vTitle').textContent=q;$('vUse').textContent=a;$('vMiss').textContent=b;$('thumb').innerHTML=svg(326,d);$('thumb').setAttribute('role','img');$('thumb').setAttribute('aria-label',t+'. '+a)});
 tabs('audit',i=>{
  const rough=box(83,50,'App')+box(365,50,'Service',150,1)+edge('M158 45H286')+edge('M289 56H159')+box(83,200,'close()',145,3)+box(365,200,'Queue')+edge('M365 76V171')+edge('M83 76V171')+box(228,326,'Ledger',200,2)+edge('M83 226V326H124');
  const fixed=box(99,45,'Dock')+box(359,45,'App')+box(228,198,'Ride API',250,1)+box(228,326,'Ledger',200,2)+edge('M99 71V135H175V170')+edge('M359 71V135H284V170')+edge('M228 225V298')+text(181,94,'Sends return',18)+text(276,122,'Asks for fare',18)+text(324,264,'Writes / reads',18);
@@ -338,6 +414,7 @@ const readCases=[
 let readCase=0;
 function showRead(){
  const i=readCase;
+ $('eMap').setAttribute('role','img');$('eMap').setAttribute('aria-label',readCases[i][0]);
  [$('record').textContent,$('eHead').textContent,$('eResult').textContent]=readCases[i];
  const store=i?'Primary · v8':'Replica · v7',version=i?'v8':'v7';
  const map=box(133,37,store,190,2)+vert(133,63,49,'Returns '+version)+box(133,140,'Ride API',190,1)
@@ -350,6 +427,7 @@ tabs('reads',i=>{readCase=i;if(!$('receiptCases').hidden)showRead()});
 tabs('evidence',i=>{
  $('receiptCases').hidden=i!==4;
  if(i===4){showRead();return}
+ $('eMap').setAttribute('role','img');$('eMap').setAttribute('aria-label',evidence[i][0]);
  $('eLegend').textContent='Calls · Solid lines have direct evidence here. A dashed line shows a configured possibility awaiting runtime confirmation.';
  [$('record').textContent,$('eHead').textContent,$('eResult').textContent]=evidence[i];
  const d=box(147,142,'Ride API · B17',208,1)+(i>0?box(147,269,'rides-main',208,2)+edge('M147 168V241',i===1)+text(267,211,['','Configured','Update issued','R8 persisted'][i]):'')+(i>1?box(147,33,'Dock D6',205)+vert(147,59,55,'POST return'):text(147,69,'Caller unknown',17,'#6a728a'));

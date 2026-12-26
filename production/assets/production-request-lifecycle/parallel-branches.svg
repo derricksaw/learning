@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="350" viewBox="0 0 344 257" role="img" aria-label="The 200 ms check overlaps the 800 ms shipping call. Both must finish before the final 30 ms step." font-family="system-ui, sans-serif">
+<title>The 200 ms check overlaps the 800 ms shipping call. Both must finish before the final 30 ms step.</title>
+<rect x="0" y="0" width="344" height="257" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="25" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Elapsed time · 900 ms</text>
+<path d="M23 60H321" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="23" y="52" width="23" height="16" rx="6" fill="#18383b" stroke="none" stroke-width="1.5" />
+<rect x="46" y="52" width="265" height="16" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<rect x="311" y="52" width="10" height="16" rx="6" fill="#18383b" stroke="none" stroke-width="1.5" />
+<text x="17" y="90" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">70 ms setup</text>
+<text x="327" y="90" text-anchor="end" font-size="16" font-weight="620" fill="#18383b">30 ms end</text>
+<path d="M46 107V222M311 107V222" stroke="#526575" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
+<rect x="46" y="111" width="265" height="33" rx="3" fill="#006960" stroke="none" stroke-width="1.5" />
+<text x="178" y="133" text-anchor="middle" font-size="16" font-weight="620" fill="#ffffff">Shipping · 800 ms</text>
+<rect x="46" y="158" width="66" height="33" rx="3" fill="#2254a3" stroke="none" stroke-width="1.5" />
+<text x="121" y="181" text-anchor="start" font-size="16" font-weight="620" fill="#2254a3">Check · 200 ms</text>
+<path d="M112 204H311" stroke="#18383b" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<text x="210" y="235" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">600 ms of slack</text>
+</svg>

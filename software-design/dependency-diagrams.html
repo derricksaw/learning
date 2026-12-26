@@ -29,20 +29,20 @@ button,select,input{font:inherit;accent-color:var(--sea);cursor:pointer}button,s
 button:hover,.toggle:hover{background:var(--mint)}button[aria-pressed=true],.primary{background:var(--sea);color:white;border-color:var(--sea)}.primary:hover{background:var(--ink)}
 :focus-visible{outline:3px solid #d97809;outline-offset:3px}.toggle{display:flex;align-items:center;gap:.5rem;cursor:pointer}.toggle input{flex-shrink:0;width:18px;height:18px;margin:0}
 .tools{gap:.5rem}.tools+p{margin-top:1rem}.rowgap{display:grid;gap:1rem}
-svg{display:block;width:100%;max-width:460px;margin:auto;height:auto;overflow:visible}svg text{fill:var(--ink);font:600 15px system-ui,sans-serif;text-anchor:middle}svg .verb{font:600 14px system-ui,sans-serif;fill:var(--sea)}svg rect{fill:var(--mint);stroke:var(--sea);rx:8}svg path[marker-end]{stroke:var(--sea);stroke-width:2;fill:none}
+svg{display:block;width:100%;max-width:460px;margin:auto;height:auto;overflow:visible}svg:not(.study-plot) text{fill:var(--ink);font:600 15px system-ui,sans-serif;text-anchor:middle}svg:not(.study-plot) .verb{font:600 14px system-ui,sans-serif;fill:var(--sea)}svg:not(.study-plot) rect{fill:var(--mint);stroke:var(--sea);rx:8}svg:not(.study-plot) path[marker-end]{stroke:var(--sea);stroke-width:2;fill:none}
 [hidden]{display:none!important}
 
 .order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;overflow:visible;font:600 16px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round;letter-spacing:0}
+.study-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:22px}
+.study-pair>*{min-width:0}
+@media(max-width:740px){.study-pair{grid-template-columns:minmax(0,1fr);gap:4px}}
 </style>
 <style>
-.line{display:grid;grid-template-columns:1fr minmax(78px,1.5fr) 1fr;align-items:center;gap:.45rem;text-align:center}
-.node,.gate{border:1px solid var(--sea);border-radius:9px;padding:.65rem .3rem;background:var(--mint);font-weight:650;text-align:center}
-.line .arrow{color:var(--sea);font-size:.93rem;font-weight:600;line-height:1.25}.arrow:after{content:"";display:block;height:13px;background:currentColor;clip-path:polygon(0 42%,92% 42%,92% 0,100% 50%,92% 100%,92% 58%,0 58%);margin-top:.25rem}
-.line:first-child .node{background:var(--ink);color:white;grid-column:1/-1}
-.draft{display:grid;gap:.7rem;padding-bottom:1.25rem}.draft .line+.line{border-top:1px dashed var(--line);padding-top:.75rem}
+.node{border:1px solid var(--sea);border-radius:9px;padding:.65rem .3rem;background:var(--mint);font-weight:650;text-align:center}
 table{border-collapse:separate;border-spacing:3px;table-layout:fixed;width:100%;text-align:center;font-size:1rem}th,td{border-radius:5px;padding:.48rem .1rem;background:#f0f3f4}
 th:first-child{width:32%;text-align:left;padding-left:.55rem}th{background:var(--ink);color:white}
 td[data-needs]{background:var(--mint);color:var(--sea);font-weight:bold}
@@ -54,15 +54,12 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 .bar{position:absolute;top:2px;height:30px;border-radius:5px;text-align:center;line-height:30px;color:#fff;background:var(--blue);font:600 14px/30px var(--mono)}
 .bar.person{background:var(--sea)}.bar.wait{color:var(--hot);border:1px dashed;background:var(--peach);font-size:12px}.scale{display:flex;justify-content:space-between;font:600 13px var(--mono);margin:0 -7px}
 .readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:1.1rem}.readouts div{background:var(--sky);border-radius:9px;font-size:.93rem;padding:.65rem}.readouts strong{display:block;font:500 1.5rem Georgia,serif;margin-top:.45rem}
-.tree{text-align:center;font-size:.97rem;margin-bottom:1.4rem}.tree>.gate{width:fit-content;margin:auto;padding:.55rem 1rem}.tree .pair{position:relative;gap:.8rem}
-.tree .pair:before{content:"";position:absolute;top:0;left:25%;right:25%;height:10px;border:solid var(--dim);border-width:1px 1px 0}
-.branch{margin-top:10px;border:1px solid var(--line);padding:.8rem;border-radius:10px}.join{font:700 14px var(--mono);color:var(--dim);display:grid;justify-items:center;gap:3px}
-.join:before,.join:after{content:"";height:.65rem;border-left:1px solid}.tree .bad{background:var(--peach);border-color:var(--hot);color:var(--hot)}.branch .pair{gap:.5rem}.tree small,.node small{display:block;font-size:.88rem;font-weight:500}
 .views{display:grid;grid-template-columns:1fr .95fr 1.15fr;gap:.9rem;margin:1.25rem 0}.views>div{background:#f2f5f6;padding:1rem;border-radius:10px}.views h3{font-size:1rem;margin:0 0 1rem}
-.step{border-left:2px solid var(--blue);padding:0 0 1rem 1rem;position:relative;font-size:.96rem}.step:before{content:"";position:absolute;top:.45rem;left:-.36rem;background:var(--blue);width:.6rem;height:.6rem;border-radius:50%}.step:last-child{padding-bottom:0}
+.node small{display:block;font-size:.88rem;font-weight:500}
 .down{text-align:center;color:var(--dim);padding:.4rem;font-size:.9rem}.down:after{display:block;content:"↓";font-size:1.4rem;line-height:1.1}
-@media(max-width:820px){.split,.views{grid-template-columns:1fr}.line .arrow{font-size:.9rem}.tools{gap:.5rem}.views{gap:1rem}}
-@media(max-width:560px){body{font-size:16px}.pair:not(.tree .pair){grid-template-columns:1fr}.line{font-size:.9rem;gap:.25rem}.line .arrow{font-size:.8rem}.branch{padding:.35rem}.tree .pair{gap:.4rem}.branch .pair{grid-template-columns:1fr}.branch .pair:before{display:none}.branch .node{padding:.4rem .1rem;font-size:.88rem}.gantt{font-size:.8rem}.bar.wait{font-size:10px}.readouts div{font-size:.8rem;padding:.45rem}.readouts strong{font-size:1.15rem}table{font-size:.87rem}.top span{font-size:12px}}
+@media(max-width:820px){.split,.views{grid-template-columns:1fr}.tools{gap:.5rem}.views{gap:1rem}}
+@media(max-width:560px){body{font-size:16px}.pair{grid-template-columns:1fr}
+.gantt{font-size:.8rem}.bar.wait{font-size:10px}.readouts div{font-size:.8rem;padding:.45rem}.readouts strong{font-size:1.15rem}table{font-size:.87rem}.top span{font-size:12px}}
 </style>
 </head>
 <body>
@@ -88,12 +85,23 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 <li>The <b>Scan</b> job must complete before the Manifest can be built. Draw the earlier task first. Which way will this arrow point?</li>
 </ol></div>
 <figure><figcaption>One sentence per line · collection 42</figcaption>
-<div class="draft" id="draft">
-<div class="line"><div class="node">Gate opens collection 42</div></div>
-<div class="line" hidden><div class="node">Gate</div><span class="arrow">needs approval from</span><div class="node">Desk</div></div>
-<div class="line" hidden><div class="node">Gate</div><span class="arrow">reads from</span><div class="node">Manifest</div></div>
-<div class="line" hidden><div class="node">Scan</div><span class="arrow">must finish before</span><div class="node">Manifest build</div></div>
-</div>
+<svg id="draft" viewBox="0 0 280 241" role="img" aria-label="Gate opens collection 42. Add the prerequisites in order." class="study-plot">
+<g id="resultStroke"><rect x="38" y="6" width="204" height="34" rx="8" fill="#dbf4eb" stroke="#08705a"/><text x="140" y="28" fill="#08705a" text-anchor="middle" font-size="16">Gate opens 42</text>
+<path d="M114 30q30 7 55 0" fill="none" stroke="#a63d1b" stroke-width="2"/></g>
+<g id="decisionStroke"><path d="M96 40V57H58V61M58 89V96" fill="none" stroke="#235986" stroke-width="2"/>
+<path d="M58 92L58 107" fill="none" stroke="#235986" stroke-width="2"/><path d="M58 107l-9 -5v10Z" fill="#235986" transform="rotate(90.0 58 107)"/>
+<text x="53" y="81" fill="#235986" text-anchor="middle" font-size="16">Approval</text>
+<rect x="3" y="108" width="110" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="58" y="130" fill="#235986" text-anchor="middle" font-size="16">Desk</text></g>
+<g id="listStroke"><path d="M184 40V57H222V61M222 89V96" fill="none" stroke="#235986" stroke-width="2"/>
+<path d="M222 92L222 107" fill="none" stroke="#235986" stroke-width="2"/><path d="M222 107l-9 -5v10Z" fill="#235986" transform="rotate(90.0 222 107)"/>
+<text x="222" y="81" fill="#235986" text-anchor="middle" font-size="16">Read list</text>
+<rect x="161" y="108" width="118" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="220" y="130" fill="#235986" text-anchor="middle" font-size="16">Manifest</text></g>
+<g id="timeStroke"><path d="M2 154H278" fill="none" stroke="#c5d3e2" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="140" y="178" fill="#a63d1b" text-anchor="middle" font-size="16">Must finish before</text>
+<rect x="2" y="195" width="71" height="34" rx="8" fill="#ffebdf" stroke="#a63d1b"/><text x="37" y="217" fill="#a63d1b" text-anchor="middle" font-size="16">Scan</text>
+<path d="M74 212L131 212" fill="none" stroke="#a63d1b" stroke-width="2"/><path d="M131 212l-9 -5v10Z" fill="#a63d1b" transform="rotate(0.0 131 212)"/>
+<rect x="133" y="195" width="145" height="34" rx="8" fill="#ffebdf" stroke="#a63d1b"/><text x="205" y="217" fill="#a63d1b" text-anchor="middle" font-size="16">Manifest build</text></g>
+</svg>
 <div class="tools" id="stroke" role="group" aria-label="Reveal sketch through this step">
 <button aria-pressed="true">1 · Result</button><button aria-pressed="false">2 · Permission</button><button aria-pressed="false">3 · Files</button><button aria-pressed="false">4 · Time</button>
 </div>
@@ -127,6 +135,18 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 <p class="reply" aria-live="polite" id="readout"></p>
 </figure>
 <div>
+<svg id="matrixPlot" viewBox="0 0 280 166" role="img" aria-label="The selected dependencies in the matrix. Every arrow goes from consumer to prerequisite." class="study-plot">
+<g id="edge12"><path d="M73 22L183 22" fill="none" stroke="#235986" stroke-width="2"/><path d="M183 22l-9 -5v10Z" fill="#235986" transform="rotate(0.0 183 22)"/></g>
+<g id="edge13"><path d="M39 40L39 63" fill="none" stroke="#235986" stroke-width="2"/><path d="M39 63l-9 -5v10Z" fill="#235986" transform="rotate(90.0 39 63)"/></g>
+<g id="edge23"><path d="M227 40L93 78" fill="none" stroke="#235986" stroke-width="2"/><path d="M93 78l-9 -5v10Z" fill="#235986" transform="rotate(164.2 93 78)"/></g>
+<g id="edge34"><path d="M92 82L182 82" fill="none" stroke="#235986" stroke-width="2"/><path d="M182 82l-9 -5v10Z" fill="#235986" transform="rotate(0.0 182 82)"/></g>
+<g id="edge45"><path d="M227 99L227 126" fill="none" stroke="#235986" stroke-width="2"/><path d="M227 126l-9 -5v10Z" fill="#235986" transform="rotate(90.0 227 126)"/></g>
+<rect x="2" y="5" width="70" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="37" y="27" fill="#235986" text-anchor="middle" font-size="16">Gate</text>
+<rect x="184" y="5" width="87" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="227" y="27" fill="#235986" text-anchor="middle" font-size="16">Desk</text>
+<rect x="2" y="65" width="90" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="47" y="87" fill="#235986" text-anchor="middle" font-size="16">Manifest</text>
+<rect x="184" y="65" width="87" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="227" y="87" fill="#235986" text-anchor="middle" font-size="16">Import</text>
+<rect x="184" y="127" width="87" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="227" y="149" fill="#235986" text-anchor="middle" font-size="16">Schema</text>
+</svg><p class="aside">Trace the highlighted arrows. They always point towards the required version, even when reading down a column.</p>
 <h3>Convert one requirement</h3>
 <p>The new Manifest reads a field written by the new Import job. Put a cross at <b>M, I</b>. A cross at I, M would force the writer to wait for its reader. This rollout needs only the first direction.</p>
 <h3>Trace the consequences</h3>
@@ -183,13 +203,26 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 <p class="lead">On opening day, the files are ready at 08:00. Rights checks take three hours. Image repairs take two. Publishing takes one hour and needs both results. Start with separate operators. These are illustrative durations with no handoff cost.</p>
 <div class="order-lab" data-topic="175"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/020-supplier-cutover.md" target="_blank" rel="noopener noreferrer">020 · Plan a supplier cutover →</a></div>
 <figure>
-<figcaption>Plan in hours · dashed line at the deadline</figcaption>
+<figcaption>The solid paths decide when publishing can start. A dashed path arrives early. On the hourly chart, the vertical dashes mark the deadline.</figcaption>
 <div class="tools"><label for="due">Deadline</label>
 <select id="due"><option value="4">12:00</option><option value="5">13:00</option><option value="3">11:00</option></select>
 <label for="delay">Start repairs</label>
 <select id="delay"><option value="0">08:00</option><option value="1">09:00</option><option value="2">10:00</option><option value="3">11:00</option></select>
 </div>
+<div class="study-pair"><svg id="joinDiagram" viewBox="0 0 280 147" role="img" aria-label="Publishing waits for both tasks. The later arrival controls the join." class="study-plot">
+<rect x="2" y="7" width="108" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="56" y="29" fill="#235986" text-anchor="middle" font-size="16">Rights</text>
+<text x="56" y="61" fill="#235986" text-anchor="middle" font-size="16">11:00</text>
+<rect x="2" y="77" width="108" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="56" y="99" fill="#235986" text-anchor="middle" font-size="16">Repairs</text>
+<text x="56" y="132" fill="#235986" text-anchor="middle" font-size="16" id="endRepair">10:00</text>
+<path d="M111 24H152V57" fill="none" stroke="#235986" stroke-width="3" id="rightsJoin"/>
+<path d="M111 94H152V61" fill="none" stroke="#08705a" stroke-width="3" id="repairJoin"/>
+<circle cx="152" cy="59" r="5" fill="#235986"/>
+<path d="M152 59L183 59" fill="none" stroke="#235986" stroke-width="2"/><path d="M183 59l-9 -5v10Z" fill="#235986" transform="rotate(0.0 183 59)"/>
+<rect x="185" y="42" width="92" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="231" y="64" fill="#235986" text-anchor="middle" font-size="16">Publish</text>
+<text x="231" y="100" fill="#162f46" text-anchor="middle" font-size="16" id="joinTime">11:00</text>
+</svg>
 <div class="gantt" id="plan" aria-hidden="true"></div>
+</div>
 <div id="metrics" class="readouts"></div>
 <div class="reply" id="timing" aria-live="polite"></div>
 </figure>
@@ -227,15 +260,34 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 <div class="order-lab" data-topic="177"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/016-supplier-trace.md" target="_blank" rel="noopener noreferrer">016 · Trace the supplier email →</a></div>
 <figure>
 <figcaption>Read from failures at the leaves to the event above</figcaption>
-<div class="tree" aria-hidden="true">
-<div class="gate" id="outage">Neither works<small></small></div>
-<div class="join">AND</div>
-<div class="pair">
-<div class="branch"><div class="gate" id="lf">Live route fails<small></small></div><div class="join">OR</div>
-<div class="pair"><div class="node" id="l">L · Live server<small></small></div><div class="node" id="n1">N · Names<small></small></div></div></div>
-<div class="branch"><div class="gate" id="mf">Mirror route fails<small></small></div><div class="join">OR</div>
-<div class="pair"><div class="node" id="m">M · Mirror<small></small></div><div class="node" id="n2">N · Names<small></small></div></div></div>
-</div></div>
+<svg id="faultPlot" viewBox="0 0 280 231" role="img" aria-label="One name service feeds both OR gates. Their failures meet at AND." class="study-plot">
+<path d="M65 91V69H215V91M140 69V43" fill="none" stroke="#235986" stroke-width="2"/>
+<text x="141" y="62" fill="#162f46" text-anchor="middle" font-size="16" style="paint-order:stroke;stroke:white;stroke-width:5">AND</text>
+<path d="M45 174V156H65V125M140 174V164L65 143M140 164L215 143M237 174V156H215V125" fill="none" stroke="#235986" stroke-width="2"/>
+<circle cx="140" cy="164" r="4" fill="#235986"/>
+<circle cx="65" cy="143" r="3" fill="#235986"/>
+<circle cx="215" cy="143" r="3" fill="#235986"/>
+<text x="97" y="144" fill="#235986" text-anchor="middle" font-size="16">OR</text>
+<text x="183" y="144" fill="#235986" text-anchor="middle" font-size="16">OR</text>
+<g id="outage"><rect x="48" y="1" width="184" height="43" rx="6" fill="#dbf4eb" stroke="#08705a"/>
+<text x="140" y="17" fill="#162f46" text-anchor="middle" font-size="16">Neither works</text>
+<text x="140" y="38" fill="#08705a" text-anchor="middle" font-size="16">Up</text></g>
+<g id="lf"><rect x="1" y="84" width="128" height="43" rx="6" fill="#dbf4eb" stroke="#08705a"/>
+<text x="65" y="100" fill="#162f46" text-anchor="middle" font-size="16">Live failed</text>
+<text x="65" y="121" fill="#08705a" text-anchor="middle" font-size="16">Up</text></g>
+<g id="mf"><rect x="151" y="84" width="128" height="43" rx="6" fill="#dbf4eb" stroke="#08705a"/>
+<text x="215" y="100" fill="#162f46" text-anchor="middle" font-size="16">Mirror failed</text>
+<text x="215" y="121" fill="#08705a" text-anchor="middle" font-size="16">Up</text></g>
+<g id="l"><rect x="1" y="173" width="80" height="43" rx="6" fill="#dbf4eb" stroke="#08705a"/>
+<text x="41" y="189" fill="#162f46" text-anchor="middle" font-size="16">L · Live</text>
+<text x="41" y="210" fill="#08705a" text-anchor="middle" font-size="16">Up</text></g>
+<g id="n1"><rect x="90" y="173" width="100" height="43" rx="6" fill="#dbf4eb" stroke="#08705a"/>
+<text x="140" y="189" fill="#162f46" text-anchor="middle" font-size="16">N · Names</text>
+<text x="140" y="210" fill="#08705a" text-anchor="middle" font-size="16">Up</text></g>
+<g id="m"><rect x="199" y="173" width="80" height="43" rx="6" fill="#dbf4eb" stroke="#08705a"/>
+<text x="239" y="189" fill="#162f46" text-anchor="middle" font-size="16">M · Copy</text>
+<text x="239" y="210" fill="#08705a" text-anchor="middle" font-size="16">Up</text></g>
+</svg>
 <div class="tools" role="group" aria-label="Introduce failures">
 <label class="toggle"><input id="live" type="checkbox" checked>Live server down</label>
 <label class="toggle"><input id="mirror" type="checkbox">Mirror down</label>
@@ -247,7 +299,7 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 <div><h3>Reduce to minimal failure sets</h3>
 <p>AND requires every child to be true. OR requires at least one. Write <b>(L or N) and (M or N)</b>. If N fails, both routes fail even when both servers work. If N works, both L and M must fail. So the smallest sufficient sets by inclusion are <b>{N}</b> and <b>{L, M}</b>.</p></div>
 <div><h3>Try removing one event</h3>
-<p>Check all three boxes. Restore just the live server. Why does the outage remain? A set is minimal only if removing <em>any</em> member stops that set from causing the outage. A repeated N denotes one event. Multiplying route failure probabilities as if independent would count the shared dependency incorrectly.</p></div>
+<p>Check all three boxes. Restore just the live server. Why does the outage remain? A set is minimal only if removing <em>any</em> member stops that set from causing the outage. N feeds both branches because it denotes one shared failure. Multiplying route failure probabilities as if independent would count the shared dependency incorrectly.</p></div>
 </div>
 <details><summary>The mirror gets a dedicated name service B. What are the new minimal sets?</summary><p>Live now fails on L or N, mirror on M or B. Take one event from each side. The pairs are {L, M}, {L, B}, {N, M} and {N, B}. This assumes no remaining common failure inside the model. Check power, account access and network routes before calling the systems independent.</p></details>
 </section>
@@ -260,10 +312,22 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 <figcaption>R41 · the design beside a deployment inventory</figcaption>
 <div class="views">
 <div><h3>01 · Sequence ↓</h3>
-<div class="step"><b>Curator → API</b><br>Submit R41</div>
-<div class="step"><b>API → Store</b><br>Save Approved and a job for R41 together</div>
-<div class="step"><b>API → Curator</b><br>Accepted R41</div>
-<div class="step"><b>Worker → Store</b><br>Claim R41, verify list 7, commit Public</div>
+<svg viewBox="0 0 280 263" role="img" aria-label="The curator submits R41 to the API. It saves approval and the job, replies Accepted, then a worker must verify list 7 and commit Public." class="study-plot">
+<text x="31" y="21" fill="#162f46" text-anchor="middle" font-size="16">Curator</text><path d="M31 29V255" fill="none" stroke="#c5d3e2" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="111" y="21" fill="#162f46" text-anchor="middle" font-size="16">API</text><path d="M111 29V255" fill="none" stroke="#c5d3e2" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="178" y="21" fill="#162f46" text-anchor="middle" font-size="16">Store</text><path d="M178 29V255" fill="none" stroke="#c5d3e2" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="248" y="21" fill="#162f46" text-anchor="middle" font-size="16">Worker</text><path d="M248 29V255" fill="none" stroke="#c5d3e2" stroke-width="1.5" stroke-dasharray="5 5"/>
+<path d="M31 59L111 59" fill="none" stroke="#235986" stroke-width="2"/><path d="M111 59l-9 -5v10Z" fill="#235986" transform="rotate(0.0 111 59)"/>
+<text x="68" y="48" fill="#162f46" text-anchor="middle" font-size="16">R41</text>
+<path d="M111 102L178 102" fill="none" stroke="#235986" stroke-width="2"/><path d="M178 102l-9 -5v10Z" fill="#235986" transform="rotate(0.0 178 102)"/>
+<text x="142" y="92" fill="#162f46" text-anchor="middle" font-size="16">Approval + job</text>
+<path d="M111 144L31 144" fill="none" stroke="#08705a" stroke-width="2" stroke-dasharray="5 5"/><path d="M31 144l-9 -5v10Z" fill="#08705a" transform="rotate(180.0 31 144)"/>
+<text x="71" y="133" fill="#08705a" text-anchor="middle" font-size="16">Accepted</text>
+<path d="M248 191L178 191" fill="none" stroke="#235986" stroke-width="2"/><path d="M178 191l-9 -5v10Z" fill="#235986" transform="rotate(180.0 178 191)"/>
+<text x="211" y="179" fill="#162f46" text-anchor="middle" font-size="16">Claim job</text>
+<path d="M248 236L178 236" fill="none" stroke="#235986" stroke-width="2"/><path d="M178 236l-9 -5v10Z" fill="#235986" transform="rotate(180.0 178 236)"/>
+<text x="263" y="223" fill="#162f46" text-anchor="end" font-size="16">Publish list 7</text>
+</svg>
 </div>
 <div><h3>02 · Request state</h3>
 <div class="node">New · R41</div><div class="down">API validates approval</div><div class="node">Approved · R41</div><div class="down">Worker commits list 7</div><div class="node" id="target">Public · R41</div>
@@ -281,7 +345,7 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 </div>
 <p class="reply" id="audit" aria-live="polite"></p>
 </figure>
-<p><b>Keep the promised path visible</b> while you challenge the inventory. A missing arrow might be a drawing omission. A deployment with no authorised writer is a design gap. Check the running version, database grants and committed row for R41. A log saying “starting publish” cannot establish that the transaction committed.</p>
+<p><b>Keep the promised path visible</b> while you challenge the inventory. The API saves approval and job in one transaction. The worker must verify list 7 before publishing. A missing arrow might be a drawing omission. A deployment with no authorised writer is a design gap. Check the running version, database grants and committed row for R41. A log saying “starting publish” cannot establish that the transaction committed.</p>
 <p>To sketch the views separately, revisit <a href="behaviour-diagrams.html#topic-16">sequence diagrams</a> and <a href="behaviour-diagrams.html#topic-18">state diagrams</a>.</p>
 <details><summary>The worker logs “Published R42, list 7” at noon. Does that close the investigation?</summary><p>No. R42 may be a retry with its own request row. Match collection, version and request identity, or find an explicit link from R41 to the canonical operation. The page could be public while the original request still waits. Check each promise against its own record.</p></details>
 </section>
@@ -303,7 +367,9 @@ function choice(id, draw) {
   return () => draw(selected);
 }
 choice('stroke', i => {
-  [...el('draft').children].forEach((line, n) => line.hidden = n > i);
+  [...el('draft').children].forEach((line,n)=>line.style.display=n<=i?'':'none');
+  el('draft').setAttribute('viewBox','0 0 280 '+[50,146,146,241][i]);
+  el('draft').setAttribute('aria-label',['Gate opens collection 42.','Gate needs Desk approval.','Gate reads the Manifest.','Scan finishes before the Manifest build.'].slice(0,i+1).join(' '));
   write('pencil', [
     'Circle “opens”. A completed scan proves one earlier event. Which actor could still refuse permission?',
     'Read Gate → Desk aloud. The approval travels back. Our arrow records who needs it.',
@@ -317,6 +383,11 @@ el('focus').onchange = choice('direction', down => {
   const names = [];
   [...el('matrix').rows].forEach((row, r) => [...row.cells].forEach((cell, c) => {
     const hit = (down ? c : r) === n;
+    if(cell.hasAttribute('data-needs')) {
+      const edge=el('edge'+r+c);
+      edge.setAttribute('opacity',hit?'1':'.18');
+      edge.firstElementChild.setAttribute('stroke-width',hit?4:2);
+    }
     cell.classList.toggle('lit', hit);
     if (hit && cell.hasAttribute('data-needs')) names.push(components[(down ? r : c) - 1]);
   }));
@@ -359,6 +430,10 @@ function chart(id, due, rows) {
 function plan() {
   const due = Number(el('due').value), delay = Number(el('delay').value);
   const start = Math.max(3, delay + 2), end = start + 1, margin = due - end;
+  write('endRepair',clock(delay+2));
+  write('joinTime',clock(start));
+  el('rightsJoin').setAttribute('stroke-dasharray',delay>1?'4 4':'none');
+  el('repairJoin').setAttribute('stroke-dasharray',delay<1?'4 4':'none');
   chart('plan', due, [['Rights',0,3], ['Repairs',delay,2], ['Publish',start,1]]);
   el('metrics').innerHTML = '<div>Join at<strong>' + clock(start) + '</strong></div><div>Open at<strong>' + clock(end) + '</strong></div><div>Margin<strong>' + margin + ' h</strong></div>';
   el('timing').classList.toggle('alert', margin < 0);
@@ -385,11 +460,15 @@ function fault() {
   const l = el('live').checked, m = el('mirror').checked, n = el('names').checked;
   const both = n || (l && m);
   function flag(id, bad, label) {
-    el(id).classList.toggle('bad', bad);
-    el(id).querySelector('small').textContent = label ? (bad ? 'Yes' : 'No') : (bad ? 'Down' : 'Up');
+    const box=el(id).firstElementChild, status=el(id).lastElementChild;
+    box.setAttribute('fill',bad?'#ffebdf':'#dbf4eb');
+    box.setAttribute('stroke',bad?'#a63d1b':'#08705a');
+    status.setAttribute('fill',bad?'#a63d1b':'#08705a');
+    status.textContent = label ? (bad ? 'Yes' : 'No') : (bad ? 'Down' : 'Up');
   }
-  flag('l',l); flag('m',m); flag('n1',n); flag('n2',n);
+  flag('l',l); flag('m',m); flag('n1',n);
   flag('lf',l || n,true); flag('mf',m || n,true); flag('outage',both,true);
+  el('faultPlot').setAttribute('aria-label','Live failed? '+(l||n)+'. Mirror failed? '+(m||n)+'. Both failed? '+both+'. The same name service feeds both branches.');
   el('routes').classList.toggle('alert', both);
   write('routes', n ? 'Both routes fail. N affects both branches.' + (l && m ? ' Restoring N alone still leaves both servers down.' : ' Restoring N would restore at least one route.') :
     both ? 'Both routes fail because both servers are down. Restoring either server restores access.' :

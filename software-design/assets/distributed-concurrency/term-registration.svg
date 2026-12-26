@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="384" viewBox="0 0 344 282" role="img" aria-label="The store first registers term 5. It can now reject a delayed term 4 write atomically." font-family="system-ui, sans-serif">
+<title>The store first registers term 5. It can now reject a delayed term 4 write atomically.</title>
+<rect x="0" y="0" width="344" height="282" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="14" y="25" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Where does a stale write stop?</text>
+<path d="M52 53V229M288 53V229" stroke="#526575" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<text x="52" y="51" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Leader</text>
+<text x="288" y="51" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Store</text>
+<text x="170" y="88" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">B registers 5</text>
+<path d="M52 101L287 101" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M280 105L287 101L280 97" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="202" y="115" width="131" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="267.5" y="137" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Term 5</text>
+<text x="171" y="169" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">A submits 4</text>
+<path d="M52 181H288" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="288" cy="181" r="12" stroke="none" stroke-width="2" fill="#a63613"/>
+<path d="M283 176l10 10m0 -10l-10 10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="172" y="216" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">Reject at write time</text>
+<rect x="13" y="235" width="318" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="257" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Term 5 stays current</text>
+</svg>

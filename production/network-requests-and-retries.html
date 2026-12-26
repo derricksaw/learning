@@ -145,6 +145,9 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+
+.sketch{display:block;width:100%;max-width:600px;height:auto;margin:1.15rem auto;font:14px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:590px){.sketch{font-size:15px}}
 </style>
 </head>
 <body id="top">
@@ -177,6 +180,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <button type="button" aria-pressed="false" data-action="connect">Connect timeout</button>
 <button type="button" aria-pressed="false" data-action="slow">Delayed response</button>
 </div>
+<svg class="sketch" id="exchange" role="img" aria-label="Portal to resolver and endpoint. A failure stops the exchange before any later stage can run."></svg>
 <div id="timeline" class="plot" aria-label="Elapsed time by stage"></div>
 <p class="note" id="diagnosis" aria-live="polite"></p>
 <figcaption>Illustrative elapsed times in milliseconds. “First byte” spans the end of request transmission through the first byte of the response. The model follows one connection and excludes proxy retries, redirects, parallel address attempts and early data.</figcaption>
@@ -207,6 +211,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <button type="button" aria-pressed="false" data-action="accepted">Return a job reference</button>
 <button type="button" aria-pressed="false" data-action="failed">Worker stops after acceptance</button>
 </div>
+<svg class="sketch" id="render" role="img" aria-label="Compare how long the browser must wait with how long rendering takes. Time runs left to right."></svg>
 <dl class="trace" id="path"></dl>
 <p class="note" id="promise" aria-live="polite"></p>
 <figcaption>Illustrative event times start at the click. In this design the portal has a five-second response deadline. Both designs can use HTTP.</figcaption>
@@ -236,9 +241,10 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <button type="button" aria-pressed="true" data-action="3">Client, gateway and service</button>
 <button type="button" aria-pressed="false" data-action="1">Service only</button>
 </div>
+<svg class="sketch" id="fanout" role="img" aria-label="Each dot is one possible call at the next layer. Read downwards from one click."></svg>
 <div class="measures" aria-live="polite"><div><b id="calls"></b><small>Downstream call ceiling</small></div><div><b id="budget"></b><small>One layer at full caps</small></div><div><b id="fits"></b><small>Fits 900 ms of work</small></div></div>
 <p id="limitText" class="note"></p>
-<figcaption>The call ceiling assumes every parent attempt can trigger the full child policy. Fast failures can approach it. The time calculation describes one retrying layer alone, with maximum waits of 50, 100 and 200 ms between attempts.</figcaption>
+<figcaption>Each dot is a possible outgoing call from the named layer. The call ceiling assumes every parent attempt can trigger the full child policy. Fast failures can approach it. The time calculation describes one retrying layer alone, with maximum waits of 50, 100 and 200 ms between attempts.</figcaption>
 </figure>
 <p>Three full attempts and two full waits consume 750 + 50 + 100 = 900 ms. That leaves no margin inside the work budget for scheduling or other overhead. Propagate remaining time to each hop. Before sleeping or starting another attempt, subtract elapsed time and reserve enough for the response. Shorten the attempt or stop if too little remains. Avoid giving every layer a fresh second.</p>
 <figure>
@@ -263,6 +269,28 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <footer><a href="../learning-path.md">← Learning path</a><a href="#top">↑ Back to the case</a></footer>
 <script>
 'use strict';
+// Coordinates use the available width so labels stay readable on a narrow screen.
+const diagrams=new Map();
+function sketch(id,height,draw){
+  const image=document.getElementById(id);
+  const paint=()=>{
+    const w=Math.max(250,image.clientWidth), mid=w/2;
+    const ink='#172f46', gray='#4b6273', line='#c8d5df', teal='#086654', mint='#dff2e9', red='#a33819', peach='#ffebdd';
+    const text=(x,y,s,c=ink,anchor='middle',weight=550)=>
+      `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${c}" font-weight="${weight}">${s}</text>`;
+    const path=(d,c=ink,size=2,fill='none',dash='none')=>
+      `<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${size}" stroke-dasharray="${dash}"/>`;
+    const box=(x,y,width,height,fill,c='none',rx=4)=>
+      `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}" stroke="${c}" rx="${rx}"/>`;
+    const dot=(x,y,r,fill=teal,c='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${c}"/>`;
+    image.setAttribute('viewBox',`0 0 ${w} ${height}`);
+    image.innerHTML=draw({w,mid,text,path,box,dot,ink,gray,line,teal,mint,red,peach});
+  };
+  diagrams.set(id,paint);
+  paint();
+}
+addEventListener('resize',()=>diagrams.forEach(paint=>paint()));
+
 const el=id=>document.getElementById(id);
 const tabs=[...document.querySelectorAll('nav a')];
 function current(){
@@ -292,6 +320,23 @@ pick('network',key=>{
     slow:[[35,70,75,10,750,35],'975 ms. The client established a secure connection quickly relative to the 750 ms wait for a first byte. Inspect server and gateway timing to separate processing from transport.']
   };
   const [durations,text]=cases[key];
+ sketch('exchange',184,({w,mid,text,path,gray,line,teal,red})=>{
+   const a=34,b=mid,c=w-36;
+   const arrow=(from,to,y,label,color=teal)=>{
+     const turn=from<to?-7:7;
+     return path(`M${from} ${y}H${to}l${turn} -4m0 8l${-turn} -4`,color)+text((from+to)/2,y-8,label,color);
+   };
+   let view=[a,b,c].map((x,i)=>text(x,17,['Portal','Resolver','Endpoint'][i])+path(`M${x} 26V180`,line,1.5,'none','3 5')).join('');
+   if(key==='warm') view+=text(mid,61,'Reuse secure connection',gray);
+   else {
+     view+=arrow(a,b,55,'Lookup');
+     if(key==='dns') return view+arrow(b,a,91,'Error',red)+text(mid,150,'No endpoint address',red);
+     view+=arrow(b,a,89,'Address');
+     if(key==='connect') return view+arrow(a,c-12,131,'TCP timeout',red)+path(`M${c-6} 125l12 12m0 -12l-12 12`,red,3);
+     view+=arrow(a,c,119,'TCP + TLS setup');
+   }
+   return view+arrow(a,c,147,'HTTP request')+arrow(c,a,176,key==='slow'?'Delayed reply':'Reply',key==='slow'?red:teal);
+ });
   let elapsed=0;
   el('timeline').innerHTML=durations.map((d,i)=>{
     const left=elapsed;
@@ -304,6 +349,15 @@ pick('network',key=>{
 });
 pick('wait',key=>{
   const async=key!=='inline',crash=key==='failed';
+ sketch('render',144,({w,text,path,box,ink,gray,teal,mint,red,peach})=>{
+   const left=14,right=w-14,end=left+(right-left)*5/12.2,start=left+(right-left)*.2/12.2;
+   return text(left,16,async?'Accepted in 0.2 s':'Browser waits for file',ink,'start')+
+     box(left,26,right-left,16,'#edf2f7')+box(left,26,Math.max(4,(async?start:end)-left),16,async?teal:red)+
+     path(`M${end} 22V115`,red,1.5,'none','4 3')+text(end+6,63,'Deadline',red,'start')+
+     text(left,87,crash?'Job pending until reassigned':async?'Worker renders file':'If rendering continues',ink,'start')+
+     box(start,97,right-start,15,crash?peach:mint,crash?red:teal)+
+     [left,end,right].map((x,i)=>text(x,135,['0','5 s','12.2 s'][i],gray,['start','middle','end'][i])).join('');
+ });
   const rows=[
     ['0 s','Student submits a request. The portal verifies access.'],
     ['0.2 s',async?'Commit T18 as pending and return a status link. The browser can close.':'Start rendering while the original request waits.'],
@@ -316,6 +370,20 @@ pick('wait',key=>{
 const updateAttempts=pick('layer',v=>{
   const n=Number(el('attempts').value),layers=Number(v),calls=n**layers,ms=n*250+[0,0,50,150,350][n];
   el('attemptCount').value=n;
+ sketch('fanout',172,({w,text,path,dot,ink,gray,line,teal,red})=>{
+   let count=1,dots='',view=text(2,17,'One click',gray,'start');
+   const x=(k,length)=>80+(w-84)*(k+.5)/length;
+   for(let j=0;j<3;j++){
+     const next=count*(layers===3||j===2?n:1),y=12+j*48;
+     view+=text(2,y+53,['Client','Gateway','Service'][j],ink,'start');
+     for(let k=0;k<next;k++){
+       const a=x(Math.floor(k*count/next),count),b=x(k,next);
+       view+=path(`M${a} ${y}C${a} ${y+23} ${b} ${y+23} ${b} ${y+48}`,line,1.4)+dot(b,y+48,Math.min(5,(w-84)/next*.4),j===2?red:teal);
+     }
+     count=next;
+   }
+   return view+dots+dot(x(0,1),12,6,ink);
+ });
   el('calls').textContent=calls;
   el('budget').textContent=ms+' ms';
   el('fits').textContent=ms<=900?'Yes':'No';

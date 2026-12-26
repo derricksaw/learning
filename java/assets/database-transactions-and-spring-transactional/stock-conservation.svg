@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="367" viewBox="0 0 344 270" role="img" aria-label="With no other stock movements, selling two of three leaves one. Leaving two violates conservation even if all writes commit." font-family="system-ui, sans-serif">
+<title>With no other stock movements, selling two of three leaves one. Leaving two violates conservation even if all writes commit.</title>
+<rect x="0" y="0" width="344" height="270" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="15" y="27" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">R1 buys two units from three</text>
+<text x="73" y="67" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Stock left</text>
+<text x="238" y="67" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Order quantity</text>
+<path d="M151 56V130M151 174V232" stroke="#526575" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 4"/>
+<rect x="39" y="101" width="29" height="29" rx="5" fill="#006960" stroke="none" stroke-width="1.5" />
+<rect x="190" y="101" width="29" height="29" rx="5" fill="#2254a3" stroke="none" stroke-width="1.5" />
+<rect x="227" y="101" width="29" height="29" rx="5" fill="#2254a3" stroke="none" stroke-width="1.5" />
+<text x="284" y="123" text-anchor="middle" font-size="18" font-weight="620" fill="#18383b">= 3</text>
+<text x="15" y="155" text-anchor="start" font-size="16" font-weight="620" fill="#006960">Balanced · 1 left + 2 sold</text>
+<rect x="39" y="197" width="29" height="29" rx="5" fill="#a63613" stroke="none" stroke-width="1.5" />
+<rect x="76" y="197" width="29" height="29" rx="5" fill="#a63613" stroke="none" stroke-width="1.5" />
+<rect x="190" y="197" width="29" height="29" rx="5" fill="#2254a3" stroke="none" stroke-width="1.5" />
+<rect x="227" y="197" width="29" height="29" rx="5" fill="#2254a3" stroke="none" stroke-width="1.5" />
+<text x="284" y="219" text-anchor="middle" font-size="18" font-weight="620" fill="#18383b">= 4</text>
+<text x="15" y="251" text-anchor="start" font-size="16" font-weight="620" fill="#a63613">Wrong · 2 left + 2 sold</text>
+</svg>

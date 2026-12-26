@@ -29,13 +29,15 @@ button,select,input{font:inherit;accent-color:var(--sea);cursor:pointer}button,s
 button:hover,.toggle:hover{background:var(--mint)}button[aria-pressed=true],.primary{background:var(--sea);color:white;border-color:var(--sea)}.primary:hover{background:var(--ink)}
 :focus-visible{outline:3px solid #d97809;outline-offset:3px}.toggle{display:flex;align-items:center;gap:.5rem;cursor:pointer}.toggle input{flex-shrink:0;width:18px;height:18px;margin:0}
 .tools{gap:.5rem}.tools+p{margin-top:1rem}.rowgap{display:grid;gap:1rem}
-svg{display:block;width:100%;max-width:460px;margin:auto;height:auto;overflow:visible}svg text{fill:var(--ink);font:600 15px system-ui,sans-serif;text-anchor:middle}svg .verb{font:600 14px system-ui,sans-serif;fill:var(--sea)}svg rect{fill:var(--mint);stroke:var(--sea);rx:8}svg path[marker-end]{stroke:var(--sea);stroke-width:2;fill:none}
+svg{display:block;width:100%;max-width:460px;margin:auto;height:auto;overflow:visible}svg:not(.study-plot) text{fill:var(--ink);font:600 15px system-ui,sans-serif;text-anchor:middle}svg:not(.study-plot) .verb{font:600 14px system-ui,sans-serif;fill:var(--sea)}svg:not(.study-plot) rect{fill:var(--mint);stroke:var(--sea);rx:8}svg:not(.study-plot) path[marker-end]{stroke:var(--sea);stroke-width:2;fill:none}
 [hidden]{display:none!important}
 
 .order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;overflow:visible;font:600 16px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round;letter-spacing:0}
+
 </style>
 <style>
 .chain{display:flex;align-items:stretch;gap:.55rem;margin:1.1rem 0}
@@ -70,6 +72,7 @@ thead th{color:var(--dim);font-size:.91rem}
 .entry{font-size:.97rem;border-left:3px solid #bac9df;padding:.7rem 1rem;background:#f3f5fa}
 .entry strong,.entry small{display:block}.entry small{font-size:.9rem;margin-top:.2rem}
 .entry.bad{background:var(--peach);border-color:var(--hot)}
+@media(max-width:800px){.split{grid-template-columns:1fr}}
 @media(max-width:780px){.chain{display:grid;gap:.25rem}.next{text-align:center;line-height:1.2}.next:after{content:"↓"}.strip{grid-template-columns:1fr 1fr}.lanes{gap:.4rem}.scan{gap:.4rem}}
 @media(max-width:550px){body{font-size:16px}.pair{grid-template-columns:1fr}.matrix{border-spacing:3px}.matrix th,.matrix button{font-size:14px}.matrix th:first-child{width:29px}.move{display:block;font-size:.88rem;padding:.55rem}.move .symbol{margin-bottom:.35rem}.move small,.entry small{font-size:.85rem}.entry{padding:.55rem .5rem;font-size:.88rem}.scan .tag{font-size:.76rem}td,th{font-size:.9rem;padding:.5rem .26rem}.strip .ticket{font-size:.87rem}.stepper{gap:.35rem}}
 </style>
@@ -94,6 +97,20 @@ thead th{color:var(--dim);font-size:.91rem}
 <button aria-pressed="true">Stop recording</button><button aria-pressed="false">Refund Ben</button>
 <button aria-pressed="false">Issue twice</button><button aria-pressed="false">Repeat forever</button>
 </div>
+<svg id="seatRights" viewBox="0 0 280 130" role="img" aria-label="One irreversible seat. Follow the two buyers to their outcomes." class="study-plot">
+<rect x="3" y="4" width="78" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="42" y="26" fill="#235986" text-anchor="middle" font-size="16">Ana</text>
+<rect x="199" y="4" width="78" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="238" y="26" fill="#235986" text-anchor="middle" font-size="16">Ben</text>
+<path d="M42 39L106 77" fill="none" stroke="#08705a" stroke-width="2"/><path d="M106 77l-9 -5v10Z" fill="#08705a" transform="rotate(30.7 106 77)"/>
+<rect x="97" y="78" width="86" height="34" rx="8" fill="#dbf4eb" stroke="#08705a"/><text x="140" y="100" fill="#08705a" text-anchor="middle" font-size="16">S6</text>
+<g id="benTicket"><path d="M238 39L174 77" fill="none" stroke="#a63d1b" stroke-width="2"/><path d="M174 77l-9 -5v10Z" fill="#a63d1b" transform="rotate(149.3 174 77)"/>
+<text x="140" y="37" fill="#a63d1b" text-anchor="middle" font-size="16">Two!</text></g>
+<g id="benLoop"><path d="M238 39V54a24 24 0 1 1-13 4" fill="none" stroke="#a63d1b" stroke-width="2"/>
+<path d="M220 60L231 55" fill="none" stroke="#a63d1b" stroke-width="2"/><path d="M231 55l-9 -5v10Z" fill="#a63d1b" transform="rotate(-24.4 231 55)"/></g>
+<g id="benOpen"><path d="M238 39V79" fill="none" stroke="#52667d" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="238" y="101" fill="#52667d" text-anchor="middle" font-size="16">?</text></g>
+<g id="benRefund"><path d="M238 39L238 78" fill="none" stroke="#08705a" stroke-width="2"/><path d="M238 78l-9 -5v10Z" fill="#08705a" transform="rotate(90.0 238 78)"/>
+<rect x="198" y="79" width="80" height="34" rx="8" fill="#dbf4eb" stroke="#08705a"/><text x="238" y="101" fill="#08705a" text-anchor="middle" font-size="16">Refund</text></g>
+</svg>
 <div class="chain">
 <div class="ticket"><div class="num">01 · Paid</div><b>Ana and Ben</b>Both charges settled</div>
 <div class="next" aria-hidden="true"></div>
@@ -120,6 +137,23 @@ thead th{color:var(--dim);font-size:.91rem}
 <div class="split">
 <div>
 <h3>Give each letter a rule</h3>
+<svg viewBox="0 0 280 157" role="img" aria-label="One buyer may move from W to P directly or via U. From P issue T if the seat is free or refund R under the current rule." class="study-plot">
+<rect x="4" y="6" width="44" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="26" y="28" fill="#235986" text-anchor="middle" font-size="16">W</text>
+<rect x="121" y="6" width="44" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="143" y="28" fill="#235986" text-anchor="middle" font-size="16">U</text>
+<path d="M48 23L119 23" fill="none" stroke="#235986" stroke-width="2"/><path d="M119 23l-9 -5v10Z" fill="#235986" transform="rotate(0.0 119 23)"/>
+<path d="M26 40V72H113" fill="none" stroke="#235986" stroke-width="2"/>
+<path d="M113 72L121 72" fill="none" stroke="#235986" stroke-width="2"/><path d="M121 72l-9 -5v10Z" fill="#235986" transform="rotate(0.0 121 72)"/>
+<path d="M143 40L143 54" fill="none" stroke="#235986" stroke-width="2"/><path d="M143 54l-9 -5v10Z" fill="#235986" transform="rotate(90.0 143 54)"/>
+<rect x="121" y="55" width="44" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="143" y="77" fill="#235986" text-anchor="middle" font-size="16">P</text>
+<path d="M165 71L234 34" fill="none" stroke="#08705a" stroke-width="2"/><path d="M234 34l-9 -5v10Z" fill="#08705a" transform="rotate(-28.2 234 34)"/>
+<path d="M165 73L234 125" fill="none" stroke="#08705a" stroke-width="2"/><path d="M234 125l-9 -5v10Z" fill="#08705a" transform="rotate(37.0 234 125)"/>
+<rect x="235" y="6" width="41" height="34" rx="8" fill="#dbf4eb" stroke="#08705a"/><text x="255" y="28" fill="#08705a" text-anchor="middle" font-size="16">T</text>
+<rect x="235" y="112" width="41" height="34" rx="8" fill="#dbf4eb" stroke="#08705a"/><text x="255" y="134" fill="#08705a" text-anchor="middle" font-size="16">R</text>
+<text x="4" y="103" fill="#235986" text-anchor="start" font-size="16">Paid</text>
+<text x="4" y="127" fill="#235986" text-anchor="start" font-size="16">after verification</text>
+<text x="217" y="22" fill="#08705a" text-anchor="end" font-size="16">Free</text>
+<text x="129" y="153" fill="#08705a" text-anchor="middle" font-size="16" id="refundCondition">Other has T</text>
+</svg>
 <div class="states">
 <div><span class="symbol">W</span><span><b>Waiting.</b> Payment submitted. Both start here.</span></div>
 <div><span class="symbol">U</span><span><b>Unknown.</b> The response times out. Only W can move to U.</span></div>
@@ -156,6 +190,18 @@ thead th{color:var(--dim);font-size:.91rem}
 <div class="tools" id="issue" role="group" aria-label="Issue rule">
 <button aria-pressed="true">Check seat at issue</button><button aria-pressed="false">Trust payment alone</button><button aria-pressed="false">Add staff bypass</button>
 </div>
+<svg id="seatGuard" viewBox="0 0 280 150" role="img" aria-label="Both cases start with one seat issued. Check the remaining buyer’s path to TT." class="study-plot">
+<rect x="2" y="3" width="56" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="30" y="25" fill="#235986" text-anchor="middle" font-size="16">TP</text>
+<rect x="2" y="109" width="56" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="30" y="131" fill="#235986" text-anchor="middle" font-size="16">PT</text>
+<path d="M58 20L177 72M58 126L177 74" fill="none" stroke="#235986" stroke-width="2"/>
+<text x="142" y="22" fill="#162f46" text-anchor="middle" font-size="16">Ben tries</text>
+<text x="142" y="134" fill="#162f46" text-anchor="middle" font-size="16">Ana tries</text>
+<rect x="215" y="56" width="62" height="34" rx="8" fill="#ffebdf" stroke="#a63d1b"/><text x="246" y="78" fill="#a63d1b" text-anchor="middle" font-size="16">TT</text>
+<g id="stopIssue"><path d="M179 54V91" fill="none" stroke="#08705a" stroke-width="6"/>
+<text x="231" y="44" fill="#08705a" text-anchor="middle" font-size="16">Blocked</text></g>
+<g id="badIssue"><path d="M177 73L214 73" fill="none" stroke="#a63d1b" stroke-width="4"/><path d="M214 73l-9 -5v10Z" fill="#a63d1b" transform="rotate(0.0 214 73)"/>
+<text x="226" y="44" fill="#a63d1b" text-anchor="middle" font-size="16">Allowed</text></g>
+</svg>
 <div class="strip" id="checks"></div>
 <div id="breach" class="reply" aria-live="polite"></div>
 </figure>
@@ -185,6 +231,19 @@ thead th{color:var(--dim);font-size:.91rem}
 <label class="toggle"><input type="checkbox" id="guard">Recheck and write atomically</label>
 </div>
 <p class="aside" style="margin-top:.85rem">First A means Ana’s read, second A her write attempt. B works the same way for Ben. Try A B B A. Which step first makes recovery unable to undo the promise violation?</p>
+<svg id="criticalSteps" viewBox="0 0 280 129" role="img" aria-label="The horizontal lines connect each read to its write attempt. Compare the two intervals." class="study-plot">
+<text x="2" y="58" fill="#162f46" text-anchor="start" font-size="16">Ana</text>
+<text x="2" y="109" fill="#162f46" text-anchor="start" font-size="16">Ben</text>
+<text x="68" y="19" fill="#52667d" text-anchor="middle" font-size="16">1</text>
+<text x="128" y="19" fill="#52667d" text-anchor="middle" font-size="16">2</text>
+<text x="188" y="19" fill="#52667d" text-anchor="middle" font-size="16">3</text>
+<text x="248" y="19" fill="#52667d" text-anchor="middle" font-size="16">4</text>
+<path d="M68 27V125" fill="none" stroke="#c5d3e2" stroke-width="1" stroke-dasharray="5 5"/>
+<path d="M128 27V125" fill="none" stroke="#c5d3e2" stroke-width="1" stroke-dasharray="5 5"/>
+<path d="M188 27V125" fill="none" stroke="#c5d3e2" stroke-width="1" stroke-dasharray="5 5"/>
+<path d="M248 27V125" fill="none" stroke="#c5d3e2" stroke-width="1" stroke-dasharray="5 5"/>
+<g id="raceSteps"><path d="M0 0h1" fill="none" stroke="#235986" stroke-width="2"/></g>
+</svg><p class="aside">Count only the four decisions here. R marks a read, W a write attempt, and × a skipped write. A line spans the time when a clerk relies on a previous read.</p>
 <div class="lanes" id="race" aria-label="Timeline from top to bottom"></div>
 <div class="reply" id="verdict" aria-live="polite"></div>
 </figure>
@@ -205,6 +264,16 @@ thead th{color:var(--dim);font-size:.91rem}
 <button aria-pressed="true">Urgent first</button><button aria-pressed="false">Oldest first</button><button aria-pressed="false">At most 3 urgent in a row</button>
 </div>
 <div class="stepper"><label for="turn">Inspect turn <strong id="turnNo">4</strong></label><input id="turn" type="range" min="1" max="12" value="4"></div>
+<svg viewBox="0 0 280 118" role="img" aria-label="Refund B across 12 turns. Completed turns appear as marks on the waiting line." class="study-plot">
+<text x="2" y="21" fill="#162f46" text-anchor="start" font-size="16">B waiting after each turn</text>
+<path d="M16 53H264" fill="none" stroke="#c5d3e2" stroke-width="2"/>
+<text x="16" y="88" fill="#162f46" text-anchor="middle" font-size="16">1</text>
+<text x="83" y="88" fill="#162f46" text-anchor="middle" font-size="16">4</text>
+<text x="173" y="88" fill="#162f46" text-anchor="middle" font-size="16">8</text>
+<text x="264" y="88" fill="#162f46" text-anchor="middle" font-size="16">12</text>
+<g id="turnDots"><path d="M0 0h1" fill="none" stroke="#235986" stroke-width="2"/></g>
+<text x="140" y="114" fill="#52667d" text-anchor="middle" font-size="16">Turn</text>
+</svg><p class="aside">A hollow circle is a skipped turn for Ben. A tick closes his wait.</p>
 <div class="pair">
 <div><div class="micro">Waiting before selection · oldest first</div><div class="slot" id="pending" style="margin-top:.6rem"></div></div>
 <div><div class="micro">Completed so far · including this turn</div><div class="slot" id="served" style="margin-top:.6rem"></div></div>
@@ -231,6 +300,9 @@ thead th{color:var(--dim);font-size:.91rem}
 <button aria-pressed="true">Late callback</button><button aria-pressed="false">Staff refund</button><button aria-pressed="false">Staff issue</button>
 </div>
 <p id="policyText" style="margin:1rem 0"></p>
+<svg viewBox="0 0 280 62" role="img" aria-label="Start at WW. Follow the observed state after each event in order." class="study-plot">
+<g id="tracePairs"><path d="M0 0h1" fill="none" stroke="#235986" stroke-width="2"/></g>
+</svg>
 <div class="scan" id="records"></div>
 <details id="ruling"><summary>Check the first mismatch and next action</summary><p id="diagnosis"></p></details>
 </figure>
@@ -257,6 +329,8 @@ function choice(id, draw) {
   return () => draw(active);
 }
 choice('ending', i => {
+  ['benOpen','benRefund','benTicket','benLoop'].forEach((id,n)=>el(id).style.display=i===n?'':'none');
+  el('seatRights').setAttribute('aria-label','Ana holds S6. '+['Ben still waits.','Ben was refunded.','Ben also holds S6.','Ben waits forever.'][i]);
   const last = [
     ['Recording ends','One hour elapsed'],
     ['Refund complete','Ben receives his money'],
@@ -326,6 +400,7 @@ for (const a of codes) {
   }
 }
 function drawMap() {
+  write('refundCondition',el('early').checked?'Other T or opt-out':'Other has T');
   const known = el('early').checked ? extended : original;
   for (const button of matrix.querySelectorAll('button')) {
     const key = button.dataset.pair;
@@ -356,6 +431,9 @@ el('map').onclick = () => { showAll = !showAll; drawMap(); };
 el('restart').onclick = () => { showAll = false; selection = 'WW'; el('early').checked = false; drawMap(); };
 drawMap();
 choice('issue', rule => {
+  el('stopIssue').style.display=rule===0?'':'none';
+  el('badIssue').style.display=rule?'':'none';
+  el('seatGuard').setAttribute('aria-label','From TP or PT, '+['no further issue is allowed.','payment alone allows TT.','staff can reach TT.'][rule]);
   const kinds = ['Timeout','Confirm','Issue','Refund'];
   if (rule === 2) kinds.push('Staff issue');
   const checked = kinds.map(kind => {
@@ -405,6 +483,14 @@ function replay() {
     }
   }
   el('race').innerHTML = display;
+  const order=el('merge').value;
+  el('raceSteps').innerHTML=['A','B'].map((who,n)=>{
+    const y=53+n*51, x=68+60*order.indexOf(who), end=68+60*order.lastIndexOf(who);
+    const tone=n?'#08705a':'#235986';
+    const event=(p,text)=>`<circle cx="${p}" cy="${y}" r="15" fill="${tone}"/><text x="${p}" y="${y+5}" fill="white" text-anchor="middle">${text}</text>`;
+    return `<path d="M${x} ${y}H${end}" stroke="${tone}" stroke-width="4"/>`+event(x,'R')+event(end,seen[who]?'W':'×');
+  }).join('');
+  el('criticalSteps').setAttribute('aria-label','Read to write attempt order '+order+'. See the complete trace below.');
   el('verdict').classList.toggle('alert', !!conflict);
   const pair = ['A','B'].map(w=>tickets.has(w) ? 'T' : 'P').join('');
   write('verdict', conflict ? 'TT at step ' + conflict + '. Both reads saw free. Separate writes each issued a right. Removing a later ticket cannot undo that history.' :
@@ -431,6 +517,11 @@ el('turn').oninput = choice('policy', rule => {
   el('pending').innerHTML = slots(before);
   el('served').innerHTML = slots(done);
   const b = done.indexOf('B') + 1;
+  el('turnDots').innerHTML=done.map((job,i)=>{
+    const x=16+i*22.5;
+    if(job==='B')return `<path d="M${x-8} 53l6 6 10-13" stroke="#08705a" stroke-width="4" fill="none"/>`;
+    return b&&i>=b?'':`<circle cx="${x}" cy="53" r="7" fill="white" stroke="#a63d1b" stroke-width="2.5"/>`;
+  }).join('');
   el('waiting').classList.toggle('alert', !b);
   write('waiting', 'Turn ' + turns + ' completes ' + done[turns-1] + '. ' +
     (b ? 'Ben completed on turn ' + b + '. The next waiting job is ' + queue[0] + '.' :
@@ -450,6 +541,12 @@ choice('trace', i => {
      why:'Step 4 breaks the policy and invariant. This is a new issue, beyond a permitted reprint. Contain the bypass, verify affected admissions, and make every issuing path share the same seat decision. Keep the failing trace as a counterexample when checking the repair.'}
   ][i];
   write('policyText',evidence.policy);
+  const codes=['WW',...evidence.rows.map(row=>row[1])];
+  el('tracePairs').innerHTML=codes.map((pair,n)=>{
+    const x=24+n*232/(codes.length-1);
+    const arrow=n?`<path d="M${x-232/(codes.length-1)+21} 30H${x-22}l-6-4m6 4-6 4" fill="none" stroke="#235986" stroke-width="2"/>`:'';
+    return arrow+`<circle cx="${x}" cy="30" r="20" fill="#eaf3fc" stroke="#235986"/><text x="${x}" y="35" text-anchor="middle">${pair}</text>`;
+  }).join('');
   el('ruling').open = false;
   el('records').innerHTML = '<div class="tag">Observed record</div><div class="tag">Pair after record</div>' +
     evidence.rows.map(([event,pair,note], n) => '<div class="entry"><strong>' + (n+1) + ' · ' + event + '</strong></div><div class="entry"><strong>' + pair + '</strong><small>' + note + '</small></div>').join('');

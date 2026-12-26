@@ -145,6 +145,9 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+
+.sketch{display:block;width:100%;max-width:600px;height:auto;margin:1.15rem auto;font:14px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:590px){.sketch{font-size:15px}}
 </style>
 </head>
 <body id="top">
@@ -174,6 +177,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <button type="button" data-action="cause" aria-pressed="false">Follow the message</button>
 <button type="button" data-action="revision" aria-pressed="false">Inspect story revisions</button>
 </div>
+<svg class="sketch" id="orderSketch" role="img" aria-label="Follow C82 from publisher to worker. The raw wall clocks reverse that arrow. Correcting the known offsets restores the causal order."></svg>
 <dl class="trace" id="orderList"></dl>
 <p class="note" id="orderComment" aria-live="polite"></p>
 <figcaption>Illustrative records. The publisher clock is 40 ms ahead of reference time. The worker clock is 30 ms behind. The independent desk’s error is unknown. Each cited event ID is unique.</figcaption>
@@ -200,6 +204,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <button type="button" data-action="open" aria-pressed="false">Open · reject calls</button>
 <button type="button" data-action="half" aria-pressed="false">Half-open · one probe</button>
 </div>
+<svg class="sketch" id="breakerSketch" role="img" aria-label="The breaker admits preview calls before the pool enforces the preview limit. Saves bypass the preview breaker."></svg>
 <div class="place" id="slots" aria-label="Ten worker slots"></div>
 <p class="note" aria-live="polite" id="admitted"></p>
 <figcaption>Each label represents one occupied or idle slot. Every run starts with ten idle slots. Excess requests are refused immediately here. Opening a breaker in a live system does not free calls already in flight.</figcaption>
@@ -228,6 +233,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 </div>
 <label for="age">Age of cached public text &nbsp; <output for="age" id="ageLabel"></output></label>
 <input id="age" type="range" min="0" max="10" value="3">
+<svg class="sketch" id="accessSketch" role="img" aria-label="Follow a public story through the available source and withdrawal check. A withdrawn or unverified story must stay hidden."></svg>
 <dl class="trace" id="actions" aria-live="polite"></dl>
 <figcaption>Each scenario loses only the named dependency. The access system supplies both the withdrawal check and editorial permissions. The cache holds public text only.</figcaption>
 </figure>
@@ -250,6 +256,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <input type="range" min="0" max="30" step="1" value="4" id="gap">
 <label for="restore">Restore data &nbsp; <output id="restoreVal" for="restore"></output></label>
 <input type="range" min="5" max="60" step="1" value="24" id="restore">
+<svg class="sketch" id="recoverySketch" role="img" aria-label="Minutes of data at risk before the outage and minutes to restore service after it. Compare each with its separate target."></svg>
 <div class="plot" id="drplot"></div>
 <p id="result" class="note" aria-live="polite"></p>
 <figcaption>Minutes since the outage along a fixed 90-minute scale. Detection and decision take 8 minutes, validation takes 10, and cutover takes 6. Steps are sequential in this illustration. The recoverable point covers all required stores consistently.</figcaption>
@@ -271,6 +278,28 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <footer><a href="../learning-path.md">← Learning path</a><a href="#top">↑ Back to the case</a></footer>
 <script>
 'use strict';
+// Coordinates use the available width so labels stay readable on a narrow screen.
+const diagrams=new Map();
+function sketch(id,height,draw){
+  const image=document.getElementById(id);
+  const paint=()=>{
+    const w=Math.max(250,image.clientWidth), mid=w/2;
+    const ink='#172f46', gray='#4b6273', line='#c8d5df', teal='#086654', mint='#dff2e9', red='#a33819', peach='#ffebdd';
+    const text=(x,y,s,c=ink,anchor='middle',weight=550)=>
+      `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${c}" font-weight="${weight}">${s}</text>`;
+    const path=(d,c=ink,size=2,fill='none',dash='none')=>
+      `<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${size}" stroke-dasharray="${dash}"/>`;
+    const box=(x,y,width,height,fill,c='none',rx=4)=>
+      `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}" stroke="${c}" rx="${rx}"/>`;
+    const dot=(x,y,r,fill=teal,c='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${c}"/>`;
+    image.setAttribute('viewBox',`0 0 ${w} ${height}`);
+    image.innerHTML=draw({w,mid,text,path,box,dot,ink,gray,line,teal,mint,red,peach});
+  };
+  diagrams.set(id,paint);
+  paint();
+}
+addEventListener('resize',()=>diagrams.forEach(paint=>paint()));
+
 const el=id=>document.getElementById(id);
 const tabs=[...document.querySelectorAll('nav a')];
 function current(){
@@ -301,12 +330,36 @@ pick('ordering',mode=>{
   cause:[[save,send,receive,['Independent',other[1]]],'The commit produced C82. Its send precedes its receipt. The independent read has no known causal link to those events.'],
   revision:[[['S7 · 17','Previous version of S7.'],['S7 · 18','Correction C82 replaces that version.'],['Other story','Its revision numbers are independent.']],'Revisions settle which stored S7 content supersedes which. They cannot tell when the search worker applied it.']
  }[mode];
+ sketch('orderSketch',153,({w,mid,text,path,box,dot,ink,gray,line,teal,mint,red})=>{
+   if(mode==='revision'){
+     return text(mid,17,'Versions of story S7',gray)+box(7,38,82,46,'white',line)+text(48,66,'17')+
+       path(`M92 61H${w-94}l-7 -5m0 10l7 -5`,teal)+text(mid,53,'C82',teal)+box(w-89,38,82,46,mint,teal)+text(w-48,66,'18')+
+       path(`M6 106H${w-6}`,gray,1,'none','4 5')+text(mid,136,'Other story · separate sequence',gray);
+   }
+   const raw=mode==='wall',color=raw?red:teal;
+   const send=raw?w-42:42,receive=w-send;
+   return text(mid,17,raw?'Displayed times':'After clock correction',ink)+
+     text(send,46,raw?'+150 ms':'+110 ms',color)+text(receive,140,raw?'+100 ms':'+130 ms',color)+
+     path(`M8 60H${w-8}M8 112H${w-8}`,line)+
+     path(`M${send} 60L${receive} 112l${raw?11:-11} -9`,color,2.5)+
+     dot(send,60,5,color)+dot(receive,112,5,color)+text(receive,50,'Publisher',gray)+text(send,133,'Worker',gray)+
+     box(mid-42,73,84,25,'white',color)+text(mid,91,raw?'← C82':'C82 →',color);
+ });
  rows('orderList',choice[0]);el('orderComment').textContent=choice[1];
 });
 pick('breaker',mode=>{
  const limited=el('partition').checked;
  const previews=mode==='open'?0:mode==='half'?1:limited?6:10;
  const saves=Math.min(4,10-previews),free=10-previews-saves;
+ sketch('breakerSketch',134,({w,mid,text,path,dot,ink,line,teal,red})=>{
+   const n=mode==='open'?0:mode==='half'?1:10;
+   const dots=(x,y,count)=>Array.from({length:10},(_,i)=>dot(x+12*(i%5),y+13*Math.floor(i/5),4.5,i<count?teal:'white',i<count?teal:line)).join('');
+   return text(35,17,'Arrive')+text(mid,17,'Breaker')+text(w-35,17,'Enter')+
+     dots(11,47,10)+dots(w-59,47,previews)+
+     path(`M71 54H${mid-23}M${mid+23} 54H${w-68}`,line,3)+
+     dot(mid-22,54,4,ink)+dot(mid+22,54,4,ink)+path(`M${mid-22} 54l44 ${n===0?-24:0}`,n===0?red:teal,3)+
+     text(mid,89,n+' of 10 pass',n?teal:red)+text(mid,121,limited?'Pool limit · 6 previews':'Pool shared · 10 slots',ink);
+ });
  el('slots').innerHTML=Array.from({length:10},(_,i)=>'<span>'+(i<previews?mode==='half'?'Probe':'Preview':i<previews+saves?'Save':'Idle')+'</span>').join('');
  el('admitted').textContent=previews+' preview calls, '+saves+' of 4 saves admitted, '+free+' idle slots. '+(saves===0?'All ten slots stalled before the breaker reacted.':mode==='closed'?'The preview limit leaves four slots for saving.':mode==='open'?'The open circuit admits no previews. Full service still needs a recovery check.':'One probe tests recovery while ordinary preview calls remain blocked.');
 });
@@ -316,6 +369,14 @@ pick('fault',key=>{
  const age=Number(el('age').value);
  el('ageLabel').value=age+' min';
  const show=key==='store'&&age<=5;
+ sketch('accessSketch',160,({w,text,path,box,dot,ink,gray,line,teal,mint,red,peach})=>{
+   const source=key==='store'?show:'live',allow=key!=='gate'&&!!source;
+   const mark=(x,y,ok)=>dot(x,y,11,ok?teal:red)+path(ok?`M${x-5} ${y}l4 4 6 -8`:`M${x-4} ${y-4}l8 8m0 -8l-8 8`,'white',2.4);
+   return text(3,17,'Public story',gray,'start')+path('M17 39V136',line,3)+
+     mark(17,40,source)+text(39,45,key==='store'?`Cache · ${age} / 5 min`:'Live text',ink,'start')+
+     mark(17,86,key!=='gate')+text(39,91,key==='gate'?'Withdrawal unknown':'Withdrawal check available',ink,'start')+
+     box(1,117,w-2,37,allow?mint:peach)+mark(17,136,allow)+text(39,141,allow?show?'Show timestamped copy':'Show text only':'Hide public text',allow?teal:red,'start',700);
+ });
  const read=key==='images'?['Live text with a placeholder for an optional image.','win']:show?['Show public text with its timestamp after a successful withdrawal check.','win']:key==='gate'?['Hide the story. Withdrawal status cannot be checked.','stop']:['Hide this copy. Its age exceeds five minutes.','stop'];
  const draft=key==='images'?['Load the authorised text. Preview is unavailable.','win']:key==='gate'?['Block access. Current permission cannot be verified.','stop']:['The public cache contains no private draft.','stop'];
  const save=key==='images'?['Save text and wait for a confirmed write.','win']:key==='gate'?['Block writes while editorial authority is unknown.','stop']:['Keep unsaved work visible. The writer cannot confirm it.','stop'];
@@ -326,6 +387,16 @@ function dr(){
  const gap=Number(el('gap').value),restore=Number(el('restore').value),total=24+restore;
  el('point').value=gap===0?'10:00':'09:'+String(60-gap).padStart(2,'0');
  el('restoreVal').value=restore+' min';
+ sketch('recoverySketch',149,({w,mid,text,path,box,ink,gray,teal,red})=>{
+   const event=mid-26,left=14,right=w-14;
+   const loss=event-gap*(event-left)/30,end=event+total*(right-event)/90;
+   const rpo=event-5*(event-left)/30,rto=event+45*(right-event)/90;
+   return text(event,19,'Outage · 10:00',ink)+path(`M${event} 23V110`,ink,1.5)+
+     text(4,45,'Data at risk',gray,'start')+text(w-4,45,'Time offline',gray,'end')+
+     box(left,59,right-left,24,'#edf2f6')+box(loss,59,event-loss,24,gap>5?red:teal)+box(event,59,end-event,24,total>45?red:teal)+
+     [rpo,rto].map(x=>path(`M${x} 52V93`,ink,2,'none','4 3')).join('')+
+     text(rpo,111,'−5 min',ink,'end')+text(rto,111,'+45 min',ink,'start')+text(mid,142,'Dashed lines mark the objectives',gray);
+ });
  let start=0;
  el('drplot').innerHTML=[['Decide',8],['Restore',restore],['Validate',10],['Cut over',6]].map(([label,t])=>{
   const line='<div class="tick"><span>'+label+'</span><span class="rail"><span class="pulse" style="--left:'+100*start/90+'%;--w:'+100*t/90+'%"></span></span><span>'+t+' min</span></div>';

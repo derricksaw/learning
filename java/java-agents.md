@@ -69,6 +69,17 @@ Some JVMs support loading an agent into a running process. That mode uses `Agent
 
 Follow the handoff: **agent registers transformer → JVM offers class bytes → transformer returns bytes → inserted hooks run later**.
 
+![One transformation at class load can add code that runs on many later calls.](assets/java-agents/load-and-run.svg)
+
+Does the JVM call the transformer on every method invocation? · [SVG source](assets/java-agents/load-and-run.svg)
+
+<details>
+<summary>Show answer</summary>
+
+No. In this example the transformer changes the class bytes at load time. Invocations execute the inserted instructions later. Redefinition and retransformation are separate events.
+
+</details>
+
 The responsibilities are distinct:
 
 | Component | Responsibility |

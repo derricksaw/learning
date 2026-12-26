@@ -111,6 +111,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+.case-sketch{display:block;width:min(100%,470px);height:auto;max-width:100%;margin:1rem auto;font-family:system-ui,sans-serif;letter-spacing:normal;font-variant-numeric:tabular-nums;line-height:1}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -130,6 +131,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <p>One export sometimes stalls. Support can restart it. What does this particular question ask you to produce?</p>
 <div id="intent" class="tools"><button>A recommendation</button><button>A failure trace</button><button>A workload estimate</button></div>
 <div id="opening" class="callout" role="status" hidden><span class="tag" id="kind"></span><h3 id="first"></h3><p id="thought"></p></div>
+<div id="intentSketch"></div>
 </div>
 <p>A pause is useful. “Give me a moment to check which side effect repeats” tells the room why you need it. If the question bundles issues, untangle the decision due now from the longer-term one. “I can give a release recommendation now. The permanent fix depends on how often this happens at peak traffic.”</p>
 <h3>Work from a specific request</h3>
@@ -143,6 +145,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <div class="order-lab" data-topic="145"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="panel">
 <div class="tools" id="evidence" role="group" aria-label="Evidence available so far"><button>1 · Receipt</button><button>2 · Storage</button><button>3 · Job record</button><button>4 · Worker log</button></div>
+<div id="ownerTrace"></div>
 <div class="pair" aria-live="polite">
 <div id="track"><strong>J7</strong><dl>
 <div><dt>Receipt</dt><dd></dd></div>
@@ -163,6 +166,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <div class="order-lab" data-topic="146"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="panel"><h3>“Support can just rerun it. Are we done?”</h3>
 <div id="ask" class="tools"><button>What can repeat?</button><button>How long does it take?</button><button>Which queue product?</button></div>
+<div id="branches"></div>
 <div class="grid"><div><div class="tag">Possible answer A</div><h3 id="a"></h3><p id="aStep"></p></div><div><div class="tag">Possible answer B</div><h3 id="b"></h3><p id="bStep"></p></div></div>
 <p class="callout" id="changed" aria-live="polite"></p></div>
 <p>Question order depends on stakes. If reprocessing might disclose private data, check that possibility before estimating support minutes. If the effect is known to be reversible, support capacity and customer deadlines may become the first issues. One discriminating question gives the speaker room to answer.</p>
@@ -173,6 +177,30 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <h2>Give the other option a fair hearing</h2>
 <p class="lead">Use the <a href="operational-risk.html#topic-115">risk model for a stalled export</a>. Assume one stall per 10,000 jobs, 1,000 jobs per day, an automatic alert and a safe ten-minute restart. A permanent fix takes two engineering days.</p>
 <div class="order-lab" data-topic="147"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
+<svg class="case-sketch" viewBox="0 0 344 223" role="img" aria-label="Illustration. Three ten-minute restarts spread out or together. Peak load triples." font-family="system-ui, sans-serif">
+<title>Illustration. Three ten-minute restarts spread out or together. Peak load triples.</title>
+<rect x="0" y="0" width="344" height="223" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="14" y="24" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Same monthly total · one operator</text>
+<text x="14" y="56" text-anchor="start" font-size="16" font-weight="620" fill="#526575">Separate hours</text>
+<path d="M19 86H327" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="22" y="68" width="43" height="29" rx="6" fill="#006960" stroke="none" stroke-width="1.5" />
+<text x="43" y="88" text-anchor="middle" font-size="16" font-weight="620" fill="#ffffff">10</text>
+<rect x="139" y="68" width="43" height="29" rx="6" fill="#006960" stroke="none" stroke-width="1.5" />
+<text x="160" y="88" text-anchor="middle" font-size="16" font-weight="620" fill="#ffffff">10</text>
+<rect x="256" y="68" width="43" height="29" rx="6" fill="#006960" stroke="none" stroke-width="1.5" />
+<text x="277" y="88" text-anchor="middle" font-size="16" font-weight="620" fill="#ffffff">10</text>
+<text x="324" y="120" text-anchor="end" font-size="16" font-weight="620" fill="#18383b">10 min per affected hour</text>
+<text x="14" y="143" text-anchor="start" font-size="16" font-weight="620" fill="#526575">Same hour</text>
+<path d="M19 173H327" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="22" y="155" width="43" height="29" rx="6" fill="#006960" stroke="none" stroke-width="1.5" />
+<text x="43" y="175" text-anchor="middle" font-size="16" font-weight="620" fill="#ffffff">10</text>
+<rect x="69" y="155" width="43" height="29" rx="6" fill="#a63613" stroke="none" stroke-width="1.5" />
+<text x="90" y="175" text-anchor="middle" font-size="16" font-weight="620" fill="#ffffff">10</text>
+<rect x="116" y="155" width="43" height="29" rx="6" fill="#a63613" stroke="none" stroke-width="1.5" />
+<text x="137" y="175" text-anchor="middle" font-size="16" font-weight="620" fill="#ffffff">10</text>
+<text x="324" y="207" text-anchor="end" font-size="16" font-weight="620" fill="#18383b">30 min in one hour</text>
+</svg>
+<p>Suppose three stalls occur. Every block costs ten minutes. Which pattern would you use to test the cutoff?</p>
 <div class="pair">
 <div><h3>A defensible recommendation</h3>
 <blockquote>“I’d ship Friday with monitored recovery if support can cover the busiest hour. At today’s volume we expect about three restarts a month. I’d reassess before the tenfold ramp, and I’d stop earlier if a restart repeats delivery or a customer misses a committed cutoff.”</blockquote></div>
@@ -197,6 +225,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <button type="button" aria-pressed="false">3 · Worker saves the file</button>
 </div>
 <div aria-live="polite" aria-atomic="true">
+<div id="restartTrace"></div>
 <div class="challenge148-pair">
 <div><h4>A · In-memory queue</h4>The app keeps the request only in this process.<b id="challenge148-memory"></b></div>
 <div><h4>B · Committed job</h4>The app commits the request before replying. A recovery worker scans for pending jobs.<b id="challenge148-row"></b></div>
@@ -214,6 +243,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <p>Avoid a bare “it depends”. Name the dependency and draw a boundary around the decision you can make now. A time commitment should describe a check you can actually perform.</p>
 <div class="order-lab" data-topic="149"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="panel"><div class="tools" id="known"><button>No data</button><button>Limited sample</button><button>Conflicting evidence</button></div>
+<div id="match"></div>
 <div class="pair"><div><span class="tag">Evidence available</span><h3 id="obs"></h3><p id="limit"></p></div><blockquote id="commitment" aria-live="polite"></blockquote></div></div>
 <p>When you promise a follow-up, write down the decision owner, the observation you need, a realistic checkpoint and the safe default if it remains unknown. Return with the result even if it is inconclusive. Distinguish “we have seen no failures” from “our measurements would have captured a failure”.</p>
 <details><summary>Why avoid “I’m 95% confident” in an unmeasured situation?</summary><p>A precise number can suggest a calibration or sample you do not have. Explain which evidence supports the claim, the largest remaining uncertainty and how it affects the recommendation. If you have a measured rate, provide the population and period.</p></details>
@@ -309,6 +339,7 @@ let speaker=0;
 tabs('questions',i=>{
  speaker=i;
  $('interruption').textContent=first[i][0];
+ $('intentSketch').replaceChildren();
  $('opening').hidden=true;
  openingChoices.forEach(b=>b.setAttribute('aria-pressed','false'));
 });
@@ -320,6 +351,21 @@ openingChoices.forEach((b,j)=>b.onclick=()=>{
  $('opening').hidden=false;
  $('kind').textContent=right?kind:'Try a different answer';
  $('first').textContent=right?sentence:trialOpeners[j];
+ $('intentSketch').innerHTML=right?`<svg class="case-sketch" viewBox="0 0 344 138" role="img" aria-label="Find the answer shape. ${kind}" font-family="system-ui, sans-serif">
+<title>Find the answer shape. ${kind}</title>
+<rect x="0" y="0" width="344" height="138" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="24" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">First find the shape of the answer</text>
+<path d="M172 35V47H60V63M172 47H284V63M172 47V63" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="7" y="64" width="106" height="62" rx="6" fill="${speaker===0?'#dcf2eb':'#eff2f1'}" stroke="none" stroke-width="1.5" />
+<text x="60.0" y="89" text-anchor="middle" font-size="16" font-weight="620" fill="${speaker===0?'#006960':'#526575'}">Choose</text>
+<text x="60.0" y="112" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Ship?</text>
+<rect x="119" y="64" width="106" height="62" rx="6" fill="${speaker===1?'#dcf2eb':'#eff2f1'}" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="89" text-anchor="middle" font-size="16" font-weight="620" fill="${speaker===1?'#006960':'#526575'}">Explain</text>
+<text x="172.0" y="112" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">How?</text>
+<rect x="231" y="64" width="106" height="62" rx="6" fill="${speaker===2?'#dcf2eb':'#eff2f1'}" stroke="none" stroke-width="1.5" />
+<text x="284.0" y="89" text-anchor="middle" font-size="16" font-weight="620" fill="${speaker===2?'#006960':'#526575'}">Estimate</text>
+<text x="284.0" y="112" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">How many?</text>
+</svg>`:'';
  $('thought').textContent=right?reason:'Return to the speaker’s exact words. What would let them move on?';
 });
 const thinking=[
@@ -333,6 +379,24 @@ tabs('evidence',i=>{
   record.textContent=j<=i?thinking[j][0]:'Not checked';
   record.parentElement.className=j>i?'':j===3?'rejected':'seen';
  });
+ $('ownerTrace').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 166" role="img" aria-label="Attempt A and the current owner. ${thinking[i][0]}" font-family="system-ui, sans-serif">
+<title>Attempt A and the current owner. ${thinking[i][0]}</title>
+<rect x="0" y="0" width="344" height="166" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="24" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Job J7 · evidence so far</text>
+<path d="M33 54h23l10 10v32h-33z" stroke="#006960" stroke-width="2" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M56 54v10h10 M40 71h18m-18 7h18m-18 7h10" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M271 65v24a20 6 0 0 0 40 0v-24Z" stroke="#006960" stroke-width="2" fill="#dcf2eb" stroke-linejoin="round" stroke-linecap="round" />
+<ellipse cx="291" cy="65" rx="20" ry="6" stroke="#006960" stroke-width="2" fill="white"/>
+<path d="M271 77a20 6 0 0 0 40 0" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="49" y="122" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">File by A</text>
+<text x="292" y="122" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Job owner</text>
+<text x="49" y="150" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">${i<1?'?':'Complete'}</text>
+<text x="292" y="150" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">${i<2?'?':'B'}</text>
+<path d="M77 77H265" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<text x="172" y="61" text-anchor="middle" font-size="16" font-weight="620" fill="${i<3?'#526575':'#a63613'}">${i<3?'A published?':'A rejected'}</text>${i===3?`<circle cx="172" cy="77" r="12" stroke="none" stroke-width="2" fill="#a63613"/>
+<path d="M167 72l10 10m0 -10l-10 10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />`:`<circle cx="172" cy="77" r="13" stroke="none" stroke-width="2" fill="#18383b"/>
+<text x="172" y="82" text-anchor="middle" font-size="18" font-weight="620" fill="#ffffff">?</text>`}
+</svg>`;
  $('spoken').textContent=thinking[i][1];
  $('reason').textContent=thinking[i][2];
 });
@@ -341,7 +405,26 @@ const questions=[
  ['Two minutes','If an operator is available and delay is acceptable, rehearse the manual path.','Two hours','Compare the deadline with queue age and recovery time. Consider a specific guard now.','A duration matters only relative to a customer promise and available staff.'],
  ['Product A','We still need to establish the repeated effect and the recovery window.','Product B','The same release question remains. Investigate broker-specific semantics when the design depends on them.','Both answers leave the immediate decision open. Ask about the user impact first.']
 ];
-tabs('ask',i=>{[$('a').textContent,$('aStep').textContent,$('b').textContent,$('bStep').textContent,$('changed').textContent]=questions[i]});
+tabs('ask',i=>{ $('branches').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 163" role="img" aria-label="Two possible answers lead to ${i===2?'one unresolved question.':'different checks.'}" font-family="system-ui, sans-serif">
+<title>Two possible answers lead to ${i===2?'one unresolved question.':'different checks.'}</title>
+<rect x="0" y="0" width="344" height="163" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="23" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Which answer changes the next step?</text>
+<path d="M172 38V48H83V60M172 48H261V60" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="6" y="60" width="154" height="33" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="83.0" y="82" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">${['File only','2 minutes','Product A'][i]}</text>
+<rect x="184" y="60" width="154" height="33" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="261.0" y="82" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">${['Email too','2 hours','Product B'][i]}</text>${i===2?`<path d="M83 93V106H261V93M172 106V119" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="48" y="119" width="248" height="33" rx="6" fill="#ffebdc" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="141" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">Same missing facts</text>`:`<path d="M83 93L83 117" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M79 110L83 117L87 110" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M261 93L261 117" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M257 110L261 117L265 110" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="6" y="119" width="154" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="83.0" y="141" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">${['Verify reuse','Rehearse'][i]}</text>
+<rect x="184" y="119" width="154" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="261.0" y="141" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">${['Check sends','Check cutoff'][i]}</text>`}
+</svg>`;
+[$('a').textContent,$('aStep').textContent,$('b').textContent,$('bStep').textContent,$('changed').textContent]=questions[i]});
 (()=>{
  const root=document.getElementById('topic-148');
  const buttons=root.querySelectorAll('.challenge148-rail button');
@@ -354,6 +437,22 @@ tabs('ask',i=>{[$('a').textContent,$('aStep').textContent,$('b').textContent,$('
  buttons.forEach((button,i)=>button.addEventListener('click',()=>{
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
   const [a,b,why]=outcomes[i];
+ $('restartTrace').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 122" role="img" aria-label="Crash after ${['recording J7','acknowledgement','file creation'][i]}" font-family="system-ui, sans-serif">
+<title>Crash after ${['recording J7','acknowledgement','file creation'][i]}</title>
+<rect x="0" y="0" width="344" height="122" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<path d="M37 69H319" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="49" y="27" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Record</text>
+<circle cx="49" cy="69" r="13" stroke="none" stroke-width="2" fill="${i>=0?'#006960':'#82908f'}"/>
+<text x="49" y="74" text-anchor="middle" font-size="16" font-weight="620" fill="#ffffff">${i>=0?'✓':'–'}</text>
+<text x="172" y="27" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Accept</text>
+<circle cx="172" cy="69" r="13" stroke="none" stroke-width="2" fill="${i>=1?'#006960':'#82908f'}"/>
+<text x="172" y="74" text-anchor="middle" font-size="16" font-weight="620" fill="#ffffff">${i>=1?'✓':'–'}</text>
+<text x="295" y="27" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Save file</text>
+<circle cx="295" cy="69" r="13" stroke="none" stroke-width="2" fill="${i>=2?'#006960':'#82908f'}"/>
+<text x="295" y="74" text-anchor="middle" font-size="16" font-weight="620" fill="#ffffff">${i>=2?'✓':'–'}</text>
+<path d="M${76+123*i} 51v36" stroke="#a63613" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="172" y="105" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">${['Stop before the promise','Stop after the promise','Stop after saving the file'][i]}</text>
+</svg>`;
   memory.textContent=a;
   row.textContent=b;
   memory.parentElement.className=i===2?'challenge148-kept':'challenge148-lost';
@@ -366,7 +465,37 @@ const situations=[
  ['One stall among 10,000 tests','The tests may exclude deadline traffic. Rare outcomes are hard to estimate from one event.','“One test stalled. That gives us a case for a recovery test. Our production rate is still unknown. I’ll check a representative peak before expansion.”'],
  ['Support reports ten cases. The dashboard shows two.','Different windows, duplicate reports or missing telemetry may explain the discrepancy.','“I’ll reconcile the ten job IDs against the dashboard window this afternoon. We should not increase traffic until we know which cases the alert misses.”']
 ];
-tabs('known',i=>{[$('obs').textContent,$('limit').textContent,$('commitment').textContent]=situations[i]});
+tabs('known',i=>{ $('match').innerHTML=i===2?`<svg class="case-sketch" viewBox="0 0 344 161" role="img" aria-label="Ten reports and two observations. Shared job identities are unknown." font-family="system-ui, sans-serif">
+<title>Ten reports and two observations. Shared job identities are unknown.</title>
+<rect x="0" y="0" width="344" height="161" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="15" y="25" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Which events can we match?</text>
+<text x="15" y="64" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Support</text>
+<text x="15" y="113" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Dashboard</text>
+<circle cx="121" cy="58" r="7" stroke="none" stroke-width="2" fill="#2254a3"/>
+<text x="121" y="89" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">?</text>
+<circle cx="121" cy="107" r="7" stroke="none" stroke-width="2" fill="#006960"/>
+<circle cx="142" cy="58" r="7" stroke="none" stroke-width="2" fill="#2254a3"/>
+<text x="142" y="89" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">?</text>
+<circle cx="142" cy="107" r="7" stroke="none" stroke-width="2" fill="#006960"/>
+<circle cx="163" cy="58" r="7" stroke="none" stroke-width="2" fill="#2254a3"/>
+<text x="163" y="89" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">?</text>
+<circle cx="184" cy="58" r="7" stroke="none" stroke-width="2" fill="#2254a3"/>
+<text x="184" y="89" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">?</text>
+<circle cx="205" cy="58" r="7" stroke="none" stroke-width="2" fill="#2254a3"/>
+<text x="205" y="89" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">?</text>
+<circle cx="226" cy="58" r="7" stroke="none" stroke-width="2" fill="#2254a3"/>
+<text x="226" y="89" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">?</text>
+<circle cx="247" cy="58" r="7" stroke="none" stroke-width="2" fill="#2254a3"/>
+<text x="247" y="89" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">?</text>
+<circle cx="268" cy="58" r="7" stroke="none" stroke-width="2" fill="#2254a3"/>
+<text x="268" y="89" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">?</text>
+<circle cx="289" cy="58" r="7" stroke="none" stroke-width="2" fill="#2254a3"/>
+<text x="289" y="89" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">?</text>
+<circle cx="310" cy="58" r="7" stroke="none" stroke-width="2" fill="#2254a3"/>
+<text x="310" y="89" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">?</text>
+<text x="172" y="146" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Compare IDs before subtracting</text>
+</svg>`:'';
+[$('obs').textContent,$('limit').textContent,$('commitment').textContent]=situations[i]});
 const prompts=[
  ['“Can both depots check availability locally?”','A customer wants drill D4. Sketch the normal handover.','“Both depots can display a local estimate. Before handing over D4, North needs a confirmed grant. The service must check availability and record the loan in one atomic operation.”','Show one shared decision point. Two successful reads cannot grant two loans.','Distinguish showing availability from permitting a handover in the first sentence.'],
  ['“The service timed out. The customer is still here. Shall I click again?”','North sent loan request Q17 for Mina. No reply arrived before the deadline.','“Keep D4 at the desk until we resolve this operation. Reuse its original request identity and look up the current loan. Only hand it over once the intended borrower is confirmed.”','Mark the commit and lost reply separately. Recheck which borrower owns the result.','Give the staff member an immediate safe action before explaining the network.'],

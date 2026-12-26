@@ -183,6 +183,17 @@ Retry temporary errors with bounded attempts/time and capped backoff plus jitter
 
 Use each identity for the boundary it protects. A single field called `version` is easy to misinterpret when it mixes business revisions, payment identity, and execution ownership.
 
+![Two worker generations share a collection identity. Only the current generation may complete the local task.](assets/reliable-asynchronous-operations/two-identity-scopes.svg)
+
+Should takeover generate a new collection key? · [SVG source](assets/reliable-asynchronous-operations/two-identity-scopes.svg)
+
+<details>
+<summary>Show answer</summary>
+
+Keep the original reference and unchanged inputs for this collection. Changing the key could allow another charge. The local generation only protects local completion. Query or replay within the provider’s documented guarantees.
+
+</details>
+
 | Identifier | Stable across | Protects against |
 |---|---|---|
 | PAYMENT-1 and provider client reference | Network attempts and worker restarts | Losing correlation with the original collection |
@@ -378,6 +389,17 @@ A retryable response does not authorize every later retry. Recheck the current r
 
 In a **partial failure** one participant can finish even though another cannot observe its result. Compare a request lost before reaching the provider with a committed charge whose reply disappears. In both histories the caller sees a timeout. A trace showing “send started” narrows the investigation but cannot prove either result.
 
+![The same timeout can mean a missing request or a committed charge with a lost reply.](assets/reliable-asynchronous-operations/two-timeouts.svg)
+
+If a log only proves that the call began, which history can you exclude? · [SVG source](assets/reliable-asynchronous-operations/two-timeouts.svg)
+
+<details>
+<summary>Show answer</summary>
+
+Neither. Look up the original reference at the provider. A verified charge settles the question. A missing entry can still reflect delayed visibility, so check the provider’s timing and retry contract.
+
+</details>
+
 Consider two histories:
 
 ```mermaid
@@ -472,6 +494,17 @@ Workers claim work atomically. Leases permit takeover after a crash; claim gener
 
 Suppose the refund transaction creates event E9. The relay publishes E9, the broker accepts it and the relay stops before marking the outbox record sent. The next relay publishes E9 again. Both deliveries can be valid under the transport contract.
 
+![Both deliveries carry E9. The ledger commits one receipt and credit together. The second receipt conflicts.](assets/reliable-asynchronous-operations/duplicate-e9.svg)
+
+What if the first delivery failed before its ledger transaction committed? · [SVG source](assets/reliable-asynchronous-operations/duplicate-e9.svg)
+
+<details>
+<summary>Show answer</summary>
+
+The receipt and credit both roll back. The repeat can commit both. A separate committed “seen” flag with a lost credit would wrongly suppress recovery.
+
+</details>
+
 At a receiving ledger, a **single transaction** can insert the unique pair `(ledger, E9)` and post the refund credit. A conflict on that exact pair means a committed copy already owns the effect. If the first transaction failed before commit, both changes rolled back and a later delivery can try again. Acknowledge after this transaction. A crash between commit and acknowledgement then causes a harmless repeat.
 
 The earlier diagram uses a two-stage inbox instead. Its first commit stores recoverable pending work, so acknowledging at that point transfers responsibility to the inbox scanner. It would lose work to store only a “seen” flag, acknowledge and then attempt the credit. Both designs need retention long enough for redeliveries and a separate business guard if two event IDs describe one refund. An independent bank API still needs its own operation identity.
@@ -485,6 +518,17 @@ The earlier diagram uses a two-stage inbox instead. Its first commit stores reco
 **Recovery** restarts incomplete work. **Reconciliation** compares independent records of what happened. A clean local queue can coexist with missing external results, so include both local operations and provider records in the comparison.
 
 Take a settlement report with an agreed cutoff and a known delay for late entries. Match by merchant and provider operation reference. Check currency, amount and status as well as identity. Keep unmatched rows from both sides.
+
+![Three distinct operations show a pending payment, an amount mismatch and a debit missing locally.](assets/reliable-asynchronous-operations/settlement-pairs.svg)
+
+Why investigate the RM75 row if every local task is complete? · [SVG source](assets/reliable-asynchronous-operations/settlement-pairs.svg)
+
+<details>
+<summary>Show answer</summary>
+
+Starting from the local queue hides provider-only operations. Preserve the debit reference, establish ownership and check for missing local history before creating or reversing any financial effect.
+
+</details>
 
 | Local record | Provider evidence | Safe next step |
 |---|---|---|

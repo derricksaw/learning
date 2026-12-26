@@ -383,6 +383,17 @@ The business model and execution mechanisms play different roles. These terms de
 
 A **saga** links local transactions into a longer business operation. Other users can observe intermediate states between commits. Each step needs a forward result, a way to track uncertainty and a response if the remaining goal becomes impossible.
 
+![A confirmed debit remains recorded while a separate refund moves from uncertain to verified.](assets/state-machines-and-business-workflows/refund-history.svg)
+
+At step 3, can the order display “Refunded”? · [SVG source](assets/state-machines-and-business-workflows/refund-history.svg)
+
+<details>
+<summary>Show answer</summary>
+
+Keep the refund pending until the provider confirms it. Cancellation creates an obligation. Only the fourth record establishes that the debit and credit offset each other.
+
+</details>
+
 | Local commitment | If cancellation wins before dispatch |
 |---|---|
 | Inventory reserves the keyboard under HOLD-1 | Release only HOLD-1 if it is still held. Record the release once. |

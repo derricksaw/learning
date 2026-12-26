@@ -135,6 +135,10 @@ input[type=range]{accent-color:var(--blue)}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+@media(max-width:888px){.split>figure{order:-1}}
+
+.sketch{display:block;width:100%;max-width:600px;height:auto;margin:1.15rem auto;font:14px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:590px){.sketch{font-size:15px}}
 </style></head><body>
 <header><div class="wrap">
 <div class="bar"><b>Visual Notes / Decisions</b><a href="../learning-path.md">← Learning path</a></div>
@@ -159,6 +163,7 @@ input[type=range]{accent-color:var(--blue)}
 <div class="micro">One complaint, three records</div>
 <div class="steps" id="record"><button>Report A</button><button>Report B</button><button>Report C</button></div>
 <p class="tiny">The customer waits 60 s in each case. The target is 30 s from submission to seeing the download link.</p>
+<svg class="sketch" id="workerTest" role="img" aria-label="Suppose queueing vanished completely. The remaining rendering and discovery time can still exceed the 30 second target."></svg>
 <div class="journey" id="minute"></div>
 <div class="hint" id="route" aria-live="polite"></div>
 <figcaption>These stages run sequentially. Select another record. Which part of the minute could adding workers actually remove?</figcaption>
@@ -186,6 +191,7 @@ input[type=range]{accent-color:var(--blue)}
 </div>
 <figure><div class="micro">Stop the process after acceptance</div>
 <div class="steps" id="promise"><button>Memory only</button><button>Job row</button><button>Row + scanner</button></div>
+<svg class="sketch" id="recoveryPath" role="img" aria-label="Job 82 crosses a process crash only if recorded durably. A scanner links that record to a new worker."></svg>
 <div id="recoverable"></div>
 <div id="obligation" class="hint" aria-live="polite"></div>
 <figcaption>Assume the database survives, a replacement worker eventually runs and the dependencies recover. The crash happens before dispatch.</figcaption>
@@ -201,8 +207,9 @@ input[type=range]{accent-color:var(--blue)}
 <figure><div class="micro">Look for a counterexample</div>
 <label for="crash">Stop after <output id="stop" for="crash"></output></label>
 <input id="crash" type="range" min="0" max="3" value="1">
+<svg class="sketch" id="necessary" role="img" aria-label="Ready jobs are a subset of jobs with a file. Move Job 82 through four snapshots, from outside both sets into the ready set."></svg>
 <div id="logic" class="ledger"></div><div class="hint" id="verdict" aria-live="polite"></div>
-<figcaption>Ready implies a verified, recorded file. Assume files cannot expire or disappear during these four snapshots.</figcaption></figure>
+<figcaption>A job can sit in the outer region without entering the inner one. Ready implies a verified, recorded file. Assume files cannot expire or disappear during these four snapshots.</figcaption></figure>
 <div>
 <h3>Separate a condition from its converse</h3>
 <p>A file is <b>necessary</b> for readiness. It would be <b>sufficient</b> only if every existing file guaranteed readiness. A worker can finish an upload and crash before it checks the contents or records the result. The file exists during that gap.</p>
@@ -224,8 +231,9 @@ input[type=range]{accent-color:var(--blue)}
 </div>
 <figure><div class="micro">Late among completed jobs</div>
 <div id="mix" class="steps"><button>Raw totals</button><button>By size</button><button>Equal mix</button></div>
+<svg class="sketch" id="mosaic" role="img" aria-label="Each group contains ten equal portions of workload. The large-job share shifts from 10% to 90% before standardisation."></svg>
 <div id="rates"></div><div class="hint" id="why" aria-live="polite"></div>
-<figcaption>Each bar uses a common 0–20% scale. Equal mix estimates the rate for a hypothetical population split evenly between sizes.</figcaption></figure>
+<figcaption>Circles represent small jobs and squares represent large jobs. Each bar uses a common 0–20% scale. Equal mix estimates the rate for a hypothetical population split evenly between sizes.</figcaption></figure>
 </div>
 <div class="check"><div class="micro">Interrogate the denominator</div><p>After a redesign, 80% of support tickets are about large reports. Does that imply a large report has an 80% chance of trouble?</p><details><summary>Reverse the conditioning</summary><p>The sample starts with people who filed tickets. We need the number of affected large reports divided by all comparable large reports. Deduplicate multiple tickets and include silent failures. A rise in the share of large reports alone could change the ticket mix.</p></details></div>
 </section>
@@ -236,6 +244,7 @@ input[type=range]{accent-color:var(--blue)}
 <div class="split">
 <figure><div class="micro">Inspect a single failing session</div>
 <div class="steps" id="evidence"><button>Job record</button><button>Browser requests</button><button>Paired revisions</button></div>
+<svg class="sketch" id="revisionTrace" role="img" aria-label="The report is ready at 15 seconds. Reveal request times and compare the returned revision with the current one."></svg>
 <div class="ledger" id="clues"></div>
 <div id="inference" class="hint" aria-live="polite"></div>
 <figcaption>All times use the same elapsed clock. Revision 7 is pending. Revision 8 is ready. No other writes occur during the trace.</figcaption></figure>
@@ -265,6 +274,7 @@ input[type=range]{accent-color:var(--blue)}
 <div class="micro">Assume 150 spare status reads/s</div>
 <label for="interval">Poll every <output id="pause" for="interval"></output></label><input id="interval" type="range" min="1" max="20" value="5">
 <label for="people">Concurrent pages · <output id="pages" for="people"></output></label><input id="people" type="range" min="100" max="1500" step="100" value="600">
+<svg class="sketch" id="pollLoop" role="img" aria-label="Faster polling can increase load on a shared database. Slower job updates then keep pages open longer, further increasing the number of polls."></svg>
 <div id="impact"></div>
 <div class="hint" id="limits" aria-live="polite"></div>
 <figcaption>Offered load assumes fixed polling independent of responses and no retries. The comparison uses the same viewers at a ten-second interval. Spare capacity is illustrative.</figcaption>
@@ -282,6 +292,7 @@ input[type=range]{accent-color:var(--blue)}
 <label for="jobs">Jobs per day · <output id="jcount" for="jobs"></output></label><input type="range" id="jobs" min="100" max="10000" step="100" value="1000">
 <label for="days">Days · <output id="dcount" for="days"></output></label><input type="range" id="days" min="1" max="90" value="30">
 <label class="switch"><input type="checkbox" id="oneRepair">One ten-minute repair clears every job in the incident</label>
+<svg class="sketch" id="incidentCurve" role="img" aria-label="Chance of at least one failure over time. Compare independent jobs to groups of ten at the same per-job risk."></svg>
 <div id="chance"></div>
 <div class="hint" id="cluster" aria-live="polite"></div>
 <figcaption>Each independent job or group has a 0.0001 chance of failing. In a failed group all ten jobs stall together. By default, every affected job needs ten minutes of work. The estimates are illustrative.</figcaption></figure>
@@ -299,6 +310,29 @@ input[type=range]{accent-color:var(--blue)}
 <footer class="wrap"><a href="../learning-path.md">← Learning path</a></footer>
 <script>
 (()=>{
+'use strict';
+// Coordinates use the available width so labels stay readable on a narrow screen.
+const diagrams=new Map();
+function sketch(id,height,draw){
+  const image=document.getElementById(id);
+  const paint=()=>{
+    const w=Math.max(250,image.clientWidth), mid=w/2;
+    const ink='#172f46', gray='#4b6273', line='#c8d5df', teal='#086654', mint='#dff2e9', red='#a33819', peach='#ffebdd';
+    const text=(x,y,s,c=ink,anchor='middle',weight=550)=>
+      `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${c}" font-weight="${weight}">${s}</text>`;
+    const path=(d,c=ink,size=2,fill='none',dash='none')=>
+      `<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${size}" stroke-dasharray="${dash}"/>`;
+    const box=(x,y,width,height,fill,c='none',rx=4)=>
+      `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}" stroke="${c}" rx="${rx}"/>`;
+    const dot=(x,y,r,fill=teal,c='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${c}"/>`;
+    image.setAttribute('viewBox',`0 0 ${w} ${height}`);
+    image.innerHTML=draw({w,mid,text,path,box,dot,ink,gray,line,teal,mint,red,peach});
+  };
+  diagrams.set(id,paint);
+  paint();
+}
+addEventListener('resize',()=>diagrams.forEach(paint=>paint()));
+
 const $=id=>document.getElementById(id);
 const node=(title,text,state='')=>'<div class="node '+state+'"><b>'+title+'</b>'+text+'</div>';
 function say(id,title,body,warn=false){
@@ -323,32 +357,98 @@ const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:3});
 const figure=(n,text)=>'<div class="held"><span class="big">'+n+'</span><span class="tiny">'+text+'</span></div>';
 choose('record',i=>{
  const times=[[48,8,4],[7,49,4],[7,8,45]][i],labels=['Waiting to start','Rendering','Discovering the link'],colors=['#2653b1','#007966','#be5826'];
+ sketch('workerTest',145,({w,mid,text,path,box,ink,gray,teal,red})=>{
+   const remaining=times[1]+times[2],scale=(w-20)/60;
+   return text(mid,17,'What if the queue disappeared?',ink)+
+     box(10,58,w-20,25,'#edf2f7')+box(10,58,times[1]*scale,25,colors[1],'none',0)+
+     box(10+times[1]*scale,58,times[2]*scale,25,colors[2],'none',0)+
+     text(mid,43,'30 s',gray)+path(`M${mid} 49V92`,ink,2,'none','4 4')+
+     text(mid,117,remaining+' s still needed',remaining>30?red:teal,'middle',680)+
+     text(mid,139,remaining>30?'Queue fix alone falls short':'Could fit the target',gray);
+ });
  $('minute').innerHTML='<div class="timeline" aria-hidden="true">'+times.map(x=>'<i style="width:'+x/60*100+'%"></i>').join('')+'</div>'+times.map((x,j)=>'<p><span class="dot" style="background:'+colors[j]+'"></span> '+labels[j]+' · <b>'+x+' s</b></p>').join('');
  say('route',['Check worker saturation','Inspect one render','Inspect status delivery'][i],['Even removing 30 s of waiting would meet the target. Check whether idle workers were available before adding capacity.','Even zero queue time leaves 53 s. A faster start alone cannot recover the missing time.','The file is ready in 15 s. Check which revision the browser sees and when it displays it.'][i]);
 });
 choose('promise',i=>{
+ sketch('recoveryPath',183,({w,text,path,box,dot,ink,gray,teal,mint,red,peach})=>{
+   const disk=w-58;
+   const record=box(12,29,82,52,i?'#eef2f8':peach,i?gray:red)+text(53,61,i?'Process':'Job 82',i?gray:red);
+   const durable=path(`M${disk-44} 38v34a44 10 0 0 0 88 0V38Z`,teal,1.5,mint)+
+     `<ellipse cx="${disk}" cy="38" rx="44" ry="10" fill="white" stroke="${teal}"/>`+
+     text(disk,69,i?'Job 82':'Empty',i?teal:gray);
+   const scan=i===2?path(`M${disk} 83V146H125l8 -5m0 10l-8 -5`,teal)+text(disk-8,126,'Scan',teal,'end'):
+     text(disk,151,i?'No scan':'No row',red);
+   return text(53,17,'Memory',gray)+text(disk,17,'Database',gray)+record+durable+
+     dot(92,78,12,red)+path('M87 73l10 10m0 -10l-10 10','white',2.5)+
+     path('M3 103H112',red,1.5,'none','5 3')+text(55,121,'Crash',red)+
+     box(7,132,113,34,'white',gray)+text(63,154,'New worker',ink)+scan;
+ });
  $('recoverable').innerHTML=node('Customer receives acceptance',i?'Job 82 committed in database':'Job 82 held in memory','new')+join('Accepting process crashes')+node('What survives?',i?'Pending job 82 and owner ID':'No service record of job 82',i?'':'hot')+join('Replacement process starts')+node('Discovery',i===2?'Scanner claims 82 and begins work.':i?'No process inspects pending rows.':'No job to discover.',i===2?'fine':'hot');
  say('obligation',['Evidence lost','Evidence stranded','A path to completion exists'][i],['The browser may still have a receipt, but the service cannot reconstruct the request.','Persistence protects the record. A discovery mechanism must still run.','Recheck ownership before publishing and monitor how long pending jobs wait.'][i],i<2);
 });
 function logic(){
  const i=Number($('crash').value);
+ sketch('necessary',224,({w,mid,text,box,ink,gray,teal,mint,red})=>{
+   const hole=mid*1.47;
+   const jobX=i===0?mid:i===3?hole:mid*.50;
+   const jobY=i===0?27:144;
+   return (i?text(mid,32,i===3?'Ready and present':'Present but still pending',gray):'')+
+     box(3,58,w-6,161,'#e7efff','#2653b1',22)+
+     text(mid,83,'Jobs with a file',ink)+
+     box(mid-7,93,w-mid-7,106,mint,teal,22)+
+     text(hole,116,'Ready',teal)+
+     box(jobX-37,jobY-13,74,32,i===3?teal:red)+text(jobX,jobY+8,'Job 82','white')+
+     (i>0&&i<3?text(mid*.5,181,i===1?'Uploaded':'Verified',ink):'');
+ });
  $('stop').textContent=['acceptance','upload','verification','ready commit'][i];
  $('logic').innerHTML=node('Rule','Ready implies file present.','new')+node('File exists',i?'Yes':'No')+node('Verified',i>=2?'Yes':'No')+node('Job ready',i===3?'Yes':'No');
  say('verdict',['The premise is absent','Counterexample found','Still a counterexample','Both facts happen to be true'][i],['There is no file, so this case cannot test whether having one is sufficient.','An unfinished job already has a file. The original rule remains true.','Verification alone does not publish readiness. The transition is still missing.','One supporting example cannot establish the implication. Move back one step.'][i],i===1||i===2);
 }
 $('crash').oninput=logic;logic();
 choose('mix',i=>{
+ sketch('mosaic',176,({w,mid,text,box,dot,ink,gray,teal,red,peach})=>{
+   const pitch=(w-18)/10;
+   const row=(y,name,count)=>text(10,y,name,ink,'start')+text(w-10,y,count*10+'% large',red,'end')+
+     Array.from({length:10},(_,j)=>{
+       const x=9+j*pitch,r=Math.min((pitch-4)/2,15);
+       return j<count?box(x+pitch/2-r,y+11,2*r,2*r,peach,red,1):dot(x+pitch/2,y+11+r,r*.6,teal);
+     }).join('');
+   return text(mid,16,'Workload mix · 10% per symbol',gray)+
+     row(49,'Old',i===2?5:1)+row(120,'New',i===2?5:9);
+ });
  const row=(title,a,b,detail)=>'<div class="strata"><b>'+title+'</b>'+gauge('Old',a+'%',a*5)+gauge('New',b+'%',b*5,'teal')+'<p class="tiny">'+detail+'</p></div>';
  $('rates').innerHTML=i===0?row('All completed jobs',3.8,13.6,'Old 38 / 1,000 · New 136 / 1,000'):i===1?row('Small jobs',2,1,'Old 18 / 900 · New 1 / 100')+row('Large jobs',20,15,'Old 20 / 100 · New 135 / 900'):row('Half small, half large',11,8,'Each rate is the mean of that version’s two size-specific rates.');
  say('why',['9.8 percentage points worse','Lower within both sizes','3 percentage points better'][i],['This comparison uses different job mixes. Break it down before making a causal claim.','Large jobs made up 90% of the new group and only 10% of the old group.','This comparison holds size mix fixed. Other differences may remain.'][i],i===0);
 });
 choose('evidence',i=>{
+ sketch('revisionTrace',164,({w,mid,text,path,dot,ink,gray,line,teal,red})=>{
+   const at=k=>33+k*(w-66)/2;
+   const label=(y,s)=>text(mid,y,s,gray);
+   return label(16,'Authority · ready at 15 s')+
+     path(`M33 42H${w-33}M33 101H${w-33}`,line)+
+     [20,40,60].map((second,k)=>{
+       const x=at(k),matched=k===2;
+       const c=i===2?matched?teal:red:gray;
+       return dot(x,42,14,teal)+text(x,47,'8','white')+text(x,80,second+' s',ink)+
+         dot(x,109,14,i===2?c:'white',c)+text(x,114,i===2?matched?'8':'7':i===1?'↗':'?',i===2?'white':c);
+     }).join('')+label(151,['Browser evidence missing','Browser requested status','Browser response revision'][i]);
+ });
  const records=[[['15 s','Report C ready · revision 8'],['60 s','Link appears']],[['15 s','Report C ready'],['20 s','Browser requests status'],['40 s','Browser requests status'],['60 s','Browser requests status and shows link']],[['20 s','Browser gets 7 · authority has 8'],['40 s','Browser gets 7 · authority has 8'],['60 s','Browser gets 8 · link appears immediately']]];
  $('clues').innerHTML=records[i].map(([a,b])=>node(a,b,'new')).join('');
  say('inference',['All three remain possible','The browser already polls','Responses were stale'][i],['A 45 s gap tells us where to look. It cannot identify the mechanism.','The browser asked just five seconds after readiness. Did that response include the ready revision?','At 20 and 40 seconds the browser got old data. A display bug alone cannot explain this. We cannot tell when a fresh read first became possible or how much faster polling would save.'][i]);
 });
 function demand(){
  const seconds=Number($('interval').value),pages=Number($('people').value),requests=pages/seconds;
+ sketch('pollLoop',212,({w,mid,text,path,box,ink,gray,teal,mint,red,peach})=>{
+   const c=requests>=150?red:teal;
+   const block=(y,s,fill)=>box(12,y,w-62,37,fill)+text((w-38)/2,y+24,s,ink);
+   const down=y=>path(`M${mid-19} ${y}v29l-5 -7m5 7l5 -7`,gray);
+   return block(7,fmt(pages)+' open pages','#e6eefb')+down(45)+
+     block(76,fmt(requests)+' reads/s',requests>=150?peach:mint)+down(114)+
+     block(145,'Slower updates?','#edf2f7')+
+     path(`M${w-48} 163h29V26h-28l7 -5m0 10l-7 -5`,c,2,'none','5 4')+
+     text(mid,202,'Could pages stay open longer?',gray);
+ });
  $('pause').textContent=seconds+' s';$('pages').textContent=fmt(pages);
  $('impact').innerHTML=pair(figure(seconds/2+' s','Mean polling delay before network time'),figure(fmt(requests)+'/s','Offered status reads'))+gauge('10 s polls',fmt(pages/10)+'/s',pages/10/150*100,'teal')+gauge('Selected',fmt(requests)+'/s',requests/150*100,requests>150?'red':'')+'<p class="tiny">A full bar represents 150 reads/s. Higher demand is clipped.</p>';
  say('limits',requests>150?fmt(requests-150)+' excess reads/s':requests===150?'No spare capacity':fmt(150-requests)+' reads/s of headroom',requests>=150?'At this load, bursts or sustained excess can delay discovery. The polling estimate omits that wait.':'Try doubling the audience. Check whether the shorter nominal delay is still credible.',requests>=150);
@@ -357,6 +457,15 @@ $('interval').oninput=$('people').oninput=demand;demand();
 choose('pattern',i=>{
  const jobs=Number($('jobs').value),days=Number($('days').value),count=jobs*days,groups=count/(i?10:1),any=-Math.expm1(groups*Math.log1p(-.0001))*100;
  $('jcount').textContent=fmt(jobs);$('dcount').textContent=days;
+ sketch('incidentCurve',198,({w,mid,text,path,dot,ink,gray,line,teal,red})=>{
+   const x=k=>44+k*(w-61)/days,y=(k,size)=>145+104*Math.expm1(k*jobs/size*Math.log1p(-.0001));
+   const curve=(size,c,dash)=>path(Array.from({length:days+1},(_,j)=>`${j?'L':'M'}${x(j)} ${y(j,size)}`).join(''),c,2.5,'none',dash);
+   return text(mid,16,'Chance of any incident',ink)+
+     [0,50,100].map(v=>text(41,150-1.04*v,v+'%',gray,'end')+path(`M44 ${145-1.04*v}H${w-17}`,line,1.2)).join('')+
+     curve(1,teal,'none')+curve(10,red,'4 4')+dot(w-17,y(days,i?10:1),6,i?red:teal,'white')+
+     text(44,167,'Day 0',gray,'start')+text(w-17,167,'Day '+days,gray,'end')+
+     text(5,191,'Independent',teal,'start')+text(w-5,191,'Grouped · dashed',red,'end');
+ });
  const pct=any>=99.95?'&gt;99.9%':any<.1?fmt(any)+'%':any.toFixed(1)+'%';
  $('chance').innerHTML=pair(figure(fmt(count/10000),'Expected affected jobs'),figure(fmt(groups/10000),'Expected incidents'))+gauge('Any event',pct,any)+'<p class="tiny">Chance of at least one incident in '+days+' day'+(days>1?'s':'')+'. Each incident affects '+(i?'ten jobs':'one job')+'.</p>';
  const repairs=$('oneRepair').checked?1:i?10:1,minutes=repairs*10;

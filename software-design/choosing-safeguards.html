@@ -118,6 +118,10 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;overflow:visible;font:600 16px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round;letter-spacing:0}
+.study-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:22px}
+.study-pair>*{min-width:0}
+@media(max-width:740px){.study-pair{grid-template-columns:minmax(0,1fr);gap:4px}}
 </style>
 </head>
 <body id="top">
@@ -141,7 +145,17 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 <div><label class="choice"><input type="checkbox" id="identity" checked>Server checks the signed-in student against this exact record</label>
 <label class="choice"><input type="checkbox" id="signed" checked>Server verifies board approval of this revision</label>
 <label class="choice"><input type="checkbox" id="pilot">Invite only 30 students</label>
-</div><div id="options"><div class="tag">Eligible release options</div><div id="allowed"></div><div class="result" id="gate" role="status"></div></div>
+</div><div id="options"><svg id="accessGate" viewBox="0 0 280 142" role="img" aria-label="Both server checks must pass for every automatic release. Audience size never bypasses these gates." class="study-plot">
+<rect x="2" y="2" width="118" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="61" y="24" fill="#235986" text-anchor="middle" font-size="16">Student</text>
+<rect x="159" y="2" width="119" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="218" y="24" fill="#235986" text-anchor="middle" font-size="16">Revision</text>
+<path d="M61 37V86H109M219 37V86H171" fill="none" stroke="#235986" stroke-width="2"/>
+<circle cx="140" cy="86" r="27" fill="#eaf3fc" stroke="#235986"/>
+<text x="140" y="91" fill="#235986" text-anchor="middle" font-size="16">AND</text>
+<text x="61" y="61" fill="#08705a" text-anchor="middle" font-size="16" id="checkPerson" style="paint-order:stroke;stroke:white;stroke-width:6">Pass</text>
+<text x="219" y="61" fill="#08705a" text-anchor="middle" font-size="16" id="checkBoard" style="paint-order:stroke;stroke:white;stroke-width:6">Pass</text>
+<text x="140" y="136" fill="#08705a" text-anchor="middle" font-size="16" id="gateLabel">General · Allowed</text>
+</svg>
+<div class="tag">Eligible release options</div><div id="allowed"></div><div class="result" id="gate" role="status"></div></div>
 </div>
 <figcaption>These are illustrative college rules. The model assumes a verified, staffed alternative for urgent requests that applies both checks independently.</figcaption>
 </figure>
@@ -154,10 +168,22 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 <p>Fix A catches four defects during preflight, leaving time for correction. Fix B supports a legacy template responsible for three delays. Two incidents qualify for both. Before adding counts, ask which <em>incident IDs</em> would be new.</p>
 <figure><h3>Build the union one case at a time</h3>
 <div class="controls"><label class="choice"><input type="checkbox" id="preflight" checked>A · Preflight</label><label class="choice"><input type="checkbox" id="template">B · Template support</label></div>
+<svg id="overlap" viewBox="0 0 280 200" role="img" aria-label="Cases 01 and 02 belong to A only. Both address 03 and 04. Only B handles 05. Neither covers 06 to 08." class="study-plot">
+<circle cx="96" cy="87" r="74" fill="none" stroke="#08705a" stroke-width="2" id="setA"/>
+<circle cx="184" cy="87" r="74" fill="none" stroke="#a63d1b" stroke-width="2" id="setB"/>
+<text x="70" y="57" fill="#08705a" text-anchor="middle" font-size="16">A</text>
+<text x="211" y="57" fill="#a63d1b" text-anchor="middle" font-size="16">B</text>
+<text x="70" y="88" fill="#162f46" text-anchor="middle" font-size="16" id="case1">01</text>
+<text x="70" y="116" fill="#162f46" text-anchor="middle" font-size="16" id="case2">02</text>
+<text x="140" y="80" fill="#162f46" text-anchor="middle" font-size="16" id="case3">03</text>
+<text x="140" y="106" fill="#162f46" text-anchor="middle" font-size="16" id="case4">04</text>
+<text x="211" y="100" fill="#162f46" text-anchor="middle" font-size="16" id="case5">05</text>
+<text x="140" y="190" fill="#52667d" text-anchor="middle" font-size="16">Neither · 06   07   08</text>
+</svg>
 <div id="coverage" class="tokens" aria-label="Cases prevented by each selected fix"></div>
 <div class="small">01–02 have bad field formats. 03–04 have legacy headers caught by either check. 05 uses an unsupported legacy layout. 06–08 are delivery failures.</div>
 <div class="result" id="union" role="status"></div>
-<figcaption>“Both” means either fix would have sufficed on its own. These are historical replays. You still need to verify that early detection leaves time for correction in the next release.</figcaption>
+<figcaption>A solid ring marks a selected fix. Count each underlined ID once. “Both” means either fix would have sufficed on its own. These are historical replays. You still need to verify that early detection leaves time for correction in the next release.</figcaption>
 </figure>
 <p>Count the union by adding both totals and subtracting the overlap once. With A already funded, B adds just case 05. With B already funded, A adds cases 01 and 02. One extra case may matter more than ten if it blocks a whole cohort. Keep a column for students affected and deadlines missed.</p>
 <div class="answer"><div class="tag">Try another case</div><p>One guard prevents incidents 2, 3 and 5. A second prevents 3, 5 and 6. A third produces an alert about 6 after the deadline. How many additional cases do the last two controls prevent?</p><details><summary>Show answer</summary><p>Only one. The second guard adds 6. The late alert can help investigate, but cannot prevent the original harm. Count it separately if it shortens a later disruption.</p></details></div>
@@ -189,7 +215,20 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 </div>
 <div class="tree"><div class="rail"><b id="checkCost"></b><p>Time and delay</p></div>
 <div class="rail" id="clean"></div><div class="rail" id="fault"></div></div></div>
-<div class="pair"><div class="panel">Best expected cost now<div class="figureNum" id="nowCost"></div><div id="nowPlan"></div></div><div class="panel">Check, then choose<div class="figureNum" id="laterCost"></div><div id="laterPlan"></div></div></div>
+<div class="study-pair"><svg id="evChart" viewBox="0 0 280 164" role="img" aria-label="Compare expected costs on a common £0–1,100 scale. The check includes waiting and the best release action after the result." class="study-plot">
+<text x="5" y="18" fill="#162f46" text-anchor="start" font-size="16">Decide now</text>
+<text x="5" y="79" fill="#162f46" text-anchor="start" font-size="16">Check first</text>
+<rect x="6" y="28" width="268" height="20" rx="6" fill="#f1f4f9"/>
+<rect x="6" y="88" width="268" height="20" rx="6" fill="#f1f4f9"/>
+<rect x="6" y="28" width="90" height="20" rx="3" fill="#235986" id="nowBar"/>
+<rect x="6" y="88" width="90" height="20" rx="3" fill="#235986" id="testRelease"/>
+<rect x="96" y="88" width="60" height="20" rx="3" fill="#a63d1b" id="testCost"/>
+<text x="6" y="132" fill="#235986" text-anchor="start" font-size="16">Release</text>
+<text x="274" y="132" fill="#a63d1b" text-anchor="end" font-size="16">Check + wait</text>
+<text x="6" y="160" fill="#52667d" text-anchor="start" font-size="16">£0</text>
+<text x="274" y="160" fill="#52667d" text-anchor="end" font-size="16">£1,100</text>
+</svg><div class="pair"><div class="panel">Best expected cost now<div class="figureNum" id="nowCost"></div><div id="nowPlan"></div></div><div class="panel">Check, then choose<div class="figureNum" id="laterCost"></div><div id="laterPlan"></div></div></div>
+</div>
 <div class="result" id="information" role="status"></div>
 <figcaption>The wait cost is incurred once even if the test passes. An uninformative check leaves the two original possibilities unresolved. An imperfect but useful test needs its actual error rates.</figcaption>
 </figure>
@@ -201,7 +240,15 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 <div class="order-lab" data-topic="201"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/029-buy-label-safeguards.md" target="_blank" rel="noopener noreferrer">029 · Buy label safeguards →</a></div>
 <figure><h3>Read one column at a time</h3><p>Find the cheapest choice in each column. Then switch to regret. Which row has the smallest worst gap?</p>
 <div class="controls" role="group" aria-label="Table measure" id="metric"><button>Total cost</button><button>Regret</button></div>
-<table id="regret"><caption id="measure"></caption><thead><tr><th>Plan</th><th>Quiet</th><th>Busy</th><th>Surge</th><th>Worst</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="study-pair"><table id="regret"><caption id="measure"></caption><thead><tr><th>Plan</th><th>Quiet</th><th>Busy</th><th>Surge</th><th>Worst</th></tr></thead><tbody id="rows"></tbody></table>
+<svg id="worstBars" viewBox="0 0 280 169" role="img" aria-label="Longest possible loss for each action. Compare against the shortest bar." class="study-plot">
+<text x="2" y="18" fill="#162f46" text-anchor="start" font-size="16" id="worstCaption">Worst case per plan</text>
+<text x="2" y="54" fill="#162f46" text-anchor="start" font-size="16">Ship</text><rect x="74" y="41" width="200" height="14" rx="1" fill="#f1f4f9"/><rect x="74" y="41" width="60" height="14" rx="2" fill="#235986" id="worstPlan0"/>
+<text x="2" y="94" fill="#162f46" text-anchor="start" font-size="16">Restrict</text><rect x="74" y="81" width="200" height="14" rx="1" fill="#f1f4f9"/><rect x="74" y="81" width="60" height="14" rx="2" fill="#235986" id="worstPlan1"/>
+<text x="2" y="134" fill="#162f46" text-anchor="start" font-size="16">Delay</text><rect x="74" y="121" width="200" height="14" rx="1" fill="#f1f4f9"/><rect x="74" y="121" width="60" height="14" rx="2" fill="#235986" id="worstPlan2"/>
+<text x="73" y="164" fill="#52667d" text-anchor="middle" font-size="16">£0</text>
+<text x="274" y="164" fill="#52667d" text-anchor="end" font-size="16">£1,800</text>
+</svg></div>
 <label class="choice"><input type="checkbox" id="worse">A restriction still leaves £1,300 of surge cost</label>
 <div class="result" id="regretCall" role="status"></div>
 <figcaption>Green cells mark the cheapest choice in each future. Outlined cells show the largest entry in each row. “Restrict” limits the release to supported cohorts. “Delay” buys a verified replacement window.</figcaption></figure>
@@ -217,6 +264,16 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 <label class="choice"><input type="checkbox" id="fix0" checked>A · Preflight<span>1 day</span></label><label class="choice"><input type="checkbox" id="fix1" checked>B · Template support<span>1 day</span></label><label class="choice"><input type="checkbox" id="fix2" >C · Delivery alarm<span>½ day</span></label><label class="choice"><input type="checkbox" id="fix3" >D · Safe replay<span>½ day</span></label>
 <label class="choice"><input type="checkbox" id="staffed" checked>Trained operator on duty</label>
 </div><div><div class="tag">Effort booked</div><div id="spent" class="figureNum"></div><div class="gauge"><i id="effortUsed"></i></div>
+<svg id="replayChain" viewBox="0 0 280 156" role="img" aria-label="An alarm gives the replay worker an event ID. The replay also needs a trained person on duty." class="study-plot">
+<rect x="3" y="2" width="122" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="64" y="24" fill="#235986" text-anchor="middle" font-size="16">C · Alarm</text>
+<rect x="153" y="2" width="124" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="215" y="24" fill="#235986" text-anchor="middle" font-size="16">Operator</text>
+<path d="M64 38L111 91" fill="none" stroke="#235986" stroke-width="2"/><path d="M111 91l-9 -5v10Z" fill="#235986" transform="rotate(48.4 111 91)"/>
+<path d="M214 38L170 91" fill="none" stroke="#235986" stroke-width="2"/><path d="M170 91l-9 -5v10Z" fill="#235986" transform="rotate(129.7 170 91)"/>
+<text x="46" y="80" fill="#235986" text-anchor="middle" font-size="16" id="eventLabel">ID</text>
+<text x="238" y="80" fill="#235986" text-anchor="middle" font-size="16" id="shiftLabel">Staff</text>
+<rect x="66" y="93" width="148" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="140" y="115" fill="#235986" text-anchor="middle" font-size="16">D · Replay</text>
+<text x="140" y="146" fill="#a63d1b" text-anchor="middle" font-size="16" id="replayState">No recovery</text>
+</svg>
 <p class="small"><b>C</b> detects 04–08. <b>D</b> needs the event ID from C. Only 04, 06 and 07 allow verified replay before cutoff. A staffed operator is required. A and B retain their earlier coverage.</p>
 </div></div>
 <div class="tokens" id="bundle"></div>
@@ -235,10 +292,22 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 <div class="rail"><h3>Routine delays</h3><p>Restrict after two consecutive complete weeks above 2% late. Lift a routine restriction after a verified fix and two consecutive pilot weeks at or below 1%. Each week needs at least 500 comparable records. An ineligible week breaks the sequence.</p></div></div>
 <figure><h3>Take the release chair</h3><p>Choose a record, then decide. Each pair contains complete, comparable weeks. Cases are independent. The severe-event rule takes priority.</p>
 <div class="controls" role="group" aria-label="Release record" id="record"><button>One spike</button><button>Two weeks</button><button>Disclosure</button><button>Small pilot</button><button>Recovery</button><button>Exactly 2%</button></div>
-<div class="tag" id="current"></div><div id="log"></div><p id="facts"></p>
+<div class="tag" id="current"></div><div class="study-pair"><svg id="weekMap" viewBox="0 0 280 163" role="img" aria-label="Both weekly rates on one scale. Compare the marks with the threshold. Also check volume and severe events." class="study-plot">
+<path d="M42 30v93" fill="none" stroke="#c5d3e2" stroke-width="1"/><text x="42" y="151" fill="#52667d" text-anchor="middle" font-size="16">0%</text>
+<path d="M97 30v93" fill="none" stroke="#c5d3e2" stroke-width="1"/><text x="97" y="151" fill="#52667d" text-anchor="middle" font-size="16">1%</text>
+<path d="M152 30v93" fill="none" stroke="#c5d3e2" stroke-width="1"/><text x="152" y="151" fill="#52667d" text-anchor="middle" font-size="16">2%</text>
+<path d="M207 30v93" fill="none" stroke="#c5d3e2" stroke-width="1"/><text x="207" y="151" fill="#52667d" text-anchor="middle" font-size="16">3%</text>
+<path d="M262 30v93" fill="none" stroke="#c5d3e2" stroke-width="1"/><text x="262" y="151" fill="#52667d" text-anchor="middle" font-size="16">4%</text>
+<text x="2" y="65" fill="#162f46" text-anchor="start" font-size="16">W1</text>
+<text x="2" y="106" fill="#162f46" text-anchor="start" font-size="16">W2</text>
+<path d="M152 29V128" fill="none" stroke="#a63d1b" stroke-width="2" stroke-dasharray="5 5" id="rateLimit"/>
+<text x="140" y="20" fill="#a63d1b" text-anchor="middle" font-size="16" id="limitRule">Escalate above 2%</text>
+<circle cx="142" cy="59" r="7" fill="#235986" id="weekPoint0"/>
+<circle cx="160" cy="100" r="7" fill="#235986" id="weekPoint1"/>
+</svg><div id="log"></div></div><p id="facts"></p>
 <div class="controls" id="decision" role="group" aria-label="Choose an action"><button>Keep current limits</button><button>Restrict</button><button>Stop route</button><button>Lift restriction</button></div>
 <div class="result" id="trigger" role="status"></div>
-<figcaption>These are operational triggers for this case. Two green weeks do not prove a universal failure rate. Investigate credible alerts immediately even before confirmation.</figcaption></figure>
+<figcaption>An open circle means fewer than 500 records that week. Two green weeks do not prove a universal failure rate. Investigate credible alerts immediately even before confirmation.</figcaption></figure>
 <p>Give the duty manager authority to restrict, record the decision time and set the next review. Monitor stalled work that never produced a completion event. Restricting service changes the population you observe. Compare similar cohorts and deliberately test the path you plan to restore.</p>
 <div class="answer"><div class="tag">Challenge a reassuring number</div><p>A new release has zero reports of data exposure in a week, but the team disabled the only detector. Can the incident owner use this week to lift a safety hold?</p><details><summary>Show answer</summary><p>No. The missing evidence comes from an observation failure. Restore independent detection, reconcile delivered records and verify the repaired boundary against the original failure. Use the agreed owner’s approval before reopening.</p></details></div>
 </section>
@@ -270,6 +339,12 @@ const checked = id=>$(id).checked
 const money = value=>'£'+value.toLocaleString('en-GB',{maximumFractionDigits:2})
 observe(['identity','signed','pilot'],()=>{
   const who=checked('identity'),what=checked('signed'),small=checked('pilot')
+  const gateLabels=[who?'Pass':'Missing',what?'Pass':'Missing',(small?'Pilot':'General')+(who&&what?' · Eligible':' · Blocked')]
+  ;['checkPerson','checkBoard','gateLabel'].forEach((id,i)=>{
+    $(id).textContent=gateLabels[i]
+    $(id).setAttribute('fill',[who,what,who&&what][i]?'#08705a':'#a63d1b')
+  })
+  $('accessGate').setAttribute('aria-label','Student check '+gateLabels[0]+'. Board check '+gateLabels[1]+'. '+gateLabels[2])
   $('allowed').innerHTML='<p class="panel pass">Verified manual requests · Allowed</p><p class="panel '+(who&&what?'pass':'risk')+'">'+(small?'Pilot release':'General release')+' · '+(who&&what?'Eligible':'Blocked')+'</p>'
   const reason=[!who?'Recipient identity is unverified.':'',!what?'Approval of this revision is unverified.':''].join(' ')
   show('gate',who&&what?'Minimum met in this model':'Keep automatic publication off',who&&what?'Now compare operational risk, time to recover and audience size. These checks alone say nothing about delivery speed.':reason+' '+(small?'A smaller audience reduces exposure but the same duty applies to every student.':'Use the verified route for urgent requests.'),who&&what?'pass':'risk')
@@ -282,6 +357,15 @@ function tile(n,name,kind){
 }
 observe(['preflight','template'],()=>{
   const a=checked('preflight'),b=checked('template')
+  ;[a,b].forEach((active,i)=>{
+    const region=$(i?'setB':'setA')
+    region.setAttribute('stroke-dasharray',active?'none':'5 5')
+    region.setAttribute('fill',active?(i?'#ffbe793f':'#20b28b36'):'none')
+  })
+  ids.slice(0,5).forEach(n=>{
+    const covered=(a&&A.includes(n))||(b&&B.includes(n))
+    $('case'+n).setAttribute('text-decoration',covered?'underline':'none')
+  })
   const covered=[]
   $('coverage').innerHTML=ids.map(n=>{
     const first=a&&A.includes(n),second=b&&B.includes(n)
@@ -318,6 +402,12 @@ observe(['prob','wait','informative'],()=>{
   $('probOut').value=p+'%'
   $('waitOut').value=money(num('wait'))
   $('checkCost').textContent=money(cost)
+  const scale=x=>268*x/1100
+  $('nowBar').setAttribute('width',scale(now))
+  $('testRelease').setAttribute('width',scale(release))
+  $('testCost').setAttribute('x',6+scale(release))
+  $('testCost').setAttribute('width',scale(cost))
+  $('evChart').setAttribute('aria-label','Now '+money(now)+'. Checking first gives '+money(release)+' release cost and '+money(cost)+' investigation and delay.')
   $('clean').innerHTML='<b>Compatible · '+(100-p)+'%</b><p>'+(perfect?'Normal release':action)+' · '+money(perfect||normal<500?0:500)+'</p>'
   $('fault').innerHTML='<b>Incompatible · '+p+'%</b><p>'+(perfect?'Supervised release':action)+' · '+money(perfect||normal>=500?500:1600)+'</p>'
   $('nowCost').textContent=money(now)
@@ -334,6 +424,13 @@ function regrets(){
   const cells=costs.map(r=>r.map((v,j)=>v-(mode?best[j]:0)))
   const worst=cells.map(r=>Math.max(...r))
   const winner=worst.indexOf(Math.min(...worst))
+  $('worstCaption').textContent=mode?'Largest regret per plan':'Largest cost per plan'
+  worst.forEach((v,i)=>{
+    const bar=$('worstPlan'+i)
+    bar.setAttribute('width',200*v/1800)
+    bar.setAttribute('fill',i===winner?'#08705a':'#52667d')
+  })
+  $('worstBars').setAttribute('aria-label',$('worstCaption').textContent+'. '+names.map((s,i)=>s+' '+money(worst[i])).join(', '))
   $('measure').textContent=mode?'Regret in pounds · cost minus column minimum':'Extra cost in pounds'
   $('rows').innerHTML=cells.map((row,i)=>'<tr><th scope="row">'+names[i]+'</th>'+row.map((v,j)=>'<td class="'+(costs[i][j]===best[j]?'pass ':'')+(v===worst[i]?'worst':'')+'">'+v+'</td>').join('')+'<td><strong>'+worst[i]+'</strong></td></tr>').join('')
   show('regretCall',names[winner]+' has the smallest worst '+(mode?'regret':'cost')+' at '+money(worst[winner])+'.',mode?'The best surge cost is £600. Restriction falls behind it by '+money(cells[1][2])+'. Compare the largest gaps across all three rows.':'The cheapest choices cost £0, £180 and £600. Subtract each minimum from its own column to see the cost of choosing differently.')
@@ -353,6 +450,11 @@ function review([a,b,c,d]){
 }
 function packageView(){
   const picks=fixIds.map(checked)
+  $('eventLabel').textContent=picks[2]?'ID ready':'No ID'
+  $('shiftLabel').textContent=checked('staffed')?'On duty':'Absent'
+  const rescued=!picks[3]?'Replay omitted':!picks[2]||!checked('staffed')?'Blocked':'Can attempt replay'
+  $('replayState').textContent=rescued
+  $('replayState').setAttribute('fill',picks[2]&&picks[3]&&checked('staffed')?'#08705a':'#a63d1b')
   const {days,actions,left,valid}=review(picks)
   $('spent').textContent=days+' of 2 days'
   $('effortUsed').style.width=Math.min(days*50,100)+'%'
@@ -393,6 +495,15 @@ const actions=[...$('decision').querySelectorAll('button')]
 choose('record',i=>{
   selected=i
   const [limited,w1,w2,facts]=weeks[i]
+  $('limitRule').textContent=limited?'Recover at 1% or lower':'Escalate above 2%'
+  $('rateLimit').setAttribute('d',limited?'M97 29V128':'M152 29V128')
+  ;[w1,w2].forEach(([n,d],j)=>{
+    const mark=$('weekPoint'+j)
+    mark.setAttribute('cx',42+5500*n/d)
+    mark.setAttribute('stroke','#235986')
+    mark.setAttribute('stroke-width',2)
+    mark.setAttribute('fill',d<500?'white':'#235986')
+  })
   $('current').textContent=limited?'Current state · Routine restriction':'Current state · Normal operation'
   $('log').innerHTML=[w1,w2].map(([n,d],j)=>'<div class="rail"><b>Week '+(j+1)+'</b><div class="figureNum">'+(100*n/d).toFixed(1)+'%</div>'+n+' late of '+d+'</div>').join('')
   $('facts').textContent=facts

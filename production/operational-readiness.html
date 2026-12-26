@@ -50,6 +50,9 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+
+.sketch{display:block;width:100%;max-width:600px;height:auto;margin:1.15rem auto;font:14px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:590px){.sketch{font-size:15px}}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -97,6 +100,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="order-lab" data-topic="104"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/025-supplier-recovery.md" target="_blank" rel="noopener noreferrer">025 · Restore a corrected supplier directory →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/033-report-delivery.md" target="_blank" rel="noopener noreferrer">033 · Resume a private export →</a></div>
 <div class="panel">
 <div class="tools" id="data"><button>Gross amount</button><button>Delivery address</button><button>Signed link</button></div>
+<svg class="sketch" id="redaction" role="img" aria-label="The first two locations need the selected value. At the other two locations, replace it with less sensitive information."></svg>
 <div class="scroll"><table><thead><tr><th>Location</th><th>Minimum information</th><th>Reason</th></tr></thead><tbody id="copies"></tbody></table></div>
 <p id="privacy" class="callout" aria-live="polite"></p></div>
 <h3>Retention needs an end state</h3>
@@ -111,6 +115,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <p class="lead">Choose the cheapest test that can observe the failure you fear. Running the entire browser flow for a rounding rule makes diagnosis expensive. Testing only a policy function misses a controller that never calls it.</p>
 <div class="order-lab" data-topic="105"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/024-report-rollout.md" target="_blank" rel="noopener noreferrer">024 · Check a report rollout →</a></div>
 <div class="panel"><div id="fault" class="tools"><button>Rounding error</button><button>Tenant filter</button><button>Schema change</button><button>Expired session</button></div>
+<svg class="sketch" id="testBoundary" role="img" aria-label="The highlighted area shows the components or contract exercised by each example test."></svg>
 <div class="pair"><div><div class="tag">Smallest useful boundary here</div><h3 id="level"></h3><p id="setup"></p></div>
 <div aria-live="polite"><b>What to assert</b><p id="assertion"></p><div class="callout" id="miss"></div></div></div></div>
 <p>A test double supplies controlled behaviour at a boundary. It makes a timeout reproducible and can prove a caller reacts to it correctly. It cannot establish how the real provider interprets a changed field. Exercise the shared contract against the provider and reserve full-system journeys for risks that cross those seams.</p>
@@ -125,6 +130,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <p>Imagine a restricted pilot of the payroll portal. Salary day is tomorrow. The release owner has one operator available overnight. Work through the evidence below before proposing a wider rollout. The decisions reflect this example’s release policy.</p>
 <div class="order-lab" data-topic="106"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/024-report-rollout.md" target="_blank" rel="noopener noreferrer">024 · Check a report rollout →</a></div>
 <div class="panel">
+<svg class="sketch" id="handoff" role="img" aria-label="The five pieces of readiness evidence feed one release decision. A missing check keeps expansion on hold."></svg>
 <div id="gates">
 <label><input type="checkbox" checked> Tenant isolation and ownership tests pass using two synthetic organisations.</label>
 <label><input type="checkbox" checked> On-call can detect missing or incorrect documents before employees report them.</label>
@@ -141,6 +147,28 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <footer class="wrap"><p>Guides · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP authorisation</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP logging</a> · <a href="https://martinfowler.com/articles/practical-test-pyramid.html">The practical test pyramid</a>. Policies and data in this case are illustrative.</p><p><a href="#top">Back to top ↑</a> &nbsp; · &nbsp; <a href="../learning-path.md">Learning path</a></p></footer>
 <script>
 'use strict';
+// Coordinates use the available width so labels stay readable on a narrow screen.
+const diagrams=new Map();
+function sketch(id,height,draw){
+  const image=document.getElementById(id);
+  const paint=()=>{
+    const w=Math.max(250,image.clientWidth), mid=w/2;
+    const ink='#172f46', gray='#4b6273', line='#c8d5df', teal='#086654', mint='#dff2e9', red='#a33819', peach='#ffebdd';
+    const text=(x,y,s,c=ink,anchor='middle',weight=550)=>
+      `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${c}" font-weight="${weight}">${s}</text>`;
+    const path=(d,c=ink,size=2,fill='none',dash='none')=>
+      `<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${size}" stroke-dasharray="${dash}"/>`;
+    const box=(x,y,width,height,fill,c='none',rx=4)=>
+      `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}" stroke="${c}" rx="${rx}"/>`;
+    const dot=(x,y,r,fill=teal,c='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${c}"/>`;
+    image.setAttribute('viewBox',`0 0 ${w} ${height}`);
+    image.innerHTML=draw({w,mid,text,path,box,dot,ink,gray,line,teal,mint,red,peach});
+  };
+  diagrams.set(id,paint);
+  paint();
+}
+addEventListener('resize',()=>diagrams.forEach(paint=>paint()));
+
 const $=id=>document.getElementById(id);
 function tabs(id,show,start=0){
  const keys=Array.from($(id).querySelectorAll('button'));
@@ -163,6 +191,14 @@ const rows=[
  [['Issuing service','One short-lived capability','Limit access to the intended file.'],['Employee browser','Temporary link','Avoid durable storage and unnecessary forwarding.'],['Proxy logs','Redacted target','Prevent retention of a usable capability.'],['Support record','Request ID','Investigate without copying the live link.']]
 ];
 tabs('data',i=>{
+ sketch('redaction',144,({w,mid,text,path,box,gray,teal,mint,red})=>{
+   const names=[['Payroll','Payslip','Notification','Log'],['Directory','Delivery','Retry','Metrics'],['Issuer','Browser','Proxy logs','Support']][i];
+   return text(2,17,'Needs the '+['amount','address','link'][i],teal,'start')+
+     names.map((label,k)=>{
+       const y=k<2?43:119,x=k%2?w*.75:mid*.5,full=k<2;
+       return box(x-w*.24,y-15,w*.48,32,full?mint:'#edf2f6')+text(x,y+6,label,full?teal:gray);
+     }).join('')+path(`M5 74H${w-5}`,red,1.5,'none','4 5')+text(2,95,'Remove or replace here',red,'start');
+ });
  $('copies').innerHTML=rows[i].map(r=>'<tr>'+r.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('');
  $('privacy').textContent=['A payroll field can escape through an exception payload even when the normal log is clean. Test failure paths too.','A retry after an address change needs an explicit policy. This example follows the currently verified destination.','This alternative replaces the mediated download. An exposed link can outlive a session, so choose its lifetime deliberately.'][i];
 });
@@ -172,9 +208,26 @@ const tests=[
  ['Contract test','Run representative consumer expectations against the provider for missing, explicit null and renamed net amount fields.','Supported consumers interpret amount and currency consistently. Reject a changed unit even when the value still parses.','An agreed schema alone cannot prove that the browser renders an amount correctly.'],
  ['End-to-end test','Sign in with a test identity, visit the document list, expire the session and request a fresh document from the browser.','The app requires a new permitted session and exposes no private response. After sign-in, the original owner can still read the correct document.','A browser journey samples a handful of combinations. Cover the detailed access matrix at lower levels too.']
 ];
-tabs('fault',i=>{[$('level').textContent,$('setup').textContent,$('assertion').textContent,$('miss').textContent]=tests[i]});
+tabs('fault',i=>{
+ sketch('testBoundary',153,({w,mid,text,path,box,dot,ink,gray,teal,mint})=>{
+   const names=[['Input','Rule','Result'],['Policy','API','Database'],['Consumer','Contract','Provider'],['Browser','API','Store']][i];
+   const single=i===0,start=single?w/3+1:1,span=single?w/3-2:w-2;
+   return box(start,5,span,85,mint,teal)+path(`M${w/6} 31H${w*5/6}`,gray,1.5)+
+     names.map((s,k)=>dot((k+.5)*w/3,31,9,single&&k!==1?'white':teal,teal)+text((k+.5)*w/3,68,s,ink)).join('')+
+     text(mid,116,tests[i][0],teal,'middle',700)+text(mid,139,['Probe decimal boundaries','Try a cross-tenant lookup','Check units at the seam','Expire the session mid-visit'][i],gray);
+ });
+ [$('level').textContent,$('setup').textContent,$('assertion').textContent,$('miss').textContent]=tests[i]});
 function review(){
  const a=Array.from($('gates').querySelectorAll('input')).map(x=>x.checked);
+ sketch('handoff',188,({w,text,path,box,dot,ink,gray,teal,mint,red,peach})=>{
+   const all=a.every(Boolean);
+   return ['Isolation','Detection','Safe stop','Restore','Ownership'].map((s,k)=>{
+     const y=17+38*k;
+     return text(2,y+5,s,ink,'start')+dot(98,y,10,a[k]?teal:red)+text(98,y+5,a[k]?'✓':'?','white')+
+       path(`M110 ${y}H${w-118}V93`,gray,1.6,'none',a[k]?'none':'4 5');
+   }).join('')+path(`M${w-118} 93h16`,ink)+box(w-102,62,101,62,all?mint:peach)+
+     text(w-51,88,all?'Expand':'Hold',all?teal:red)+text(w-51,109,all?'carefully':'expansion',all?teal:red);
+ });
  const actions=['Hold exposure. Fix document isolation and verify the affected scope.','Keep the pilot bounded. Establish a signal for missing and incorrect documents.','Rehearse a safe stop with the actual on-call role.','Rehearse restoration and reconcile ownership and removals.','Assign response and escalation ownership before release.'];
  $('ready').textContent=a.every(Boolean)?'Evidence supports a limited expansion. Continue monitoring and retain a stop decision.':actions.filter((_,i)=>!a[i]).join(' ');
 }

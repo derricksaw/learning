@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="411" viewBox="0 0 344 302" role="img" aria-label="Reading key 1 moves it to the newest position. Inserting key 3 then evicts key 2." font-family="system-ui, sans-serif">
+<title>Reading key 1 moves it to the newest position. Inserting key 3 then evicts key 2.</title>
+<rect x="0" y="0" width="344" height="302" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="12" y="26" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Capacity 2 · follow the keys</text>
+<text x="178" y="59" text-anchor="middle" font-size="16" font-weight="620" fill="#526575">Oldest</text>
+<text x="283" y="59" text-anchor="middle" font-size="16" font-weight="620" fill="#526575">Newest</text>
+<text x="13" y="100" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Start</text>
+<rect x="140" y="74" width="78" height="40" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="179.0" y="100" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">1</text>
+<rect x="245" y="74" width="78" height="40" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="284.0" y="100" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">2</text>
+<text x="13" y="186" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">get(1)</text>
+<rect x="140" y="160" width="78" height="40" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="179.0" y="186" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">2</text>
+<rect x="245" y="160" width="78" height="40" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="284.0" y="186" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">1</text>
+<text x="13" y="272" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">put(3, 30)</text>
+<rect x="140" y="246" width="78" height="40" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="179.0" y="272" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">1</text>
+<rect x="245" y="246" width="78" height="40" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="284.0" y="272" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">3</text>
+<path d="M179 116L284 157" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M276.025 158.18L284 157L278.934 150.728" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M284 116L179 157" stroke="#2254a3" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M184.066 150.728L179 157L186.975 158.18" stroke="#2254a3" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M284 202L179 243" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M184.066 236.728L179 243L186.975 244.18" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M179 202L109 225" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M114.402 219.015L109 225L116.899 226.615" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="15" y="229" text-anchor="start" font-size="16" font-weight="620" fill="#a63613">Evict 2</text>
+</svg>

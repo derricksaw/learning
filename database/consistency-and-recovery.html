@@ -126,6 +126,14 @@ fieldset label{margin:0}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+
+/* The drawing keeps its labels at reading size, even inside a narrow panel. */
+.study-drawing{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,44px);margin:22px 0;flex-wrap:wrap}
+.study-drawing>svg{display:block;flex:0 1 356px;width:100%;height:auto;max-width:356px;min-width:0;margin:0}
+.study-drawing svg text{font-family:system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:normal}
+.study-drawing>.study-point{flex:1 1 260px;max-width:38ch;margin:0;color:#344963;font:400 16px/1.5 system-ui,sans-serif}
+.study-drawing .study-point b{display:block;font-weight:700;color:#192f46;margin-bottom:.35em}
+@media print{.study-drawing{break-inside:avoid}}
 </style></head>
 <body>
 <header><div class="wrap">
@@ -157,7 +165,45 @@ fieldset label{margin:0}
 <div class="node" id="starting"></div>
 <label for="step">Advance the transactions · <output id="time" for="step"></output></label>
 <input type="range" id="step" min="1" max="6" value="6">
-<div class="track" id="history"></div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 308" role="img" aria-label="A and B make competing writes. Time runs down the two columns." id="history">
+<text x="72" y="22" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">Session A</text>
+<text x="228" y="22" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">Session B</text>
+<path d="M72 35V289M228 35V289" fill="none" stroke="#bfcede" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<g id="actRow0">
+<rect x="-66" y="-15" width="132" height="33" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5" id="eventBG0"/>
+<text x="0" y="7" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="actName0"></text>
+</g>
+<text x="150" y="53" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">1</text>
+<g id="actRow1">
+<rect x="-66" y="-15" width="132" height="33" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5" id="eventBG1"/>
+<text x="0" y="7" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="actName1"></text>
+</g>
+<text x="150" y="98" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">2</text>
+<g id="actRow2">
+<rect x="-66" y="-15" width="132" height="33" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5" id="eventBG2"/>
+<text x="0" y="7" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="actName2"></text>
+</g>
+<text x="150" y="143" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">3</text>
+<g id="actRow3">
+<rect x="-66" y="-15" width="132" height="33" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5" id="eventBG3"/>
+<text x="0" y="7" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="actName3"></text>
+</g>
+<text x="150" y="188" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">4</text>
+<g id="actRow4">
+<rect x="-66" y="-15" width="132" height="33" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5" id="eventBG4"/>
+<text x="0" y="7" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="actName4"></text>
+</g>
+<text x="150" y="233" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">5</text>
+<g id="actRow5">
+<rect x="-66" y="-15" width="132" height="33" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5" id="eventBG5"/>
+<text x="0" y="7" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="actName5"></text>
+</g>
+<text x="150" y="278" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">6</text>
+<path d="M6 301H294" fill="none" stroke="#304e92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="timeCut"/>
+</svg>
+</div>
+
 <div class="hint" id="finding" aria-live="polite"></div>
 <figcaption>Move the slider back to the first read. Predict the last step before you advance. The diagrams show possible executions, including one possible victim of an abort.</figcaption></figure>
 <div>
@@ -191,6 +237,39 @@ RETURNING id, version;</pre>
 <figure><div class="micro">Compare what B can claim</div>
 <div class="steps" id="guard"><button>Free now</button><button>Same version</button><button>Lock &amp; inspect</button></div>
 <label class="switch"><input type="checkbox" id="release" checked>A cancels before B’s database request</label>
+<div class="study-drawing">
+<svg viewBox="0 0 300 183" role="img" aria-label="The same free status can conceal a different version." id="lockerSteps">
+<text x="8" y="20" fill="#182c42" font-size="16" font-weight="600" text-anchor="start">Locker 07</text>
+<text x="294" y="20" fill="#495f77" font-size="16" font-weight="600" text-anchor="end">What B checks</text>
+<g id="lockerState0">
+<rect x="7" y="43" width="78" height="73" rx="5" fill="#dcf2ea" stroke="#495f77" stroke-width="1.5"/>
+<path d="M32 51h28m-28 5h28" fill="none" stroke="#495f77" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="70" cy="78" r="3" fill="#182c42" stroke="none" stroke-width="2"/>
+<text x="41" y="84" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Free</text>
+<text x="46" y="108" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">v8</text>
+</g>
+<g id="lockerState1">
+<rect x="111" y="43" width="78" height="73" rx="5" fill="#e8effe" stroke="#495f77" stroke-width="1.5"/>
+<path d="M136 51h28m-28 5h28" fill="none" stroke="#495f77" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="174" cy="78" r="3" fill="#182c42" stroke="none" stroke-width="2"/>
+<text x="145" y="84" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Held</text>
+<text x="150" y="108" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">v9</text>
+<path d="M88 78L108 78" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M108 78l-8 -4v8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="lockerState2">
+<rect x="215" y="43" width="78" height="73" rx="5" fill="#dcf2ea" stroke="#495f77" stroke-width="1.5"/>
+<path d="M240 51h28m-28 5h28" fill="none" stroke="#495f77" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="278" cy="78" r="3" fill="#182c42" stroke="none" stroke-width="2"/>
+<text x="249" y="84" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Free</text>
+<text x="254" y="108" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">v10</text>
+<path d="M192 78L212 78" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M212 78l-8 -4v8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M46 121V144H254V121" fill="none" stroke="#a13c22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="reviewSpan"/>
+<text x="150" y="172" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle" id="lockTest">Matches old version?</text>
+</svg>
+</div>
 <div id="conflict"></div>
 <div class="hint" id="decision" aria-live="polite"></div>
 <figcaption>Each commit advances the version. B’s request carries the original screen state. A cancellation here is a separate committed release.</figcaption>
@@ -211,7 +290,8 @@ RETURNING id, version;</pre>
 <label for="when">Read begins at <output id="stamp" for="when"></output></label>
 <input id="when" type="range" min="0" max="40" value="26">
 <svg class="line" viewBox="0 0 328 127" role="img" aria-label="Write from 10 to 20 milliseconds. The read lasts 8 milliseconds.">
-<g font-size="12" font-family="monospace" fill="#505e79">
+<g font-size="16" font-family="system-ui,sans-serif" fill="#364a64">
+<rect id="overlapSpan" y="15" x="114" width="0" height="77" fill="#ffdaa6"/>
 <text x="12" y="35">Write</text><text x="12" y="78">Read</text>
 <path d="M64 32H314M64 75H314M64 100H314" stroke="#d5d8e3"/>
 <path d="M164 10V101" stroke="#5942ba" stroke-dasharray="3 3"/>
@@ -220,7 +300,7 @@ RETURNING id, version;</pre>
 <g text-anchor="middle"><text x="64" y="117">0</text><text x="114" y="117">10</text><text x="164" y="117">20</text><text x="214" y="117">30</text><text x="264" y="117">40</text><text x="308" y="117">ms</text></g></g></svg>
 <p class="comment">May this read return “free”?</p>
 <div class="tiles" id="allowed" aria-live="polite"></div>
-<figcaption>Each bar spans invocation to response. A second request may be sent while the first is still in flight. A read at exactly 20 ms starts just after the write response.</figcaption></figure>
+<figcaption>Each bar spans invocation to response. Move the read to 16 ms. The shaded strip marks the four milliseconds shared by both operations. A second request may be sent while the first is still in flight. A read at exactly 20 ms starts just after the write response.</figcaption></figure>
 <div><h3>Three different promises</h3>
 <p><b>Eventual consistency</b> allows replicas to lag. If writes stop and communication recovers, replicas eventually agree on the value. This alone gives no deadline for a particular read. “Usually within a second” is an observation, unless the system makes a separate bound enforceable.</p>
 <p><b>Read-your-writes</b> protects a session. Once A receives success, A’s later read must reflect that write or a later change. A system can carry the required commit position with A’s session and wait for a copy to catch up, or route A to a sufficiently current source. B may still see free.</p>
@@ -237,6 +317,49 @@ RETURNING id, version;</pre>
 <figure>
 <div class="micro">Two partitions · two copies each</div>
 <div class="steps" id="scale"><button>Normal</button><button>Lag</button><button>Hot depot</button><button>Node lost</button><button>Rebalance</button></div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 189" role="img" aria-label="The demand of each depot contributes to only one partition." id="partitionLoad">
+<text x="10" y="21" fill="#182c42" font-size="16" font-weight="600" text-anchor="start">Incoming writes per second</text>
+<path d="M242 36V153" fill="none" stroke="#a13c22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<text x="242" y="177" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle">100 limit</text>
+<text x="5" y="60" fill="#495f77" font-size="16" font-weight="600" text-anchor="start">P1</text>
+<g id="keyBar00">
+<rect x="0" y="0" width="39" height="26" rx="2" fill="#e8effe" stroke="#bfcede" stroke-width="1.5" id="keyWidth00"/>
+<text x="19" y="19" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="keyName00">A</text>
+</g>
+<g id="keyBar01">
+<rect x="0" y="0" width="39" height="26" rx="2" fill="#dcf2ea" stroke="#bfcede" stroke-width="1.5" id="keyWidth01"/>
+<text x="19" y="19" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="keyName01">A</text>
+</g>
+<g id="keyBar02">
+<rect x="0" y="0" width="39" height="26" rx="2" fill="#fff0e5" stroke="#bfcede" stroke-width="1.5" id="keyWidth02"/>
+<text x="19" y="19" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="keyName02">A</text>
+</g>
+<g id="keyBar03">
+<rect x="0" y="0" width="39" height="26" rx="2" fill="#f4f7fa" stroke="#bfcede" stroke-width="1.5" id="keyWidth03"/>
+<text x="19" y="19" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="keyName03">A</text>
+</g>
+<text x="40" y="93" fill="#495f77" font-size="16" font-weight="600" text-anchor="start" id="keyStatus0"></text>
+<text x="5" y="128" fill="#495f77" font-size="16" font-weight="600" text-anchor="start">P2</text>
+<g id="keyBar10">
+<rect x="0" y="0" width="39" height="26" rx="2" fill="#e8effe" stroke="#bfcede" stroke-width="1.5" id="keyWidth10"/>
+<text x="19" y="19" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="keyName10">A</text>
+</g>
+<g id="keyBar11">
+<rect x="0" y="0" width="39" height="26" rx="2" fill="#dcf2ea" stroke="#bfcede" stroke-width="1.5" id="keyWidth11"/>
+<text x="19" y="19" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="keyName11">A</text>
+</g>
+<g id="keyBar12">
+<rect x="0" y="0" width="39" height="26" rx="2" fill="#fff0e5" stroke="#bfcede" stroke-width="1.5" id="keyWidth12"/>
+<text x="19" y="19" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="keyName12">A</text>
+</g>
+<g id="keyBar13">
+<rect x="0" y="0" width="39" height="26" rx="2" fill="#f4f7fa" stroke="#bfcede" stroke-width="1.5" id="keyWidth13"/>
+<text x="19" y="19" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="keyName13">A</text>
+</g>
+<text x="40" y="161" fill="#495f77" font-size="16" font-weight="600" text-anchor="start" id="keyStatus1"></text>
+</svg>
+<p class="study-point"><b>Can spare capacity move?</b>Each letter is a depot. Width shows its demand. Moving C changes which writer bears that load. Followers replay the same writes.</p></div>
 <div id="map"></div>
 <div class="hint" id="impact" aria-live="polite"></div>
 <figcaption>Four distinct machines, asynchronous replication, one writer per partition. Assumed capacity is 100 writes/s per writer. Numbers beside copies mark the last applied change in that partition.</figcaption>
@@ -268,6 +391,52 @@ RETURNING id, version;</pre>
 <label><input type="radio" name="incident" checked value="0">Success</label>
 <label><input type="radio" name="incident" value="1">Funds denied</label>
 <label><input type="radio" name="incident" value="2">Reply lost</label></fieldset>
+<div class="study-drawing">
+<svg viewBox="0 0 300 188" role="img" aria-label="A single commit coordinator and two local operations have different recovery paths." id="decisionTrace">
+<g id="atomicCase">
+<rect x="38" y="6" width="224" height="32" rx="5" fill="#dcf2ea" stroke="none" stroke-width="1.5"/>
+<text x="150.0" y="27.5" fill="#086859" font-size="16" font-weight="600" text-anchor="middle" id="coordinatorChoice">Durable decision</text>
+<path d="M150 39V55H72V78M150 55H226V78" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M226 78L226 114" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M226 114l-4 -8h8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="commitLeft">
+<path d="M72 78L72 114" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M72 114l-4 -8h8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="commitLost">
+<path d="M67 82l10 10m0-10l-10 10" fill="none" stroke="#a13c22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="4" y="120" width="135" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="71.5" y="141.5" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Locker DB</text>
+<rect x="161" y="120" width="135" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="228.5" y="141.5" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Ledger</text>
+</g>
+<g id="localCase">
+<rect x="5" y="12" width="120" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="65.0" y="33.5" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Hold</text>
+<rect x="177" y="12" width="120" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="237.0" y="33.5" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Debit D7</text>
+<path d="M126 28L176 28" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M176 28l-8 -4v8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M237 46V96H151" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="debitReply">
+<path d="M151 96H65" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M65 96L65 115" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M65 115l-4 -8h8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="debitUnknown">
+<path d="M146 91l10 10m0-10l-10 10" fill="none" stroke="#a13c22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="4" y="120" width="135" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="71.5" y="141.5" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Reservation</text>
+<text x="191" y="83" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">Reply</text>
+<rect x="161" y="120" width="135" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="228.5" y="141.5" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Ledger</text>
+</g>
+<text x="72" y="178" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle" id="reservationState">Waiting</text>
+<text x="228" y="178" fill="#086859" font-size="16" font-weight="600" text-anchor="middle" id="accountState">Committed</text>
+</svg>
+<p class="study-point"><b>Lose the reply</b>For two-phase commit, locate the durable decision. With local commits, identify who knows whether D7 took effect.</p></div>
 <div id="ledger"></div>
 <div class="hint" id="recover" aria-live="polite"></div>
 <figcaption>The ledger participates in atomic commit. The payment API offers an operation lookup instead. Each box names the fact recovery can use.</figcaption></figure></div>
@@ -307,13 +476,27 @@ choose('schedule',kind=>{
   ];
   const failed=(kind===0 && !level)||(kind===2 && level!==2);
   $('starting').innerHTML=['10 minutes · two extensions of 5','07 is free · A will roll back','07 and 08 free · keep one free'][kind];
-  $('history').innerHTML=schedules[kind].slice(0,step).map(([actor,action],i)=>node(i+1+' · '+actor,action,(actor==='A'?'left ':'right ')+(i===5?(failed?'hot':'fine'):actor==='A'?'new':''))).join('');
+  const trace=schedules[kind].slice(0,step);
+  $('history').setAttribute('aria-label',trace.map(([who,action])=>who+' '+action).join('. '));
+  $('timeCut').setAttribute('d','M6 '+(25+45*step)+'H294');
+  for(let j=0;j<6;j++){
+    const [who,action]=schedules[kind][j];
+    const screen={'Try to set 15 · conflict':'15 · conflict','Read 07 · still free':'Read 07 free'};
+    $('actRow'+j).setAttribute('transform','translate('+(who==='A'?72:228)+' '+(47+j*45)+')');
+    $('actRow'+j).setAttribute('visibility',j<step?'visible':'hidden');
+    $('actName'+j).textContent=screen[action]||action;
+    $('eventBG'+j).setAttribute('fill',j===5&&failed?'#ffe9db':who==='A'?'#e8effe':'#dcf2ea');
+  }
   let result=kind===0?(level?['B must start over','Reread 15 and add 5. Only A has committed so far.']:['Lost update · 15 minutes','Both wrote the same literal. A relative update of minutes = minutes + 5 would incorporate the current value at read committed.']):kind===1?['No dirty read','B reads the last committed value. A’s temporary hold was never visible.']:level===2?['One reservation survives','The two reads and writes form a cycle. After restarting, B counts one and declines.']:['Write skew · zero free','Both checks passed on old data. Each writer changed a different row.'];
   if(step<6)result=['After step '+step, ['Which version supplied B’s calculation?','Has A ever committed its hold?','Has either customer seen the other’s new hold?'][kind]];
   say('finding',...result,step===6&&failed);
 });
 choose('guard',kind=>{
   const release=$('release').checked,win=release&&kind!==1;
+  $('lockerState2').setAttribute('visibility',release?'visible':'hidden');
+  $('reviewSpan').setAttribute('d','M46 121V144H'+(release?254:150)+'V121');
+  $('lockTest').textContent=(kind===1?'Still version 8? ':kind===2?'Free under lock? ':'Free now? ')+(win?'Yes':'No');
+  $('lockerSteps').setAttribute('aria-label','Version 8 free, version 9 held. '+(release?'Version 10 free. ':'')+$('lockTest').textContent);
   $('conflict').innerHTML=node('A and B see version 8','Locker 07 is free.')+join('A reserves')+node('Version 9','Held by A','new')+(release?join('A cancels')+node('Version 10','Free again','fine'):'')+join('B submits')+node(['Check holder','Check holder and version 8','Lock row, then inspect holder'][kind],win?'Free · B may claim':release?'Free · version changed':'Held by A · refuse claim',win?'fine':'hot');
   say('decision',win?'B commits version 11':release?'Ask B to review version 10':'Return a conflict',win?(kind===2?'B holds the row lock until commit. The check inside the lock uses the current row.':'The business rule only requires availability at the moment of the update.'):release?'The screen is stale even though the locker looks free again.':'Choose another locker. A committed reservation already owns this one.',!win);
 });
@@ -321,12 +504,32 @@ choose('reader',kind=>{
   const when=Number($('when').value),later=when>=20;
   $('stamp').textContent=when+' ms';
   $('rbar').setAttribute('x',64+5*when);
+  const shared=Math.max(0,Math.min(20,when+8)-Math.max(10,when));
+  $('overlapSpan').setAttribute('x',64+5*Math.max(10,when));
+  $('overlapSpan').setAttribute('width',5*shared);
+  $('rbar').closest('svg').setAttribute('aria-label','Write from 10 to 20 ms. Read from '+when+' to '+(when+8)+' ms. '+shared+' ms overlap.');
   const prior=when+8<=10?'Yes · read finishes before the write takes effect.':'Yes · read and write overlap.';
   $('allowed').innerHTML=node('Eventual',later?'Yes · copies may still lag.':prior)+node('Read your writes',later?(kind?'Yes · B lacks A’s session guarantee.':'No · A already received success.'):prior,!kind&&later?'fine':'')+node('Linearizable',later?'No · the write completed first.':prior,later?'fine':'');
 });
 choose('scale',kind=>{
   const hot=kind===2||kind===4,moved=kind===4,lost=kind===3;
   const one=hot?(moved?95:115):60,two=moved?80:60;
+  const placement=moved?['AB','CDEF']:['ABC','DEF'];
+  placement.forEach((keys,j)=>{
+    let x=42;
+    for(let k=0;k<4;k++){
+      const key=keys[k], size=key==='A'&&hot?150:40;
+      $('keyBar'+j+k).setAttribute('visibility',key?'visible':'hidden');
+      $('keyBar'+j+k).setAttribute('transform','translate('+x+' '+(45+j*68)+')');
+      $('keyWidth'+j+k).setAttribute('width',size);
+      $('keyWidth'+j+k).setAttribute('fill',({A:'#e8effe',B:'#dcf2ea',C:'#fff0db',D:'#e8effe',E:'#dcf2ea',F:'#f4f7fa'})[key]||'none');
+      $('keyName'+j+k).setAttribute('x',size/2);
+      $('keyName'+j+k).textContent=key||'';
+      x+=size;
+    }
+    $('keyStatus'+j).textContent=(j?two:one)+(lost&&!j?' · writer offline':' writes/s');
+  });
+  $('partitionLoad').setAttribute('aria-label',placement[0]+' demand '+one+' writes per second. '+placement[1]+' demand '+two+'. '+(lost?'First writer offline.':''));
   function part(name,keys,load,pos,down,lag){
     return '<div><div class="comment">'+name+' · '+keys+'</div>'+node('Writer '+(down?'offline':'#'+pos),down?'Unreachable':load+' writes/s',down||load>100?'hot':'new')+join(down?'Paused':'Replay')+node('Copy #'+(pos-lag),lag?lag+' behind':'Caught up',lag?'hot':'fine')+'</div>';
   }
@@ -336,6 +539,12 @@ choose('scale',kind=>{
 });
 choose('protocol',kind=>{
   const failure=radio('incident'),no=failure===1,lost=failure===2;
+  for (const [id,visible] of Object.entries({atomicCase:!kind,localCase:kind,commitLeft:!lost,commitLost:lost,debitReply:!lost,debitUnknown:lost}))
+    $(id).style.display=visible?'':'none';
+  $('coordinatorChoice').textContent=no?'Decision · abort':'Decision · commit';
+  $('reservationState').textContent=lost?'Waiting':kind?(no?'Released':'Confirmed'):(no?'Aborted':'Committed');
+  $('accountState').textContent=kind?(no?'Declined':'Debited'):(no?'Aborted':'Committed');
+  $('decisionTrace').setAttribute('aria-label',(kind?'Local commits. ':$('coordinatorChoice').textContent+'. ')+'Locker '+$('reservationState').textContent+'. Funds '+$('accountState').textContent+'.');
   let steps,result;
   if(kind===0){
     steps=[pair(node('Locker DB','Prepared','new'),node('Ledger',no?'Votes no':'Prepared',no?'hot':'new')),join('Collect votes'),node('Durable decision',no?'Abort both':'Commit both'),join('Notify participants'),pair(node('Locker DB',lost?'Waiting for decision':no?'Aborted':'Committed',lost?'hot':'fine'),node('Ledger',no?'Aborted':'Committed','fine'))];

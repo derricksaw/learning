@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="341" viewBox="0 0 344 251" role="img" aria-label="The adapter imports the pricing port, while the running policy calls the adapter through that port." font-family="system-ui, sans-serif">
+<title>The adapter imports the pricing port, while the running policy calls the adapter through that port.</title>
+<rect x="0" y="0" width="344" height="251" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="26" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">After extracting a pricing port</text>
+<text x="16" y="68" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Imports at build time</text>
+<rect x="13" y="78" width="117" height="33" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="71.5" y="100" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">Pricing port</text>
+<rect x="213" y="78" width="117" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="271.5" y="100" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Adapter</text>
+<path d="M210 94L134 94" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M141 90L134 94L141 98" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="16" y="154" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Calls at runtime</text>
+<rect x="13" y="164" width="117" height="33" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="71.5" y="186" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">Policy</text>
+<rect x="213" y="164" width="117" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="271.5" y="186" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Adapter</text>
+<path d="M134 180L210 180" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M203 184L210 180L203 176" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="172" y="232" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Which module owns the type?</text>
+</svg>

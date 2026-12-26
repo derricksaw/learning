@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="340" viewBox="0 0 344 250" role="img" aria-label="Two worker generations share a collection identity. Only the current generation may complete the local task." font-family="system-ui, sans-serif">
+<title>Two worker generations share a collection identity. Only the current generation may complete the local task.</title>
+<rect x="0" y="0" width="344" height="250" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="27" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">One collection · two attempts</text>
+<rect x="16" y="45" width="312" height="33" rx="6" fill="#18383b" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="67" text-anchor="middle" font-size="16" font-weight="620" fill="#ffffff">collect:PAYMENT-1 · RM100</text>
+<path d="M172 78V98H84V115M172 98H260V115" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="10" y="116" width="151" height="62" rx="6" fill="#ffebdc" stroke="none" stroke-width="1.5" />
+<text x="85.5" y="141" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">Worker A</text>
+<text x="85.5" y="164" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Generation 4</text>
+<rect x="183" y="116" width="151" height="62" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="258.5" y="141" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Worker B</text>
+<text x="258.5" y="164" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Generation 5</text>
+<path d="M85 179V201H260V179" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="85" cy="200" r="12" stroke="none" stroke-width="2" fill="#a63613"/>
+<path d="M80 195l10 10m0 -10l-10 10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="260" cy="200" r="12" stroke="none" stroke-width="2" fill="#006960"/>
+<path d="M254 200l4 5 8 -10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="172" y="234" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Only generation 5 can finish locally</text>
+</svg>

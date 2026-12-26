@@ -171,6 +171,17 @@ Practise the separation in [005 — Create an invoice once and coordinate render
 
 Give each elected leader a strictly increasing term. Before a new leader publishes, register its term with the protected store. Registration must reject any term below the value already recorded, even if an earlier leader’s request arrives late. Every publication must atomically check the current term and write the data. Protect ordering within one term separately if the leader can have several outstanding writes. A lease improves recovery after failure, while the store enforces which writer it accepts. [etcd election API](https://etcd.io/docs/v3.5/dev-guide/api_concurrency_reference_v3/#service-election)
 
+![The store first registers term 5. It can now reject a delayed term 4 write atomically.](assets/distributed-concurrency/term-registration.svg)
+
+Why is the first arrow part of the safety argument? · [SVG source](assets/distributed-concurrency/term-registration.svg)
+
+<details>
+<summary>Show answer</summary>
+
+If the store still knows only term 4, electing B elsewhere cannot by itself reject A. The protected resource needs current evidence and an atomic check at publication.
+
+</details>
+
 A remote operation may be slow, a worker may pause, or a connection may break after a write commits. Unlike a local method return, a timeout does not tell the caller whether the remote operation happened.
 
 A **lease** grants ownership for a limited time so another worker can recover after a crash. Expiry does not physically stop the old worker:

@@ -93,17 +93,12 @@ figure h3{margin-top:16px}
 .timeline li{grid-template-columns:1fr;gap:3px}
 }
 
-.stock{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:17px 0}
-.stock div{text-align:center;background:#dcefe7;padding:12px 4px;line-height:1.4;border-radius:5px;font-size:.88rem}
-.stock b{display:block;font:600 1.2rem var(--code)}
-.stock .res{background:#ffe4d5}
-.stock .sold{background:#e5e5ea}
-@media(max-width:515px){.stock{grid-template-columns:repeat(2,1fr)}}
 
 .order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+.case-sketch{display:block;width:min(100%,470px);height:auto;max-width:100%;margin:1rem auto;font-family:system-ui,sans-serif;letter-spacing:normal;font-variant-numeric:tabular-nums;line-height:1}
 </style>
 </head>
 <body>
@@ -266,9 +261,27 @@ const note=text=>'<div class="note">'+text+'</div>';
 let crash=0;
 function showUpload(){
   const lost=$('accessLost').checked;
-  const status=crash===2?'Ready · version 4':'Running · attempt 1';
   const next=['Generation 2 rebuilds from the same manifest under a new key.','Generation 2 verifies attempt 1’s immutable version 4 and adopts it without regenerating the ZIP.','A repeated delivery sees J7 ready. Reuse the published version instead of starting another job.'][crash];
-  write('uploadState',flow([['Job J7',status],['Private store',crash?'Complete version 4':'No complete ZIP',crash?'ok':'idle'],['At the crash',crash===2?'Published pointer':'No public result',crash===2?'ok':'alert']])+
+  write('uploadState',`<svg class="case-sketch" viewBox="0 0 344 174" role="img" aria-label="J7 · ${crash===2?'published pointer':'no published pointer'}. ${crash?'ZIP v4 exists':'No complete ZIP'}." font-family="system-ui, sans-serif">
+<title>J7 · ${crash===2?'published pointer':'no published pointer'}. ${crash?'ZIP v4 exists':'No complete ZIP'}.</title>
+<rect x="0" y="0" width="344" height="174" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="16" y="25" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">What survived the crash?</text>
+<path d="M28 63v24a20 6 0 0 0 40 0v-24Z" stroke="#006960" stroke-width="2" fill="#dcf2eb" stroke-linejoin="round" stroke-linecap="round" />
+<ellipse cx="48" cy="63" rx="20" ry="6" stroke="#006960" stroke-width="2" fill="white"/>
+<path d="M28 75a20 6 0 0 0 40 0" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M274 53h23l10 10v32h-33z" stroke="#006960" stroke-width="2" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M297 53v10h10 M281 70h18m-18 7h18m-18 7h10" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="48" y="117" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Job J7</text>
+<text x="290" y="117" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">ZIP</text>
+<path d="M74 75H269" stroke="${crash===2?'#006960':'#a63613'}" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<text x="171" y="61" text-anchor="middle" font-size="16" font-weight="620" fill="${crash===2?'#006960':'#a63613'}">${crash===2?'Reads v4':'No pointer'}</text>${crash===2?`<circle cx="172" cy="75" r="12" stroke="none" stroke-width="2" fill="#006960"/>
+<path d="M166 75l4 5 8 -10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />`:`<circle cx="172" cy="75" r="12" stroke="none" stroke-width="2" fill="#a63613"/>
+<path d="M167 70l10 10m0 -10l-10 10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />`}<rect x="9" y="129" width="158" height="33" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="88.0" y="151" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">${crash===2?'Ready':'Running'}</text>
+<rect x="177" y="129" width="158" height="33" rx="6" fill="${crash?'#dcf2eb':'#ffebdc'}" stroke="none" stroke-width="1.5" />
+<text x="256.0" y="151" text-anchor="middle" font-size="16" font-weight="620" fill="${crash?'#006960':'#a63613'}">${crash?'v4 stored':'Missing'}</text>
+</svg>`+
+
     note('<b>Recovery.</b> '+next+'<br><b>Download.</b> '+(lost?'Deny access even after publication. The worker cannot grant a former technician permission.':'After publication, verify current permission and serve the exact version in the job record.')));
 }
 choices('uploadModes',i=>{crash=i;showUpload()});
@@ -279,19 +292,99 @@ choices('bookingModes',i=>{
     [['10:05:01','B sees H1 expired and claims H2, generation 2.','pass'],['10:05:02','A’s delayed confirmation carries H1. It cannot change H2.','fail']],
     [['10:05:00','A confirms at the expiry instant. The strict time test fails.','fail'],['10:05:01','B obtains H2 for five minutes.','pass']]
   ];
-  write('booking',steps([['10:00:00','A obtains H1, generation 1. It expires at 10:05:00.'],['10:00:01','B also tries. H1 still protects the slot.','fail'],...rows[i]])+
+  write('booking',`<svg class="case-sketch" viewBox="0 0 344 180" role="img" aria-label="H1 expires at 10:05:00. The dot marks ${['A confirming','B claiming H2','A attempting to confirm'][i]}." font-family="system-ui, sans-serif">
+<title>H1 expires at 10:05:00. The dot marks ${['A confirming','B claiming H2','A attempting to confirm'][i]}.</title>
+<rect x="0" y="0" width="344" height="180" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="24" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Zoom in on the deadline</text>
+<rect x="14" y="47" width="158" height="32" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<rect x="172" y="47" width="158" height="32" rx="6" fill="#ffebdc" stroke="none" stroke-width="1.5" />
+<text x="94" y="69" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">H1 valid</text>
+<text x="250" y="69" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">H1 expired</text>
+<path d="M172 37V119" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 4"/>
+<path d="M43 94H301" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="50" cy="94" r="5" stroke="none" stroke-width="2" fill="#18383b"/>
+<text x="50" y="137" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">10:04:59</text>
+<circle cx="172" cy="94" r="5" stroke="none" stroke-width="2" fill="#18383b"/>
+<text x="172" y="137" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">10:05:00</text>
+<circle cx="294" cy="94" r="5" stroke="none" stroke-width="2" fill="#18383b"/>
+<text x="294" y="137" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">10:05:01</text>
+<circle cx="${['50','294','172'][i]}" cy="94" r="9" stroke="#ffffff" stroke-width="2" fill="${i===0?'#006960':'#a63613'}"/>
+<text x="172" y="165" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${['A confirms 1 s before expiry','B claims the next hold','A tries at expiry and loses'][i]}</text>
+</svg>`+
+    steps([['10:00:00','A obtains H1, generation 1. It expires at 10:05:00.'],['10:00:01','B also tries. H1 still protects the slot.','fail'],...rows[i]])+
     note(i?'The slot is held for B until 10:10:01. A has no booking.':'A owns the confirmed booking. Expiring H1 later cannot release it.'));
 });
 choices('stockModes',i=>{
   const state=['Reserved','Free','Sold','Disputed'][i];
-  const units=['Sold','Sold','Free','Free',state];
-  write('inventory','<div class="stock">'+units.map((state,j)=>'<div class="'+(state==='Free'?'':state==='Sold'?'sold':'res')+'"><b>B'+(j+1)+'</b>'+state+'</div>').join('')+'</div>'+
+  write('inventory',`<svg class="case-sketch" viewBox="0 0 344 171" role="img" aria-label="B1 and B2 sold, B3 and B4 free, B5 ${state}" font-family="system-ui, sans-serif">
+<title>B1 and B2 sold, B3 and B4 free, B5 ${state}</title>
+<rect x="0" y="0" width="344" height="171" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<rect x="30" y="14" width="24" height="8" rx="3" fill="#18383b" stroke="none" stroke-width="1.5" />
+<rect x="19" y="20" width="46" height="70" rx="7" fill="#fff" stroke="#18383b" stroke-width="1.5" />
+<rect x="23" y="41" width="38" height="44" rx="4" fill="#18383b" stroke="none" stroke-width="1.5" />
+<text x="42" y="36" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">B1</text>
+<text x="42" y="68" text-anchor="middle" font-size="21" font-weight="620" fill="#ffffff">✓</text>
+<rect x="95" y="14" width="24" height="8" rx="3" fill="#18383b" stroke="none" stroke-width="1.5" />
+<rect x="84" y="20" width="46" height="70" rx="7" fill="#fff" stroke="#18383b" stroke-width="1.5" />
+<rect x="88" y="41" width="38" height="44" rx="4" fill="#18383b" stroke="none" stroke-width="1.5" />
+<text x="107" y="36" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">B2</text>
+<text x="107" y="68" text-anchor="middle" font-size="21" font-weight="620" fill="#ffffff">✓</text>
+<rect x="160" y="14" width="24" height="8" rx="3" fill="#006960" stroke="none" stroke-width="1.5" />
+<rect x="149" y="20" width="46" height="70" rx="7" fill="#fff" stroke="#006960" stroke-width="1.5" />
+<rect x="153" y="41" width="38" height="44" rx="4" fill="#006960" stroke="none" stroke-width="1.5" />
+<text x="172" y="36" text-anchor="middle" font-size="15" font-weight="620" fill="#006960">B3</text>
+<text x="172" y="68" text-anchor="middle" font-size="21" font-weight="620" fill="#ffffff">+</text>
+<rect x="225" y="14" width="24" height="8" rx="3" fill="#006960" stroke="none" stroke-width="1.5" />
+<rect x="214" y="20" width="46" height="70" rx="7" fill="#fff" stroke="#006960" stroke-width="1.5" />
+<rect x="218" y="41" width="38" height="44" rx="4" fill="#006960" stroke="none" stroke-width="1.5" />
+<text x="237" y="36" text-anchor="middle" font-size="15" font-weight="620" fill="#006960">B4</text>
+<text x="237" y="68" text-anchor="middle" font-size="21" font-weight="620" fill="#ffffff">+</text>
+<rect x="290" y="14" width="24" height="8" rx="3" fill="${['#a63613','#006960','#18383b','#a63613'][i]}" stroke="none" stroke-width="1.5" />
+<rect x="279" y="20" width="46" height="70" rx="7" fill="#fff" stroke="${['#a63613','#006960','#18383b','#a63613'][i]}" stroke-width="1.5" />
+<rect x="283" y="41" width="38" height="44" rx="4" fill="${['#a63613','#006960','#18383b','#a63613'][i]}" stroke="none" stroke-width="1.5" />
+<text x="302" y="36" text-anchor="middle" font-size="15" font-weight="620" fill="${['#a63613','#006960','#18383b','#a63613'][i]}">B5</text>
+<text x="302" y="68" text-anchor="middle" font-size="21" font-weight="620" fill="#ffffff">${['R','+','✓','?'][i]}</text>
+<text x="75" y="115" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">✓ Sold</text>
+<text x="202" y="115" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">+ Free</text>
+<rect x="54" y="129" width="236" height="33" rx="6" fill="${i===0 || i===3?'#ffebdc':'#eff2f1'}" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="151" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">B5 · ${state}</text>
+</svg>`+
     panels([['Available',i===1?3:2],['Reserved',i===0||i===3?1:0],['Sold',i===2?3:2]])+
     note(['Hold B5 out of the free pool while the depot checks its scanner.','The depot confirms it stopped R8-B before dispatch. Insert one release movement. A duplicate stop notice changes nothing.','A delayed event proves B5 shipped before the stop request arrived. Move one reserved unit to sold and arrange a return.','The depot reports both a stop and a shipment for R8-B. Keep B5 in a disputed reservation pending a physical check. The counts show the shop ledger, not a verified physical count.'][i]));
 });
 choices('moneyModes',i=>{
   const paid=[30,80,30,80][i],pending=i===0?50:0,room=100-paid-pending;
-  write('money',steps([['Capture C1','£100 confirmed.'],['Refund F1','£30 confirmed.'],['Refund F2',['£50 pending after the lost reply.','Two success events for one £50 refund. Apply once.','Verified terminal failure. Release £50.','Shop records a £50 success.'][i]],['Provider',['Current status unavailable.','F1 £30 and F2 £50 both confirmed.','F1 £30 confirmed and F2 failed.','Completed statement lists F1 £30 and F2 £40.'][i],i===3?'fail':'']])+
+  write('money',`<svg class="case-sketch" viewBox="0 0 344 170" role="img" aria-label="Shop ledger. Refunded £${paid}, pending £${pending}, unallocated £${room}." font-family="system-ui, sans-serif">
+<title>Shop ledger. Refunded £${paid}, pending £${pending}, unallocated £${room}.</title>
+<rect x="0" y="0" width="344" height="170" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="13" y="24" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">£100 captured · each tile is £10</text>
+<rect x="13" y="39" width="28" height="40" rx="4" fill="#18383b" stroke="none" stroke-width="1.5" />
+<text x="27" y="65" text-anchor="middle" font-size="19" font-weight="620" fill="#ffffff">✓</text>
+<rect x="45" y="39" width="28" height="40" rx="4" fill="#18383b" stroke="none" stroke-width="1.5" />
+<text x="59" y="65" text-anchor="middle" font-size="19" font-weight="620" fill="#ffffff">✓</text>
+<rect x="77" y="39" width="28" height="40" rx="4" fill="#18383b" stroke="none" stroke-width="1.5" />
+<text x="91" y="65" text-anchor="middle" font-size="19" font-weight="620" fill="#ffffff">✓</text>
+<rect x="109" y="39" width="28" height="40" rx="4" fill="${['#a63613','#18383b','#006960','#18383b'][i]}" stroke="none" stroke-width="1.5" />
+<text x="123" y="65" text-anchor="middle" font-size="19" font-weight="620" fill="#ffffff">${['?','✓','+','✓'][i]}</text>
+<rect x="141" y="39" width="28" height="40" rx="4" fill="${['#a63613','#18383b','#006960','#18383b'][i]}" stroke="none" stroke-width="1.5" />
+<text x="155" y="65" text-anchor="middle" font-size="19" font-weight="620" fill="#ffffff">${['?','✓','+','✓'][i]}</text>
+<rect x="173" y="39" width="28" height="40" rx="4" fill="${['#a63613','#18383b','#006960','#18383b'][i]}" stroke="none" stroke-width="1.5" />
+<text x="187" y="65" text-anchor="middle" font-size="19" font-weight="620" fill="#ffffff">${['?','✓','+','✓'][i]}</text>
+<rect x="205" y="39" width="28" height="40" rx="4" fill="${['#a63613','#18383b','#006960','#18383b'][i]}" stroke="none" stroke-width="1.5" />
+<text x="219" y="65" text-anchor="middle" font-size="19" font-weight="620" fill="#ffffff">${['?','✓','+','✓'][i]}</text>
+<rect x="237" y="39" width="28" height="40" rx="4" fill="${['#a63613','#18383b','#006960','#18383b'][i]}" stroke="none" stroke-width="1.5" />
+<text x="251" y="65" text-anchor="middle" font-size="19" font-weight="620" fill="#ffffff">${['?','✓','+','✓'][i]}</text>
+<rect x="269" y="39" width="28" height="40" rx="4" fill="#006960" stroke="none" stroke-width="1.5" />
+<text x="283" y="65" text-anchor="middle" font-size="19" font-weight="620" fill="#ffffff">+</text>
+<rect x="301" y="39" width="28" height="40" rx="4" fill="#006960" stroke="none" stroke-width="1.5" />
+<text x="315" y="65" text-anchor="middle" font-size="19" font-weight="620" fill="#ffffff">+</text>
+<text x="13" y="108" text-anchor="start" font-size="15" font-weight="620" fill="#18383b">✓ Refunded</text>
+<text x="118" y="108" text-anchor="start" font-size="15" font-weight="620" fill="#a63613">? Pending</text>
+<text x="214" y="108" text-anchor="start" font-size="15" font-weight="620" fill="#006960">+ Unallocated</text>
+<rect x="13" y="124" width="317" height="33" rx="6" fill="${i===0||i===3?'#ffebdc':'#dcf2eb'}" stroke="none" stroke-width="1.5" />
+<text x="171.5" y="146" text-anchor="middle" font-size="16" font-weight="620" fill="${i===0||i===3?'#a63613':'#006960'}">${['F2 unknown · hold £50 aside','Same F2 twice · count it once','F2 failed · £50 released','F2 mismatch · freeze refunds'][i]}</text>
+</svg>`+
+    steps([['Capture C1','£100 confirmed.'],['Refund F1','£30 confirmed.'],['Refund F2',['£50 pending after the lost reply.','Two success events for one £50 refund. Apply once.','Verified terminal failure. Release £50.','Shop records a £50 success.'][i]],['Provider',['Current status unavailable.','F1 £30 and F2 £50 both confirmed.','F1 £30 confirmed and F2 failed.','Completed statement lists F1 £30 and F2 £40.'][i],i===3?'fail':'']])+
     panels([['Refunded','£'+paid],['Pending','£'+pending],['Unallocated','£'+room]])+
     note(['At most £20 more may be reserved. Do not retry under a new identity.','The second callback has no effect on the remaining £20.','The failure frees £50, so £70 remains unallocated.','Freeze further refunds. A £10 discrepancy needs investigation before either balance can be trusted.'][i]));
 });
@@ -300,13 +393,45 @@ function sendPolicy(){
   const email=$('email').checked,obsolete=$('expired').checked;
   const reason=obsolete?'The repair is collected or the offer has expired.':offer?'The duplicate cost outweighs the value of another promotional send.':!email?'The fallback lacks current permission.':'One email is permitted if the reminder still matters after five minutes.';
   const send=!offer&&email&&!obsolete;
-  write('notification',flow([['SMS','Outcome unknown','alert'],['Current policy',reason],['Next action',send?'Schedule one email, then stop.':'Suppress the fallback.',send?'ok':'idle']])+note('Keep the original outcome unknown. A later receipt can still resolve it.'));
+  write('notification',`<svg class="case-sketch" viewBox="0 0 344 159" role="img" aria-label="SMS outcome unknown. ${send?'One email fallback.':'Email suppressed.'}" font-family="system-ui, sans-serif">
+<title>SMS outcome unknown. ${send?'One email fallback.':'Email suppressed.'}</title>
+<rect x="0" y="0" width="344" height="159" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<rect x="20" y="16" width="34" height="57" rx="6" fill="#ffffff" stroke="#18383b" stroke-width="1.5" />
+<path d="M30 22h14M34 66h6" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="37" y="51" text-anchor="middle" font-size="22" font-weight="620" fill="#a63613">?</text>
+<text x="39" y="97" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">SMS</text>
+<path d="M68 46L127 46" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M120 50L127 46L120 42" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M172 13l43 33 -43 33 -43 -33Z" stroke="#18383b" stroke-width="2" fill="#e5efff" stroke-linejoin="round" stroke-linecap="round" />
+<text x="172" y="51" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Rule</text>
+<path d="M216 46H269" stroke="${send?'#006960':'#a63613'}" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />${send?`<circle cx="245" cy="46" r="12" stroke="none" stroke-width="2" fill="#006960"/>
+<path d="M239 46l4 5 8 -10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />`:`<circle cx="245" cy="46" r="12" stroke="none" stroke-width="2" fill="#a63613"/>
+<path d="M240 41l10 10m0 -10l-10 10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />`}<rect x="270" y="29" width="57" height="35" rx="3" fill="#ffffff" stroke="#18383b" stroke-width="1.5" />
+<path d="M272 31l26 19 27 -19" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="298" y="97" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Email</text>
+<rect x="13" y="114" width="318" height="33" rx="6" fill="${send?'#dcf2eb':'#ffebdc'}" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="136" text-anchor="middle" font-size="16" font-weight="620" fill="${send?'#006960':'#a63613'}">${send?'One fallback after five minutes':'No email fallback'}</text>
+</svg>`+
+    note(reason+' Keep the original outcome unknown. A later receipt can still resolve it.'));
 }
 choices('messageModes',i=>{offer=i===1;sendPolicy()});
 watch(['expired','email'],sendPolicy);
 choices('reportModes',i=>{
-  write('report',flow([['Operations',i?'C1 +£100<br>F1 −£30<br>F2 −£50':'C1 +£100<br>F1 −£30'],['Live dashboard','One repair<br>Net £'+(i?'20':'70')],['Signed exports','Original £70'+(i===2?'<br>Revision 2 £20':''),i===1?'alert':'ok']])+
-    note(['The dashboard and signed snapshot agree at the observed cutoff.','The desk sees net £20. The issued report remains £70 while finance reviews the £50 difference.','Finance issues a separate £20 revision. Both files and the £50 explanation remain available.'][i]));
+  write('report',`<svg class="case-sketch" viewBox="0 0 344 179" role="img" aria-label="Original signed net £70. Current net £${i?'20':'70'}. ${i===2?'Revision 2 signed.':''}" font-family="system-ui, sans-serif">
+<title>Original signed net £70. Current net £${i?'20':'70'}. ${i===2?'Revision 2 signed.':''}</title>
+<rect x="0" y="0" width="344" height="179" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="18" y="27" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Live net</text>
+<text x="321" y="27" text-anchor="end" font-size="17" font-weight="620" fill="#006960">£${i?'20':'70'}</text>
+<rect x="18" y="38" width="308" height="16" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<rect x="18" y="38" width="${i?'88':'308'}" height="16" rx="6" fill="#006960" stroke="none" stroke-width="1.5" />
+<text x="18" y="82" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Signed first file</text>
+<text x="321" y="82" text-anchor="end" font-size="17" font-weight="620" fill="#2254a3">£70</text>
+<rect x="18" y="93" width="308" height="16" rx="6" fill="#2254a3" stroke="none" stroke-width="1.5" />${i===2?`<text x="18" y="138" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Signed revision 2</text>
+<text x="321" y="138" text-anchor="end" font-size="17" font-weight="620" fill="#2254a3">£20</text>
+<rect x="18" y="149" width="88" height="16" rx="6" fill="#2254a3" stroke="none" stroke-width="1.5" />`:`<text x="172" y="144" text-anchor="middle" font-size="16" font-weight="620" fill="${i?'#a63613':'#526575'}">${i?'£50 change awaits review':'No later refund yet'}</text>`}
+</svg>`+
+
+    note((i?'One repair · £100 − £30 − £50. ':'One repair · £100 − £30. ')+['The dashboard and signed snapshot agree at the observed cutoff.','The desk sees net £20. The issued report remains £70 while finance reviews the £50 difference.','Finance issues a separate £20 revision. Both files and the £50 explanation remain available.'][i]));
 });
 let reassess=false;
 function approval(){
@@ -332,7 +457,21 @@ function approval(){
     else if(++count>=(reassess?2:1))outcome='Approved';
     rows.push(['Rae',reject?'Reject the open request.':'Count one vote for Rae.']);
   }
-  write('approval',steps(rows)+panels([['Current revision',version],['Votes for credit',count+' of '+(reassess?2:1)],['State',outcome]])+
+  write('approval',`<svg class="case-sketch" viewBox="0 0 344 188" role="img" aria-label="Policy ${reassess?'5':'4'} · ${outcome}" font-family="system-ui, sans-serif">
+<title>Policy ${reassess?'5':'4'} · ${outcome}</title>
+<rect x="0" y="0" width="344" height="188" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<rect x="10" y="15" width="128" height="62" rx="6" fill="${revoke?'#ffebdc':'#dcf2eb'}" stroke="none" stroke-width="1.5" />
+<text x="74.0" y="40" text-anchor="middle" font-size="16" font-weight="620" fill="${revoke?'#a63613':'#006960'}">Jo for Kai</text>
+<text x="74.0" y="63" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${revoke?'Revoked':'Vote counts'}</text>
+<rect x="206" y="15" width="128" height="62" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="270.0" y="40" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">Rae</text>
+<text x="270.0" y="63" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${!revoke&&!reassess?'Closed':'Review'}</text>
+<path d="M74 77V99H270V77M172 99V113" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="39" y="113" width="266" height="33" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="135" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Policy ${reassess?'5':'4'} · ${count} of ${reassess?'2':'1'} votes</text>
+<text x="172" y="173" text-anchor="middle" font-size="16" font-weight="620" fill="${outcome==='Approved'?'#006960':'#a63613'}">${outcome==='Approved'?'Issue one credit':'No credit instruction'}</text>
+</svg>`+
+    steps(rows)+panels([['Current revision',version],['Votes for credit',count+' of '+(reassess?2:1)],['State',outcome]])+
     note(outcome==='Approved'?'Record one credit instruction in this transaction.':outcome==='Rejected'?'Keep the decision record. No payout is due.':'Wait for a different authorised principal. The payout remains blocked.'));
 }
 choices('policyModes',i=>{reassess=i===1;approval()});

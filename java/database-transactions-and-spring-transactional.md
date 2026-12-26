@@ -78,6 +78,17 @@ A **savepoint** allows rollback of later pending work while retaining earlier pe
 
 > A valid starting state must lead to a valid committed state.
 
+![With no other stock movements, selling two of three leaves one. Leaving two violates conservation even if all writes commit.](assets/database-transactions-and-spring-transactional/stock-conservation.svg)
+
+Which of these states could an atomic transaction commit? · [SVG source](assets/database-transactions-and-spring-transactional/stock-conservation.svg)
+
+<details>
+<summary>Show answer</summary>
+
+Either, if the code and constraints allow it. Atomicity makes the chosen writes succeed or fail together. Check the relationship between reserved quantity, sold quantity and stock movements separately.
+
+</details>
+
 An **invariant** is a business rule that must remain true. For R1, writing all three records is insufficient if the quantities are wrong:
 
 | Attempt from stock 3 | Result | Assessment |

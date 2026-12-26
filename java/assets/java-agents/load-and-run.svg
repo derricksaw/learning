@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="373" viewBox="0 0 344 274" role="img" aria-label="One transformation at class load can add code that runs on many later calls." font-family="system-ui, sans-serif">
+<title>One transformation at class load can add code that runs on many later calls.</title>
+<rect x="0" y="0" width="344" height="274" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="14" y="26" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">One class load · repeated calls</text>
+<path d="M25 59h23l10 10v32h-33z" stroke="#006960" stroke-width="2" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M48 59v10h10 M32 76h18m-18 7h18m-18 7h10" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="45" y="130" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Bytes</text>
+<path d="M72 80L115 80" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M108 84L115 80L108 76" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="119" y="63" width="110" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="174.0" y="85" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Transform</text>
+<path d="M232 80L269 80" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M262 84L269 80L262 76" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M277 59h23l10 10v32h-33z" stroke="#006960" stroke-width="2" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M300 59v10h10 M284 76h18m-18 7h18m-18 7h10" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="285" cy="77" r="4" stroke="none" stroke-width="2" fill="#a63613"/>
+<circle cx="285" cy="91" r="4" stroke="none" stroke-width="2" fill="#a63613"/>
+<text x="293" y="130" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Class</text>
+<path d="M293 143v19H51v24M172 162v24M293 162v24" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="10" y="186" width="82" height="38" rx="6" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<circle cx="23" cy="205" r="5" stroke="none" stroke-width="2" fill="#a63613"/>
+<text x="59" y="210" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Call</text>
+<rect x="131" y="186" width="82" height="38" rx="6" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<circle cx="144" cy="205" r="5" stroke="none" stroke-width="2" fill="#a63613"/>
+<text x="180" y="210" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Call</text>
+<rect x="252" y="186" width="82" height="38" rx="6" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<circle cx="265" cy="205" r="5" stroke="none" stroke-width="2" fill="#a63613"/>
+<text x="301" y="210" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Call</text>
+<text x="172" y="257" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">Each dot marks inserted code.</text>
+</svg>

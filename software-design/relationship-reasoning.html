@@ -96,10 +96,6 @@ tr.hit{background:var(--wash)}
 .fact{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
 .fact label{font-size:15px;font-weight:600}
 .fact select{width:116px}
-.logic{display:flex;align-items:stretch;gap:9px;margin:14px 0}
-.logic span{display:grid;align-content:center;border-radius:8px;padding:10px;flex:1;color:#0d584b;background:var(--wash);font-size:14px}
-.logic span.no{background:var(--rose);color:var(--red)}.logic span.doubt{background:var(--sand);color:var(--ochre)}
-.logic i{font:700 12px var(--mono);color:var(--muted);align-self:center}
 .actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .order{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:41px;margin:9px 0;font:600 14px var(--mono)}
 .order span{padding:6px 8px;background:var(--wash);color:var(--green);border-radius:6px}
@@ -129,7 +125,7 @@ footer{padding:26px 0 44px}
  .pair>div{padding:10px}
  nav{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
  nav a{font-size:14px}
- .logic span,.verdicts div{font-size:14px}
+ .verdicts div{font-size:14px}
  .switch{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){.route.flash{animation:none}}
@@ -139,6 +135,7 @@ footer{padding:26px 0 44px}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+.case-sketch{display:block;width:min(100%,470px);height:auto;max-width:100%;margin:1rem auto;font-family:system-ui,sans-serif;letter-spacing:normal;font-variant-numeric:tabular-nums;line-height:1}
 </style></head>
 <body>
 <header><div class="wrap">
@@ -231,6 +228,7 @@ footer{padding:26px 0 44px}
 <td><label><input id="price18" type="checkbox" checked aria-label="Print 18 is priced"></label></td></tr>
 </tbody>
 </table>
+<div id="witnessSets"></div>
 <div class="verdicts" id="claims" aria-live="polite"></div>
 <div class="feedback" id="witness" aria-live="polite"></div>
 <figcaption>Include defines the entire list under discussion. An unchecked fact means “no” here. An included row with both facts is highlighted.</figcaption>
@@ -267,7 +265,7 @@ footer{padding:26px 0 44px}
 <div class="fact"><label for="signature">Is signed</label><select id="signature"><option value="yes">Yes</option><option value="no" selected>No</option><option value="?">Unknown</option></select></div>
 <div class="fact"><label for="waiver">Has a waiver</label><select id="waiver"><option value="yes">Yes</option><option value="no">No</option><option value="?" selected>Unknown</option></select></div>
 <label class="switch"><input id="enough" type="checkbox" checked>Passing both checks guarantees eligibility</label>
-<div class="logic" id="gates"></div>
+<div id="gates"></div>
 <div class="feedback" id="eligibility" aria-live="polite"></div>
 <figcaption>An unknown fact may turn out either way. “Cannot tell” means at least two outcomes fit the available facts and rules. The desk can wait for evidence without declaring a print ineligible.</figcaption>
 </figure>
@@ -386,6 +384,21 @@ function quantifiers(){
   ['Some are signed and some are priced',signed.length>0&&priced.length>0],
   ['At least one is both signed and priced',both.length>0]
  ];
+ el('witnessSets').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 250" role="img" aria-label="Selected prints. Both signed and priced · ${both.map(x=>x.id).join(', ')||'none'}" font-family="system-ui, sans-serif">
+<title>Selected prints. Both signed and priced · ${both.map(x=>x.id).join(', ')||'none'}</title>
+<rect x="0" y="0" width="344" height="250" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="23" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Which print has both marks?</text>
+<circle cx="123" cy="123" r="88" stroke="#2254a3" stroke-width="2" fill="#e5efff"/>
+<circle cx="221" cy="123" r="88" stroke="#006960" stroke-width="2" fill="none"/>
+<path d="M172 49A88 88 0 0 1 172 197A88 88 0 0 1 172 49Z" stroke="#006960" stroke-width="1.7" fill="#dcf2eb" stroke-linejoin="round" stroke-linecap="round" />
+<text x="84" y="102" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Signed</text>
+<text x="84" y="138" text-anchor="middle" font-size="17" font-weight="620" fill="#18383b">${signed.filter(x=>!x.priced).map(x=>x.id).join(', ')||'–'}</text>
+<text x="172" y="102" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Both</text>
+<text x="172" y="138" text-anchor="middle" font-size="17" font-weight="620" fill="#18383b">${both.map(x=>x.id).join(', ')||'–'}</text>
+<text x="260" y="102" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Priced</text>
+<text x="260" y="138" text-anchor="middle" font-size="17" font-weight="620" fill="#18383b">${priced.filter(x=>!x.signed).map(x=>x.id).join(', ')||'–'}</text>
+<text x="172" y="236" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Neither · ${list.filter(x=>!x.signed&&!x.priced).map(x=>x.id).join(', ')||'–'}</text>
+</svg>`;
  el('claims').innerHTML=statements.map(([statement,truth])=>'<div><span>'+statement+'</span><b class="'+(truth?'':'fail')+'">'+(truth?'True':'False')+'</b></div>').join('');
  const ids=items=>items.map(x=>x.id).join(' and ');
  if(!list.length)feedback('witness','The list is empty','No print can witness “some”. There are also no exceptions to “all signed” and no examples to defeat “none signed”.','doubt');
@@ -402,8 +415,27 @@ quantifiers();
 function evaluate(){
  const price=el('cost').value,signed=el('signature').value,waiver=el('waiver').value,sufficient=el('enough').checked;
  const auth=signed==='yes'||waiver==='yes'?'yes':signed==='no'&&waiver==='no'?'no':'?';
- const badge=(label,status)=>'<span class="'+(status==='yes'?'':status==='no'?'no':'doubt')+'">'+label+'<b>'+({yes:'Pass',no:'Fail','?':'Unknown'}[status])+'</b></span>';
- el('gates').innerHTML=badge('Price',price)+'<i>AND</i>'+badge('Signature or waiver',auth);
+ const describe=status=>({yes:'Pass',no:'Fail','?':'Unknown'}[status]);
+ el('gates').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 227" role="img" aria-label="Price must pass and either signature or waiver must pass. Price ${describe(price)}, authorisation ${describe(auth)}." font-family="system-ui, sans-serif">
+<title>Price must pass and either signature or waiver must pass. Price ${describe(price)}, authorisation ${describe(auth)}.</title>
+<rect x="0" y="0" width="344" height="227" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<path d="M180 72V87H279V72M229 87V136H87V72M158 136V179" stroke="#18383b" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="10" y="11" width="97" height="62" rx="6" fill="${price==='yes'?'#dcf2eb':price==='no'?'#ffebdc':'#eff2f1'}" stroke="none" stroke-width="1.5" />
+<text x="58.5" y="36" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Price</text>
+<text x="58.5" y="59" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${describe(price)}</text>
+<rect x="126" y="11" width="97" height="62" rx="6" fill="${signed==='yes'?'#dcf2eb':signed==='no'?'#ffebdc':'#eff2f1'}" stroke="none" stroke-width="1.5" />
+<text x="174.5" y="36" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Signature</text>
+<text x="174.5" y="59" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${describe(signed)}</text>
+<rect x="236" y="11" width="97" height="62" rx="6" fill="${waiver==='yes'?'#dcf2eb':waiver==='no'?'#ffebdc':'#eff2f1'}" stroke="none" stroke-width="1.5" />
+<text x="284.5" y="36" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Waiver</text>
+<text x="284.5" y="59" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${describe(waiver)}</text>
+<circle cx="229" cy="87" r="20" stroke="none" stroke-width="2" fill="#2254a3"/>
+<text x="229" y="93" text-anchor="middle" font-size="16" font-weight="620" fill="#ffffff">OR</text>
+<circle cx="158" cy="136" r="24" stroke="none" stroke-width="2" fill="#18383b"/>
+<text x="158" y="142" text-anchor="middle" font-size="16" font-weight="620" fill="#ffffff">AND</text>
+<rect x="13" y="180" width="318" height="33" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="202" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${price==='no'||auth==='no'?'A requirement fails':price==='?'||auth==='?'?'More evidence needed':sufficient?'Both pass · qualifies':'Both pass · enough?'}</text>
+</svg>`;
  const answer=(title,reason,kind='')=>feedback('eligibility',title,reason,kind);
  if(price==='no')answer('Does not qualify','A price is required in every case. A waiver affects only the signature check.','no');
  else if(auth==='no')answer('Does not qualify','There is neither a signature nor a waiver. Even a confirmed price could not rescue this case.','no');

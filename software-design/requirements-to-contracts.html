@@ -62,6 +62,14 @@ output{color:var(--blue);float:right}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+
+/* The drawing keeps its labels at reading size, even inside a narrow panel. */
+.study-drawing{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,44px);margin:22px 0;flex-wrap:wrap}
+.study-drawing>svg{display:block;flex:0 1 356px;width:100%;height:auto;max-width:356px;min-width:0;margin:0}
+.study-drawing svg text{font-family:system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:normal}
+.study-drawing>.study-point{flex:1 1 260px;max-width:38ch;margin:0;color:#344963;font:400 16px/1.5 system-ui,sans-serif}
+.study-drawing .study-point b{display:block;font-weight:700;color:#192f46;margin-bottom:.35em}
+@media print{.study-drawing{break-inside:avoid}}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -76,6 +84,39 @@ output{color:var(--blue);float:right}
 <p class="lead">It is the last day to submit expenses. Employees say the page hangs. Finance sees two submissions for one receipt. An engineer has already proposed a cache. What is the problem you are being asked to solve?</p>
 <div class="order-lab" data-topic="26"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="panel"><div class="tools" id="quotes"><button>Employee</button><button>Finance</button><button>Engineer</button></div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 150" role="img" aria-label="Three perspectives on a taxi receipt." id="claimViews">
+<rect x="6" y="8" width="288" height="135" rx="8" fill="white" stroke="#bfcede" stroke-width="1.5"/>
+<path d="M7 39H293" fill="none" stroke="#bfcede" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="21" cy="24" r="3" fill="#495f77" stroke="none" stroke-width="2"/>
+<circle cx="32" cy="24" r="3" fill="#495f77" stroke="none" stroke-width="2"/>
+<circle cx="43" cy="24" r="3" fill="#495f77" stroke="none" stroke-width="2"/>
+<text x="63" y="29" fill="#182c42" font-size="16" font-weight="600" text-anchor="start">Claims</text>
+<text x="267" y="29" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">E7</text>
+<g id="claimView0">
+<rect x="24" y="58" width="144" height="60" rx="5" fill="#f4f7fa" stroke="#bfcede" stroke-width="1.5"/>
+<text x="96" y="81" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Taxi · R5</text>
+<text x="96" y="104" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">£48.00</text>
+<path d="M200 66A20 20 0 1 0 226 65" fill="none" stroke="#a13c22" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="215" y="129" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle">Sent?</text>
+</g>
+<g id="claimView1">
+<text x="150" y="66" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">Review list · taxi</text>
+<rect x="17" y="75" width="127" height="32" rx="5" fill="#fff0e5" stroke="none" stroke-width="1.5"/>
+<text x="80.5" y="96.5" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle">R5 · £48</text>
+<rect x="156" y="75" width="127" height="32" rx="5" fill="#fff0e5" stroke="none" stroke-width="1.5"/>
+<text x="219.5" y="96.5" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle">R5 · £48</text>
+<text x="150" y="131" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle">One ID or two?</text>
+</g>
+<g id="claimView2">
+<text x="150" y="66" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">First click to display</text>
+<rect x="24" y="84" width="65" height="20" rx="5" fill="#f4f7fa" stroke="#495f77" stroke-width="1.5"/>
+<rect x="89" y="84" width="175" height="20" rx="5" fill="#e8effe" stroke="#304e92" stroke-width="1.5"/>
+<text x="54" y="127" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Write</text>
+<text x="176" y="127" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">Read history</text>
+</g>
+</svg>
+<p class="study-point"><b>Whose evidence do you have?</b>Compare what each person can observe. A second receipt on screen does not tell you how many claims were committed.</p></div>
 <div class="pair"><blockquote id="quote"></blockquote><div aria-live="polite"><b id="quoteTag"></b><p id="meaning"></p></div></div></div>
 <p>A <strong>requirement</strong> says what outcome matters and under which conditions. A proposed design is one way to achieve it. Ask what someone was trying to accomplish, what they observed and how they would recognise success. The answers here separate two outcomes. Employees want to know whether the claim exists. Finance needs one canonical submission.</p>
 <div class="callout"><b>Rewritten problem</b><p>When an employee loses the submission response, they must be able to recover a definitive claim reference without creating a second claim for the same receipt.</p></div>
@@ -88,6 +129,27 @@ output{color:var(--blue);float:right}
 <h2>Specify the change a caller can observe</h2>
 <p>A functional requirement describes a behaviour. Anchor it in a starting state, a stimulus, an observable response and a checkable result. The following policy is fictional. It permits one claim per employee and verified receipt. A correction amends that same claim.</p>
 <div class="order-lab" data-topic="27"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 162" role="img" aria-label="E7 can list the new claim C42. Another employee must not find it.">
+<rect x="6" y="5" width="122" height="32" rx="5" fill="#dcf2ea" stroke="none" stroke-width="1.5"/>
+<text x="67.0" y="26.5" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">E7 · owner</text>
+<rect x="172" y="5" width="122" height="32" rx="5" fill="#f4f7fa" stroke="none" stroke-width="1.5"/>
+<text x="233.0" y="26.5" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">E8 · peer</text>
+<path d="M67 42L67 87" fill="none" stroke="#086859" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M67 87l-4 -8h8Z" fill="#086859" stroke="#086859" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="81" y="68" fill="#495f77" font-size="16" font-weight="600" text-anchor="start">List</text>
+<path d="M233 42L233 87" fill="none" stroke="#304e92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M233 87l-4 -8h8Z" fill="#304e92" stroke="#304e92" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="247" y="68" fill="#495f77" font-size="16" font-weight="600" text-anchor="start">List</text>
+<rect x="8" y="91" width="118" height="63" rx="5" fill="white" stroke="#086859" stroke-width="1.5"/>
+<text x="67" y="116" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">C42 · £48</text>
+<text x="67" y="139" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">Submitted</text>
+<rect x="174" y="91" width="118" height="63" rx="5" fill="white" stroke="#495f77" stroke-width="1.5"/>
+<path d="M192 109H274M192 119H234" fill="none" stroke="#bfcede" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="233" y="143" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">No C42</text>
+</svg>
+<p class="study-point"><b>Would a green submit button prove success?</b>Read the claim list under both identities. Check the returned ID, amount and status for E7, then prove C42 is absent for E8.</p></div>
+
 <div class="three">
 <div><div class="tag">Given</div><h3>Before</h3><p>E7 owns verified receipt R5 for £48.00. No claim exists. The submission window is open.</p></div>
 <div><div class="tag">When</div><h3>Request</h3><p>E7 submits R5 for 4,800 pence using operation K1. The server derives the employee from the authenticated session.</p></div>
@@ -117,6 +179,25 @@ output{color:var(--blue);float:right}
 <div class="callout" id="slo" role="status"></div>
 <figcaption>Bar shows misses only. The vertical line marks the limit. The pass decision uses counts before rounding.</figcaption>
 </figure></div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 154" role="img" aria-label="Three example submissions measured from the first click. One finishes on time, one late and one times out.">
+<text x="16" y="22" fill="#182c42" font-size="16" font-weight="600" text-anchor="start">First click</text>
+<text x="284" y="22" fill="#a13c22" font-size="16" font-weight="600" text-anchor="end">2 s limit</text>
+<path d="M16 31V139M216 31V139" fill="none" stroke="#495f77" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M16 48H158" fill="none" stroke="#086859" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="34" width="79" height="27" rx="5" fill="white" stroke="none" stroke-width="1.5"/>
+<text x="39" y="53" fill="#086859" font-size="16" font-weight="600" text-anchor="start">Correct</text>
+<circle cx="158" cy="48" r="6" fill="#086859" stroke="none" stroke-width="2"/>
+<path d="M16 88H270" fill="none" stroke="#a13c22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="74" width="161" height="27" rx="5" fill="white" stroke="none" stroke-width="1.5"/>
+<text x="39" y="93" fill="#a13c22" font-size="16" font-weight="600" text-anchor="start">Correct but late</text>
+<circle cx="270" cy="88" r="6" fill="#a13c22" stroke="none" stroke-width="2"/>
+<path d="M16 128H216" fill="none" stroke="#a13c22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="32" y="114" width="161" height="27" rx="5" fill="white" stroke="none" stroke-width="1.5"/>
+<text x="39" y="133" fill="#a13c22" font-size="16" font-weight="600" text-anchor="start">No confirmation</text>
+<path d="M211 123l10 10m0-10l-10 10" fill="none" stroke="#a13c22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<p class="study-point"><b>Does a retry restart the clock?</b>Count elapsed time from the first click even when the second attempt succeeds. An employee who sees nothing by two seconds has already missed the target.</p></div>
 <p>A wrong reference is also a correctness defect. Passing a performance target does not waive the rule against duplicate claims or disclosure. The load rehearsal supplies evidence about one controlled workload. A production objective would need a representative traffic mix, client telemetry and a longer observation window.</p>
 <details><summary>The service reports 99.9% of responses under 500 ms. Did it pass?</summary><p>That clock may start at the server and stop before the browser receives or renders the result. It may also omit requests that produced no response. Correlate client attempts with server outcomes and count the exact population in the requirement.</p></details>
 </section>
@@ -125,6 +206,24 @@ output{color:var(--blue);float:right}
 <div class="id">29 · Constraints and assumptions</div>
 <h2>Which belief could invalidate the design?</h2>
 <div class="order-lab" data-topic="29"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 216" role="img" aria-label="Two uploads of one taxi receipt give distinct file IDs. Finance must resolve both to the same receipt ID for deduplication.">
+<path d="M81 5H219V66L207 60L195 66L183 60L171 66L159 60L147 66L135 60L123 66L111 60L99 66L81 60Z" fill="white" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="28" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Taxi · £48</text>
+<path d="M99 43H201" fill="none" stroke="#bfcede" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 72V86H66V101M150 86H234V101" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="5" y="101" width="122" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="66.0" y="122.5" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">File A</text>
+<rect x="173" y="101" width="122" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="234.0" y="122.5" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">File B</text>
+<path d="M66 133V153H234V133" fill="none" stroke="#086859" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 153L150 172" fill="none" stroke="#086859" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 172l-4 -8h8Z" fill="#086859" stroke="#086859" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="61" y="176" width="178" height="32" rx="5" fill="#dcf2ea" stroke="none" stroke-width="1.5"/>
+<text x="150.0" y="197.5" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">Receipt R5</text>
+</svg>
+<p class="study-point"><b>Where could the guarantee fail?</b>Two devices can photograph the same paper. A unique constraint on the file ID accepts both. Test whether finance links both uploads to R5.</p></div>
+
 <div class="scroll"><table><thead><tr><th>Statement</th><th>Kind</th><th>How to check it</th></tr></thead>
 <tbody><tr><td>Finance permits one claim for each employee and receipt.</td><td>Business rule</td><td>Confirm how corrections and cancellations work with the policy owner.</td></tr>
 <tr><td>Mobile versions in use cannot all be upgraded by Friday.</td><td>Delivery constraint</td><td>Check active versions and the actual release process.</td></tr>
@@ -140,7 +239,39 @@ output{color:var(--blue);float:right}
 <p>A use case follows one actor’s goal. A scenario is one path through it. Split paths where a decision or an interruption changes what can happen next. Track both stored facts and what the person can observe.</p>
 <div class="order-lab" data-topic="30"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="panel"><div class="tools" id="cases"><button>Accepted</button><button>Reply lost</button><button>Request lost</button><button>Receipt unverified</button></div>
-<div id="journey" class="journey" aria-live="polite"></div><p id="resume" class="callout"></p></div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 206" role="img" aria-label="The writer sees the request before the client can know whether the claim exists." id="journey">
+<text x="43" y="22" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Client</text>
+<text x="248" y="22" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Writer</text>
+<path d="M43 35V202M248 35V202" fill="none" stroke="#bfcede" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<text x="144" y="51" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">POST · K1</text>
+<path d="M43 64H146" fill="none" stroke="#304e92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="requestLeg">
+<path d="M146 64L248 64" fill="none" stroke="#304e92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M248 64l-8 -4v8Z" fill="#304e92" stroke="#304e92" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="requestLoss">
+<path d="M145 59l10 10m0-10l-10 10" fill="none" stroke="#a13c22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="173" y="79" width="123" height="32" rx="5" fill="#dcf2ea" stroke="none" stroke-width="1.5"/>
+<text x="234.5" y="100.5" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="commitResult">Save C42</text>
+<g id="replyLeg">
+<path d="M248 149H150" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="144" y="140" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle" id="replyCode">201 · C42</text>
+</g>
+<g id="arrivedLeg">
+<path d="M150 149L43 149" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M43 149l8 -4v8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="replyLoss">
+<path d="M145 144l10 10m0-10l-10 10" fill="none" stroke="#a13c22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="6" y="170" width="158" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="85.0" y="191.5" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="clientResult">C42 in view</text>
+</svg>
+<p class="study-point"><b>Where did the exchange stop?</b>Time runs down the two lines. A cross marks a lost message. Compare the two paths that leave the employee unsure.</p></div>
+
+<p id="resume" class="callout"></p></div>
 <p>The “reply lost” and “request lost” paths look identical at first. A client may check status, but a missing record from a stale replica cannot prove the first request failed. Reuse the same operation identity against a writer that can settle the outcome, or tell the employee it remains pending.</p>
 <details><summary>What does closing the browser do to this use case?</summary><p>It ends the visible interaction. The server may still be working. On another device, the user needs an authorised way to find the claim through the verified receipt or the claim list. A key kept only in the closed tab cannot provide that recovery path.</p></details>
 </section>
@@ -150,6 +281,23 @@ output{color:var(--blue);float:right}
 <h2>Change one fact at a time</h2>
 <p class="lead">Start with the valid £48 submission. Perturb one dimension so you know what caused a different result. Combine dimensions when the first change affects the rule for a second one.</p>
 <div class="order-lab" data-topic="31"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 164" role="img" aria-label="K1 commits a second before cutoff. The confirmation is lost and E7 retries a second after cutoff.">
+<text x="150" y="20" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle">Submission cutoff</text>
+<path d="M150 29V156" fill="none" stroke="#a13c22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M12 78L288 78" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M288 78l-8 -4v8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="71" y="55" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">K1 · accepted</text>
+<text x="228" y="55" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">Retry K1</text>
+<circle cx="71" cy="78" r="7" fill="#086859" stroke="none" stroke-width="2"/>
+<circle cx="228" cy="78" r="7" fill="#304e92" stroke="none" stroke-width="2"/>
+<text x="71" y="109" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">−1 second</text>
+<text x="228" y="109" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">+1 second</text>
+<path d="M71 119V141H228V119" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M145 136l10 10m0-10l-10 10" fill="none" stroke="#a13c22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<p class="study-point"><b>Is this a late submission?</b>The cross marks the lost reply. Ask whether the server already committed K1. Finding that result after the deadline differs from creating a fresh claim.</p></div>
+
 <div class="grid">
 <div><h3>Boundary</h3><p>For an automatic review threshold of £100, try £99.99, £100 and £100.01. Specify who gets the equal case. Use integer pence here so the comparison is exact.</p></div>
 <div><h3>Identity</h3><p>Same receipt, different request key. Same request key, different amount. Same key, different employee. These probe three different promises.</p></div>
@@ -167,6 +315,33 @@ output{color:var(--blue);float:right}
 <div class="order-lab" data-topic="32"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/014-model-packing-progress.md" target="_blank" rel="noopener noreferrer">014 · Model packing progress →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <figure>
 <div class="tools" id="race"><button>Check then insert</button><button>Shared constraint</button><button>Bypass writer</button></div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 186" role="img" aria-label="Two writers compete for the same verified receipt." id="claimCollision">
+<rect x="4" y="6" width="124" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="66.0" y="27.5" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Writer A</text>
+<rect x="172" y="6" width="124" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="234.0" y="27.5" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Writer B</text>
+<path d="M66 42L66 82" fill="none" stroke="#086859" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M66 82l-4 -8h8Z" fill="#086859" stroke="#086859" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="secondPath">
+<path d="M234 42L234 82" fill="none" stroke="#a13c22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M234 82l-4 -8h8Z" fill="#a13c22" stroke="#a13c22" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="clashPath">
+<path d="M234 42V56H150V82" fill="none" stroke="#086859" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M145 64l10 10m0-10l-10 10" fill="none" stroke="#a13c22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="4" y="86" width="292" height="94" rx="5" fill="#f4f7fa" stroke="#bfcede" stroke-width="1.5" id="constraintArea"/>
+<text x="66" y="113" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">C42</text>
+<text x="234" y="113" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle" id="otherClaim">C43</text>
+<text x="150" y="164" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle" id="claimTotal">Two claims</text>
+<g id="storeSplit">
+<path d="M150 86V126" fill="none" stroke="#a13c22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="66" y="136" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">Primary</text>
+<text x="234" y="136" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">Legacy</text>
+</g>
+</svg>
+<p class="study-point"><b>Count durable effects</b>Both requests carry E7 and R5. A shared rule works only when every path to a claim crosses the same enforcement point.</p></div>
 <div id="writes" class="scroll"></div><p id="invariant" aria-live="polite"></p>
 <figcaption>Illustrative interleaving with two distinct operation keys. Each writer is permitted to submit for the same employee.</figcaption></figure>
 <p>For a single relational table, require non-null identities and a unique constraint on the pair. Let both attempts race. The loser can read the winner after resolving the transaction conflict and rechecking authorisation. Never blindly treat different amounts as the same successful request. Separate databases each enforcing a local key cannot guarantee cross-database uniqueness.</p>
@@ -181,6 +356,29 @@ output{color:var(--blue);float:right}
 <div class="order-lab" data-topic="33"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="panel">
 <div class="tools" id="policies"><button>Missing equality</button><button>Overlapping equality</button><button>Correct policy</button></div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 146" role="img" aria-label="Coverage for standard and manager review." id="ruleChart">
+<rect x="112" y="5" width="76" height="133" rx="6" fill="#e8effe" stroke="none" stroke-width="1.5" id="amountColumn"/>
+<text x="52" y="26" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">£99.99</text>
+<path d="M52 37V128" fill="none" stroke="#bfcede" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="150" y="26" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">£100</text>
+<path d="M150 37V128" fill="none" stroke="#bfcede" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="248" y="26" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">£100.01</text>
+<path d="M248 37V128" fill="none" stroke="#bfcede" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<g id="verifiedSpan">
+<text x="13" y="60" fill="#086859" font-size="16" font-weight="600" text-anchor="start">Standard</text>
+<path d="M13 73H150" fill="none" stroke="#086859" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="150" cy="73" r="7" fill="#086859" stroke="#086859" stroke-width="2" id="equalsLow"/>
+<text x="287" y="103" fill="#a13c22" font-size="16" font-weight="600" text-anchor="end">Manager</text>
+<path d="M150 116H287" fill="none" stroke="#a13c22" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="150" cy="116" r="7" fill="white" stroke="#a13c22" stroke-width="2" id="equalsHigh"/>
+</g>
+<g id="unverifiedSpan">
+<text x="150" y="76" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle">Needs correction</text>
+<path d="M12 95H288" fill="none" stroke="#a13c22" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
+<p class="study-point"><b>Who takes exactly £100?</b>Filled ends include £100. Open ends exclude it. The shaded column marks the amount selected below.</p></div>
 <div class="scroll"><table><thead><tr><th>Rule</th><th>Verified?</th><th>Amount</th><th>Outcome</th></tr></thead><tbody id="rules"></tbody></table></div>
 <div class="tools"><label for="valid"><input id="valid" type="checkbox" checked> Verified</label><select id="money" aria-label="Claim amount"><option value="9999">£99.99</option><option selected value="10000">£100.00</option><option value="10001">£100.01</option></select></div>
 <p id="hits" role="status" class="callout"></p></div>
@@ -193,6 +391,32 @@ output{color:var(--blue);float:right}
 <h2>Make retries part of the agreement</h2>
 <p>A contract describes what callers can depend on across implementations. This illustrative HTTP contract accepts only authenticated employees and checks receipt ownership on every attempt. The server owns both the effective employee and initial status.</p>
 <div class="order-lab" data-topic="34"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/009-paginate-order-history.md" target="_blank" rel="noopener noreferrer">009 · Paginate changing data →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 207" role="img" aria-label="Replaying K1 with unchanged input returns C42. Changed input and a second operation for R5 both conflict.">
+<rect x="44" y="6" width="212" height="32" rx="5" fill="#dcf2ea" stroke="none" stroke-width="1.5"/>
+<text x="150.0" y="27.5" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">Existing claim C42</text>
+<path d="M150 42V66H24V183" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 87L44 87" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M44 87l-8 -4v8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="53" y="92" fill="#304e92" font-size="16" font-weight="600" text-anchor="start">K1</text>
+<text x="91" y="92" fill="#495f77" font-size="16" font-weight="600" text-anchor="start">Same input</text>
+<rect x="231" y="71" width="63" height="32" rx="5" fill="#dcf2ea" stroke="none" stroke-width="1.5"/>
+<text x="262.5" y="92.5" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">200</text>
+<path d="M24 135L44 135" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M44 135l-8 -4v8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="53" y="140" fill="#304e92" font-size="16" font-weight="600" text-anchor="start">K1</text>
+<text x="91" y="140" fill="#495f77" font-size="16" font-weight="600" text-anchor="start">New amount</text>
+<rect x="231" y="119" width="63" height="32" rx="5" fill="#fff0e5" stroke="none" stroke-width="1.5"/>
+<text x="262.5" y="140.5" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle">409</text>
+<path d="M24 183L44 183" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M44 183l-8 -4v8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="53" y="188" fill="#304e92" font-size="16" font-weight="600" text-anchor="start">K2</text>
+<text x="91" y="188" fill="#495f77" font-size="16" font-weight="600" text-anchor="start">Same R5</text>
+<rect x="231" y="167" width="63" height="32" rx="5" fill="#fff0e5" stroke="none" stroke-width="1.5"/>
+<text x="262.5" y="188.5" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle">409</text>
+</svg>
+<p class="study-point"><b>Can the client treat every 409 alike?</b>For an authorised retry within the retention window, compare operation identity and receipt identity separately. A reused key and a previously claimed receipt need different explanations.</p></div>
+
 <div class="grid"><div><div class="tag">First attempt</div><pre>POST /claims
 Content-Type: application/json
 Idempotency-Key: K1
@@ -224,7 +448,29 @@ Content-Type: application/json
 <div class="panel proposal"><span class="tag">Design excerpt · illustration · proposed</span>
 <h3>Recover an interrupted expense submission</h3>
 <p><strong>Decision requested.</strong> Approve a server-side receipt constraint and atomic operation records before changing the claim screen. The existing clients share one writer database. Finance confirms stable receipt IDs. Cross-upload identity and payout delivery have separate owners.</p>
-<div class="path"><div>Mobile or web<small>Retain K1</small></div><span>Submit →</span><div>Claims API<small>Verify employee</small></div><span>Commit →</span><div>Claim store<small>Receipt + K1 binding</small></div></div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 254" role="img" aria-label="The API writes the claim and K1 binding in one transaction.">
+<rect x="28" y="6" width="244" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="150.0" y="27.5" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Mobile or web · retain K1</text>
+<path d="M150 41L150 69" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 69l-4 -8h8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="166" y="59" fill="#495f77" font-size="16" font-weight="600" text-anchor="start">Submit</text>
+<rect x="28" y="71" width="244" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="150.0" y="92.5" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">API · verify employee</text>
+<path d="M150 106L150 135" fill="none" stroke="#086859" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 135l-4 -8h8Z" fill="#086859" stroke="#086859" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="165" y="125" fill="#086859" font-size="16" font-weight="600" text-anchor="start">Commit</text>
+<rect x="9" y="139" width="282" height="108" rx="8" fill="#dcf2ea" stroke="#086859" stroke-width="1.5"/>
+<text x="150" y="162" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">Claim store · one transaction</text>
+<rect x="22" y="175" width="256" height="58" rx="5" fill="white" stroke="#bfcede" stroke-width="1.5"/>
+<path d="M22 204H278M162 175V233" fill="none" stroke="#bfcede" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="196" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">E7 + R5</text>
+<text x="218" y="196" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">C42</text>
+<text x="90" y="225" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">E7 + K1</text>
+<text x="218" y="225" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">C42</text>
+</svg>
+<p class="study-point"><b>What would a crash leave behind?</b>Both lookups must agree on C42 after commit. Before commit neither row is visible. K1 belongs to E7’s submission operation.</p></div>
+
 <p><strong>Why this design.</strong> A disabled button reduces duplicate clicks but leaves other devices and retries exposed. A read cache helps slow lookups while the duplicate effect originates at the writer. The constraint handles independent attempts and the key recovers a known result. The cost is extra storage and contention on the same receipt.</p>
 <p><strong>Safe introduction.</strong> Inventory every writer. Reconcile existing duplicate rows with finance before enforcing uniqueness. Upgrade all writers to handle conflicts. Verify index creation and its locking behaviour for the actual database. Enable client keys gradually while older clients still rely on the receipt constraint.</p>
 <p><strong>Evidence and stop conditions.</strong> Drop a reply after commit and race two keys. Verify one authorised reference and no cross-employee disclosure. Compare confirmation time and unresolved claims with baseline. Stop expansion on any duplicate, exposure or breach of the agreed threshold. Disable the new client path while retaining the protective constraint and already-issued keys.</p>
@@ -248,7 +494,10 @@ const quotes=[
  ['“I see the same taxi receipt twice in the review list.”','Possible duplicate effect','Compare the two claim IDs and the receipt identity. Determine whether there are two records or one record returned by two matching rows.'],
  ['“The history query is expensive. A cache would help.”','Performance hypothesis','Find the query on the actual submission trace. If it runs while rendering history after the commit, a cache cannot enforce uniqueness.']
 ];
-tabs('quotes',i=>{[$('quote').textContent,$('quoteTag').textContent,$('meaning').textContent]=quotes[i]});
+tabs('quotes',i=>{
+ for(let j=0;j<3;j++) $('claimView'+j).setAttribute('visibility',j===i?'visible':'hidden');
+ $('claimViews').setAttribute('aria-label',['An employee cannot tell whether receipt R5 was submitted.','Finance sees R5 twice without claim IDs.','A possible delay when reading history after writing. Illustrative timing.'][i]);
+ [$('quote').textContent,$('quoteTag').textContent,$('meaning').textContent]=quotes[i]});
 function quality(){
  const a=+$('late').value,b=+$('lost').value,n=a+b;
  $('lateN').textContent=a;$('lostN').textContent=b;
@@ -264,7 +513,12 @@ const journey=[
  ['POST R5','No write','422 received','Draft retained','Explain what evidence is missing. Let the employee fix the receipt before creating a new request.']
 ];
 tabs('cases',i=>{
- $('journey').innerHTML=journey[i].slice(0,4).map((s,k)=>'<div><span>'+['Request','Ledger','Network','Employee'][k]+'</span><b>'+s+'</b></div>').join('');
+ $('journey').setAttribute('aria-label',journey[i].slice(0,4).join('. '));
+ for(const [id,show] of Object.entries({requestLeg:i!==2,requestLoss:i===2,replyLeg:i!==2,arrivedLeg:i===0||i===3,replyLoss:i===1}))
+   $(id).setAttribute('visibility',show?'visible':'hidden');
+ $('commitResult').textContent=i<2?'Save C42':i===3?'Reject':'No write';
+ $('replyCode').textContent=i===3?'422 · invalid':'201 · C42';
+ $('clientResult').textContent=journey[i][3];
  $('resume').textContent=journey[i][4];
 });
 const models=[
@@ -273,6 +527,13 @@ const models=[
  ['API saves C42','Import skips API','One primary row','Second record in legacy store','The primary constraint still holds locally. The business rule fails if finance pays from both stores. Route both through one authority or reconcile before release.']
 ];
 tabs('race',i=>{
+ $('secondPath').setAttribute('visibility',i===1?'hidden':'visible');
+ $('clashPath').setAttribute('visibility',i===1?'visible':'hidden');
+ $('storeSplit').setAttribute('visibility',i===2?'visible':'hidden');
+ $('otherClaim').textContent=['C43','Blocked','Other ID'][i];
+ $('claimTotal').textContent=['Two claims','One claim','Two stores, two claims'][i];
+ $('claimTotal').setAttribute('fill',i===1?'#086859':'#a13c22');
+ $('claimCollision').setAttribute('aria-label',models[i][4]);
  const m=models[i];$('writes').innerHTML='<table><thead><tr><th>Step</th><th>Writer A</th><th>Writer B</th></tr></thead><tbody><tr><td>First access</td><td>'+m[0]+'</td><td>'+m[1]+'</td></tr><tr><td>Result</td><td>'+m[2]+'</td><td>'+m[3]+'</td></tr></tbody></table>';
  $('invariant').textContent=m[4]
 });
@@ -282,6 +543,12 @@ function evaluateRules(){
  const rules=[['No','Any','Needs correction',!v],['Yes',policy===0?'Below £100':'At most £100','Standard',v&&(policy===0?value<10000:value<=10000)],['Yes',policy===1?'At least £100':'Above £100','Manager',v&&(policy===1?value>=10000:value>10000)]];
  $('rules').innerHTML=rules.map(([verified,limit,act,hit],i)=>'<tr class="'+(hit?'on':'')+'"><td>'+(i+1)+(hit?' ✓':'')+'</td><td>'+verified+'</td><td>'+limit+'</td><td>'+act+'</td></tr>').join('');
  const yes=rules.filter(r=>r[3]);
+ $('amountColumn').setAttribute('x',112+(value-10000)*98);
+ $('verifiedSpan').setAttribute('visibility',v?'visible':'hidden');
+ $('unverifiedSpan').setAttribute('visibility',v?'hidden':'visible');
+ $('equalsLow').setAttribute('fill',policy===0?'white':'#086859');
+ $('equalsHigh').setAttribute('fill',policy===1?'#a13c22':'white');
+ $('ruleChart').setAttribute('aria-label',v?['Neither rule includes £100.','Both rules include £100.','Only standard review includes £100.'][policy]:'All unverified amounts need correction.');
  $('hits').className='callout '+(yes.length===1?'good':'bad');
  $('hits').textContent=yes.length===0?'Gap. No rule covers this amount.':yes.length>1?'Conflict. Both the standard and manager routes match.':'One match. '+yes[0][2]+'. Check the other amounts before concluding that the whole table is valid.';
 }

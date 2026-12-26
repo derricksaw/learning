@@ -8,6 +8,8 @@ Visual notes on software engineering, system design and technical decisions. Bro
 
 **Try this in ten minutes.** Open **Recover the thread** and try topic **165**. When the interruption arrives, name the last fact you trust, the branch still open and the decision you owe. Later, use **214** to practise drawing from scratch or **220** to close a meeting with a confirmed handoff.
 
+**Read a diagram both ways.** In **115**, raise traffic, then slow down support. Which limit does each change threaten? In **160**, follow a parcel through a depot swap and name the facts that survive. The diagrams work offline. Where a note offers **SVG source**, the reader lets you download the drawing and edit it.
+
 **Track your learning.** Choose **In progress**, **Review** or **Done** beside a topic or exercise. The numbered selector inside a lesson updates that topic. Use **Progress** to find your next review, filter by subject and see separate totals for topics and Order Lab. Only your choices count. Future outlines are excluded.
 
 Progress stays in this browser. Use **Progress → Export progress** before replacing the file or moving devices, then **Import** in the new copy. The backup keeps the most recent status per item. Bookmarks and answers stay out of the backup.

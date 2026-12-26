@@ -50,6 +50,9 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+
+.sketch{display:block;width:100%;max-width:600px;height:auto;margin:1.15rem auto;font:14px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:590px){.sketch{font-size:15px}}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -67,10 +70,11 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div id="types" class="tools"><button>Rolling</button><button>Blue–green</button><button>Canary</button></div>
 <div class="pair">
 <figure><div class="tools"><label for="step">Deployment stage</label><select id="step"><option>Start</option><option selected>Early</option><option>Later</option><option>Switched</option></select></div>
+<svg class="sketch" id="trafficFork" role="img" aria-label="The width of each branch tracks intended request traffic. A ready pool can receive no requests."></svg>
 <div class="lane"><b>Old pool</b><strong id="oldN"></strong></div><div id="old" class="pool"></div>
 <div class="lane"><b>New pool</b><strong id="newN"></strong></div><div id="new" class="pool"></div>
 <div class="db">↓ &nbsp; Shared refund store &nbsp; ↓</div>
-<figcaption>Each block represents a ready instance. Percentages show intended request shares. Both versions can use the same data while they coexist.</figcaption>
+<figcaption>Wider branches carry more traffic. A dashed branch carries none. Each block represents a ready instance. Percentages show intended request shares. Both versions can use the same data while they coexist.</figcaption>
 </figure>
 <div aria-live="polite"><h3 id="rollTitle"></h3><p id="rollBody"></p><div id="risk" class="callout"></div></div></div>
 </div>
@@ -85,6 +89,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="order-lab" data-topic="99"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/024-report-rollout.md" target="_blank" rel="noopener noreferrer">024 · Check a report rollout →</a></div>
 <div class="panel">
 <div class="tools" id="wire"><button>New enum</button><button>Old status only</button><button>Separate review field</button></div>
+<svg class="sketch" id="ticketDecoder" role="img" aria-label="One refund is in review. Trace the response through the old ticket machine. It can reject an unfamiliar status or offer another refund."></svg>
 <div class="pair">
 <div><div class="tag">Proposed response · review in progress</div><pre id="wireText"></pre><p id="reader" role="status"></p></div>
 <div><h3 id="compat"></h3><p id="verdict"></p></div></div></div>
@@ -103,6 +108,8 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="order-lab" data-topic="100"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/024-report-rollout.md" target="_blank" rel="noopener noreferrer">024 · Check a report rollout →</a></div>
 <div class="panel">
 <div id="stages" class="tools"><button>1 · Expand</button><button>2 · Protect</button><button>3 · Populate</button><button>4 · Release</button><button>5 · Retire</button></div>
+<p>Read across the five stages. Each band starts when a field or behaviour becomes available. Dots mark what remains in use at the end of the selected stage.</p>
+<svg class="sketch" id="lifetimes" role="img" aria-label="The old storage representation overlaps the new fields. Protect the writers before admitting reviews. Retire old fields last."></svg>
 <div class="pair"><div><div class="tag" id="owner"></div><h3 id="stageName"></h3><p id="stageBody"></p></div><div aria-live="polite"><div class="callout good"><strong>Advance when</strong><p id="go"></p></div><div class="callout bad"><strong>Stop or recover</strong><p id="stop"></p></div></div></div>
 </div>
 <h3>Follow ticket T7 across the change</h3>
@@ -121,8 +128,9 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div id="accounts" aria-hidden="true"></div>
 <label for="expose">Enabled accounts <output id="pct"></output></label>
 <input id="expose" type="range" min="0" max="100" step="1" value="5">
+<svg class="sketch" id="exposureCurve" role="img" aria-label="With accounts in stable order, the fourth account adds 501 requests. The step chart follows cumulative request share as accounts are enabled."></svg>
 <p id="mix" role="status"></p>
-<figcaption>Accounts appear in a stable assigned order. Square 4 represents a busy operator sending 501 requests. Every other account sends one. Highlighted squares receive the feature.</figcaption>
+<figcaption>The dotted diagonal assumes equal traffic per account. The dot marks the selected cohort on the actual curve. Accounts appear in a stable assigned order. Square 4 represents a busy operator sending 501 requests. Every other account sends one. Highlighted squares receive the feature.</figcaption>
 </figure>
 <div><h3>Control the right unit</h3>
 <p>Use a consistent account assignment when members of a team must see the same workflow. Randomising every request can change screens mid-session. A stable assignment also gives a comparison group, though cohort differences still matter.</p>
@@ -138,6 +146,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="order-lab" data-topic="102"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/024-report-rollout.md" target="_blank" rel="noopener noreferrer">024 · Check a report rollout →</a></div>
 <div class="panel">
 <div id="cuts" class="tools"><button>Before new writes</button><button>F2 stored</button><button>Provider outcome unknown</button><button>Old field removed</button></div>
+<svg class="sketch" id="escapeSketch" role="img" aria-label="A code rollback leaves stored changes and external payout attempts intact. The selected snapshot shows which effects need checking."></svg>
 <div class="pair"><div><div class="tag">Incident snapshot</div><pre id="snap"></pre></div>
 <div aria-live="polite"><h3 id="recHead"></h3><p id="action"></p><div class="callout" id="verify"></div></div></div>
 </div>
@@ -150,6 +159,28 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <footer class="wrap"><p>Sources · <a href="https://sre.google/workbook/canarying-releases/">Canarying releases</a> · <a href="https://martinfowler.com/bliki/BlueGreenDeployment.html">Blue–green deployment</a> · <a href="https://martinfowler.com/bliki/ParallelChange.html">Parallel change</a> · <a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Kubernetes rolling deployments</a></p><p><a href="#top">Back to top ↑</a> &nbsp; · &nbsp; <a href="../learning-path.md">Learning path</a></p></footer>
 <script>
 'use strict';
+// Coordinates use the available width so labels stay readable on a narrow screen.
+const diagrams=new Map();
+function sketch(id,height,draw){
+  const image=document.getElementById(id);
+  const paint=()=>{
+    const w=Math.max(250,image.clientWidth), mid=w/2;
+    const ink='#172f46', gray='#4b6273', line='#c8d5df', teal='#086654', mint='#dff2e9', red='#a33819', peach='#ffebdd';
+    const text=(x,y,s,c=ink,anchor='middle',weight=550)=>
+      `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${c}" font-weight="${weight}">${s}</text>`;
+    const path=(d,c=ink,size=2,fill='none',dash='none')=>
+      `<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${size}" stroke-dasharray="${dash}"/>`;
+    const box=(x,y,width,height,fill,c='none',rx=4)=>
+      `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}" stroke="${c}" rx="${rx}"/>`;
+    const dot=(x,y,r,fill=teal,c='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${c}"/>`;
+    image.setAttribute('viewBox',`0 0 ${w} ${height}`);
+    image.innerHTML=draw({w,mid,text,path,box,dot,ink,gray,line,teal,mint,red,peach});
+  };
+  diagrams.set(id,paint);
+  paint();
+}
+addEventListener('resize',()=>diagrams.forEach(paint=>paint()));
+
 const $=id=>document.getElementById(id);
 function tabs(id,show,start=0){
  const keys=Array.from($(id).querySelectorAll('button'));
@@ -167,6 +198,12 @@ function draw(){
  const [a,b,n]=[[[10,0,0],[8,2,20],[4,6,60],[0,10,100]],[[10,0,0],[10,5,0],[10,10,0],[10,10,100]],[[10,0,0],[10,1,1],[10,3,10],[10,10,100]]][scheme][stage];
  $('old').innerHTML='<i></i>'.repeat(a);$('new').innerHTML='<i></i>'.repeat(b);
  $('oldN').textContent=a+' ready · '+(100-n)+'%';$('newN').textContent=b+' ready · '+n+'%';
+ sketch('trafficFork',132,({mid,text,path,dot,ink,gray,line,teal})=>{
+   const drawRoute=(end,percent,c)=>path(`M${mid} 39C${mid} 70 ${end} 51 ${end} 90`,percent?c:line,percent?2+.15*percent:2,'none',percent?'none':'3 4');
+   return text(mid,17,'Requests',gray)+
+     drawRoute(mid*.5,100-n,ink)+drawRoute(mid*1.5,n,teal)+dot(mid,39,10,'white',ink)+
+     text(mid*.5,121,'Old · '+(100-n)+'%',ink)+text(mid*1.5,121,'New · '+n+'%',teal);
+ });
  [$('rollTitle').textContent,$('rollBody').textContent,$('risk').textContent]=policies[scheme];
 }
 tabs('types',i=>{scheme=i;draw()});$('step').onchange=draw;
@@ -175,7 +212,16 @@ const responses=[
  ['{"ticket":"T7",\n "status":"sold"}','The machine enables another refund.','The old meaning changed','The old payload parses but hides a pending operation. Prevent a second submission from initiating another payout. A compatible way to retrieve the pending reference is also needed.'],
  ['{"ticket":"T7",\n "status":"sold",\n "refundReview":"pending"}','New apps can show review pending. The old machine ignores the extra field.','Two versions need one guarantee','Keep the status semantics stable and guard the action on the server. Verify that every supported machine can interpret the response received after a repeated submission.']
 ];
-tabs('wire',i=>{[$('wireText').textContent,$('reader').textContent,$('compat').textContent,$('verdict').textContent]=responses[i]});
+tabs('wire',i=>{
+ sketch('ticketDecoder',184,({w,mid,text,path,box,ink,gray,teal,mint,red,peach})=>{
+   const ticket=`M${mid-107} 6h214v16a8 8 0 0 0 0 16v16h-214V38a8 8 0 0 0 0-16Z`;
+   return path(ticket,teal,1.6,mint)+path(`M${mid-54} 7V53`,teal,1,'none','3 5')+
+     text(mid-78,35,'T7',ink)+text(mid+23,35,['in_review','sold','sold + pending'][i],teal)+
+     path(`M${mid} 55v22l-5 -6m5 6l5 -6`,gray)+
+     box(11,83,w-22,95,ink)+text(mid,107,'Old ticket machine','white')+
+     box(25,119,w-50,41,peach)+text(mid,144,i?'Refund button active':'Unknown status',red);
+ });
+ [$('wireText').textContent,$('reader').textContent,$('compat').textContent,$('verdict').textContent]=responses[i]});
 const steps=[
  ['Storage owner','Add compatible storage','Add nullable review state and a revision. Keep existing reads and writes valid. Test schema lock behaviour on representative data.','The current release passes reads, writes and restore checks against the expanded schema.','Cancel expansion if lock waits interfere with live traffic. Leave unused additions in place when harmless.'],
  ['Application owner','Deploy a bridge build','Upgrade every writer to respect a pending review. Deploy readers that tolerate both shapes. Leave the feature disabled.','Worker versions, scheduled tasks and old client fixtures all pass, including replayed jobs.','Keep writes in the old format until every path protects the new rule.'],
@@ -183,9 +229,31 @@ const steps=[
  ['Release owner','Admit a small cohort','Enable new reviews for a stable group. Measure actual exposure, duplicate attempts and pending age.','Representative journeys succeed. No duplicate payouts or unexplained state changes appear.','Disable new admissions and keep pending reviews on compatible code.'],
  ['Service owner','Retire obsolete paths','Remove the old representation only after retiring dependent consumers. Preserve evidence required for audit and recovery.','Old traffic, replay sources and scheduled work are accounted for. Recovery from a prior backup has been rehearsed.','Delay destructive cleanup if an unknown writer remains. After removal, use compatible repair code.']
 ];
-tabs('stages',i=>{[$('owner').textContent,$('stageName').textContent,$('stageBody').textContent,$('go').textContent,$('stop').textContent]=steps[i]});
+tabs('stages',i=>{
+ sketch('lifetimes',198,({w,text,box,dot,ink,gray,teal,red,peach})=>{
+   const pitch=(w-99)/5;
+   const bands=[['Old fields',0,4,ink],['New fields',0,5,teal],['Protection',1,5,teal],['Reviews',3,5,teal]];
+   return box(97+i*pitch,1,pitch,193,peach)+
+     steps.map((_,j)=>text(97+pitch*(j+.5),23,j+1,j===i?red:gray)).join('')+
+     bands.map(([label,a,b,color],j)=>{
+       const y=52+j*40;
+       return text(1,y+5,label,ink,'start')+box(97+a*pitch,y-8,(b-a)*pitch,16,color)+
+         (i>=a&&i<b?dot(97+pitch*(i+.5),y,4,'white'):'');
+     }).join('');
+ });
+ [$('owner').textContent,$('stageName').textContent,$('stageBody').textContent,$('go').textContent,$('stop').textContent]=steps[i]});
 function show(){
  const n=+$('expose').value,requests=n+(n>=4?500:0);
+ sketch('exposureCurve',196,({w,mid,text,path,dot,ink,gray,line,teal,red})=>{
+   const x=k=>45+(w-69)*k/100,y=r=>153-116*r/600;
+   let curve='M45 153';
+   for(let j=1;j<=100;j++)curve+=`H${x(j)}V${y(j+(j>=4?500:0))}`;
+   return text(mid,16,'Request share',ink)+path(`M45 37V153H${w-24}`,gray,1.5)+
+     text(41,42,'100%',gray,'end')+text(41,158,'0%',gray,'end')+
+     path(`M45 153L${w-24} 37`,line,2,'none','4 5')+
+     path(curve,teal,2.5)+path(`M${x(n)} 153V${y(requests)}`,red,1.5)+
+     dot(x(n),y(requests),6,red,'white')+text(x(0),178,'0',gray)+text(mid,178,'Accounts',gray)+text(x(100),178,'100',gray);
+ });
  $('accounts').innerHTML=Array.from({length:100},(_,i)=>'<i class="'+(i<n?'in':'')+'">'+(i===3?'4':'')+'</i>').join('');
  $('pct').textContent=n+'%';$('mix').textContent=requests+' / 600 requests exposed · '+(100*requests/600).toFixed(1)+'%.';
 }
@@ -196,7 +264,16 @@ const snaps=[
  ['Review F2 in progress\nPayout request sent\nProvider reply lost','Reconcile before retry','Quarantine the uncertain operation. Look up the provider reference or reconcile settlement data. Preserve the original identity. Escalate if the provider cannot establish the outcome.','Verify one authorised external effect and matching internal records. Do not mark a timeout as a failed payout.'],
  ['Legacy column removed\nOld binary requires it\nNew records already written','Move forward safely','Old code cannot run against this schema. Deploy a tested compatible fix or rebuild the missing representation from verified sources before any switch.','Test new and historical tickets. Check that reconstruction preserves values written since the migration.']
 ];
-tabs('cuts',i=>{[$('snap').textContent,$('recHead').textContent,$('action').textContent,$('verify').textContent]=snaps[i]});
+tabs('cuts',i=>{
+ sketch('escapeSketch',166,({w,mid,text,path,box,ink,gray,teal,red})=>{
+   const state=[['Expanded only','Check effects'],['F2 pending','No payout sent'],['F2 in progress','Reply missing'],['Field removed','Check effects']][i];
+   const row=(y,label,value,c)=>text(3,y+5,label,gray,'start')+box(94,y-17,w-97,34,'white',c)+text((w+91)/2,y+5,value,c);
+   return row(21,'Program',i===3?'Fix forward':'Change build',ink)+
+     path(`M3 53H${w-3}`,red,1.7,'none','5 4')+
+     text(mid,74,'Survives a code switch',red)+
+     row(100,'Storage',state[0],i?red:teal)+row(145,'Provider',state[1],i>=2?red:teal);
+ });
+ [$('snap').textContent,$('recHead').textContent,$('action').textContent,$('verify').textContent]=snaps[i]});
 
 </script>
 </body></html>

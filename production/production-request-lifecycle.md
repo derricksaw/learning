@@ -76,6 +76,17 @@ flowchart LR
     J --> R["Serialize<br/>30 ms"]
 ```
 
+![The 200 ms check overlaps the 800 ms shipping call. Both must finish before the final 30 ms step.](assets/production-request-lifecycle/parallel-branches.svg)
+
+What happens if the independent check grows from 200 to 600 ms? · [SVG source](assets/production-request-lifecycle/parallel-branches.svg)
+
+<details>
+<summary>Show answer</summary>
+
+The join still waits for shipping until 800 ms after the fork (870 ms from the start). Only 200 ms of slack remain on the check branch. It takes over the critical path if it grows beyond 800 ms.
+
+</details>
+
 In this illustrative parallel version, elapsed time is `70 + max(800, 200) + 30 = 900 ms`, assuming no extra scheduling overhead. It is not `1,100 ms`. Optimizing the 200 ms check alone cannot shorten the 800 ms branch.
 
 ### Account for a connection pool wait
@@ -412,6 +423,17 @@ Logs can add details such as “provider timed out; retrying,” but are not req
 Suppose every trace is independently kept with probability 1%, regardless of outcome. The chance of keeping none of the 20 timeout traces is `0.99^20 ≈ 82%`. Finding only successful traces is quite plausible. Missing spans may also reflect incomplete instrumentation or broken propagation. Investigate the sampling rule and delivery errors before concluding the shipping call never ran.
 
 Now suppose the system retains every timeout but just 1% of successes. Finding roughly 20 timeout traces and 100 successful ones would make about one in six retained traces a timeout. The actual rate is still one in 500. Use unsampled counters for incidence and individual traces for mechanisms. Keep per-request IDs in traces or appropriate logs, away from metric labels that would create a separate series for every request. [OpenTelemetry sampling concepts](https://opentelemetry.io/docs/concepts/sampling/)
+
+![One timeout in five hundred requests becomes about one in six traces if we retain every timeout but only one percent of successes.](assets/production-request-lifecycle/biased-sample.svg)
+
+Which population should supply your timeout rate? · [SVG source](assets/production-request-lifecycle/biased-sample.svg)
+
+<details>
+<summary>Show answer</summary>
+
+Use complete counts for the same time window and operation. Here the population rate is 20 divided by 10,000. The biased sample helps explain failures, but its raw fraction is misleading.
+
+</details>
 
 ## A trace in a real application
 

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="330" viewBox="0 0 344 243" role="img" aria-label="When a notification times out, check whether the order committed before choosing what to recover." font-family="system-ui, sans-serif">
+<title>When a notification times out, check whether the order committed before choosing what to recover.</title>
+<rect x="0" y="0" width="344" height="243" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="24" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">One timeout · check the commit</text>
+<path d="M172 40V57H85V75 M172 57H259V75" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="8" y="74" width="154" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="85.0" y="96" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Order committed</text>
+<rect x="182" y="74" width="154" height="33" rx="6" fill="#ffebdc" stroke="none" stroke-width="1.5" />
+<text x="259.0" y="96" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">Order aborted</text>
+<path d="M85 108L85 128" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M81 121L85 128L89 121" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M259 108L259 128" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M255 121L259 128L263 121" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="8" y="131" width="154" height="62" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="85.0" y="156" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Recover</text>
+<text x="85.0" y="179" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Notification</text>
+<rect x="182" y="131" width="154" height="62" rx="6" fill="#ffebdc" stroke="none" stroke-width="1.5" />
+<text x="259.0" y="156" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">Recover</text>
+<text x="259.0" y="179" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Placement</text>
+<text x="15" y="226" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">First check the durable order record.</text>
+</svg>

@@ -303,9 +303,18 @@ def run(browser):
     for width in (320, 768, 1240):
         reader.set_viewport_size({"width": width, "height": 820})
         assert reader.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+    checked_images = set()
     for number in topics:
         reader.evaluate("id => routeTo(id)", int(number))
         arrived(number)
+        lesson = topics[number]["href"].split("#")[0]
+        if lesson not in checked_images:
+            broken = frame.locator("img").evaluate_all("""async images => {
+                await Promise.allSettled(images.map(image => image.decode()))
+                return images.filter(image => !image.naturalWidth).map(image => image.alt)
+            }""")
+            assert not broken, (lesson, broken)
+            checked_images.add(lesson)
     print(f"Reached all {len(topics)} topic anchors.")
     reader.set_viewport_size({"width": 375, "height": 820})
     for origin, target, menu in [(1, 4, "#jump"), (118, 124, "#decisionNav")]:
@@ -320,6 +329,13 @@ def run(browser):
     check_exercises(reader, catalog, arrived)
     reader.evaluate("routeTo(36)")
     arrived(36)
+    drawing = frame.locator('a[download$=".svg"]').first
+    with reader.expect_download() as pending:
+        drawing.click()
+    download = pending.value
+    lesson = BOOK.parent / topics["36"]["href"].split("#")[0]
+    source = lesson.parent / "assets" / lesson.stem / download.suggested_filename
+    assert download.path().read_bytes() == source.read_bytes()
     zoom = frame.locator(".zoom-toggle").first
     zoom.press("Enter")
     pane = frame.locator(".diagram-scroll").first

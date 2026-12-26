@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="418" viewBox="0 0 344 307" role="img" aria-label="The same timeout can mean a missing request or a committed charge with a lost reply." font-family="system-ui, sans-serif">
+<title>The same timeout can mean a missing request or a committed charge with a lost reply.</title>
+<rect x="0" y="0" width="344" height="307" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="14" y="25" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Same timeout at the caller</text>
+<text x="19" y="61" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Caller</text>
+<text x="324" y="61" text-anchor="end" font-size="16" font-weight="620" fill="#18383b">Provider</text>
+<path d="M47 74v76M292 74v76" stroke="#526575" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M47 97H180" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="181" cy="97" r="12" stroke="none" stroke-width="2" fill="#a63613"/>
+<path d="M176 92l10 10m0 -10l-10 10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="173" y="137" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">Never reaches provider</text>
+<path d="M47 171v76M292 171v76" stroke="#526575" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<path d="M47 194L292 194" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M285 198L292 194L285 190" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M292 234H132" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="131" cy="234" r="12" stroke="none" stroke-width="2" fill="#a63613"/>
+<path d="M126 229l10 10m0 -10l-10 10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="172" y="184" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Collected RM100</text>
+<text x="232" y="222" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">Reply lost</text>
+<rect x="14" y="261" width="316" height="33" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="283" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Caller state · unresolved</text>
+</svg>

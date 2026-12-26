@@ -69,8 +69,6 @@ footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
 .ratio,.rail{height:20px;background:#e7ebf3;border-radius:6px;overflow:hidden;display:flex}
 .ratio{margin:10px 0;background:#ffcfad}
 .ratio i,.rail i{display:block;background:var(--a)}
-.pulse{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px;row-gap:6px;font-size:15px;margin:12px 0}
-.pulse .rail{grid-column:1/-1}
 .analysis{display:grid;grid-template-columns:1fr 1.15fr;gap:25px;align-items:center}
 .plot{display:block;margin:0 auto;width:100%;max-width:465px}
 .math{font:600 15px/1.6 var(--mono);padding:14px;border-radius:10px;background:var(--wash);margin:12px 0}
@@ -96,6 +94,8 @@ td{text-align:right}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;overflow:visible;font:600 16px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round;letter-spacing:0}
+
 </style>
 </head>
 <body id="top">
@@ -119,8 +119,20 @@ td{text-align:right}
 <div class="side"><div>
 <table><caption>Deliveries, grouped by the eventual truth</caption><thead><tr><th>Outcome</th><th>Warned</th><th>Quiet</th><th>All</th></tr></thead><tbody id="counts"></tbody></table>
 <p class="small">Read across the incident row for detection. Read down the warning column for the chance that a warning is genuine.</p></div>
+<div><svg id="inboxMap" viewBox="0 0 280 165" role="img" aria-label="Two groups feed one inbox. The counts on the links are warnings from each group." class="study-plot">
+<rect x="1" y="2" width="129" height="34" rx="8" fill="#f0edff" stroke="#523a9f"/><text x="65" y="24" fill="#523a9f" text-anchor="middle" font-size="16">Incidents</text>
+<rect x="150" y="2" width="129" height="34" rx="8" fill="#ffebdf" stroke="#a63d1b"/><text x="214" y="24" fill="#a63d1b" text-anchor="middle" font-size="16">Ordinary</text>
+<text x="66" y="58" fill="#523a9f" text-anchor="middle" font-size="16" id="actualCount">200</text>
+<text x="215" y="58" fill="#a63d1b" text-anchor="middle" font-size="16" id="normalCount">19,800</text>
+<path d="M65 66L99 120" fill="none" stroke="#523a9f" stroke-width="2"/><path d="M99 120l-9 -5v10Z" fill="#523a9f" transform="rotate(57.8 99 120)"/>
+<path d="M215 66L181 120" fill="none" stroke="#a63d1b" stroke-width="2"/><path d="M181 120l-9 -5v10Z" fill="#a63d1b" transform="rotate(122.2 181 120)"/>
+<text x="34" y="93" fill="#523a9f" text-anchor="middle" font-size="16" id="hitCount">180</text>
+<text x="246" y="93" fill="#a63d1b" text-anchor="middle" font-size="16" id="falseCount">990</text>
+<rect x="57" y="121" width="166" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="140" y="143" fill="#235986" text-anchor="middle" font-size="16">1,170 warnings</text>
+</svg>
 <div class="panel"><b>Genuine share of warnings</b><strong class="big" id="precision"></strong>
 <div class="ratio" aria-hidden="true"><i id="precBar"></i></div><div id="split"></div></div></div>
+</div>
 <div class="result" id="baseRead" role="status"></div>
 <figcaption>Purple represents true warnings and peach represents false warnings. These invented counts assume complete follow-up and one possible warning per delivery.</figcaption>
 </figure>
@@ -133,9 +145,23 @@ td{text-align:right}
 <p>On a separate test set, a driver confirmation signal fired for 80% of incidents and 10% of ordinary deliveries. Applying those rates inside the inbox assumes the checks are <b>conditionally independent</b>. Among actual incidents, the first alert must leave the second signal’s firing rate unchanged. The same must hold separately among ordinary deliveries.</p>
 <figure><h3>Pass the inbox through another check</h3><p>Which would change your mind more, a driver confirmation or a second dashboard reading from the same scanner?</p>
 <div class="controls" role="group" aria-label="Second check" id="signal"><button>Separate evidence</button><button>Shared scanner fault</button><button>Same alert repeated</button></div>
-<div class="side"><div id="funnel"></div><div><div class="tag">Among double warnings</div><div class="big" id="after"></div><div class="math" id="calculation"></div><div id="missed" class="small"></div></div></div>
+<div class="side"><svg id="funnel" viewBox="0 0 280 174" role="img" aria-label="The same horizontal scale counts cases in both groups. Faint bands are the original inbox. Solid bars show those still flagged." class="study-plot">
+<text x="2" y="16" fill="#162f46" text-anchor="start" font-size="16">Real incidents</text>
+<text x="278" y="16" fill="#523a9f" text-anchor="end" font-size="16" id="truePass">144 of 180</text>
+<rect x="2" y="29" width="49.7" height="22" rx="3" fill="#d4cbfb"/>
+<rect x="2" y="29" width="40" height="22" rx="3" fill="#523a9f" id="trueBar"/>
+<text x="2" y="78" fill="#162f46" text-anchor="start" font-size="16">False alarms</text>
+<text x="278" y="78" fill="#a63d1b" text-anchor="end" font-size="16" id="falsePass">99 of 990</text>
+<rect x="2" y="90" width="273.24" height="22" rx="3" fill="#ffd7c4"/>
+<rect x="2" y="90" width="28" height="22" rx="3" fill="#a63d1b" id="falseBar"/>
+<path d="M2 123H278M2 123v6M140 123v6M278 123v6" fill="none" stroke="#52667d" stroke-width="1.5"/>
+<text x="2" y="150" fill="#52667d" text-anchor="start" font-size="16">0</text>
+<text x="140" y="150" fill="#52667d" text-anchor="middle" font-size="16">500</text>
+<text x="278" y="150" fill="#52667d" text-anchor="end" font-size="16">1,000</text>
+</svg><div><div class="tag">Among double warnings</div><div class="big" id="after"></div><div class="math" id="calculation"></div><div id="missed" class="small"></div></div></div>
+<p id="rates"></p>
 <div class="result" id="updateCall" role="status"></div>
-<figcaption>The bars show the retained fraction of each original group. In the shared-fault scenario, the rates are measured within the first inbox. The counts are illustrative.</figcaption>
+<figcaption>Both bars count warnings on the same scale. Dark bars show cases retained from each original group in pale ink. In the shared-fault scenario, the rates are measured within the first inbox. The counts are illustrative.</figcaption>
 </figure>
 <p>This is Bayes’ rule by counting. Begin with the two candidate groups, multiply each group by how often the new evidence appears there, then divide one surviving count by their sum. A signal that survives equally often in both groups cannot change their relative odds. In service, estimate the two conditional rates on the traffic where the second check will actually run.</p>
 <div class="answer"><div class="tag">Try another case</div><p>Of 50 flagged logins, 10 were suspicious. A new challenge fails for five suspicious and twenty ordinary logins. Does failing that challenge strengthen the case?</p><details><summary>Show answer</summary><p>No. The initial chance was 10/50. Among challenge failures it is 5/25, still 20%. Half of each group failed. A different result would require evidence that separates the two groups.</p></details></div>
@@ -202,8 +228,21 @@ td{text-align:right}
 <div class="controls"><button id="ordinary">First warning</button><button id="second">After confirmation</button></div>
 <label class="choice"><input type="checkbox" id="imperfect">Review misses 10% of incidents and holds 10% of ordinary deliveries</label>
 <svg id="lossChart" class="plot" viewBox="0 0 348 209" role="img" aria-label="Expected costs by incident probability for observing, reviewing and acting"></svg>
+<svg id="cutoffs" viewBox="0 0 280 125" role="img" aria-label="Least costly action from 0 to 100 percent incident probability. The triangle tracks the selected risk." class="study-plot">
+<text x="2" y="16" fill="#162f46" text-anchor="start" font-size="16">Cheapest action</text>
+<rect x="10" y="48" width="260" height="16" rx="2" fill="#a43b22"/>
+<rect x="23" y="48" width="195" height="16" rx="0" fill="#523a9f" id="reviewSpan"/>
+<rect x="218" y="48" width="52" height="16" rx="0" fill="#08705a" id="holdSpan"/>
+<path d="M0 46l-7-11h14Z" fill="#162f46" id="probMarker"/>
+<text x="10" y="86" fill="#a63d1b" text-anchor="start" font-size="16">Observe</text>
+<text x="134" y="86" fill="#523a9f" text-anchor="middle" font-size="16">Review</text>
+<text x="270" y="86" fill="#08705a" text-anchor="end" font-size="16">Hold</text>
+<text x="10" y="109" fill="#a63d1b" text-anchor="start" font-size="16" id="below">&lt; 5%</text>
+<text x="134" y="109" fill="#523a9f" text-anchor="middle" font-size="16" id="between">5–80%</text>
+<text x="270" y="109" fill="#08705a" text-anchor="end" font-size="16" id="above">&gt; 80%</text>
+</svg>
 <div class="trip" id="prices"></div><div class="result" id="threshold" role="status"></div>
-<figcaption>Rust shows observation, purple review and green a hold. The vertical line marks your estimate. The lowest curve at that point has the smallest expected cost. At a tie, compare constraints and risks omitted from the model.</figcaption>
+<figcaption>Rust shows observation, purple review and green a hold. The vertical line and the triangle mark your estimate. The thresholds are rounded. The lowest curve at that point has the smallest expected cost. At a tie, compare constraints and risks omitted from the model.</figcaption>
 </figure>
 <p>With perfect review, observing and reviewing tie at 5%. Review and automatic action tie at 80%. Without review, the two remaining costs intersect at 20%. That last crossing is irrelevant while review is cheaper. Imperfect review costs £10 + £20 × p + £5 × (1 − p), so it wins only between about 8.1% and 53.8%.</p>
 <p>Before automating, check whether predictions match actual frequencies in each group, how long review takes and what actions policy permits. A mandatory safeguard or severe irreversible harm can remove an option entirely. A financial average alone cannot authorise it.</p>
@@ -239,6 +278,12 @@ choose('base',i=>{
   const real=[200,40,2000][i], normal=20000-real
   const hits=real*.9, falseAlarms=normal*.05, total=hits+falseAlarms
   const share=hits/total
+  $('actualCount').textContent=fmt(real)
+  $('normalCount').textContent=fmt(normal)
+  $('hitCount').textContent=fmt(hits)
+  $('falseCount').textContent=fmt(falseAlarms)
+  $('inboxMap').lastElementChild.textContent=fmt(total)+' warnings'
+  $('inboxMap').setAttribute('aria-label',fmt(hits)+' warnings among '+fmt(real)+' incidents and '+fmt(falseAlarms)+' warnings among '+fmt(normal)+' ordinary deliveries.')
   $('counts').innerHTML=[['Incident',hits,real],['Ordinary',falseAlarms,normal],['Total',total,20000]].map(([s,n,m])=>'<tr><th scope="row">'+s+'</th><td class="amount">'+fmt(n)+'</td><td>'+fmt(m-n)+'</td><td>'+fmt(m)+'</td></tr>').join('')
   $('precision').textContent=pct(share)
   $('precBar').style.width=pct(share,4)
@@ -247,7 +292,12 @@ choose('base',i=>{
 })
 choose('signal',i=>{
   const a=[.8,.8,1][i], b=[.1,.6,1][i], yes=180*a, no=990*b
-  $('funnel').innerHTML=[['Real incidents',180,a],['False alarms',990,b]].map(([label,n,k])=>'<div class="pulse"><b>'+label+'</b><span>'+fmt(n*k)+' of '+n+'</span><div class="rail"><i style="width:'+pct(k)+'"></i></div><span>'+pct(k,0)+' confirm</span></div>').join('')
+  $('truePass').textContent=yes+' of 180'
+  $('falsePass').textContent=no+' of 990'
+  $('trueBar').setAttribute('width',yes*.276)
+  $('falseBar').setAttribute('width',no*.276)
+  $('funnel').setAttribute('aria-label',yes+' of 180 incidents pass compared to '+no+' of 990 false alarms.')
+  $('rates').textContent=pct(a,0)+' of genuine warnings and '+pct(b,0)+' of false alarms pass.'
   $('after').textContent=pct(yes/(yes+no))
   $('calculation').textContent=yes+' ÷ ('+yes+' + '+no+')'
   $('missed').textContent=(180-yes)+' of the originally detected incidents do not pass this check.'
@@ -305,6 +355,16 @@ $('highCase').onclick=()=>assumptions(40000,8,14)
 function decide(){
   const p=num('belief')/1000, flawed=$('imperfect').checked
   $('beliefOut').value=pct(p)
+  const left=flawed?15/185:.05,right=flawed?35/65:.8
+  $('probMarker').setAttribute('transform','translate('+(10+260*p)+')')
+  $('reviewSpan').setAttribute('x',10+left*260)
+  $('reviewSpan').setAttribute('width',(right-left)*260)
+  $('holdSpan').setAttribute('x',10+right*260)
+  $('holdSpan').setAttribute('width',(1-right)*260)
+  $('below').textContent='< '+pct(left)
+  $('between').textContent=pct(left)+'–'+pct(right)
+  $('above').textContent='> '+pct(right)
+  $('cutoffs').setAttribute('aria-label','Observe below '+pct(left)+', review up to '+pct(right)+', then hold. Adjacent choices tie at exact boundaries. Cutoffs are rounded.')
   const options=[['Observe',x=>200*x,'#a43b22'],['Review',x=>flawed?15+15*x:10,'#523a9f'],['Hold',x=>50*(1-x),'#00705c']]
   const prices=options.map(([,loss])=>loss(p))
   const best=Math.min(...prices)

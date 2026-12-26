@@ -932,7 +932,8 @@
         scroll-behavior: auto !important;
       }
     }
-  </style>
+  .case-sketch{display:block;width:min(100%,470px);height:auto;max-width:100%;margin:1rem auto;font-family:system-ui,sans-serif;letter-spacing:normal;font-variant-numeric:tabular-nums;line-height:1}
+</style>
 </head>
 <body>
   <main class="page-grid">
@@ -1030,6 +1031,27 @@
       </div>
 
       <!-- Weighted Repository Strategy Scorecard -->
+      <svg class="case-sketch" viewBox="0 0 344 232" role="img" aria-label="A shared repository can still ship search and orders independently." font-family="system-ui, sans-serif">
+<title>A shared repository can still ship search and orders independently.</title>
+<rect x="0" y="0" width="344" height="232" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="25" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Two different decisions</text>
+<rect x="14" y="44" width="316" height="78" rx="8" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="172" y="69" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">One source repository</text>
+<rect x="41" y="79" width="105" height="33" rx="6" fill="#ffffff" stroke="none" stroke-width="1.5" />
+<text x="93.5" y="101" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Search</text>
+<rect x="198" y="79" width="105" height="33" rx="6" fill="#ffffff" stroke="none" stroke-width="1.5" />
+<text x="250.5" y="101" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Orders</text>
+<path d="M93 123L93 152" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M89 145L93 152L97 145" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M250 123L250 152" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M246 145L250 152L254 145" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="16" y="156" width="154" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="93.0" y="178" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Release A</text>
+<rect x="174" y="156" width="154" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="251.0" y="178" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Release B</text>
+<text x="172" y="216" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Independent deployment is possible.</text>
+</svg>
+      <p class="stat-caption">Trace one change from source to release. Which build, test or deployment rule would force the other service to ship too?</p>
       <div class="figure-card scorecard-wrap" aria-labelledby="h-scorecard">
         <div class="dossier-bar">
           <span class="dossier-pill">Decision Model</span>
@@ -1206,10 +1228,11 @@
 
         <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; margin-bottom: var(--space-md);">
           <button type="button" class="btn btn-primary" onclick="runDualWriteSim(false)">Run Normal Deposit / Order</button>
-          <button type="button" class="btn btn-secondary" onclick="runDualWriteSim(true)">Inject Broker / Network Failure</button>
+          <button type="button" class="btn btn-secondary" onclick="runDualWriteSim(true)">Reject broker write</button>
           <span class="dossier-meta" id="dw-status-label">Ready to simulate</span>
         </div>
 
+        <div id="commitScope"></div>
         <div class="sim-stage" id="dw-stage">
           <!-- Populated by JS -->
         </div>
@@ -1875,19 +1898,19 @@
         nodes: [
           { title: `1. Application`, normal: `Starts DB write`, fail: `Commits DB row` },
           { title: `2. Primary Database`, normal: `Orders row committed`, fail: `Orders row committed` },
-          { title: `3. Kafka / Broker`, normal: `OrderCreated published`, fail: `Network timeout — event LOST` }
+          { title: `3. Kafka / Broker`, normal: `OrderCreated published`, fail: `Broker rejects the event before storage` }
         ],
         normalText: `Both writes succeeded by luck. However, reversing the order (Kafka first, then DB) merely flips the inconsistency to phantom events if the DB commit fails.`,
-        failText: `INCONSISTENT STATE (DB Committed / Event Lost): The customer’s order exists in the database, but shipping and fraud systems never receive an event—often with no crash in logs.`
+        failText: `The order committed, but the broker explicitly rejected the event. Shipping and fraud systems miss it. A timeout alone would leave acceptance uncertain. Check the original event identity before retrying.`
       },
       outbox: {
         name: `Transactional Outbox + CDC`,
         nodes: [
           { title: `1. Local ACID Txn`, normal: `Insert Orders + Outbox`, fail: `Insert Orders + Outbox` },
-          { title: `2. Relay / Debezium CDC`, normal: `Scans Outbox & publishes`, fail: `Broker down — retains row & retries` },
+          { title: `2. Relay / Debezium CDC`, normal: `Scans Outbox & publishes`, fail: `Publish rejected · retry from outbox` },
           { title: `3. Idempotent Consumer`, normal: `Processes OrderCreated`, fail: `Receives once broker recovers` }
         ],
-        normalText: `Both the Orders row and the Outbox event commit in a single database transaction. Debezium CDC or a relay marks the outbox record processed after broker acknowledgement.`,
+        normalText: `Both the Orders row and the Outbox event commit in a single database transaction. A polling relay may mark the row delivered after broker acknowledgement. A CDC connector instead checkpoints its position in the change log. A crash before either checkpoint may cause redelivery.`,
         failText: `CONSISTENT RECOVERY: Even when Kafka is unreachable, the event is durably saved in the Outbox table inside the same ACID transaction. The relay retries until Kafka recovers; idempotent consumers handle at-least-once delivery.`
       },
       es: {
@@ -1903,12 +1926,12 @@
       lty: {
         name: `Listen-to-Yourself`,
         nodes: [
-          { title: `1. Direct Broker Write`, normal: `Emits command event to Kafka`, fail: `Broker down — command fails fast` },
+          { title: `1. Direct Broker Write`, normal: `Emits command event to Kafka`, fail: `Broker rejects command before append` },
           { title: `2. Self-Consumer`, normal: `Consumes & updates DB`, fail: `No orphaned DB state` },
-          { title: `3. Read Consistency`, normal: `Eventually consistent`, fail: `Clean rollback / client retry` }
+          { title: `3. Read Consistency`, normal: `Eventually consistent`, fail: `No change to the view` }
         ],
         normalText: `Writes directly to Kafka first for ultra-fast command acknowledgment, then a background listener updates the database asynchronously.`,
-        failText: `FAIL-FAST CONSISTENCY: If the broker fails upfront, no DB mutation happened. Trade-off: during normal operation, reads right after the command are eventually consistent until the consumer catches up.`
+        failText: `The broker explicitly rejects the append. The listener has nothing to apply. A network timeout would leave acceptance uncertain. On a successful append, the database can still lag until the listener catches up.`
       }
     };
 
@@ -2481,7 +2504,10 @@
       var modes = [`naive`, `outbox`, `es`, `lty`];
       modes.forEach(function (m) {
         var b = document.getElementById(`dw-btn-${m}`);
-        if (b) b.classList.toggle('is-active', m === mode);
+        if (b) {
+          b.classList.toggle('is-active', m === mode);
+          b.setAttribute('aria-pressed', String(m === mode));
+        }
       });
       runDualWriteSim(false);
       scheduleSaveState();
@@ -2501,15 +2527,34 @@
       } else if (mode === `naive`) {
         states = [`ok`, `ok`, `fail`];
       } else if (mode === `outbox` || mode === `es`) {
-        states = [`ok`, `pending`, `ok`];
+        states = mode === `es` ? [`ok`, `ok`, `pending`] : [`ok`, `pending`, `waiting`];
       } else {
-        states = [`fail`, `pending`, `ok`];
+        states = [`fail`, `idle`, `idle`];
       }
 
+      document.getElementById('commitScope').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 226" role="img" aria-label="What survives the broker fault? ${data.name} · ${injectFailure?'failure injected':'normal execution'}" font-family="system-ui, sans-serif">
+<title>What survives the broker fault? ${data.name} · ${injectFailure?'failure injected':'normal execution'}</title>
+<rect x="0" y="0" width="344" height="226" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="15" y="24" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">One commit boundary</text>
+<rect x="17" y="44" width="163" height="112" rx="10" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" stroke-dasharray="5 3"/>
+<path d="M77 66v24a20 6 0 0 0 40 0v-24Z" stroke="#2254a3" stroke-width="2" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<ellipse cx="97" cy="66" rx="20" ry="6" stroke="#2254a3" stroke-width="2" fill="white"/>
+<path d="M77 78a20 6 0 0 0 40 0" stroke="#2254a3" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="98" y="119" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${mode==='es'?'Event store':mode==='outbox'?'Order + intent':mode==='lty'?'Broker log':'Order only'}</text>
+<text x="98" y="142" text-anchor="middle" font-size="15" font-weight="620" fill="${injectFailure&&mode==='lty'?'#a63613':'#006960'}">${injectFailure&&mode==='lty'?'Rejected':'Recorded'}</text>
+<path d="M184 96L246 96" stroke="${injectFailure?'#a63613':'#006960'}" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M239 100L246 96L239 92" stroke="${injectFailure?'#a63613':'#006960'}" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />${injectFailure?`<circle cx="216" cy="96" r="12" stroke="none" stroke-width="2" fill="#a63613"/>
+<path d="M211 91l10 10m0 -10l-10 10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />`:`<circle cx="216" cy="96" r="12" stroke="none" stroke-width="2" fill="#006960"/>
+<path d="M210 96l4 5 8 -10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />`}<path d="M273 64h23l10 10v32h-33z" stroke="#006960" stroke-width="2" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M296 64v10h10 M280 81h18m-18 7h18m-18 7h10" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="288" y="131" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${mode==='lty'?'DB view':'Event'}</text>
+<rect x="13" y="177" width="318" height="33" rx="6" fill="${injectFailure?'#ffebdc':'#dcf2eb'}" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="199" text-anchor="middle" font-size="16" font-weight="620" fill="${injectFailure?'#a63613':'#006960'}">${!injectFailure?'Normal path':({naive:'Event missing · no saved intent',outbox:'Relay can retry the outbox',es:'Publish from the stored event',lty:'Command rejected before storage'})[mode]}</text>
+</svg>`;
       stageEl.innerHTML = data.nodes.map(function (n, idx) {
-        var cls = `sim-node ${states[idx]}`;
+        var cls = `sim-node ${[`idle`, `waiting`].includes(states[idx]) ? `pending` : states[idx]}`;
         var body = injectFailure ? n.fail : n.normal;
-        var badge = states[idx] === `ok` ? `Committed` : (states[idx] === `fail` ? `Failed` : `Queued / Retry`);
+        var badge = {ok: `Completed`, fail: `Rejected`, pending: `Retry`, idle: `Unchanged`, waiting: `Waiting`}[states[idx]];
         return `<div class="${cls}">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
             <span class="stat-label" style="margin: 0;">${n.title}</span>
@@ -2520,7 +2565,7 @@
       }).join(``);
 
       if (lblEl) {
-        lblEl.textContent = injectFailure ? `${data.name} · Broker Outage Injected` : `${data.name} · Normal Execution`;
+        lblEl.textContent = injectFailure ? `${data.name} · Broker write rejected` : `${data.name} · Normal Execution`;
       }
       expEl.innerHTML = `
         <div class="stat-label">${injectFailure ? `Failure Analysis` : `Normal Flow`}</div>

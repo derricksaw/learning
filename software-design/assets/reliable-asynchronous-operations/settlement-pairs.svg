@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="394" viewBox="0 0 344 290" role="img" aria-label="Three distinct operations show a pending payment, an amount mismatch and a debit missing locally." font-family="system-ui, sans-serif">
+<title>Three distinct operations show a pending payment, an amount mismatch and a debit missing locally.</title>
+<rect x="0" y="0" width="344" height="290" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="16" y="26" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Reconcile at one agreed cutoff</text>
+<text x="80" y="60" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Local</text>
+<text x="268" y="60" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Provider</text>
+<rect x="8" y="80" width="111" height="33" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<text x="63.5" y="102" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Pending</text>
+<path d="M119 96h106" stroke="#006960" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
+<rect x="225" y="80" width="111" height="33" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<text x="280.5" y="102" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">RM100</text>
+<rect x="139" y="80" width="66" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="102" text-anchor="middle" font-size="15" font-weight="620" fill="#006960">Verify</text>
+<rect x="8" y="140" width="111" height="33" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<text x="63.5" y="162" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">RM100</text>
+<path d="M119 156h106" stroke="#a63613" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
+<rect x="225" y="140" width="111" height="33" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<text x="280.5" y="162" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">RM110</text>
+<rect x="139" y="140" width="66" height="33" rx="6" fill="#ffebdc" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="162" text-anchor="middle" font-size="15" font-weight="620" fill="#a63613">Check</text>
+<rect x="8" y="200" width="111" height="33" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<text x="63.5" y="222" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">No row</text>
+<path d="M119 216h106" stroke="#a63613" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 4"/>
+<rect x="225" y="200" width="111" height="33" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<text x="280.5" y="222" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">RM75</text>
+<rect x="139" y="200" width="66" height="33" rx="6" fill="#ffebdc" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="222" text-anchor="middle" font-size="15" font-weight="620" fill="#a63613">Trace</text>
+<text x="172" y="273" text-anchor="middle" font-size="16" font-weight="620" fill="#526575">Each row is a separate operation.</text>
+</svg>

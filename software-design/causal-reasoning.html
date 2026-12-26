@@ -83,7 +83,7 @@ footer{font-size:15px;padding:25px 0 44px}
 }
 @media print{header,header a,header p,header em{color:var(--ink);background:white}figure,details{break-inside:avoid}nav,.reset{display:none}}
 svg{display:block;width:100%;height:auto;max-width:480px;margin:auto}
-svg text{font:15px Arial,sans-serif;fill:var(--ink)}
+svg:not(.study-plot) text{font:15px Arial,sans-serif;fill:var(--ink)}
 svg .label{font-weight:700}
 #missing{border:2px dashed #778ab5}
 #missing .big{color:var(--blue)}
@@ -132,6 +132,10 @@ svg .label{font-weight:700}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;overflow:visible;font:600 16px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round;letter-spacing:0}
+.study-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:22px}
+.study-pair>*{min-width:0}
+@media(max-width:740px){.study-pair{grid-template-columns:minmax(0,1fr);gap:4px}}
 </style>
 </head>
 <body id="top">
@@ -161,9 +165,29 @@ svg .label{font-weight:700}
 <div class="box good"><strong>Afternoon · New engine</strong><div class="big">100 ms</div>Observed traffic</div>
 <div class="box" id="missing"><strong>Afternoon · Old engine</strong><div class="big" id="ghost">? ms</div>Same incoming traffic</div>
 </div>
-<p>Could the new engine have made the afternoon slower? Predict what value in the dashed box would make that true.</p>
+<p>Could the new engine have made the afternoon slower? Predict what value on the dashed line would make that true.</p>
 <label for="oldWorld">Suppose the old engine would have taken <output id="assume">120</output> ms</label>
 <input type="range" id="oldWorld" min="70" max="160" step="10" value="120">
+<svg id="worldChart" viewBox="0 0 280 167" role="img" aria-label="A measured afternoon and a hypothetical afternoon. Shorter lines mean a faster preview." class="study-plot">
+<path d="M12 34V138" fill="none" stroke="#c5d3e2" stroke-width="1"/>
+<path d="M76 34V138" fill="none" stroke="#c5d3e2" stroke-width="1"/>
+<path d="M140 34V138" fill="none" stroke="#c5d3e2" stroke-width="1"/>
+<path d="M204 34V138" fill="none" stroke="#c5d3e2" stroke-width="1"/>
+<path d="M268 34V138" fill="none" stroke="#c5d3e2" stroke-width="1"/>
+<text x="12" y="23" fill="#08705a" text-anchor="start" font-size="16">New · observed</text>
+<text x="268" y="23" fill="#08705a" text-anchor="end" font-size="16">100 ms</text>
+<path d="M12 47H172" fill="none" stroke="#08705a" stroke-width="6"/>
+<circle cx="172" cy="47" r="6" fill="#08705a"/>
+<text x="12" y="84" fill="#a63d1b" text-anchor="start" font-size="16">Old · assumed</text>
+<text x="268" y="84" fill="#a63d1b" text-anchor="end" font-size="16" id="altTime">120 ms</text>
+<path d="M12 109H204" fill="none" stroke="#a63d1b" stroke-width="4" stroke-dasharray="5 5" id="altLine"/>
+<circle cx="204" cy="109" r="6" fill="white" stroke="#a63d1b" stroke-width="2" id="altPoint"/>
+<text x="12" y="157" fill="#52667d" text-anchor="middle" font-size="16">0</text>
+<text x="76" y="157" fill="#52667d" text-anchor="middle" font-size="16">40</text>
+<text x="140" y="157" fill="#52667d" text-anchor="middle" font-size="16">80</text>
+<text x="204" y="157" fill="#52667d" text-anchor="middle" font-size="16">120</text>
+<text x="268" y="157" fill="#52667d" text-anchor="end" font-size="16">160</text>
+</svg>
 <button id="tryWorld" class="primary">Compare these worlds</button>
 <div id="effect" role="status" hidden></div>
 <figcaption>The slider changes an assumption. No choice recovers a missing observation. Negative differences mean a shorter wait on the new engine.</figcaption>
@@ -225,12 +249,17 @@ svg .label{font-weight:700}
 <div class="order-lab" data-topic="193"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/030-audit-history-rollout.md" target="_blank" rel="noopener noreferrer">030 · Audit a history rollout →</a></div>
 <figure>
 <div class="row"><span class="tag">One request · Two stages in sequence</span><button id="resetQueue" class="reset">Reset stages</button></div>
-<div class="flow">
-<div class="box"><strong>Release</strong>New batching strategy</div>
-<div class="box base"><strong>Queue wait</strong>Can fall as batches leave earlier</div>
-<div class="box"><strong>Preview ready</strong>Wait + processing time</div>
-</div>
-<p>The new engine also spends 10 ms more processing each request. Predict whether a customer and an engineer testing only processing will agree.</p>
+<div class="study-pair"><svg id="mediator" viewBox="0 0 280 182" role="img" aria-label="Batching affects latency through queue wait and processing time. Fixing wait cuts one path." class="study-plot">
+<rect x="74" y="2" width="132" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="140" y="24" fill="#235986" text-anchor="middle" font-size="16">New release</text>
+<path d="M109 37L65 74" fill="none" stroke="#a63d1b" stroke-width="2"/><path d="M65 74l-9 -5v10Z" fill="#a63d1b" transform="rotate(139.9 65 74)"/>
+<path d="M171 37L217 74" fill="none" stroke="#235986" stroke-width="2"/><path d="M217 74l-9 -5v10Z" fill="#235986" transform="rotate(38.8 217 74)"/>
+<rect x="2" y="76" width="114" height="34" rx="8" fill="#ffebdf" stroke="#a63d1b"/><text x="59" y="98" fill="#a63d1b" text-anchor="middle" font-size="16">Queue wait</text>
+<rect x="150" y="76" width="128" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="214" y="98" fill="#235986" text-anchor="middle" font-size="16">Processing</text>
+<path d="M68 112L113 143" fill="none" stroke="#a63d1b" stroke-width="2"/><path d="M113 143l-9 -5v10Z" fill="#a63d1b" transform="rotate(34.6 113 143)"/>
+<path d="M215 112L172 143" fill="none" stroke="#235986" stroke-width="2"/><path d="M172 143l-9 -5v10Z" fill="#235986" transform="rotate(144.2 172 143)"/>
+<rect x="67" y="144" width="146" height="34" rx="8" fill="#dbf4eb" stroke="#08705a"/><text x="140" y="166" fill="#08705a" text-anchor="middle" font-size="16">Preview time</text>
+<g id="cutPath"><path d="M75 45l24 22M75 67l24-22" fill="none" stroke="#a63d1b" stroke-width="4"/></g>
+</svg><p>The new engine can release batches earlier, but spends 10 ms more processing each request. Predict what happens when the test fixes both waits and removes one route.</p></div>
 <div class="tools" id="queueMode" role="group" aria-label="Queue experiment"><button>Let queues respond</button><button>Force both waits to 70 ms</button></div>
 <div id="queueBars"></div>
 <button class="primary" id="answerQueue">What did we measure?</button>
@@ -250,6 +279,16 @@ svg .label{font-weight:700}
 <figure>
 <div class="row"><span class="tag">Photo IDs A–E · Service time in ms</span><button class="reset" id="resetJobs">Reset jobs</button></div>
 <div id="deadline" class="tools" role="group" aria-label="Stop unfinished jobs at"><button>400 ms deadline</button><button>700 ms deadline</button></div>
+<svg id="cutoffChart" viewBox="0 0 280 212" role="img" aria-label="Five jobs in the new engine. Filled dots mark completions. Crosses mark cancellations." class="study-plot">
+<text x="2" y="19" fill="#162f46" text-anchor="start" font-size="16">New engine</text>
+<text x="278" y="19" fill="#08705a" text-anchor="end" font-size="16">Target · 400 ms</text>
+<path d="M168 34V178" fill="none" stroke="#08705a" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="40" y="202" fill="#52667d" text-anchor="middle" font-size="16">0</text>
+<text x="104" y="202" fill="#52667d" text-anchor="middle" font-size="16">200</text>
+<text x="168" y="202" fill="#52667d" text-anchor="middle" font-size="16">400</text>
+<text x="256" y="202" fill="#52667d" text-anchor="middle" font-size="16">700</text>
+<g id="jobsLine"><path d="M0 0h1" fill="none" stroke="#235986" stroke-width="2"/></g>
+</svg><p class="small">Dots mark completions. Crosses mark cancellations. The dashed line stays at the service target.</p>
 <div class="pair" id="jobs"><div class="box" id="oldJobs"></div><div class="box" id="newJobs"></div></div>
 <p>Which version wins on the dashboard? Which delivers more previews within 400 ms? The service target stays fixed when you change cancellation.</p>
 <button id="inspectJobs" class="primary">Count every attempt</button>
@@ -333,6 +372,10 @@ let compare=false;
 function world(){
   const t=Number($('oldWorld').value),gap=100-t;
   $('assume').value=t;
+  $('altTime').textContent=t+' ms';
+  $('altLine').setAttribute('d','M12 109H'+(12+t*1.6));
+  $('altPoint').setAttribute('cx',12+t*1.6);
+  $('worldChart').setAttribute('aria-label','Afternoon observations average 100 ms on new. Hypothetical old average '+t+' ms.');
   $('ghost').textContent=compare?t+' ms':'? ms';
   $('effect').hidden=!compare;
   if(!compare)return;
@@ -374,6 +417,8 @@ setMix(0);
 let forced;
 const setQueue=group('queueMode',i=>{
   forced=!!i;
+  $('cutPath').style.display=forced?'':'none';
+  $('mediator').setAttribute('aria-label',forced?'Forcing a wait cuts the path from release to queue wait. The processing path remains.':'Batching affects latency through queue wait and processing time.');
   $('queueAnswer').hidden=true;
   $('queueBars').innerHTML=[[forced?70:90,50],[forced?70:40,60]].map(([wait,work],k)=>
     '<div><b>'+(k?'New':'Old')+' · '+(wait+work)+' ms</b><div class="band" aria-hidden="true"><i style="width:'+wait/1.6+'%"></i><i style="width:'+work/1.6+'%"></i></div>'+wait+' ms wait + '+work+' ms processing</div>'
@@ -389,6 +434,12 @@ const jobs=[[120,130,140,300,350],[120,130,140,500,650]];
 let limit;
 function showJobs(complete){
   $('jobAnswer').hidden=!complete;
+  $('jobsLine').innerHTML=jobs[1].map((t,j)=>{
+    const x=40+.32*Math.min(t,limit),y=45+j*31, timedOut=t>limit;
+    const tone=timedOut?'#a63d1b':'#235986';
+    const end=timedOut?`<path d="M${x-6} ${y-6}l12 12m0-12-12 12" stroke="${tone}" stroke-width="3"/>`:`<circle cx="${x}" cy="${y}" r="6" fill="${tone}"/>`;
+    return `<text x="3" y="${y+5}">${'ABCDE'[j]}</text><path d="M40 ${y}H${x}" stroke="${tone}" stroke-width="3"/>`+end;
+  }).join('');
   jobs.forEach((times,k)=>{
     const kept=times.filter(t=>t<=limit);
     const mean=kept.reduce((a,b)=>a+b,0)/kept.length;

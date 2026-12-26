@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="394" viewBox="0 0 344 290" role="img" aria-label="Twenty waiting tasks form five waves. Task 21 starts no sooner than 500 ms after the first wave begins." font-family="system-ui, sans-serif">
+<title>Twenty waiting tasks form five waves. Task 21 starts no sooner than 500 ms after the first wave begins.</title>
+<rect x="0" y="0" width="344" height="290" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="15" y="26" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Four workers · 100 ms per task</text>
+<text x="12" y="77" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">W1</text>
+<rect x="48" y="54" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="70" y="76" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">1</text>
+<rect x="97" y="54" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="119" y="76" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">5</text>
+<rect x="146" y="54" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="168" y="76" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">9</text>
+<rect x="195" y="54" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="217" y="76" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">13</text>
+<rect x="244" y="54" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="266" y="76" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">17</text>
+<text x="12" y="117" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">W2</text>
+<rect x="48" y="94" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="70" y="116" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">2</text>
+<rect x="97" y="94" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="119" y="116" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">6</text>
+<rect x="146" y="94" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="168" y="116" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">10</text>
+<rect x="195" y="94" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="217" y="116" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">14</text>
+<rect x="244" y="94" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="266" y="116" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">18</text>
+<text x="12" y="157" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">W3</text>
+<rect x="48" y="134" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="70" y="156" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">3</text>
+<rect x="97" y="134" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="119" y="156" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">7</text>
+<rect x="146" y="134" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="168" y="156" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">11</text>
+<rect x="195" y="134" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="217" y="156" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">15</text>
+<rect x="244" y="134" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="266" y="156" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">19</text>
+<text x="12" y="197" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">W4</text>
+<rect x="48" y="174" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="70" y="196" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">4</text>
+<rect x="97" y="174" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="119" y="196" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">8</text>
+<rect x="146" y="174" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="168" y="196" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">12</text>
+<rect x="195" y="174" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="217" y="196" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">16</text>
+<rect x="244" y="174" width="45" height="32" rx="4" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<text x="266" y="196" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">20</text>
+<path d="M294 42V218" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 3"/>
+<rect x="300" y="54" width="36" height="32" rx="4" fill="#ffebdc" stroke="#a63613" stroke-width="1.5" />
+<text x="318" y="76" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">21</text>
+<text x="42" y="239" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">0 ms</text>
+<text x="293" y="239" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">500 ms</text>
+<text x="172" y="271" text-anchor="middle" font-size="15" font-weight="620" fill="#526575">Clock starts when workers are free.</text>
+</svg>

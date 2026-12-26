@@ -57,7 +57,7 @@ li:before{content:counter(stroke);position:absolute;left:0;top:2px;color:var(--b
 .step label{white-space:nowrap;flex:none}
 .plot{margin:18px auto;max-width:465px}
 .plot svg{display:block;width:100%;overflow:visible}
-svg text{font:500 15px system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+:is(.hero,.plot) svg text{font:500 15px system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
 svg .small{font-size:13px;font-weight:500}
 svg .code{font:600 14px var(--mono)}
 svg .strong{font-weight:700}
@@ -135,6 +135,14 @@ footer a{white-space:nowrap}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+
+/* The drawing keeps its labels at reading size, even inside a narrow panel. */
+.study-drawing{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,44px);margin:22px 0;flex-wrap:wrap}
+.study-drawing>svg{display:block;flex:0 1 356px;width:100%;height:auto;max-width:356px;min-width:0;margin:0}
+.study-drawing svg text{font-family:system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:normal}
+.study-drawing>.study-point{flex:1 1 260px;max-width:38ch;margin:0;color:#344963;font:400 16px/1.5 system-ui,sans-serif}
+.study-drawing .study-point b{display:block;font-weight:700;color:#192f46;margin-bottom:.35em}
+@media print{.study-drawing{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -187,7 +195,27 @@ footer a{white-space:nowrap}
       <p class="footnote">Drag back to zero, then add one arrow at a time. The column order is fixed. Vertical gaps carry no duration.</p>
     </figure>
     <div>
-      <h3>Sketch one exchange</h3>
+      <div class="study-drawing">
+<svg viewBox="0 0 300 104" role="img" aria-label="The service knows H2 after step three. The app needs a reply." id="knowledge">
+<text x="8" y="20" fill="#495f77" font-size="16" font-weight="600" text-anchor="start">Who can name hold H2?</text>
+<circle cx="53" cy="53" r="15" fill="white" stroke="#bfcede" stroke-width="2" id="knower0"/>
+<g id="knows0">
+<path d="M46 53l5 5 10-12" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="53" y="95" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Store</text>
+<circle cx="150" cy="53" r="15" fill="white" stroke="#bfcede" stroke-width="2" id="knower1"/>
+<g id="knows1">
+<path d="M143 53l5 5 10-12" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="150" y="95" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Service</text>
+<circle cx="247" cy="53" r="15" fill="white" stroke="#bfcede" stroke-width="2" id="knower2"/>
+<g id="knows2">
+<path d="M240 53l5 5 10-12" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="247" y="95" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">App</text>
+</svg>
+<p class="study-point"><b>Watch the gap after commit</b>Switch to Lose the reply and step back to message 4. The app still knows K9, but only the store and service can name H2.</p></div>
+<h3>Sketch one exchange</h3>
       <ol>
         <li>Give the app, booking service and seat store a column each. Drop a dashed vertical line from each name. This <strong>lifeline</strong> is where its events happen.</li>
         <li>From the sender, draw a solid arrow to the receiver. Label it with the request and a stable identifier. Here <strong>K9</strong> identifies one request to hold B7, including retries.</li>
@@ -220,7 +248,21 @@ footer a{white-space:nowrap}
       <p class="footnote">Blue arrows trace a run with valid details. The grey loop allows corrections. A dot inside a ring ends the whole activity. A circled cross ends just one flow.</p>
     </figure>
     <div>
-      <h3>Draw with a pencil and two coins</h3>
+      <div class="study-drawing">
+<svg viewBox="0 0 300 162" role="img" aria-label="The join needs the pass and a resolved email choice." id="coins">
+<text x="68" y="19" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Pass</text>
+<text x="228" y="19" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Email choice</text>
+<path d="M68 32V86M228 32V86" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="68" cy="62" r="14" fill="#086859" stroke="white" stroke-width="2"/>
+<path d="M61 62l5 5 10-12" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="228" cy="62" r="14" fill="white" stroke="#a13c22" stroke-width="2" id="mailToken"/>
+<path d="M221 55l14 14m0-14l-14 14" fill="none" stroke="#a13c22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" id="mailSign"/>
+<rect x="33" y="85" width="235" height="8" rx="3" fill="#182c42" stroke="none" stroke-width="1.5"/>
+<path d="M150 93V128" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="joinGate"/>
+<text x="150" y="151" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle" id="joinResult">Waiting</text>
+</svg>
+<p class="study-point"><b>Count arrivals at the join</b>Each check marks a token that can reach the bar. An optional email still needs an explicit path for “declined” if the join expects two tokens.</p></div>
+<h3>Draw with a pencil and two coins</h3>
       <p>A coin stands for permission to proceed, called a <strong>control token</strong>. Put one at the black start dot. Draw a rounded box for each action and move the coin as the action finishes.</p>
       <p>A <strong>decision</strong> sends the coin down one matching arrow. Put the condition in brackets. When details are incomplete, send the coin back through a <strong>merge</strong> diamond. It passes on whichever input arrives. Give the correction loop a way out and consider cancellation if the customer never responds.</p>
       <p>A thick <strong>fork</strong> bar creates a coin for each outgoing branch. A default <strong>join</strong> bar needs one from <em>every</em> incoming branch. The first design discards a coin when email is declined. A branch can finish locally while the join waits forever.</p>
@@ -246,7 +288,22 @@ footer a{white-space:nowrap}
       <div class="tools" role="group" aria-label="Send an event to hold H2">
         <button>Confirm</button><button>Release</button><button>Expire</button>
       </div>
-      <div class="row" style="margin:12px 0"><span>Age <output id="age">45 s</output></span><button id="tick">Advance 15 s</button></div>
+      <div class="row" style="margin:12px 0"><span>Age <output id="age">45 s</output></span><button id="tick">Advance 15 s</button></div><div class="study-drawing">
+<svg viewBox="0 0 300 121" role="img" aria-label="H2 has a sixty second deadline. Before then confirmation or release may succeed." id="holdAgePlot">
+<rect x="13" y="41" width="270" height="18" rx="3" fill="#f4f7fa" stroke="none" stroke-width="1.5"/>
+<rect x="13" y="41" width="180" height="18" rx="3" fill="#dcf2ea" stroke="none" stroke-width="1.5"/>
+<rect x="193" y="41" width="90" height="18" rx="3" fill="#fff0e5" stroke="none" stroke-width="1.5"/>
+<path d="M193 29V65" fill="none" stroke="#a13c22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="193" y="19" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle">Deadline</text>
+<text x="13" y="83" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">0</text>
+<text x="193" y="83" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">60</text>
+<text x="283" y="83" fill="#495f77" font-size="16" font-weight="600" text-anchor="end">90 s+</text>
+<path d="M148 29V66" fill="none" stroke="#304e92" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" id="holdAge"/>
+<circle cx="148" cy="35" r="6" fill="#304e92" stroke="white" stroke-width="2" id="holdDot"/>
+<text x="150" y="112" fill="#086859" font-size="16" font-weight="600" text-anchor="middle" id="permitted">Confirm or release</text>
+</svg>
+</div>
+
       <figcaption class="status" aria-live="polite"></figcaption>
       <p class="footnote">Try an early expiry. Then advance to exactly 60 seconds, confirm and send the expiry event. Reset to test a different history.</p>
     </figure>
@@ -281,7 +338,28 @@ footer a{white-space:nowrap}
       <p class="footnote">Illustrative milliseconds on one clock. Each buyer tries a write 2 ms after reading “free”. A new owner becomes visible at commit. Dots mark reads, blue and red bars mark the buyers’ write locks, and hatching marks a wait.</p>
     </figure>
     <div>
-      <h3>Pin down the instant that matters</h3>
+      <div class="study-drawing">
+<svg viewBox="0 0 300 128" role="img" aria-label="At seven milliseconds Ben sees a free seat and his update needs no lock wait." id="readZones">
+<rect x="18" y="41" width="132" height="25" rx="2" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<rect x="150" y="41" width="44" height="25" rx="2" fill="#fff0e5" stroke="none" stroke-width="1.5"/>
+<rect x="194" y="41" width="88" height="25" rx="2" fill="#dcf2ea" stroke="none" stroke-width="1.5"/>
+<text x="84" y="59" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">Wait</text>
+<text x="172" y="59" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle">Gap</text>
+<text x="238" y="59" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">Taken</text>
+<path d="M18 67V74" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="18" y="94" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">0</text>
+<path d="M150 67V74" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="94" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">6</text>
+<path d="M194 67V74" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="194" y="94" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">8</text>
+<path d="M282 67V74" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="282" y="94" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">12</text>
+<text x="150" y="119" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">Ben’s read time · ms</text>
+<path d="M84 18V40" fill="none" stroke="#182c42" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" id="benMarker"/>
+<circle cx="84" cy="18" r="6" fill="#182c42" stroke="white" stroke-width="2" id="benDot"/>
+</svg>
+<p class="study-point"><b>Find the dangerous gap</b>Ben attempts his write two milliseconds after reading. A read from 6 to just before 8 ms can see a free seat while placing the write after Ada’s lock is released.</p></div>
+<h3>Pin down the instant that matters</h3>
       <ol>
         <li>Rule a horizontal time axis. Give Ada, Ben and the committed seat owner a row each. Only compare positions if their timestamps share a reliable clock.</li>
         <li>Draw a point at each read and mark what it saw. Shade the interval from Ada’s write at 2 ms until she commits at 8 ms. She holds the row lock throughout.</li>
@@ -352,6 +430,12 @@ function modes(host,render){
     range.max=messages.length;
     if(reset) range.value=messages.length;
     const n=Number(range.value);
+    const known=[n>=3,n>=3,n===messages.length];
+    known.forEach((ok,j)=>{
+      byId('knower'+j).setAttribute('fill',ok?'#086859':'white');
+      byId('knows'+j).setAttribute('visibility',ok?'visible':'hidden');
+    });
+    byId('knowledge').setAttribute('aria-label',known[2]?'Everyone knows H2.':known[0]?'The store and service know H2. The app is still waiting.':'No confirmation of H2 yet.');
     prev.disabled=n===0;
     next.disabled=n===messages.length;
     byId('count').textContent=n+' / '+messages.length;
@@ -393,6 +477,13 @@ function modes(host,render){
   }
   const refresh=modes(host,merge=>{
     const send=email.checked, done=merge||send;
+    byId('mailToken').setAttribute('stroke',done?'#086859':'#a13c22');
+    byId('mailSign').setAttribute('d',done?'M221 62l5 5 10-12':'M221 55l14 14m0-14l-14 14');
+    byId('mailSign').setAttribute('stroke',done?'#086859':'#a13c22');
+    byId('joinGate').setAttribute('d',done?'M150 93V127M144 120L150 127L156 120':'M150 93V109');
+    byId('joinResult').textContent=done?'Two tokens · continue':'One token · waiting';
+    byId('joinResult').setAttribute('fill',done?'#086859':'#a13c22');
+    byId('coins').setAttribute('aria-label',byId('joinResult').textContent);
     let svg=dot(108,9,7)+flow('M108 16V33')+diamond(108,48,true)+flow('M108 63V80')+
       action(108,98,134,'Check details',true)+flow('M108 116V139')+diamond(108,154,true)+
       flow('M123 154H283V116',false)+label(203,146,'[incomplete]','muted')+
@@ -442,6 +533,11 @@ function modes(host,render){
     });
     draw(host,238,'Hold H2 is '+current+'. Before 60 seconds confirm or release, then only expiry is permitted from Held.',svg);
     byId('age').textContent=age+' s';
+    const mark=13+Math.min(90,age)*3;
+    byId('holdAge').setAttribute('d','M'+mark+' 29V66');
+    byId('holdDot').setAttribute('cx',mark);
+    byId('permitted').textContent=state>=0?'Terminal · '+current:age<60?'Confirm or release':'Only expiry can change H2';
+    byId('holdAgePlot').setAttribute('aria-label','Age '+age+' seconds on a 90 second scale. '+byId('permitted').textContent);
     feedback(host,current+' · '+title,explanation,kind);
   }
   function reset(){
@@ -480,6 +576,10 @@ function modes(host,render){
   }
   const refresh=modes(host,guarded=>{
     const read=Number(delay.value);
+    const mark=18+22*read;
+    byId('benMarker').setAttribute('d','M'+mark+' 18V40');
+    byId('benDot').setAttribute('cx',mark);
+    byId('readZones').setAttribute('aria-label',read+' ms. '+(read<6?'Ben waits on the lock.':read<8?'Ben reads free and writes after the lock clears.':'Ben reads taken and stops.'));
     const attempt=read+2, claim=Math.max(attempt,8), end=claim+2;
     const skip=read>8, wait=attempt<8, overwrites=!skip&&!guarded;
     byId('reading').textContent=read+' ms';

@@ -90,6 +90,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+
+.sketch{display:block;width:100%;max-width:600px;height:auto;margin:1.15rem auto;font:14px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:590px){.sketch{font-size:15px}}
 </style>
 </head>
 <body>
@@ -112,6 +115,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 <figcaption>Follow eight reads through an empty cache</figcaption>
 <div class="controls" id="patterns"><button>Repeated area</button><button>Scanning the map</button></div>
 <label><input id="larger" type="checkbox">Increase capacity from two tiles to three</label>
+<svg class="sketch" id="tileHistory" role="img" aria-label="A, B and C move between cache positions after each request. Lines break when an entry leaves the cache."></svg>
 <div id="cache" aria-live="polite"></div>
 <p>Read left to right. The first line names the requested tile. The last line shows the cache after that request, most recently used first. A miss evicts the least recently used tile when space runs out.</p>
 </figure>
@@ -119,6 +123,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 <figure>
 <figcaption>The stale fill race</figcaption>
 <div class="controls" id="fillChoices"><button>Reusable key A</button><button>Key by revision</button></div>
+<svg class="sketch" id="staleRace" role="img" aria-label="The delayed old version returns after invalidation. A revision-specific key keeps the stale entry away from the next lookup."></svg>
 <div id="stale" aria-live="polite"></div>
 </figure>
 <p>Deleting an entry cannot cancel a read that already fetched the old value. Versioned keys work when readers obtain a trustworthy current revision. A stale revision pointer can still serve old data. Expiration bounds a cached entry’s lifetime from insertion, so a value may already be too old when inserted.</p>
@@ -134,6 +139,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 <figcaption>Sixteen tiles requested together, four render slots</figcaption>
 <div class="controls" id="admission"><button>Reject excess</button><button>Queue eight</button><button>Pull on demand</button></div>
 <label class="range"><span>Inspect after <output id="seconds" for="tick"></output></span><input id="tick" type="range" min="0" max="4" value="0"></label>
+<svg class="sketch" id="pressureMap" role="img" aria-label="Unsent tiles wait at the client. Queued and rendering tiles occupy the service. Finished or rejected tiles have left the system."></svg>
 <div id="pressure" aria-live="polite"></div>
 <p>Each render takes exactly one second. The service handles completions before starting the next group. A cooperative client retains unsent requests and sends only when the server grants fresh capacity. Rejected work stays rejected here.</p>
 </figure>
@@ -151,6 +157,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 <figcaption>Move the processing clock</figcaption>
 <label class="range"><span>Step <output for="clock" id="clockText"></output> of 5</span><input id="clock" type="range" min="1" max="5" value="3"></label>
 <label><input type="checkbox" id="correct" checked>Allow corrections until the watermark reaches 12:03</label>
+<svg class="sketch" id="eventClock" role="img" aria-label="Connect each view's event time above to its arrival time below. The shaded event minute contains A and C. C arrives after the first publication."></svg>
 <div id="windowLog" aria-live="polite"></div>
 <p>The stream publishes when its watermark reaches 12:01. A batch recomputes from a deduplicated snapshot at step 5. A dash means no result has been published yet.</p>
 </figure>
@@ -167,6 +174,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 <figure>
 <figcaption>Three possible incidents with the same 900 ms symptom</figcaption>
 <div class="controls" id="cases"><button>North</button><button>East</button><button>West</button></div>
+<svg class="sketch" id="profileSpan" role="img" aria-label="The selected phase stretches by 720 milliseconds relative to baseline. The phase probes identify likely causes."></svg>
 <div id="traces" aria-live="polite"></div>
 <p>Which evidence could rule out your first explanation?</p>
 <div class="controls" id="probes"><button>Trace only</button><button>Pool metrics</button><button>Query plan</button><button>CPU samples</button></div>
@@ -186,8 +194,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 <figcaption>A replay after the system reaches steady load</figcaption>
 <div class="controls" id="traffic"><button>Steady</button><button>Three-second burst</button><button>Cold area burst</button></div>
 <label><input type="checkbox" id="closed">Use 100 clients that wait for a response before sending again</label>
+<svg class="sketch" id="offeredLoad" role="img" aria-label="For each second, bars show actual starts. The pale region shows skipped work. The dashed line is service capacity."></svg>
 <div id="loadtest" aria-live="polite"></div>
-<p>Each row represents one second. A fluid model serves up to 100 requests/s, or 70/s while a cold neighborhood needs extra renders. In closed mode each client permits at most one outstanding request and starts at most once per second. A waiting client skips its next start. Bars share a scale of 300 queued requests.</p>
+<p>Each column shows starts in one second. Pale gaps show skipped requests. The dashed line marks capacity. Each row below shows the queue at the end of that second. A fluid model serves up to 100 requests/s, or 70/s while a cold neighborhood needs extra renders. In closed mode each client permits at most one outstanding request and starts at most once per second. A waiting client skips its next start. Bars share a scale of 300 queued requests.</p>
 </figure>
 <p>In an <strong>open</strong> model arrivals are scheduled independently of completions. In a <strong>closed</strong> model a fixed user population waits for responses. Closed arrivals naturally slow as latency rises. This represents some real users well, but can hide the pressure of an externally scheduled surge. Record scheduled, started, skipped, completed and failed work. Check that the generator itself has capacity.</p>
 <p><strong>Write the experiment before the run.</strong> Use an isolated environment and representative data. Warm it at 60/s for ten minutes. Record p95, failures, queue age and resource use. Preserve the observed hot-key skew, payload sizes and connection reuse. Replay the burst, then change one variable at a time. Include a separate cold-cache pass.</p>
@@ -205,8 +214,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 <label class="range"><span>Successes · <output id="volumeText" for="volume"></output> million</span><input type="range" id="volume" min="1" max="50" value="12"></label>
 <label class="range"><span>Extra attempts · <output id="extraText" for="extra"></output> per 100 successes</span><input type="range" id="extra" min="0" max="100" step="5" value="20"></label>
 </div>
+<svg class="sketch" id="costCross" role="img" aria-label="Monthly bills for both plans increase with successes. The two lines intersect at break-even. The vertical cursor marks the selected volume."></svg>
 <div id="cost" class="model" aria-live="polite"></div>
-<p>Illustrative dollars per month. Each design stores 500 GB at $0.02/GB-month. Delivering a 100 kB tile costs $0.05/GB, or $5 per million successes. Failed attempts in this model incur compute charges only.</p>
+<p>The vertical line marks the selected volume. The hollow point marks equal monthly bills. All prices are illustrative dollars per month. Each design stores 500 GB at $0.02/GB-month. Delivering a 100 kB tile costs $0.05/GB, or $5 per million successes. Failed attempts in this model incur compute charges only.</p>
 </figure>
 <p>The reserved fleet costs $240 per month plus $2 per million attempts. The metered design has no idle charge and costs $14 per million attempts. The difference of $12 per million attempts covers the fixed $240 at <strong>20 million attempts</strong>. At 1.2 attempts per success, that means about 16.67 million successes. Shared storage and transfer cancel from this comparison, while still raising the actual bill.</p>
 <p>Divide the entire bill by successful operations, including the cost of failures in the numerator. For a real decision, test whether the fleet can handle the peak, account for additional capacity steps, and price support, redundancy and transfer between regions. Recalculate under different retry and cache hit rates for each design.</p>
@@ -220,6 +230,28 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5
 </footer>
 <script>
 'use strict';
+// Coordinates use the available width so labels stay readable on a narrow screen.
+const diagrams=new Map();
+function sketch(id,height,draw){
+  const image=document.getElementById(id);
+  const paint=()=>{
+    const w=Math.max(250,image.clientWidth), mid=w/2;
+    const ink='#172f46', gray='#4b6273', line='#c8d5df', teal='#086654', mint='#dff2e9', red='#a33819', peach='#ffebdd';
+    const text=(x,y,s,c=ink,anchor='middle',weight=550)=>
+      `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${c}" font-weight="${weight}">${s}</text>`;
+    const path=(d,c=ink,size=2,fill='none',dash='none')=>
+      `<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${size}" stroke-dasharray="${dash}"/>`;
+    const box=(x,y,width,height,fill,c='none',rx=4)=>
+      `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}" stroke="${c}" rx="${rx}"/>`;
+    const dot=(x,y,r,fill=teal,c='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${c}"/>`;
+    image.setAttribute('viewBox',`0 0 ${w} ${height}`);
+    image.innerHTML=draw({w,mid,text,path,box,dot,ink,gray,line,teal,mint,red,peach});
+  };
+  diagrams.set(id,paint);
+  paint();
+}
+addEventListener('resize',()=>diagrams.forEach(paint=>paint()));
+
 const $=id=>document.getElementById(id);
 const write=(id,html)=>$(id).innerHTML=html;
 const fmt=(x,n=2)=>x.toLocaleString('en-US',{maximumFractionDigits:n});
@@ -242,18 +274,46 @@ let pattern=0;
 function cache(){
   const keys=pattern?'ABCABCAB':'ABABACAC',limit=$('larger').checked?3:2;
   let stack=[],hits=0;
+  const states=[];
   const tiles=Array.from(keys,key=>{
     const hit=stack.includes(key);
     hits+=Number(hit);
     stack=[key,...stack.filter(x=>x!==key)].slice(0,limit);
+    states.push(stack);
     return '<div class="'+(hit?'hit':'')+'"><b>'+key+'</b>'+(hit?'hit':'miss')+'<small>'+stack.join(' ')+'</small></div>';
   });
+  // Draw the same cache snapshots by recency rank.
+ sketch('tileHistory',195,({w,mid,text,path,dot,ink,gray,line,teal,red})=>{
+   const step=(w-37)/8,x=k=>35+step*(k+.5),y=j=>82+j*39;
+   const color={A:teal,B:ink,C:red};
+   let view=text(1,17,'Most recent tile in row 1',gray,'start')+text(3,45,'Get',ink,'start');
+   for(let j=0;j<limit;j++)view+=text(14,y(j)+5,j+1,gray)+path(`M35 ${y(j)}H${w-3}`,line,1.4,'none','3 5');
+   let nodes='';
+   states.forEach((state,k)=>{
+     view+=text(x(k),45,keys[k],color[keys[k]]);
+     state.forEach((tile,j)=>{
+       const prev=k?states[k-1].indexOf(tile):-1;
+       if(prev>=0)view+=path(`M${x(k-1)} ${y(prev)}L${x(k)} ${y(j)}`,color[tile],2);
+       nodes+=dot(x(k),y(j),11,prev<0?'white':color[tile],color[tile])+text(x(k),y(j)+5,tile,prev<0?color[tile]:'white');
+     });
+   });
+   return view+nodes+text(mid,191,'Hollow circles mark new arrivals',gray);
+ });
   write('cache','<div class="tiles">'+tiles.join('')+'</div>'+panels([['Hits',hits+' of 8'],['Hit rate',fmt(hits/8*100)+'%'],['Renders',8-hits],['Mean time',fmt(2+(8-hits)/8*50)+' ms']]));
 }
 choices('patterns',i=>{pattern=i;cache()});
 $('larger').addEventListener('input',cache);
 choices('fillChoices',versioned=>{
   const key=versioned?'A/v1':'A';
+ sketch('staleRace',161,({w,mid,text,path,ink,line,teal,red})=>{
+   const next=versioned?'A/v2':'A',a=42,b=w-42;
+   return text(a,16,'Reader')+text(b,16,'Cache')+
+     path(`M${a} 24V137M${b} 24V137`,line,2.5)+
+     text(mid,40,'Publish v2',teal)+path(`M${mid} 47H${b}l-6 -4m6 4l-6 4`,teal)+
+     text(mid,79,'Late v1 → '+key,red)+path(`M${a} 87H${b}l-6 -4m6 4l-6 4`,red,2.4)+
+     text(mid,116,'Look up '+next,ink)+path(`M${a} 123H${b}l-6 -4m6 4l-6 4`,ink)+
+     text(mid,153,versioned?'Miss · fetch v2':'Hit · stale v1',versioned?teal:red);
+ });
   write('stale','<ol><li>Reader misses '+key+' and fetches version 1.</li><li>Publisher commits version 2 and invalidates '+key+'.</li><li>The delayed reader stores version 1 under '+key+'.</li></ol><div class="notice">'+(versioned?'The next reader knows version 2 is current. It asks for A/v2, misses and fetches version 2. The old fill cannot occupy that key.':'The next reader asks for A and gets version 1, even though invalidation already happened.')+'</div>');
 });
 let policy=0;
@@ -262,6 +322,19 @@ function admission(){
   $('seconds').value=t+' s';
   const accepted=[4,12,16][policy],done=Math.min(t*4,accepted),running=Math.min(4,accepted-done);
   const pending=accepted-done-running;
+ sketch('pressureMap',160,({w,mid,text,path,box,ink,gray,line,teal,red})=>{
+   const group=(start,y,count,c)=>Array.from({length:count},(_,k)=>box(start+15*(k%4),y+15*Math.floor(k/4),12,12,c,'none',2)).join('');
+   const x=mid-30;
+   return text(34,17,'Client')+text(mid,17,'Queue')+text(w-35,17,'Workers')+
+     box(mid-39,27,mid+38,83,'#edf2f7',line)+
+     path(`M66 48H${mid-36}l-5 -4m0 8l5 -4M${mid+32} 48H${w-67}l-5 -4m0 8l5 -4`,gray,1.7)+
+     (policy===2&&pending?'':text(34,55,'0',gray))+
+     (policy===1&&pending?'':text(mid,55,'0',gray))+
+     (running?'':text(w-35,55,'0',gray))+
+     group(6,42,policy===2?pending:0,ink)+group(x,42,policy===1?pending:0,red)+group(w-62,42,running,teal)+
+     text((mid-39+w)/2,98,'Service',gray)+
+     text(8,139,(16-accepted)+' rejected',red,'start')+text(w-8,139,done+' finished',teal,'end');
+ });
   const tiles=Array.from({length:16},(_,i)=>{
     const [title,cls]=i<done?['✓','']:i<done+running?['R','']:i>=accepted?['×','drop']:policy===1?['Q','delay']:['U','upstream'];
     return '<div class="'+cls+'">'+title+'</div>';
@@ -276,13 +349,39 @@ watch(['clock','correct'],()=>{
   const events=[['12:00:25','View A','at 12:00:20'],['12:01:06','View B','at 12:01:02'],['12:01:20','Watermark','12:01:00'],['12:02:10','View C','at 12:00:40'],['12:04:10','Watermark','12:03:00']];
   const boxes=events.slice(0,t).map(([at,what,when],i)=>'<div class="'+(i===3?'late':'')+'">'+at+'<b>'+what+'</b>'+when+'</div>');
   const count=t<3?'—':t>=4&&correct?2:1;
-  write('windowLog','<p>Arrival time above each event, event time below.</p><div class="steps">'+boxes.join('')+'</div>'+
+ sketch('eventClock',190,({w,text,path,box,dot,gray,teal,mint,red})=>{
+   const x=seconds=>18+seconds*(w-36)/150;
+   const points=[[20,25,'A',1],[62,66,'B',2],[40,130,'C',4]];
+   let view=text(2,17,'Event time · 12:00 to 12:01',teal,'start')+
+     box(x(0),28,x(60)-x(0),53,mint)+path(`M${x(0)} 65H${x(150)}M${x(0)} 130H${x(150)}`,gray)+
+     text(2,184,'Arrival time →',gray,'start');
+   if(t>=3)view+=path(`M${x(80)} 86v75`,red,1.5,'none','4 4')+text(x(80)+6,83,'First result',red,'start');
+   return view+points.filter(q=>q[3]<=t).map(([event,arrival,label])=>{
+     const c=label==='C'?red:label==='B'?gray:teal;
+     return path(`M${x(event)} 65L${x(arrival)} 130`,c)+dot(x(event),65,5,c)+dot(x(arrival),130,5,c)+
+       text(x(event),50,label,c)+text(x(arrival),155,label,c);
+   }).join('');
+ });
+  write('windowLog','<p>In the records below, arrival time comes first. The shaded interval above marks the event minute.</p><div class="steps">'+boxes.join('')+'</div>'+
     panels([['Stream count',count],['Batch count',t===5?'2':'—']])+
     '<p>'+['A belongs to the minute. Its count stays internal for now.','B belongs to the next minute, even though the first result has yet to appear.','The watermark triggers the first result. Only A has arrived for this minute.',correct?'C arrives late. The open correction period allows the count to change to 2.':'C arrives after the first publication. The stream discards it for this window.',correct?'The correction period has ended. The snapshot agrees with the revised count.':'The snapshot includes C. Its result reveals the cost of discarding late views.'][t-1]+'</p>');
 });
 let incident=0,probe=0;
 function investigate(){
   const values=[10,90,60,20],labels=['Pool wait','SQL call','Draw labels','Send response'];
+ sketch('profileSpan',162,({w,mid,text,box,ink,gray,teal,red})=>{
+   const x=t=>7+t*(w-14)/900;
+   const bar=(y,extra)=>{
+     let cursor=0;
+     return values.map((v,k)=>{
+       const left=x(cursor);cursor+=v+(extra&&k===incident?720:0);
+       return box(left,y,x(cursor)-left,24,k===incident?red:[ink,teal,'#7560ab',gray][k],'none',0);
+     }).join('');
+   };
+   return text(7,16,'Baseline · 180 ms',gray,'start')+bar(27,false)+
+     text(7,81,'Slow trace · 900 ms',gray,'start')+bar(91,true)+
+     text(mid,146,labels[incident]+' adds 720 ms',red);
+ });
   const trace=values.map((base,i)=>bar(labels[i],(base+(i===incident?720:0))/900,base+(i===incident?720:0)+' ms',i===incident?'hot':''));
   write('traces','<p>Baseline · 10 ms pool wait, 90 ms SQL, 60 ms drawing, 20 ms to send.</p>'+trace.join(''));
   const clues=[
@@ -298,15 +397,30 @@ choices('probes',i=>{probe=i;investigate()});
 let mix=0;
 function loadtest(){
   let queue=0,skipped=0,sent=0,done=0,max=0;
+  const traffic=[];
   const rows=Array.from({length:9},(_,i)=>{
     const spike=mix&&i>=1&&i<=3;
     const wanted=spike?160:60, capacity=spike&&mix===2?70:100;
     const arrivals=$('closed').checked?Math.min(wanted,100-queue):wanted;
     const complete=Math.min(arrivals+queue,capacity);
+    traffic.push([wanted,arrivals,capacity]);
     queue+=arrivals-complete;
     sent+=arrivals;skipped+=wanted-arrivals;done+=complete;max=Math.max(max,queue);
     return bar((i+1)+'s · '+arrivals+' in',queue/300,queue+' queued',queue>0?'hot':'');
   });
+  // Compare planned and actual starts with each second's capacity.
+ sketch('offeredLoad',192,({w,mid,text,path,box,ink,gray,teal,red,peach})=>{
+   const dx=(w-34)/9;
+   let limit='M31 '+(149-traffic[0][2]*.67);
+   const bars=traffic.map(([wanted,started,capacity],k)=>{
+     const x=31+dx*k;
+     limit+=`V${149-capacity*.67}h${dx}`;
+     return box(x+2,149-wanted*.67,dx-4,wanted*.67,peach,red,1)+box(x+2,149-started*.67,dx-4,started*.67,teal,'none',1)+
+       text(x+dx/2,171,k+1,gray);
+   }).join('');
+   return text(mid,18,'Starts per second',ink)+text(28,47,'160',gray,'end')+text(28,153,'0',gray,'end')+
+     bars+path(limit,'white',4)+path(limit,ink,2,'none','4 3');
+ });
   write('loadtest',rows.join('')+panels([['Started',sent],['Skipped',skipped],['Completed',done],['Peak queue',max]])+
     '<p>'+(queue?queue+' requests remain after the last second. At 60 arrivals/s and 100 completions/s, allow '+Math.ceil(queue/40)+' more full seconds to clear the queue.':skipped?'The queue has drained, but some planned arrivals never reached the service.':'No backlog remains at the end of this run.')+'</p>');
 }
@@ -318,6 +432,17 @@ watch(['volume','extra'],()=>{
   $('extraText').value=x;
   const plans=[[240,2*attempts,10,5*n],[0,14*attempts,10,5*n]];
   const totals=plans.map(row=>row.reduce((a,b)=>a+b,0));
+ sketch('costCross',211,({w,mid,text,path,dot,ink,gray,line,teal,red})=>{
+   const pos=j=>48+j*(w-65)/50,y=bill=>169-bill*122/1700;
+   const plan=(base,slope,c,dash)=>path(`M48 ${y(base)}L${pos(50)} ${y(base+50*slope)}`,c,2.5,'none',dash);
+   return text(3,17,'Reserved',teal,'start')+text(w-3,17,'Metered · dashed',red,'end')+
+     path(`M48 45V169H${pos(50)}`,line,2)+text(44,50,'$1700',gray,'end')+text(44,174,'$0',gray,'end')+
+     path(`M${pos(n)} 45V169`,gray,1.5)+
+     plan(250,5+2*(1+x/100),teal,'none')+plan(10,5+14*(1+x/100),red,'5 4')+
+     dot(pos(cutoff),y(250+cutoff*(7+2*x/100)),5,'white',ink)+
+     totals.map((bill,k)=>dot(pos(n),y(bill),4,k?red:teal)).join('')+
+     text(mid,201,'0 to 50 million successes →',gray);
+ });
   const rows=plans.map((row,i)=>'<div class="bar"><span>'+(i?'Metered':'Reserved')+'</span><div class="track" aria-hidden="true">'+row.map((cost,k)=>'<i class="'+['','charge','storage','network'][k]+'" style="width:'+cost/Math.max(...totals)*100+'%"></i>').join('')+'</div><strong>$'+fmt(totals[i])+'/month</strong></div>'+
     '<small>Idle $'+fmt(row[0])+' · Attempts $'+fmt(row[1])+' · Storage $10 · Transfer $'+fmt(row[3])+'</small>');
   write('cost',rows.join('')+panels([['Paid attempts',fmt(attempts)+' M'],['Reserved per 1,000','$'+fmt(totals[0]/(n*1000),4)],['Metered per 1,000','$'+fmt(totals[1]/(n*1000),4)]])+

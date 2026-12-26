@@ -118,14 +118,6 @@ footer{border-top:1px solid var(--line);border-bottom:0}
 .terms div{background:white;border:1px solid var(--line);border-radius:.4rem;padding:.85rem 1rem}
 .terms b{display:block;color:var(--ink)}
 .plot{display:grid;gap:.55rem}
-.tick{display:grid;grid-template-columns:6.6rem minmax(0,1fr) 5.2rem;gap:.5rem;align-items:center;font: .89rem/1.45 var(--mono)}
-.tick span:last-child{text-align:right}
-.tick .rail{background:var(--soft);height:.96rem;display:flex}
-.tick .pulse{width:var(--w);margin-left:var(--left);background:var(--accent);border-radius:.15rem;min-width:2px}
-.tick .problem{background:var(--red)}
-.tick .muted{background:#748393}
-.place{padding:.9rem;border-block:1px dashed var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
-.place span{background:var(--blue);color:var(--accent);font:bold .86rem/1.45 var(--mono);border-radius:.35rem;padding:.38rem .58rem}
 .measures{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
 .measures div{background:var(--soft);padding:.85rem;border-radius:.5rem}
 .measures b{display:block;color:var(--accent);font-size:clamp(1.15rem,3.2vw,2rem);font-variant-numeric:tabular-nums;line-height:1.2}
@@ -136,7 +128,6 @@ figure .fine{font-size:.92rem;color:var(--quiet)}
 .band span{background:var(--accent);flex:1;display:block}
 a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 @media(max-width:540px){
- .tick{grid-template-columns:5.25rem minmax(0,1fr) 3.75rem;font-size:.76rem;gap:.28rem}
  .measures{grid-template-columns:1fr}.measures div{display:flex;align-items:baseline;gap:.55rem}
  table{font-size:.92rem}.edge span{display:inline-block;min-width:1.5rem;margin-left:.2rem}
 }
@@ -154,6 +145,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+.case-sketch{display:block;width:min(100%,470px);height:auto;max-width:100%;margin:1rem auto;font-family:system-ui,sans-serif;letter-spacing:normal;font-variant-numeric:tabular-nums;line-height:1}
 </style>
 </head>
 <body id="top">
@@ -217,6 +209,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <div><b id="benefit"></b><small>Value of that time</small></div>
 <div><b id="net"></b><small>Year-one net value</small></div>
 </div>
+<div id="yearValue"></div>
 <p id="breakEven" class="note" aria-live="polite"></p>
 <figcaption>Net value equals open days × daily cases × minutes saved ÷ 60 × £24, less £4,320. The model excludes financing, taxes, incident costs and any change in visitor demand. Adjustments to this estimate leave the other examples unchanged.</figcaption>
 </figure>
@@ -241,7 +234,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <button type="button" aria-pressed="false" data-action="both">Display and pilot</button>
 <button type="button" aria-pressed="false" data-action="study">Display and investigation</button>
 </div>
-<div class="place" id="blocks"></div>
+<div id="blocks"></div>
 <p class="note" id="displaced" aria-live="polite"></p>
 <figcaption>Each block represents eight engineering hours. Assume one engineer, no parallel work and a display that improves an existing accessible route. A mandatory accessibility requirement would constrain the feasible plans.</figcaption>
 </figure>
@@ -261,7 +254,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <h3>Pause a pilot at a precise moment</h3>
 <label for="moment">Moment &nbsp; <output id="momentVal" for="moment"></output></label>
 <input type="range" min="1" max="4" step="1" value="2" id="moment">
-<div id="stages" class="place"></div>
+<div id="stages"></div>
 <p id="undo" class="note" aria-live="polite"></p>
 <figcaption>One scanner, one visitor and one ticket. Each step retains the earlier facts. The register can commit before the screen receives a reply. Only the final step includes passage through the gate.</figcaption>
 </figure>
@@ -285,6 +278,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <button type="button" aria-pressed="false" data-action="normal">Staffed · six cases</button>
 <button type="button" aria-pressed="false" data-action="alone">Unstaffed entrance</button>
 </div>
+<div id="passageMap"></div>
 <dl class="trace" id="fit"></dl>
 <p class="note" id="simplest"></p>
 <figcaption>Case counts refer to one peak hour. The manual and assisted options share an authoritative register. The assisted option adds a scanner lookup. The automated proposal also senses passage, controls the gate and routes unresolved cases to a remote operator.</figcaption>
@@ -309,7 +303,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <button type="button" aria-pressed="true" data-action="local">Ticket number alone</button>
 <button type="button" aria-pressed="false" data-action="scoped">Issuer and number</button>
 </div>
-<div class="grid"><div><b>City museum</b><p id="museum"></p></div><div><b>Harbour gallery</b><p id="gallery"></p></div></div>
+<div id="keySpace"></div>
 <p class="note" id="identityResult" aria-live="polite"></p>
 <figcaption>The two tickets represent different entitlements. An issuing venue remains the same even when a ticket is presented at a different entrance.</figcaption>
 </figure>
@@ -336,6 +330,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <label for="remaining">Weekly reports still due &nbsp; <output id="remainingVal" for="remaining"></output></label>
 <input type="range" min="0" max="52" step="1" id="remaining" value="12">
 <div class="measures"><div><b id="paid"></b><small>Upkeep already spent</small></div><div><b id="future"></b><small>Upkeep still avoidable</small></div><div><b id="recover"></b><small>Future reports to cover an eight-hour fix</small></div></div>
+<div id="futureLine"></div>
 <p class="note" id="debtCall" aria-live="polite"></p>
 <figcaption>Vary only the weeks already spent. Does the decision change? The repair takes eight hours now and removes all future upkeep. Each weekly report incurs the full maintenance task. Errors, migration work and staffing changes could alter the comparison.</figcaption>
 </figure>
@@ -360,6 +355,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <button type="button" aria-pressed="false" data-action="survive">Restart · ID survives</button>
 <button type="button" aria-pressed="false" data-action="lost">Restart · ID lost</button>
 </div>
+<div id="probeResult"></div>
 <p class="note" id="next" aria-live="polite"></p>
 <figcaption>Use test tickets, a non-operating gate and controlled simulated interruptions. Inspect both the device’s saved identity and the independent register record.</figcaption>
 </figure>
@@ -386,7 +382,8 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <button type="button" aria-pressed="false" data-action="sunk">The prototype</button>
 </div>
 <p class="note" id="quote" aria-live="polite"></p>
-<details id="biasReveal"><summary>Identify the risk and test it</summary><p id="bias"></p></details>
+<details id="biasReveal"><summary>Identify the risk and test it</summary><div id="counterEvidence"></div>
+<p id="bias"></p></details>
 </figure>
 <p><strong>Anchoring</strong> gives the first number too much weight. <strong>Confirmation bias</strong> favours supportive evidence. <strong>Availability bias</strong> makes memorable events easier to mistake for frequent ones. <strong>Sunk-cost reasoning</strong> lets unrecoverable past effort determine future spending.</p>
 <p>Ask two reviewers to estimate independently before seeing the original estimate. Have the advocate present the strongest case against their own choice. Search for both normal and failed runs, and include how many attempts each set represents. If a scary incident has severe consequences, keep that severity visible even when its frequency is low.</p>
@@ -414,6 +411,7 @@ nav a{font-size:.88rem;padding:.64rem .32rem}
 <button type="button" aria-pressed="false" data-action="good">D14 · A quiet fortnight</button>
 <button type="button" aria-pressed="false" data-action="lucky">Alternative · A lucky launch</button>
 </div>
+<div id="judgement"></div>
 <div id="judge" class="note" aria-live="polite">Select a history to compare the evidence with the original prediction.</div>
 <figcaption>These are alternative fictional histories. The third changes both the decision and its result. Compare each decision with the evidence available on Thursday.</figcaption>
 </figure>
@@ -453,7 +451,20 @@ function watch(ids,f){ids.forEach(id=>el(id).addEventListener('input',f));f();}
 function compact(n){return Number(n.toFixed(2)).toLocaleString('en-GB');}
 watch(['peak'],()=>{
  const n=Number(el('peak').value);el('peakText').value=n;
- el('staffBars').innerHTML=[['Available',15],['Manual',4*n],['Assisted',n]].map(([label,m])=>'<div class="tick"><span>'+label+'</span><span class="rail"><span class="pulse '+(m>15?'problem':'')+'" style="--w:'+100*m/72+'%;--left:0"></span></span><span>'+m+' min</span></div>').join('');
+ el('staffBars').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 174" role="img" aria-label="Manual workload ${4*n} minutes, assisted ${n}. Budget 15 minutes." font-family="system-ui, sans-serif">
+<title>Manual workload ${4*n} minutes, assisted ${n}. Budget 15 minutes.</title>
+<rect x="0" y="0" width="344" height="174" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="14" y="26" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Peak hour · minutes of staff time</text>
+<path d="M98 69H314M98 121H314" stroke="#dae2e1" stroke-width="15" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="13" y="74" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Manual</text>
+<rect x="98" y="61" width="${3*4*n}" height="15" rx="2" fill="${4*n>15?'#a63613':'#006960'}" stroke="none" stroke-width="1.5" />
+<text x="321" y="56" text-anchor="end" font-size="15" font-weight="620" fill="#18383b">${4*n} min</text>
+<text x="13" y="126" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Assisted</text>
+<rect x="98" y="113" width="${3*n}" height="15" rx="2" fill="${n>15?'#a63613':'#006960'}" stroke="none" stroke-width="1.5" />
+<text x="321" y="108" text-anchor="end" font-size="15" font-weight="620" fill="#18383b">${n} min</text>
+<path d="M143 43V141" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 4"/>
+<text x="143" y="161" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">15 min limit</text>
+</svg>`;
  el('staffCall').textContent=n>15?'Neither option fits. Add capacity or change the workflow before opening.':n===15?'Assisted lookup uses all 15 minutes. One slower case can take it over budget. Rehearse a burst before relying on it.':4*n>15?'Only scanner lookup fits the workload budget. Verify the assumed handling time under a real burst.':'Both workflows fit. Retaining the current process avoids a build if the other benefits are small.';
 });
 watch(['daily','saved'],()=>{
@@ -461,6 +472,17 @@ watch(['daily','saved'],()=>{
  el('dailyVal').value=n;el('savedVal').value=m;
  el('hours').textContent=compact(hours)+' h';el('benefit').textContent='£'+compact(value);el('net').textContent=(net<0?'−':'')+'£'+compact(Math.abs(net));
  const peakMinutes=6*(4-m);
+ el('yearValue').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 159" role="img" aria-label="Benefit £${value} against £4,320 in cost." font-family="system-ui, sans-serif">
+<title>Benefit £${value} against £4,320 in cost.</title>
+<rect x="0" y="0" width="344" height="159" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="18" y="27" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Value of time freed · first year</text>
+<rect x="18" y="58" width="308" height="23" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<rect x="18" y="58" width="${308*value/15120}" height="23" rx="3" fill="#006960" stroke="none" stroke-width="1.5" />
+<path d="M106 46V96" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="106" y="115" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">£4,320 cost</text>
+<text x="324" y="49" text-anchor="end" font-size="16" font-weight="620" fill="#006960">£${compact(value)}</text>
+<text x="172" y="146" text-anchor="middle" font-size="17" font-weight="620" fill="#18383b">${net<0?'Shortfall · £'+compact(-net):net===0?'Break-even':'Surplus · £'+compact(net)}</text>
+</svg>`;
  el('breakEven').textContent='Break-even is about '+compact(36/m)+' exceptions per open day. '+(net>0?'The estimated value of freed time exceeds first-year cost.':net===0?'The estimated savings just cover the cost.':'Time savings alone fall short of the cost.')+' At the original six-case peak, the remaining checks take '+compact(peakMinutes)+' of 15 available staff minutes.'+(peakMinutes>15?' The workflow still exceeds peak capacity.':peakMinutes===15?' That leaves no spare time.':'');
 });
 pick('allocate',v=>{
@@ -469,32 +491,140 @@ pick('allocate',v=>{
   both:[['Display','Display','Display','Display','Pilot','Pilot'],'The display ships. A supervised pilot estimates how much time scanner lookup saves. The full reduction in exception handling waits.'],
   study:[['Display','Display','Display','Display','Investigate','Investigate'],'The display ships. The other 16 hours test why replies disappear. If a repair prevents most exceptions, the proposed scanner change may be worth less.']
  }[v];
- el('blocks').innerHTML=labels.map(x=>'<span>'+x+' · 8 h</span>').join('');el('displaced').textContent=consequence;
+ el('blocks').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 190" role="img" aria-label="Six blocks · ${labels.join(', ')}" font-family="system-ui, sans-serif">
+<title>Six blocks · ${labels.join(', ')}</title>
+<rect x="0" y="0" width="344" height="190" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="22" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">One engineer · 48 hours</text>
+<rect x="14" y="42" width="99" height="48" rx="6" fill="${v==="full"?'#e5efff':'#dcf2eb'}" stroke="none" stroke-width="1.5" />
+<text x="63" y="60" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">${labels[0]}</text>
+<text x="63" y="82" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">8 h</text>
+<rect x="120" y="42" width="99" height="48" rx="6" fill="${v==="full"?'#e5efff':'#dcf2eb'}" stroke="none" stroke-width="1.5" />
+<text x="169" y="60" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">${labels[1]}</text>
+<text x="169" y="82" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">8 h</text>
+<rect x="226" y="42" width="99" height="48" rx="6" fill="${v==="full"?'#e5efff':'#dcf2eb'}" stroke="none" stroke-width="1.5" />
+<text x="275" y="60" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">${labels[2]}</text>
+<text x="275" y="82" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">8 h</text>
+<rect x="14" y="98" width="99" height="48" rx="6" fill="${v==="full"?'#e5efff':'#dcf2eb'}" stroke="none" stroke-width="1.5" />
+<text x="63" y="116" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">${labels[3]}</text>
+<text x="63" y="138" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">8 h</text>
+<rect x="120" y="98" width="99" height="48" rx="6" fill="${v==="full"?'#e5efff':'#ffebdc'}" stroke="none" stroke-width="1.5" />
+<text x="169" y="116" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">${labels[4]}</text>
+<text x="169" y="138" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">8 h</text>
+<rect x="226" y="98" width="99" height="48" rx="6" fill="${v==="full"?'#e5efff':'#ffebdc'}" stroke="none" stroke-width="1.5" />
+<text x="275" y="116" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">${labels[5]}</text>
+<text x="275" y="138" text-anchor="middle" font-size="17" font-weight="620" fill="#526575">8 h</text>
+<text x="172" y="176" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">${v==='full'?'Display delayed six weeks':'Full scanner work waits'}</text>
+</svg>`;el('displaced').textContent=consequence;
 });
 watch(['moment'],()=>{
  const n=Number(el('moment').value);
  const steps=['Compare privately','Commit admission','Show advice','Allow passage'];
  el('momentVal').value=n+' of 4';
- el('stages').innerHTML=steps.slice(0,n).map(x=>'<span>'+x+'</span>').join('');
+ el('stages').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 208" role="img" aria-label="Visitor has reached ${steps[n-1]}" font-family="system-ui, sans-serif">
+<title>Visitor has reached ${steps[n-1]}</title>
+<rect x="0" y="0" width="344" height="208" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<path d="M32 43H32V187" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="32" cy="34" r="15" stroke="none" stroke-width="2" fill="${n>0?'#006960':'#dae2df'}"/>
+<text x="32" y="40" text-anchor="middle" font-size="16" font-weight="620" fill="${n>0?'#ffffff':'#18383b'}">1</text>
+<text x="63" y="40" text-anchor="start" font-size="16" font-weight="620" fill="${n>0?'#18383b':'#526575'}">${steps[0]}</text>
+<text x="326" y="39" text-anchor="end" font-size="15" font-weight="620" fill="#526575">${n===1?'Now':n>1?'Done':'Ahead'}</text>
+<circle cx="32" cy="81" r="15" stroke="none" stroke-width="2" fill="${n>1?'#006960':'#dae2df'}"/>
+<text x="32" y="87" text-anchor="middle" font-size="16" font-weight="620" fill="${n>1?'#ffffff':'#18383b'}">2</text>
+<text x="63" y="87" text-anchor="start" font-size="16" font-weight="620" fill="${n>1?'#18383b':'#526575'}">${steps[1]}</text>
+<text x="326" y="86" text-anchor="end" font-size="15" font-weight="620" fill="#526575">${n===2?'Now':n>2?'Done':'Ahead'}</text>
+<circle cx="32" cy="128" r="15" stroke="none" stroke-width="2" fill="${n>2?'#006960':'#dae2df'}"/>
+<text x="32" y="134" text-anchor="middle" font-size="16" font-weight="620" fill="${n>2?'#ffffff':'#18383b'}">3</text>
+<text x="63" y="134" text-anchor="start" font-size="16" font-weight="620" fill="${n>2?'#18383b':'#526575'}">${steps[2]}</text>
+<text x="326" y="133" text-anchor="end" font-size="15" font-weight="620" fill="#526575">${n===3?'Now':n>3?'Done':'Ahead'}</text>
+<circle cx="32" cy="175" r="15" stroke="none" stroke-width="2" fill="${n>3?'#006960':'#dae2df'}"/>
+<text x="32" y="181" text-anchor="middle" font-size="16" font-weight="620" fill="${n>3?'#ffffff':'#18383b'}">4</text>
+<text x="63" y="181" text-anchor="start" font-size="16" font-weight="620" fill="${n>3?'#18383b':'#526575'}">${steps[3]}</text>
+<text x="326" y="180" text-anchor="end" font-size="15" font-weight="620" fill="#526575">${n===4?'Now':n>4?'Done':'Ahead'}</text>
+</svg>`;
  el('undo').textContent=['Stop the comparison. No real admission decision has changed. Delete temporary test data according to its retention policy.','The register records an admission. If the reply is lost, recover the stored decision for this scan. Any authorised correction needs evidence and a reason. Keep the original history.','The attendant now has permission to admit the visitor. Withdraw the instruction, confirm the visitor is still outside and reconcile the recorded admission. A person may already rely on what was displayed.','The person has entered. Changing the record cannot undo the visit. Reconcile actual capacity and investigate any mistaken admission.'][n-1];
 });
 pick('constraint',v=>{
  const staffed=v!=='alone',small=v==='small';
  const assessments=[['Manual lookup',staffed?(small?'Eight staff minutes. Fits.':'24 staff minutes. Over budget.'):'Nobody is present to verify passage.'],['Scanner lookup',staffed?(small?'Two minutes. Fits at extra cost.':'Six minutes. Fits.'):'The register result still requires an attendant.'],['Automated gate','Needs reliable passage evidence, safe failure handling and remote support.']];
+ el('passageMap').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 223" role="img" aria-label="Register lookup and physical passage. ${staffed?'An attendant is present.':'No attendant is present.'}" font-family="system-ui, sans-serif">
+<title>Register lookup and physical passage. ${staffed?'An attendant is present.':'No attendant is present.'}</title>
+<rect x="0" y="0" width="344" height="223" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="25" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Which evidence is still missing?</text>
+<path d="M34 62v24a20 6 0 0 0 40 0v-24Z" stroke="#006960" stroke-width="2" fill="#dcf2eb" stroke-linejoin="round" stroke-linecap="round" />
+<ellipse cx="54" cy="62" rx="20" ry="6" stroke="#006960" stroke-width="2" fill="white"/>
+<path d="M34 74a20 6 0 0 0 40 0" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="54" y="119" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Register</text>
+<path d="M85 77L140 77" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M133 81L140 77L133 73" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M150 88V56H193V88M142 88H201M165 62V80M177 62V80" stroke="#2254a3" stroke-width="2" fill="#e5efff" stroke-linejoin="round" stroke-linecap="round" />
+<text x="172" y="119" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Lookup</text>
+<path d="M206 77L252 77" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M245 81L252 77L245 73" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M262 90V50H300V90M255 91H310M273 90V60H290V90" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="286" y="119" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Gate</text>${staffed?`<circle cx="306" cy="56" r="12" stroke="none" stroke-width="2" fill="#006960"/>
+<path d="M300 56l4 5 8 -10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />`:`<circle cx="306" cy="56" r="12" stroke="none" stroke-width="2" fill="#a63613"/>
+<path d="M301 51l10 10m0 -10l-10 10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />`}<rect x="14" y="144" width="316" height="33" rx="6" fill="${staffed?'#dcf2eb':'#ffebdc'}" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="166" text-anchor="middle" font-size="16" font-weight="620" fill="${staffed?'#006960':'#a63613'}">${staffed?'Attendant verifies passage':'No witness at the gate'}</text>
+<text x="172" y="205" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${!staffed?'How will you detect actual entry?':small?'Manual · 8 of 15 min':'Manual · 24 of 15 min'}</text>
+</svg>`;
  el('fit').innerHTML=assessments.map(([label,line])=>'<dt>'+label+'</dt><dd>'+line+'</dd>').join('');
  el('simplest').textContent=small?'Retain manual lookup if its busiest periods remain manageable.':staffed?'Try assisted lookup. Verify that a lost reply leads to a lookup under the original identity.':'Neither staffed option works here. Test the entire automated path before opening without an attendant, or retain a staffed entrance.';
 });
 pick('identity',v=>{
- const scoped=v==='scoped';el('museum').textContent=scoped?'City · 1042 · used':'1042 · used';el('gallery').textContent=scoped?'Harbour · 1042 · unused':'1042 · unused';
+ const scoped=v==='scoped';
+ el('keySpace').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 162" role="img" aria-label="City museum ticket used. Harbour gallery ticket unused. ${scoped?'Separate keys.':'Both map to 1042.'}" font-family="system-ui, sans-serif">
+<title>City museum ticket used. Harbour gallery ticket unused. ${scoped?'Separate keys.':'Both map to 1042.'}</title>
+<rect x="0" y="0" width="344" height="162" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<path d="M17 38h125v10a6 6 0 0 0 0 12v10h-125v-10a6 6 0 0 0 0 -12Z" stroke="#2254a3" stroke-width="1.5" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<text x="79" y="59" text-anchor="middle" font-size="15" font-weight="620" fill="#2254a3">City · 1042</text>
+<path d="M202 38h125v10a6 6 0 0 0 0 12v10h-125v-10a6 6 0 0 0 0 -12Z" stroke="#18383b" stroke-width="1.5" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<text x="264" y="59" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">Harbour · 1042</text>
+<text x="79" y="24" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">Used</text>
+<text x="264" y="24" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Unused</text>
+<path d="M80 72v17L${scoped?'80':'172'} 115M264 72v17L${scoped?'264':'172'} 115" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />${scoped?`<rect x="8" y="115" width="145" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="80.5" y="137" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">City / 1042</text>
+<rect x="191" y="115" width="145" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="263.5" y="137" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Harbour / 1042</text>`:`<rect x="72" y="115" width="200" height="33" rx="6" fill="#ffebdc" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="137" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">1042 · collision</text>`}
+</svg>`;
  el('identityResult').textContent=scoped?'The register can now distinguish the two tickets. Verify the issuer from trusted data when reading the code.':'A lookup of 1042 alone cannot establish whether this visitor has an unused entitlement.';
 });
 watch(['weeks','minutes','remaining'],()=>{
  const w=Number(el('weeks').value),m=Number(el('minutes').value),n=Number(el('remaining').value),saved=n*m-480;
  el('weeksVal').value=w;el('minutesVal').value=m+' min';el('remainingVal').value=n;
  el('paid').textContent=compact(w*m/60)+' h';el('future').textContent=compact(n*m/60)+' h';el('recover').textContent=Math.ceil(480/m);
+ el('futureLine').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 249" role="img" aria-label="Upkeep meets eight hours in week ${Math.ceil(480/m)}." font-family="system-ui, sans-serif">
+<title>Upkeep meets eight hours in week ${Math.ceil(480/m)}.</title>
+<rect x="0" y="0" width="344" height="249" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="16" y="23" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Future effort · hours</text>
+<path d="M43 42V184H320" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M43 163H320" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 3"/>
+<text x="8" y="168" text-anchor="start" font-size="16" font-weight="620" fill="#a63613">8</text>
+<text x="48" y="44" text-anchor="start" font-size="15" font-weight="620" fill="#a63613">One fix · 8 h</text>
+<path d="M43 184L319 ${184-52*m/60*2.6}" stroke="#006960" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="${43+276*n/52}" cy="${184-n*m/60*2.6}" r="8" stroke="#ffffff" stroke-width="2" fill="#18383b"/>
+<text x="44" y="207" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">0</text>
+<text x="317" y="207" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">52</text>
+<text x="180" y="207" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Weeks ahead</text>
+<text x="172" y="233" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">At week ${n} · ${compact(n*m/60)} h of upkeep</text>
+</svg>`;
  el('debtCall').textContent=saved>0?'Repairing now saves '+compact(saved/60)+' h over the remaining reports.':saved===0?'The options tie on future effort. Check the risk of a mapping error.':'Repairing now would cost an extra '+compact(-saved/60)+' h over the remaining reports. Past upkeep is unchanged either way.';
 });
 pick('probe',v=>{
+ el('probeResult').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 129" role="img" aria-label="Can the scanner find its original admission? ${v==='lost'?'ID forgotten.':v==='happy'?'Unknown.':'Yes.'}" font-family="system-ui, sans-serif">
+<title>Can the scanner find its original admission? ${v==='lost'?'ID forgotten.':v==='happy'?'Unknown.':'Yes.'}</title>
+<rect x="0" y="0" width="344" height="129" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<rect x="13" y="17" width="128" height="62" rx="6" fill="${v==='lost'?'#ffebdc':'#dcf2eb'}" stroke="none" stroke-width="1.5" />
+<text x="77.0" y="42" text-anchor="middle" font-size="16" font-weight="620" fill="${v==='lost'?'#a63613':'#006960'}">Scanner</text>
+<text x="77.0" y="65" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${v==='lost'?'ID lost':'Scan ID'}</text>
+<rect x="203" y="17" width="128" height="62" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="267.0" y="42" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Register</text>
+<text x="267.0" y="65" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">One entry</text>
+<path d="M144 39L199 39" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M192 43L199 39L192 35" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M201 62H145" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 3"/>${v==='happy'?'':`<circle cx="172" cy="62" r="12" stroke="none" stroke-width="2" fill="#a63613"/>
+<path d="M167 57l10 10m0 -10l-10 10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />`}<text x="172" y="110" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${v==='happy'?'Restart untested':v==='lost'?'Cannot match after restart':'Same ID survives restart'}</text>
+</svg>`;
  el('next').textContent={happy:'The ordinary path works in this sample. The disputed restart window remains untested. Keep the current pilot limits.',survive:'The original ID and one matching admission survive the interruption. Check concurrent door behaviour and retain supervision during a limited extension.',lost:'The scanner forgets the original ID. Pause expansion. Restore the identity before sending or introduce a verified recovery lookup, then rerun the test.'}[v];
 });
 pick('remark',v=>{
@@ -504,9 +634,31 @@ pick('remark',v=>{
   recent:['“We had a queue yesterday. This must happen every morning.”','Availability bias. Compare exceptions per visitor across ordinary mornings, sold-out days and group arrivals. Weigh yesterday’s harm separately from its frequency.'],
   sunk:['“We already spent three weeks on the gate controller. We have to deploy it.”','Sunk-cost reasoning. Compare future testing, maintenance and safety obligations against the assisted alternative. Reuse valuable components where possible.']
  }[v];
+ el('counterEvidence').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 159" role="img" aria-label="Compare the salient example with omitted evidence." font-family="system-ui, sans-serif">
+<title>Compare the salient example with omitted evidence.</title>
+<rect x="0" y="0" width="344" height="159" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="27" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Which evidence is missing?</text>
+<rect x="12" y="46" width="320" height="98" rx="6" fill="#ffffff" stroke="#526575" stroke-width="1.5" />
+<rect x="16" y="50" width="151" height="90" rx="4" fill="#ffebdc" stroke="none" stroke-width="1.5" />
+<text x="91" y="76" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">In view</text>
+<text x="248" y="76" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Look for</text>
+<text x="91" y="114" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${({anchor:'Two days',confirm:'Three demos',recent:'Yesterday',sunk:'Past work'})[v]}</text>
+<text x="248" y="114" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${({anchor:'Fresh estimates',confirm:'Failed restart',recent:'Ordinary days',sunk:'Future effort'})[v]}</text>
+</svg>`;
  el('biasReveal').open=false;el('quote').textContent=quote;el('bias').textContent=bias;
 });
 pick('outcome',v=>{
+ el('judgement').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 123" role="img" aria-label="Judge the prior evidence separately from the result." font-family="system-ui, sans-serif">
+<title>Judge the prior evidence separately from the result.</title>
+<rect x="0" y="0" width="344" height="123" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="15" y="25" text-anchor="start" font-size="15" font-weight="620" fill="#18383b">How much of the prediction was tested? </text>
+<rect x="15" y="45" width="143" height="33" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="86.5" y="67" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Decision</text>
+<rect x="187" y="45" width="143" height="33" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<text x="258.5" y="67" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Outcome</text>
+<text x="87" y="106" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">${v==='lucky'?'Race untested':'Pilot limits'}</text>
+<text x="259" y="106" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">${v==='bad'?'21 min used':v==='good'?'Quiet hour':'No double use'}</text>
+</svg>`;
  el('judge').textContent={
   bad:'One coach brings 19 exceptions in an hour. Staff log 21 minutes against the 15-minute budget. Review whether coach schedules were knowable, adjust staffing and restrict admissions until capacity is verified. The adverse outcome exposes a workload assumption.',
   good:'No duplicate admissions occurred, but the busiest hour had only two exceptions. D14 preserved the safeguard. The quiet period provides little evidence for a six-case peak. Repeat the trial under representative demand.',

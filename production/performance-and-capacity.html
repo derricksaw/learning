@@ -83,6 +83,9 @@ body{font-size:16px}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+
+.sketch{display:block;width:100%;max-width:600px;height:auto;margin:1.15rem auto;font:14px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:590px){.sketch{font-size:15px}}
 </style>
 </head>
 <body>
@@ -107,8 +110,9 @@ body{font-size:16px}
 <label class="range"><span>Minute total · <output id="peakText" for="peak"></output> photos</span><input id="peak" type="range" min="60" max="6000" step="60" value="3000"></label>
 <label class="range"><span>Keep each photo for <output id="daysText" for="days"></output> days</span><input id="days" type="range" min="1" max="60" value="30"></label>
 </div>
+<svg class="sketch" id="retentionPlot" role="img" aria-label="Retained originals and previews accumulate until expiry catches up with uploads. The total plateaus at the chosen retention period."></svg>
 <div id="demand" aria-live="polite"></div>
-<p>Each photo needs one 4 MB upload, one stored 0.2 MB preview and four preview reads spread through the day. Use decimal MB and GB. The two rate bars share a scale of 100 uploads/s.</p>
+<p>Each photo needs one 4 MB upload, one stored 0.2 MB preview and four preview reads spread through the day. Use decimal MB and GB. The point marks the first expiry. The storage curve assumes an empty store and constant daily arrivals. The two rate bars share a scale of 100 uploads/s.</p>
 </figure>
 <p><strong>Check each unit.</strong> At 50 uploads/s, incoming payload alone is 200 MB/s, or 1.6 Gbit/s. If uploading takes 0.4 s on average and that rate holds, roughly 20 uploads are in progress. The four reads bring the daily request count to 432,000, but their peak may occur later when a notification goes out.</p>
 <p>Storage grows by 86,400 × 4.2 MB = 362.88 GB per day until expiry catches up. Budget separately for replicas, metadata, delayed deletion and retries. Compare a real histogram of per-second arrivals and bytes with this estimate before buying capacity. Large photos may arrive in the same burst.</p>
@@ -122,8 +126,9 @@ body{font-size:16px}
 <figure>
 <figcaption>100 successful preview reads over a repeating 10-second interval</figcaption>
 <div class="controls" id="tailChoices"><button>Uniform service</button><button>Slow reads</button><button>One extreme delay</button></div>
+<svg class="sketch" id="rankPlot" role="img" aria-label="Sorted durations on a fixed 2,200 millisecond scale. The 95th read may still be fast while a later request is exceptionally slow."></svg>
 <div id="tail" aria-live="polite"></div>
-<p>Each tile is one read, sorted from shortest to longest. Rust marks a read above a 500 ms deadline. Here the reads may run to completion even after the target is missed.</p>
+<p>The large dot marks read 95. Each tile is one read, sorted from shortest to longest. Rust marks a read above a 500 ms deadline. Here the reads may run to completion even after the target is missed.</p>
 </figure>
 <p>Each distribution contains 20 seconds of total request time for 100 reads. Across these repeating intervals, that is an average of two in flight. It tells you little about the busiest moment or the chance a runner sees a stalled photo.</p>
 <p>For 100 observations, the nearest-rank p95 is the 95th sorted value. Compare it with a deadline and count misses directly. Record failures and timeouts too. Dropping slow failures from the sample can improve the reported latency during an outage. See <a href="production-request-lifecycle.md#latency-measurement-boundaries">where to start the clock</a>.</p>
@@ -137,6 +142,8 @@ body{font-size:16px}
 <figure>
 <figcaption>Four photos arrive in each cycle</figcaption>
 <div id="queueChoices" class="controls"><button>Even spacing</button><button>One burst</button><button>Slow first job</button></div>
+<p>Count one shaded cell for each job waiting during a second. The job in service contributes no waiting time.</p>
+<svg class="sketch" id="queueArea" role="img" aria-label="Queue depth by second, excluding the photo in service. Each square is one second spent waiting by one job."></svg>
 <div id="queue" aria-live="polite"></div>
 <div class="legend"><span><i class="wait"></i>Waiting</span><span><i class="fill"></i>In service</span></div>
 </figure>
@@ -154,8 +161,9 @@ body{font-size:16px}
 <figcaption>Can the workers sustain 50 photos/s?</figcaption>
 <label><input type="checkbox" id="io">Raise shared storage bandwidth from 100 to 300 MB/s</label>
 <label><input type="checkbox" id="encoder">Halve encoding demand from 100 to 50 CPU-ms/photo</label>
+<svg class="sketch" id="throat" role="img" aria-label="The narrowest resource determines sustainable output. The dashed outline marks the width needed by 50 photos per second."></svg>
 <div id="ceilings" aria-live="polite"></div>
-<p>Bars compare ceilings on a common scale of 80 photos/s. The database allows six checkouts for this workload, held for 100 ms each. The model assumes enough workers, steady demand and no other traffic.</p>
+<p>The dashed lines enclose the height needed for 50 photos/s. Find the narrowest opening and check it against that demand. Bars compare ceilings on a common scale of 80 photos/s. The database allows six checkouts for this workload, held for 100 ms each. The model assumes enough workers, steady demand and no other traffic.</p>
 </figure>
 <p>Four cores supply four CPU-seconds per second. At 0.1 CPU-seconds per photo they can encode 40/s. Storage must handle 4.2 MB per photo, counting the read and write. Initially 100 ÷ 4.2 ≈ 23.81/s limits the entire path. A faster encoder alone may reduce latency on a quiet day while leaving that ceiling unchanged.</p>
 <p>Verify the proposed bottleneck by stepping up offered work. Look for a plateau in completions, saturated bandwidth and a growing queue for that resource. Increase only its capacity and repeat. If rates stay flat, inspect contention, per-operation limits or an unmeasured dependency. Leave room below any measured ceiling for fluctuations and failures.</p>
@@ -169,6 +177,7 @@ body{font-size:16px}
 <figure>
 <figcaption>Inspect one instant during the storage stall</figcaption>
 <div class="controls" id="holdChoices"><button>Check out first</button><button>Read before checkout</button><button>Limit reads first</button></div>
+<svg class="sketch" id="stalled" role="img" aria-label="A blocked worker still holds its buffer. Only a checkout made before the read pins a database connection during that stall."></svg>
 <div id="held" aria-live="polite"></div>
 <p>Each square is a worker. S waits on storage, D waits on the database pool and a dash means free. The last policy keeps waiting jobs as small references outside the worker pool.</p>
 </figure>
@@ -185,6 +194,7 @@ body{font-size:16px}
 <figcaption>Compare 16 cores against a 4-core starting point</figcaption>
 <label class="range"><span>Shared store · <output for="bandwidth" id="bandText"></output> MB/s</span><input type="range" id="bandwidth" min="84" max="840" step="42" value="420"></label>
 <label><input type="checkbox" id="lost">Lose one host in each design</label>
+<svg class="sketch" id="coreMap" role="img" aria-label="Compare one 16-core host with four 4-core hosts. Removing one host removes all its enclosed cores. The two designs face the same storage limit."></svg>
 <div id="scale" aria-live="polite"></div>
 <p>Each core supports 10 photos/s and each photo costs 4.2 MB of store traffic. This isolates compute and storage by assuming sufficient database and network capacity. Bars show ceilings against 160/s.</p>
 </figure>
@@ -201,6 +211,7 @@ body{font-size:16px}
 <figcaption>Route 12 new requests, one every 50 ms</figcaption>
 <div class="controls" id="routeChoices"><button>Round robin</button><button>Least outstanding</button><button>Session affinity</button></div>
 <label><input type="checkbox" id="drain">Stop sending new work to B from 250 ms onward</label>
+<svg class="sketch" id="dispatchPlot" role="img" aria-label="Read the requests from left to right. Each dot shows its target host. A draining host B receives no new requests after the cutoff."></svg>
 <div id="routes" aria-live="polite"></div>
 <p>Each host serves one request at a time. A and C need 100 ms each. B needs 400 ms. Bars show when each host finishes its last request, measured from the first arrival. Ties rotate through eligible hosts. Work already assigned to B stays there.</p>
 </figure>
@@ -215,6 +226,28 @@ body{font-size:16px}
 </footer>
 <script>
 'use strict';
+// Coordinates use the available width so labels stay readable on a narrow screen.
+const diagrams=new Map();
+function sketch(id,height,draw){
+  const image=document.getElementById(id);
+  const paint=()=>{
+    const w=Math.max(250,image.clientWidth), mid=w/2;
+    const ink='#172f46', gray='#4b6273', line='#c8d5df', teal='#086654', mint='#dff2e9', red='#a33819', peach='#ffebdd';
+    const text=(x,y,s,c=ink,anchor='middle',weight=550)=>
+      `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${c}" font-weight="${weight}">${s}</text>`;
+    const path=(d,c=ink,size=2,fill='none',dash='none')=>
+      `<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${size}" stroke-dasharray="${dash}"/>`;
+    const box=(x,y,width,height,fill,c='none',rx=4)=>
+      `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}" stroke="${c}" rx="${rx}"/>`;
+    const dot=(x,y,r,fill=teal,c='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${c}"/>`;
+    image.setAttribute('viewBox',`0 0 ${w} ${height}`);
+    image.innerHTML=draw({w,mid,text,path,box,dot,ink,gray,line,teal,mint,red,peach});
+  };
+  diagrams.set(id,paint);
+  paint();
+}
+addEventListener('resize',()=>diagrams.forEach(paint=>paint()));
+
 const $=id=>document.getElementById(id);
 const write=(id,html)=>$(id).innerHTML=html;
 const fmt=(x,n=2)=>x.toLocaleString('en-US',{maximumFractionDigits:n});
@@ -237,37 +270,82 @@ watch(['peak','days'],()=>{
   const n=+$('peak').value, days=+$('days').value, rate=n/60;
   $('peakText').value=fmt(n);
   $('daysText').value=days;
+ sketch('retentionPlot',186,({w,mid,text,path,dot,ink,gray,teal,mint,red})=>{
+   const x=d=>16+d*(w-32)/60,y=d=>142-d*1.9;
+   return text(mid,16,'Stored · '+fmt(days*362.88)+' GB at expiry',ink)+
+     path(`M16 28V142H${w-16}`,gray,1.4)+
+     path(`M16 142L${x(days)} ${y(days)}H${w-16}V142Z`,'none',0,mint)+
+     path(`M16 142L${x(days)} ${y(days)}H${w-16}`,teal,2.5)+
+     path(`M${x(days)} ${y(days)}V142`,red,2,'none','4 3')+dot(x(days),y(days),5,red)+
+     text(16,166,'0')+text(mid,166,'Days since launch',gray)+text(w-16,166,'60');
+ });
   write('demand',bar('Daily average',.01,'1/s')+bar('Busy minute',rate/100,rate+'/s')+
     panels([['Peak ingress',fmt(rate*4)+' MB/s'],['Uploads in flight','≈ '+fmt(rate*.4)],['Read payload/day','69.12 GB'],['Stored at expiry',fmt(days*362.88)+' GB']]));
 });
 choices('tailChoices',mode=>{
   const slow=[0,10,1][mode], normal=[200,100,180][mode], delay=[200,1100,2180][mode];
   const values=Array.from({length:100},(_,i)=>i>=100-slow?delay:normal);
+ sketch('rankPlot',184,({w,mid,text,path,dot,ink,gray,line,teal,red})=>{
+   const x=i=>43+i*(w-56)/99,y=t=>141-t*102/2200;
+   return text(2,16,'Duration · ms',gray,'start')+text(w-2,16,'p95 · '+values[94]+' ms',teal,'end')+
+     [0,500,2200].map(t=>text(38,y(t)+5,t,gray,'end')+path(`M43 ${y(t)}H${w-8}`,t===500?red:line,1.4,'none',t===500?'4 4':'none')).join('')+
+     path(`M${x(94)} 25V147`,gray,1,'none','4 4')+
+     values.map((t,i)=>dot(x(i),y(t),i===94?5:2.1,t>500?red:teal,i===94?ink:'none')).join('')+
+     text(43,169,'1',gray)+text(mid,169,'Read rank',gray)+text(w-16,169,'100',gray);
+ });
   write('tail','<div class="photos" aria-hidden="true">'+values.map(v=>'<span class="'+(v>500?'slow':'')+'"></span>').join('')+'</div>'+
     '<p>'+(100-slow)+' × '+normal+' ms'+(slow?' and '+slow+' × '+fmt(delay)+' ms':'')+'</p>'+
     panels([['Completed','10/s'],['Mean','200 ms'],['p95',fmt(values[94])+' ms'],['Above 500 ms',slow+'%']]));
 });
 choices('queueChoices',mode=>{
   let finish=0, waiting=0;
+  const depth=Array(12).fill(0);
   const rows=[0,1,2,3].map(i=>{
     const arrival=mode===1?0:i*3;
     const service=mode===2?[5,1,1,1][i]:2;
     const start=Math.max(arrival,finish),wait=start-arrival;
     waiting+=wait;
+    for(let s=arrival;s<start;s++) depth[s]++;
     finish=start+service;
     return '<div class="timeline"><span>'+String.fromCharCode(65+i)+'</span><div class="track" role="img" aria-label="Arrives at '+arrival+' seconds, works from '+start+' to '+finish+' seconds"><i class="wait" style="margin-left:'+arrival/12*100+'%;width:'+wait/12*100+'%"></i><i style="width:'+service/12*100+'%"></i></div><span>'+wait+' s</span></div>';
   });
+ sketch('queueArea',152,({w,mid,text,box,ink,gray,red})=>{
+   const step=(w-32)/12;
+   return text(mid,16,'Queue · '+waiting+' job-seconds',ink)+
+     [0,1,2].map(j=>text(9,99-j*29,j+1,gray)+
+       depth.map((count,k)=>box(26+k*step,81-j*29,step-3,25,count>j?red:'#eff3f7')).join('')).join('')+
+     [0,6,12].map(s=>text(26+s*step,134,s+' s',gray,s===0?'start':s===6?'middle':'end')).join('');
+ });
   write('queue','<div class="axis"><span>Job</span><div><span>0 s</span><span>6 s</span><span>12 s</span></div><span>Wait</span></div>'+rows.join('')+
     panels([['Mean wait',fmt(waiting/4)+' s'],['Mean stay',fmt((waiting+8)/4)+' s'],['Avg waiting',fmt(waiting/12)],['Avg inside',fmt((waiting+8)/12)]]));
 });
 watch(['io','encoder'],()=>{
   const caps=[$('io').checked?300/4.2:100/4.2,$('encoder').checked?80:40,60], labels=['Storage','CPU','Connections'];
   const cap=Math.min(...caps);
+ sketch('throat',154,({w,text,path,ink,gray,teal,mint,red,peach})=>{
+   const width=c=>c*1.1, x=k=>w*(k+.5)/3;
+   const edge=sign=>`M5 ${68+sign*width(caps[0])/2}`+
+     caps.map((v,k)=>`L${x(k)-14} ${68+sign*width(v)/2}h28`).join('')+`H${w-5}`;
+   return path(edge(-1)+`V68H5Z`,'none',0,mint)+path(edge(1)+`V68H5Z`,'none',0,mint)+
+     path(edge(-1)+edge(1),teal,1.7)+
+     [40.5,95.5].map(y=>path(`M5 ${y}H${w-5}`,gray,1.6,'none','4 5')).join('')+
+     caps.map((c,k)=>text(x(k),136,['Store','CPU','DB'][k],c===cap?red:ink)+
+       (c===cap?path(`M${x(k)-14} ${68-width(c)/2}h28v${width(c)}h-28Z`,red,2,peach):'')).join('');
+ });
   write('ceilings',caps.map((c,i)=>bar(labels[i],c/80,fmt(c)+'/s',c===cap?'hot':'')).join('')+
     '<p><strong>'+labels[caps.indexOf(cap)]+' set'+(cap===60?'':'s')+' the limit.</strong> '+(cap>50?'50/s fits the simplified model. Validate headroom under bursty traffic.':'At 50/s, backlog grows by at least '+fmt(50-cap)+' photos/s if everything is accepted.')+'</p>');
 });
 choices('holdChoices',mode=>{
   const active=[12,12,4][mode],io=[6,12,4][mode],db=mode===0?6:0;
+ sketch('stalled',150,({w,text,box,ink,gray,teal,red})=>{
+   const start=94,end=w-12;
+   return text(3,20,'One stalled reader',gray,'start')+
+     ['Worker','8 MiB','DB slot'].map((s,i)=>{
+       const y=42+i*35,holds=i!==2||db;
+       return text(3,y+5,s,ink,'start')+box(start,y-10,end-start,20,holds?i===2?red:teal:'#eff3f7')+
+         text((start+end)/2,y+5,holds?'Held':'Free',holds?'white':gray);
+     }).join('')+text(start,145,'Stall →',gray,'start')+text(end,145,'Still blocked',gray,'end');
+ });
   write('held','<div class="hold" aria-hidden="true">'+Array.from({length:12},(_,i)=>i>=active?'<span class="idle">–</span>':i>=io?'<span class="taken">D</span>':'<span>S</span>').join('')+'</div>'+
     panels([['Waiting on disk',io],['Waiting on pool',active-io],['Buffers held',active*8+' MiB'],['Free connections',6-db]])+
     '<p>'+['Six readers hold the entire connection pool while waiting on storage. The other six workers have allocated buffers and wait for a checkout.','All connections are free but all workers are blocked. Even a tiny status request could be stuck behind the reads.','Eight workers and all six connections remain available to other work. The eight queued images still need an expiry policy.'][mode]+'</p>');
@@ -275,6 +353,18 @@ choices('holdChoices',mode=>{
 watch(['bandwidth','lost'],()=>{
   const width=+$('bandwidth').value,limit=width/4.2, lost=$('lost').checked;
   $('bandText').value=width;
+ sketch('coreMap',198,({w,mid,text,path,box,ink,gray,line,teal,mint,red,peach})=>{
+   const chip=(x,y,rows,failed)=>{
+     let body=box(x,y,53,rows*11+8,failed?peach:mint,failed?red:teal);
+     for(let j=0;j<rows*4;j++)body+=box(x+6+11*(j%4),y+6+11*Math.floor(j/4),8,8,failed?line:teal,'none',1);
+     return body+(failed?path(`M${x} ${y}l53 ${rows*11+8}`,red,2.4):'');
+   };
+   const a=mid*.5,b=1.5*mid;
+   return text(a,17,'One host')+text(b,17,'Four hosts')+
+     path(`M${a} 73V132H${b}V38M${mid} 132V154`,gray,2.3)+
+     chip(a-26,47,4,lost)+Array.from({length:4},(_,i)=>chip(b-26,28+25*i,1,lost&&i===0)).join('')+
+     box(3,153,w-6,39,'#eff3f7')+text(mid,178,'Store ceiling · '+fmt(limit)+'/s',ink);
+ });
   const bars=[['1 × 4 cores',lost?0:40],['1 × 16 cores',lost?0:160],['4 × 4 cores',lost?120:160]];
   write('scale',bars.map(([label,v])=>bar(label,Math.min(v,limit)/160,fmt(Math.min(v,limit))+'/s',v>limit?'hot':'')).join('')+
     '<p>Store limit <strong>'+fmt(limit)+'/s</strong>. '+(lost?'Three small hosts survive, offering up to 120/s before the storage limit.':'Both 16-core designs can use at most '+fmt(Math.min(160,limit))+' photos/s of this shared store.')+'</p>');
@@ -300,6 +390,15 @@ function route(){
     done.push(start+(host===1?400:100));
   }
   const last=finish.map(a=>a.at(-1)||0);
+ sketch('dispatchPlot',188,({w,mid,text,path,box,dot,ink,gray,line,teal,red,peach})=>{
+   const dx=(w-40)/12, x=i=>30+(i+.5)*dx;
+   const drain=$('drain').checked;
+   return text(mid,20,'Arrival time →',gray)+
+     names.map((s,i)=>text(12,50+i*38,s,ink)+path(`M30 ${45+i*38}H${w-10}`,line,1.5)).join('')+
+     (drain?box(x(4.5),69,7*dx,28,peach)+text(x(8),88,'Draining',red):'')+
+     sequence.map((s,i)=>dot(x(i),45+names.indexOf(s)*38,Math.min(8,dx*.4),s==='B'?red:teal)).join('')+
+     [0,5,11].map(i=>text(x(i),159,i*50+' ms',gray,i===0?'start':i===11?'end':'middle')).join('');
+ });
   write('routes','<p>In arrival order · <strong class="number">'+sequence.join(' ')+'</strong></p>'+
     finish.map((jobs,i)=>bar(names[i]+' · '+jobs.length+' jobs',last[i]/3200,fmt(last[i])+' ms',i===1?'hot':'')).join('')+
     '<p>Longest queue wait <strong>'+fmt(maxWait)+' ms</strong> · Last completion <strong>'+fmt(Math.max(...last))+' ms</strong>. Scale ends at 3,200 ms.</p>');

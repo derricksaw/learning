@@ -32,6 +32,17 @@ For capacity `2`, the following table shows the behavior. The ordering column de
 | `put(3, 30)` | None | `1=10, 3=30`; key `2` was evicted |
 | `get(2)` | `-1` | `1=10, 3=30` |
 
+![Reading key 1 moves it to the newest position. Inserting key 3 then evicts key 2.](assets/146-lru-cache/move-on-hit.svg)
+
+What if the middle operation were a miss on key 9? · [SVG source](assets/146-lru-cache/move-on-hit.svg)
+
+<details>
+<summary>Show answer</summary>
+
+The order would stay 1 then 2. Inserting 3 would evict 1. A miss gives you no node to move.
+
+</details>
+
 ### Constraints
 
 - Capacity: `1` through `3000`.

@@ -145,6 +145,9 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+
+.sketch{display:block;width:100%;max-width:600px;height:auto;margin:1.15rem auto;font:14px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:590px){.sketch{font-size:15px}}
 </style>
 </head>
 <body id="top">
@@ -171,6 +174,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <h3>Move a voucher through the queue</h3>
 <label for="stage">Step &nbsp; <output for="stage" id="step">3 of 5</output></label>
 <input type="range" min="1" max="5" value="3" id="stage">
+<svg class="sketch" id="dispatch" role="img" aria-label="M8 moves from the producer through the broker to the worker. Acknowledgement flows back to the broker after commitment."></svg>
 <div class="measures" aria-live="polite">
 <div><b id="ready"></b><small>Ready in queue</small></div>
 <div><b id="flying"></b><small>Delivered, unacknowledged</small></div>
@@ -213,6 +217,7 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <button type="button" aria-pressed="true" data-action="late">Credit before acknowledgement</button>
 </div>
 <label><input type="checkbox" id="dedup"> Enforce one credit per voucher in the ledger</label>
+<svg class="sketch" id="ledger" role="img" aria-label="Ledger entries on each side of the crash. A barred second entry means the voucher has already been credited."></svg>
 <dl class="trace" id="history"></dl>
 <p class="flag" id="balance" aria-live="polite"></p>
 <figcaption>The labels refer to actions completed before the crash. The ledger check uses a unique voucher ID and commits that record with the £5 credit.</figcaption>
@@ -230,6 +235,28 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <footer><a href="../learning-path.md">← Learning path</a><a href="#top">↑ Back to the case</a></footer>
 <script>
 'use strict';
+// Coordinates use the available width so labels stay readable on a narrow screen.
+const diagrams=new Map();
+function sketch(id,height,draw){
+  const image=document.getElementById(id);
+  const paint=()=>{
+    const w=Math.max(250,image.clientWidth), mid=w/2;
+    const ink='#172f46', gray='#4b6273', line='#c8d5df', teal='#086654', mint='#dff2e9', red='#a33819', peach='#ffebdd';
+    const text=(x,y,s,c=ink,anchor='middle',weight=550)=>
+      `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${c}" font-weight="${weight}">${s}</text>`;
+    const path=(d,c=ink,size=2,fill='none',dash='none')=>
+      `<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${size}" stroke-dasharray="${dash}"/>`;
+    const box=(x,y,width,height,fill,c='none',rx=4)=>
+      `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}" stroke="${c}" rx="${rx}"/>`;
+    const dot=(x,y,r,fill=teal,c='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${c}"/>`;
+    image.setAttribute('viewBox',`0 0 ${w} ${height}`);
+    image.innerHTML=draw({w,mid,text,path,box,dot,ink,gray,line,teal,mint,red,peach});
+  };
+  diagrams.set(id,paint);
+  paint();
+}
+addEventListener('resize',()=>diagrams.forEach(paint=>paint()));
+
 const el=id=>document.getElementById(id);
 const tabs=[...document.querySelectorAll('nav a')];
 function current(){
@@ -260,6 +287,14 @@ const descriptions=[
 function stage(){
  const n=Number(el('stage').value);
  el('step').value=n+' of 5';
+ sketch('dispatch',132,({w,mid,text,path,box,ink,gray,teal,mint})=>{
+   const xs=[38,mid,w-38],x=xs[n===1?0:n===2?1:2];
+   const tray=(a,i)=>path(`M${a-26} 47v17h52V47`,gray)+text(a,86,['Producer','Broker','Worker'][i]);
+   let view=xs.map(tray).join('')+text(mid,19,['No confirmation yet','Ready in queue','In flight','Committed · ACK pending','Acknowledged'][n-1],ink);
+   if(n<5) view+=box(x-21,26,42,32,mint,teal)+text(x,47,'M8',teal);
+   else view+=path(`M${mid+2} 43H${w-40}M${mid+9} 37l-7 6 7 6`,teal,2.5)+text(w-36,35,'ACK',teal);
+   return view+box(8,98,w-16,32,n>=4?mint:'#eff3f7')+text(19,119,'Account A12',ink,'start')+text(w-18,119,n>=4?'+£5':'£0',teal,'end',700);
+ });
  ['ready','flying','credit','stageText'].forEach((id,i)=>el(id).textContent=descriptions[n-1][i]);
 }
 el('stage').addEventListener('input',stage);stage();
@@ -275,6 +310,14 @@ function workload(){
 const redraw=pick('crash',key=>{
  const guarded=el('dedup').checked;
  const early=key==='early',late=key==='late';
+ sketch('ledger',143,({mid,text,path,box,ink,gray,teal,mint,red,peach})=>{
+   const ticket=x=>path(`M${x-44} 39h88v13a7 7 0 0 0 0 14v13h-88V66a7 7 0 0 0 0-14Z`,teal,1.6,mint)+text(x,64,'V4  +£5',teal);
+   const a=mid*.5,b=mid*1.5;
+   return text(a,18,'Before')+text(b,18,'Recovery')+path(`M${mid} 7v30l-5 7 10 9-5 9v25`,red,2.3)+
+     (late?ticket(a):text(a,64,'No credit',gray))+
+     (early?text(b,64,'No retry',gray):late&&guarded?box(b-48,39,96,40,peach,red)+text(b,64,'V4 exists',red):ticket(b))+
+     text(mid,106,'Worker crash',red)+text(mid,134,early?'No recoverable work':late&&guarded?'Duplicate blocked':late?'Two ledger entries':'One ledger entry',ink);
+ });
  const rows=[
   ['First worker',early?'Acknowledges M8 immediately and stops before crediting.':late?'Posts £5 and stops before acknowledging M8.':'Stops before either a credit or an acknowledgement.'],
   ['Broker',early?'Retires M8. No new delivery occurs.':'Detects the lost consumer connection and requeues M8.'],

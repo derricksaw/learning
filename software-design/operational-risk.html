@@ -136,34 +136,21 @@ input[type=range]{accent-color:var(--blue)}
 .cases .held{margin:0;display:flex;gap:4px;flex-direction:column;justify-content:center}
 .case-panel{display:grid;grid-template-columns:1fr 1.13fr;gap:32px;align-items:start}
 .runs{font:13px/1.5 var(--mono);color:var(--muted);padding:9px 0}
-.threshold{position:relative;background:#e2e7f2;height:18px;margin:9px 0 4px;border-radius:5px}
-.threshold i{display:block;background:var(--teal);border-radius:5px;height:100%}
-.threshold em{position:absolute;height:28px;top:-5px;border-left:2px dashed #18223b}
 .case-panel label{margin:8px 0}
 .scenario-picker{margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .scenario-picker .steps{margin-bottom:5px}
 .scenario-picker button{min-height:42px}
 .compare{display:grid;gap:11px;margin-top:16px;grid-template-columns:1fr 1fr}
 .compare .node{padding:12px}
-.blast{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
-.region{border:1px solid var(--line);border-radius:12px;padding:10px;background:#f8f9fc}
-.region>b{font-size:14px}
-.region .pool{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px;border:1px solid #bfcbdf;padding:6px;border-radius:9px}
-.region .pool i{background:#d7efe8;color:#034a44;border-radius:5px;font:600 13px var(--mono);text-align:center;padding:13px 0}
-.region .pool i.hit{background:#ffe0cf;color:#8a3116}
-.region .pool i.origin{background:#a5351d;color:#fff}
-.pool.full{border-color:#efa37f}
-.region.global{grid-column:1/-1}
-.region.global .pool{grid-template-columns:repeat(6,minmax(0,1fr))}
-@media(max-width:480px){.region.global .pool{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .small{font-size:15px}
 @media(max-width:888px){.case-panel{grid-template-columns:1fr;gap:12px}}
-@media(max-width:560px){.cases{gap:7px}.cases .big{font-size:29px}.cases .held{padding:9px}.blast{gap:5px}.region{padding:6px}.region .pool{gap:4px;padding:4px}.compare{grid-template-columns:1fr}.cases .tiny{font-size:12px}}
+@media(max-width:560px){.cases{gap:7px}.cases .big{font-size:29px}.cases .held{padding:9px}.compare{grid-template-columns:1fr}.cases .tiny{font-size:12px}}
 
 .order-lab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:10px 0 18px;font:600 14px/1.55 system-ui,sans-serif}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+.case-sketch{display:block;width:min(100%,470px);height:auto;max-width:100%;margin:1rem auto;font-family:system-ui,sans-serif;letter-spacing:normal;font-variant-numeric:tabular-nums;line-height:1}
 </style></head>
 <body>
 <header><div class="wrap">
@@ -188,6 +175,7 @@ input[type=range]{accent-color:var(--blue)}
 <div class="micro">Fixed exposure · 30,000 jobs per month</div>
 <div class="steps" id="effect"><button>Late export</button><button>Payroll cutoff</button><button>Duplicate payout</button></div>
 <label class="switch"><input type="checkbox" id="detect" checked>Support sees an alert after 5 minutes</label>
+<p class="comment">Three affected jobs expected. Compare time at risk with money already sent.</p>
 <div id="exposure"></div>
 <div class="hint" id="outcome" aria-live="polite"></div>
 <figcaption>Each condition occurs in an estimated 1 in 10,000 jobs. Support starts work on detection, either at the alert or after a customer reports the problem at 45 minutes. For payouts the second transfer has already left the service.</figcaption></figure>
@@ -236,7 +224,7 @@ input[type=range]{accent-color:var(--blue)}
 <div id="budgets"></div>
 <div class="hint" id="release" aria-live="polite"></div>
 </div></div>
-<figcaption>Dashed marks are the limits. Each bar rescales independently. The delay assumes an isolated stall with no competing calls and a usable file immediately after restart. Treat all estimates as hypothetical until the restart is proven safe.</figcaption>
+<figcaption>The dot is your estimate. More traffic moves it right. A longer wait moves it up. Stay left of the 60-minute line and at or below the delay limit. Each axis expands as needed. Check restart safety separately. The delay assumes an isolated stall with no competing calls and a usable file immediately after restart. Treat all estimates as hypothetical until the restart is proven safe.</figcaption>
 </figure>
 <div class="cols">
 <div><h3>Locate the trigger</h3>
@@ -287,8 +275,8 @@ input[type=range]{accent-color:var(--blue)}
 <div class="micro">One workload originates at A1</div>
 <div id="layout" class="steps"><button>Shared pool</button><button>Per region</button><button>Three tenants</button></div>
 <label class="switch"><input type="checkbox" id="shared">Stalled jobs also exhaust a global database pool</label>
-<div id="tenants" class="blast"></div>
-<div class="tiny">A1 starts the fault. Each inner outline is a worker pool. × means exports can stall. ✓ means capacity remains available for this fault. A database bottleneck can cross every outline.</div>
+<div id="tenants"></div>
+<div class="tiny">A1 starts the fault. Each outline groups tenants in a worker pool. Lines connect those pools to the database. × means exports can stall. ✓ means capacity remains available for this fault. A database bottleneck can cross every outline.</div>
 <div class="hint" id="scope" aria-live="polite"></div>
 <figcaption>Worst-case exposure with 100 active users per tenant. Expected failures and actual user impact require traffic and time measurements.</figcaption>
 </figure>
@@ -321,20 +309,63 @@ const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:3});
 const figure=(n,text)=>'<div class="held"><span class="big">'+n+'</span><span class="tiny">'+text+'</span></div>';
 choose('effect',i=>{
  const delay=$('detect').checked?5:45,total=delay+10,deadline=i===0?30:10;
- $('exposure').innerHTML=node('Three affected jobs expected',i===2?'Each includes a second payout of £500.':'Each leaves one customer waiting.','new')+join('Detected after '+delay+' min')+(i===2?node('£1,500 expected extra outflow','Before any recovery. This amount is at risk, and the eventual loss is unknown.','hot'):node(total+' extra minutes',delay+' min to detect + 10 min to restart. A '+deadline+'-minute limit applies.',total>deadline?'hot':'fine'));
- if(i===2) say('outcome','Prevent a second transfer','An alert can speed investigation. Enforce one payout per obligation at the authority and reconcile unknown outcomes before paying again.',true);
+ $('exposure').innerHTML=i===2?`<svg class="case-sketch" viewBox="0 0 344 182" role="img" aria-label="Three extra payouts expected at £500 each. Eventual loss is unknown." font-family="system-ui, sans-serif">
+<title>Three extra payouts expected at £500 each. Eventual loss is unknown.</title>
+<rect x="0" y="0" width="344" height="182" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="24" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Expected extra payouts</text>
+<rect x="16" y="43" width="94" height="51" rx="6" fill="#dcf2eb" stroke="#006960" stroke-width="1.5" />
+<rect x="13" y="50" width="94" height="51" rx="6" fill="#ffffff" stroke="#006960" stroke-width="1.5" />
+<text x="60" y="82" text-anchor="middle" font-size="20" font-weight="620" fill="#006960">£500</text>
+<rect x="128" y="43" width="94" height="51" rx="6" fill="#dcf2eb" stroke="#006960" stroke-width="1.5" />
+<rect x="125" y="50" width="94" height="51" rx="6" fill="#ffffff" stroke="#006960" stroke-width="1.5" />
+<text x="172" y="82" text-anchor="middle" font-size="20" font-weight="620" fill="#006960">£500</text>
+<rect x="238" y="43" width="94" height="51" rx="6" fill="#dcf2eb" stroke="#006960" stroke-width="1.5" />
+<rect x="235" y="50" width="94" height="51" rx="6" fill="#ffffff" stroke="#006960" stroke-width="1.5" />
+<text x="282" y="82" text-anchor="middle" font-size="20" font-weight="620" fill="#006960">£500</text>
+<text x="172" y="134" text-anchor="middle" font-size="17" font-weight="620" fill="#a63613">£1,500 at risk before recovery</text>
+<text x="172" y="161" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Detected after ${delay} min</text>
+</svg>`:`<svg class="case-sketch" viewBox="0 0 344 195" role="img" aria-label="Three delays expected. Each takes ${total} minutes including recovery." font-family="system-ui, sans-serif">
+<title>Three delays expected. Each takes ${total} minutes including recovery.</title>
+<rect x="0" y="0" width="344" height="195" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="25" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Minutes after the stall</text>
+<rect x="22" y="58" width="300" height="25" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<rect x="22" y="58" width="${delay*5}" height="25" rx="0" fill="#2254a3" stroke="none" stroke-width="1.5" />
+<rect x="${22+delay*5}" y="58" width="50" height="25" rx="0" fill="#006960" stroke="none" stroke-width="1.5" />
+<path d="M${22+deadline*5} 49v47" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<text x="${22+deadline*5}" y="45" text-anchor="middle" font-size="15" font-weight="620" fill="#a63613">${deadline} min limit</text>
+<text x="22" y="106" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">0</text>
+<text x="322" y="106" text-anchor="end" font-size="16" font-weight="620" fill="#18383b">60</text>
+<text x="22" y="131" text-anchor="start" font-size="16" font-weight="620" fill="#2254a3">${delay} min to detect</text>
+<text x="322" y="131" text-anchor="end" font-size="16" font-weight="620" fill="#006960">10 min restart</text>
+<rect x="16" y="148" width="312" height="33" rx="6" fill="${total>deadline?'#ffebdc':'#dcf2eb'}" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="170" text-anchor="middle" font-size="16" font-weight="620" fill="${total>deadline?'#a63613':'#006960'}">${total+' min · '+(total<=deadline?'within time':'too late')}</text>
+</svg>`;
+ if(i===2) say('outcome','Prevent a second transfer','An alert can speed investigation. The £1,500 is expected outflow. The eventual loss is unknown. Enforce one payout per obligation at the authority and reconcile unknown outcomes before paying again.',true);
  else say('outcome',total<=deadline?'Within the delay allowance':'Past the deadline',total<=deadline?'A safe restart can satisfy the promise under these timing assumptions.':i?'A later file cannot restore a missed payroll cutoff. Protect the deadline or supply a tested fallback.':'Improve detection and response before relying on this restart.',total>deadline);
 });
-function budget(label,value,limit){
- const max=Math.max(value,limit)*1.12;
- return '<p class="comment">'+label+' · '+fmt(value)+' of '+limit+' min</p><div class="threshold"><i style="width:'+value/max*100+'%;background:'+(value>=limit?'#ba4d28':'#007261')+'"></i><em style="left:'+limit/max*100+'%"></em></div>';
-}
 choose('harm',i=>{
  const load=Number($('load').value),restart=Number($('restart').value),wait=Number($('response').value),safe=$('safe').checked;
  const jobs=load*30/10000,work=load*30*restart/10000,elapsed=wait+restart,limit=i?10:30;
  $('traffic').textContent=fmt(load);$('work').textContent=restart+' min';$('wait').textContent=wait+' min';
  $('monthly').innerHTML=figure(fmt(jobs),'Expected stalls')+figure(fmt(work),'Support minutes')+figure(elapsed,'Minutes of delay per stall');
- $('budgets').innerHTML=budget('Monthly support',work,60)+budget('One customer’s delay',elapsed,limit);
+ const maxX=Math.max(90,work*1.08),maxY=Math.max(45,elapsed*1.12);
+ $('budgets').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 337" role="img" aria-label="Support budget 60 min per month, delay limit ${limit} min per stall. Current point ${fmt(work)+' and '+elapsed}." font-family="system-ui, sans-serif">
+<title>Support budget 60 min per month, delay limit ${limit} min per stall. Current point ${fmt(work)+' and '+elapsed}.</title>
+<rect x="0" y="0" width="344" height="337" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="14" y="23" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Delay per customer · min</text>
+<rect x="45" y="41" width="270" height="156" rx="0" fill="#ffebdc" stroke="none" stroke-width="1.5" />
+<rect x="45" y="${197-156*limit/maxY}" width="${270*60/maxX}" height="${156*limit/maxY}" rx="0" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<path d="M45 39V197H322" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M45 ${197-156*limit/maxY}H315M${45+270*60/maxX} 41V197" stroke="#a63613" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 4"/>
+<text x="35" y="${202-156*limit/maxY}" text-anchor="end" font-size="15" font-weight="620" fill="#a63613">${limit}</text>
+<text x="31" y="203" text-anchor="middle" font-size="16" font-weight="620" fill="#526575">0</text>
+<text x="${45+270*60/maxX}" y="220" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">60</text>
+<text x="172" y="248" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Support minutes per month</text>
+<circle cx="${45+270*work/maxX}" cy="${197-156*elapsed/maxY}" r="8" stroke="#ffffff" stroke-width="2" fill="#18383b"/>
+<text x="172" y="276" text-anchor="middle" font-size="17" font-weight="620" fill="#18383b">${fmt(work)+' support · '+elapsed+' delay'}</text>
+<rect x="11" y="292" width="322" height="33" rx="6" fill="${safe?'#dcf2eb':'#ffebdc'}" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="314" text-anchor="middle" font-size="16" font-weight="620" fill="${safe?'#006960':'#a63613'}">${safe?'Restart verified':'Restart safety unknown'}</text>
+</svg>`;
  const support=work>=60?'Expected work consumes the full support budget or more. Reduce restart effort or add coverage.':work>=45?'Expected work has reached the 45-minute review point. Check actual support logs.':'Expected work stays below the 45-minute review point.';
  const timing=elapsed>limit?'Even one stall misses the deadline by '+(elapsed-limit)+' minutes. Lower volume alone cannot fix that.':elapsed===limit?'Recovery uses every allowed minute. Rehearse a slower response before growing.':'An isolated recovery leaves '+(limit-elapsed)+' minutes of margin.';
  const decision=!safe?'Stop and verify recovery':elapsed>limit?'Hold this flow':work>=60?'Hold expansion':work>=45||elapsed===limit?'Review before expanding':'Allow a limited rollout';
@@ -356,23 +387,69 @@ const analysis=[
 ];
 choose('stage',i=>{
  const [name,mode,local,user,existing,action]=analysis[i];
- $('failure').innerHTML=node(name,mode,'new')+join('Local effect')+node('System',local)+join('Customer effect')+node('Customer',user,'hot')+'<p class="comment">Existing control</p>'+node('What remains protected',existing);
+ $('failure').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 137" role="img" aria-label="Failure under review · ${name}" font-family="system-ui, sans-serif">
+<title>Failure under review · ${name}</title>
+<rect x="0" y="0" width="344" height="137" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="14" y="26" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Which link can fail?</text>
+<circle cx="37" cy="80" r="16" stroke="none" stroke-width="2" fill="${i===0?'#a63613':'#006960'}"/>
+<text x="37" y="86" text-anchor="middle" font-size="17" font-weight="620" fill="#ffffff">${i===0?'×':'1'}</text>
+<text x="37" y="53" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">Accept</text>
+<text x="37" y="119" text-anchor="middle" font-size="15" font-weight="620" fill="#526575">job</text>
+<path d="M57 80L85 80" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M78 84L85 80L78 76" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="104" cy="80" r="16" stroke="none" stroke-width="2" fill="${i===1?'#a63613':'#006960'}"/>
+<text x="104" y="86" text-anchor="middle" font-size="17" font-weight="620" fill="#ffffff">${i===1?'×':'2'}</text>
+<text x="104" y="53" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">Claim</text>
+<text x="104" y="119" text-anchor="middle" font-size="15" font-weight="620" fill="#526575">lease</text>
+<path d="M124 80L152 80" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M145 84L152 80L145 76" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="171" cy="80" r="16" stroke="none" stroke-width="2" fill="${i===2?'#a63613':'#006960'}"/>
+<text x="171" y="86" text-anchor="middle" font-size="17" font-weight="620" fill="#ffffff">${i===2?'×':'3'}</text>
+<text x="171" y="53" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">Store</text>
+<text x="171" y="119" text-anchor="middle" font-size="15" font-weight="620" fill="#526575">file</text>
+<path d="M191 80L219 80" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M212 84L219 80L212 76" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="238" cy="80" r="16" stroke="none" stroke-width="2" fill="${i===3?'#a63613':'#006960'}"/>
+<text x="238" y="86" text-anchor="middle" font-size="17" font-weight="620" fill="#ffffff">${i===3?'×':'4'}</text>
+<text x="238" y="53" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">Publish</text>
+<text x="238" y="119" text-anchor="middle" font-size="15" font-weight="620" fill="#526575">pointer</text>
+<path d="M258 80L286 80" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M279 84L286 80L279 76" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="305" cy="80" r="16" stroke="none" stroke-width="2" fill="${i===4?'#a63613':'#006960'}"/>
+<text x="305" y="86" text-anchor="middle" font-size="17" font-weight="620" fill="#ffffff">${i===4?'×':'5'}</text>
+<text x="305" y="53" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">Serve</text>
+<text x="305" y="119" text-anchor="middle" font-size="15" font-weight="620" fill="#526575">access</text>
+</svg>`+
+   node(name,mode,'new')+join('Local effect')+node('System',local)+join('Customer effect')+node('Customer',user,'hot')+'<p class="comment">Existing control</p>'+node('What remains protected',existing);
  say('control','Action and evidence',action);
 },2);
 choose('layout',i=>{
  const shared=$('shared').checked,n=shared?12:[12,6,3][i],size=[12,6,3][i];
- $('tenants').innerHTML=(i===0?['Regions A and B']:['Region A','Region B']).map((name,index)=>{
-  let result='<div class="region '+(i===0?'global':'')+'"><b>'+name+'</b>';
-  for(let start=0;start<(i===0?12:6);start+=size){
-    result+='<div class="pool '+(index===0&&start===0?'full':'')+'">';
-    for(let k=start;k<start+size;k++){
-      const position=6*index+k,hit=position<n;
-      result+='<i class="'+(!position?'origin':hit?'hit':'')+'">'+(position<6?'A':'B')+(position%6+1)+(hit?'×':'✓')+'</i>';
-    }
-    result+='</div>';
-  }
-  return result+'</div>';
+ // Follow each pool to the same downstream dependency.
+ const pools=Array.from({length:12/size},(_,j)=>{
+   const y=12+j*size*14, height=size*14-6;
+   const links=Array.from({length:size},(_,k)=>{
+     const at=j*size+k, hit=at<n;
+     const tenant=(at<6?'A':'B')+(at%6+1);
+     const x=17+68*(k%3), row=y+6+42*Math.floor(k/3);
+     return `<rect x="${x}" y="${row}" width="63" height="30" rx="5" fill="${!at?'#96370d':hit?'#ffebdc':'#dcf2eb'}"/>
+      <text x="${x+31}" y="${row+21}" fill="${!at?'white':hit?'#923816':'#006960'}">${tenant} ${hit?'×':'✓'}</text>`;
+   }).join('');
+   return `<rect x="10" y="${y}" width="213" height="${height+5}" fill="none" stroke="${j?'#739c98':'#a63613'}" stroke-width="1.7" rx="6"/>
+    <path d="M223 ${y+height/2+2}H248V96H277" fill="none" stroke="${shared?'#a63613':'#526575'}" stroke-width="2"/>
+    ${links}`;
  }).join('');
+ $('tenants').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 226" role="img" aria-label="${12/size} worker pools of ${size} tenants. Database pool ${shared?'exhausted':'available'}. ${n} tenants exposed." text-anchor="middle" font-size="16" font-weight="650">
+ <rect width="344" height="226" fill="#f6f9f8" rx="8"/>
+ ${pools}
+ <g transform="translate(303 96)" stroke="${shared?'#a63613':'#006960'}" stroke-width="2" fill="${shared?'#ffebdc':'#dcf2eb'}">
+  <path d="M-25 -19v38a25 7 0 0 0 50 0v-38Z"/><ellipse cy="-19" rx="25" ry="7" fill="white"/>
+  <path d="M-25 -1a25 7 0 0 0 50 0" fill="none"/>
+ </g>
+ <text x="302" y="57" fill="#18383b">DB</text>
+ <text x="302" y="146" fill="${shared?'#a63613':'#006960'}">${shared?'Full':'OK'}</text>
+ <text x="172" y="210" fill="#18383b">${n} of 12 tenants exposed</text>
+ </svg>`;
  say('scope',n+' tenants · up to '+fmt(100*n)+' users exposed',shared?'Every export needs a database connection. Independent workers alone cannot contain this fault.':['One worker pool spans both regions. All jobs compete for the same slots.','Each region has its own pool. Region B can still export.','A1, A2 and A3 share worker slots. The other three pools retain their own capacity.'][i],n===12);
 });
 })();

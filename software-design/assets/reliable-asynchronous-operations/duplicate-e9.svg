@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="354" viewBox="0 0 344 260" role="img" aria-label="Both deliveries carry E9. The ledger commits one receipt and credit together. The second receipt conflicts." font-family="system-ui, sans-serif">
+<title>Both deliveries carry E9. The ledger commits one receipt and credit together. The second receipt conflicts.</title>
+<rect x="0" y="0" width="344" height="260" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="16" y="27" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">E9 · one receiving transaction</text>
+<path d="M24 59h23l10 10v32h-33z" stroke="#006960" stroke-width="2" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M47 59v10h10 M31 76h18m-18 7h18m-18 7h10" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="42" y="124" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">E9</text>
+<path d="M70 78L136 78" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M129 82L136 78L129 74" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="142" y="39" width="187" height="110" rx="6" fill="#dcf2eb" stroke="#006960" stroke-width="1.5" />
+<text x="235" y="69" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Insert (ledger, E9)</text>
+<text x="235" y="97" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Post credit</text>
+<text x="235" y="128" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Commit both</text>
+<path d="M24 178h23l10 10v32h-33z" stroke="#006960" stroke-width="2" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M47 178v10h10 M31 195h18m-18 7h18m-18 7h10" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="42" y="241" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">E9 again</text>
+<path d="M70 199L131 199" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M124 203L131 199L124 195" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="151" cy="199" r="12" stroke="none" stroke-width="2" fill="#a63613"/>
+<path d="M146 194l10 10m0 -10l-10 10" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="175" y="193" text-anchor="start" font-size="16" font-weight="620" fill="#a63613">Already seen</text>
+<text x="175" y="217" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">No new credit</text>
+</svg>

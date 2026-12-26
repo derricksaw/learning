@@ -681,7 +681,8 @@
         scroll-behavior: auto !important;
       }
     }
-  </style>
+  .case-sketch{display:block;width:min(100%,470px);height:auto;max-width:100%;margin:1rem auto;font-family:system-ui,sans-serif;letter-spacing:normal;font-variant-numeric:tabular-nums;line-height:1}
+</style>
 </head>
 <body>
   <main class="page-grid">
@@ -710,7 +711,7 @@
         <div class="tile">
           <p class="label">Pagination at 1M Rows</p>
           <p class="tile-value">87ms → &lt;1ms</p>
-          <p class="muted">Composite keyset cursor O(1) vs. OFFSET 1,000,000 O(n) linear scan.</p>
+          <p class="muted">With a matching index, a keyset cursor can seek past the last key. OFFSET 1,000,000 must still skip a million qualifying rows.</p>
         </div>
         <div class="tile">
           <p class="label">Self-Check Progress</p>
@@ -870,6 +871,7 @@ CREATE TABLE order_items (
           <h3 class="subhead">Safe Expand / Contract Migration Sequence</h3>
           <p class="muted"><strong>What Expand / Contract is:</strong> a multi-step deployment pattern for changing a live schema without downtime—first <em>expand</em> by adding new tables/columns alongside old ones, backfill and switch running apps safely while both versions coexist, and only <em>contract</em> (drop old columns) once no reader or writer depends on them.</p>
         </div>
+        <div id="migrationPair"></div>
         <div class="btn-row" role="group" aria-label="Migration phases">
           <button type="button" class="seg-btn is-active" id="mig-btn-0" onclick="setMigStep(0)">1 · Expand &amp; Seed Parents</button>
           <button type="button" class="seg-btn" id="mig-btn-1" onclick="setMigStep(1)">2 · Dual-Write &amp; Backfill</button>
@@ -1210,22 +1212,22 @@ CREATE TABLE order_items (
               <div class="tile" style="background: var(--background); border-bottom: var(--indicator);">
                 <p class="label">Keyset Seek Latency</p>
                 <p class="tile-value" id="sim-keyset-ms" style="color: var(--positive);">0.45 ms</p>
-                <p class="muted">Index seek O(1) at any depth</p>
+                <p class="muted">Index seek plus one page with a matching index</p>
               </div>
             </div>
             <div class="notice is-warning">
               <p class="label">Concurrent Tail Commit Caveat</p>
-              <p class="muted">PostgreSQL sequences and <code class="inline">now()</code> timestamps can commit out of order at the tail. Capture a boundary <code class="inline">(updated_at, id)</code> before traversal to prevent duplicate/missed recent rows.</p>
+              <p class="muted">A PostgreSQL sequence or transaction timestamp can precede a later commit. An upper key bounds the scan, but a late commit behind the cursor can still be missed. For a consistent export, read every page from the same stable snapshot.</p>
             </div>
           </div>
 
           <div class="layer-nested">
             <p class="label">Live Row Drift Demo (Page Size = 3)</p>
-            <p class="muted">Delete row #2 while a user moves from Page 1 → Page 2:</p>
+            <p class="muted">Orders #101–106 are sorted by number. The diagram shows the first five current rows. Each page has three rows. Delete the second row, order #102, after reading #101 through #103.</p>
             <div class="btn-row">
-              <button type="button" class="btn btn-secondary" id="drift-toggle-btn" onclick="toggleRowDrift()">Simulate Deleting Row #2</button>
+              <button type="button" class="btn btn-secondary" id="drift-toggle-btn" onclick="toggleRowDrift()">Delete order #102</button>
             </div>
-            <div id="drift-table-wrap"></div>
+            <div id="drift-table-wrap" aria-live="polite"></div>
           </div>
         </div>
       </div>
@@ -1847,9 +1849,9 @@ Set<UUID> invoiced = new HashSet<>(jdbc.queryForList(
 
     const pageDepthData = [
       { label: `Page 1 (OFFSET 0)`, offsetMs: `0.47 ms`, rowsDiscarded: `0 rows discarded`, keysetMs: `0.45 ms` },
-      { label: `Page 50 (OFFSET 1,000)`, offsetMs: `1.00 ms`, rowsDiscarded: `1,000 rows discarded`, keysetMs: `0.46 ms` },
-      { label: `Page 5,000 (OFFSET 100,000)`, offsetMs: `14.80 ms`, rowsDiscarded: `100,000 rows discarded`, keysetMs: `0.48 ms` },
-      { label: `Page 50,000 (OFFSET 1,000,000)`, offsetMs: `87.00 ms`, rowsDiscarded: `1,000,000 rows discarded`, keysetMs: `0.49 ms` }
+      { label: `Page 51 (OFFSET 1,000)`, offsetMs: `1.00 ms`, rowsDiscarded: `1,000 rows discarded`, keysetMs: `0.46 ms` },
+      { label: `Page 5,001 (OFFSET 100,000)`, offsetMs: `14.80 ms`, rowsDiscarded: `100,000 rows discarded`, keysetMs: `0.48 ms` },
+      { label: `Page 50,001 (OFFSET 1,000,000)`, offsetMs: `87.00 ms`, rowsDiscarded: `1,000,000 rows discarded`, keysetMs: `0.49 ms` }
     ];
 
     const flashcardsData = [
@@ -2086,10 +2088,24 @@ Set<UUID> invoiced = new HashSet<>(jdbc.queryForList(
       appState.migStep = idx;
       for (let i = 0; i < 4; i++) {
         const b = document.getElementById(`mig-btn-${i}`);
-        if (b) b.classList.toggle(`is-active`, i === idx);
+        if (b) {
+          b.classList.toggle(`is-active`, i === idx);
+          b.setAttribute('aria-pressed', String(i === idx));
+        }
       }
       const m = migSteps[idx];
       if (!m) return;
+      document.getElementById('migrationPair').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 183" role="img" aria-label="Migration phase ${idx+1} · ${m.title}" font-family="system-ui, sans-serif">
+<title>Migration phase ${idx+1} · ${m.title}</title>
+<rect x="0" y="0" width="344" height="183" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="26" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">One supplier · two storage locations</text>
+<rect x="10" y="51" width="152" height="62" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="86.0" y="76" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">Product email</text>
+<text x="86.0" y="99" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${['In use','Write here','Compare','Retired'][idx]}</text>
+<rect x="182" y="51" width="152" height="62" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="258.0" y="76" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Supplier row</text>
+<text x="258.0" y="99" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${['Seed','Also write','Compare','In use'][idx]}</text>${idx===3?`<path d="M44 103H126" stroke="#a63613" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />`:`<path d="M87 114V135H257V114" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />`}<text x="172" y="166" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${['Keep old readers working','Backfill without losing updates','Disagree? Stop and resolve','Verify old access is gone'][idx]}</text>
+</svg>`;
       const tag = document.getElementById(`mig-tag`);
       const title = document.getElementById(`mig-title`);
       const body = document.getElementById(`mig-body`);
@@ -2344,27 +2360,58 @@ SELECT * FROM orders WHERE order_date >= '2024-08-01';`
       const btn = document.getElementById(`drift-toggle-btn`);
       if (!wrap || !btn) return;
       const deleted = appState.driftSimulated;
-      btn.textContent = deleted ? `Restore Row #2` : `Simulate Deleting Row #2`;
+      btn.textContent = deleted ? `Restore order #102` : `Delete order #102`;
 
       const rows = deleted
         ? [
             { id: 1, name: `Order #101`, offPage: `Page 1 (seen)`, keyPage: `Page 1 (seen)` },
             { id: 3, name: `Order #103`, offPage: `Page 1 (shifted!)`, keyPage: `Page 1 (seen)` },
-            { id: 4, name: `Order #104`, offPage: `Page 1 (shifted into P1 -> SKIPPED on P2!)`, keyPage: `Page 2 (cursor > #103: SAFE)` },
-            { id: 5, name: `Order #105`, offPage: `Page 2`, keyPage: `Page 2` }
+            { id: 4, name: `Order #104`, offPage: `Skipped on page 2`, keyPage: `Page 2 (after #103)` },
+            { id: 5, name: `Order #105`, offPage: `Page 2`, keyPage: `Page 2` },
+            { id: 6, name: `Order #106`, offPage: `Page 2`, keyPage: `Page 2` }
           ]
         : [
             { id: 1, name: `Order #101`, offPage: `Page 1`, keyPage: `Page 1` },
             { id: 2, name: `Order #102`, offPage: `Page 1`, keyPage: `Page 1` },
             { id: 3, name: `Order #103`, offPage: `Page 1`, keyPage: `Page 1` },
-            { id: 4, name: `Order #104`, offPage: `Page 2 (OFFSET 3)`, keyPage: `Page 2 (id > #103)` }
+            { id: 4, name: `Order #104`, offPage: `Page 2 (OFFSET 3)`, keyPage: `Page 2 (after #103)` },
+            { id: 5, name: `Order #105`, offPage: `Page 2`, keyPage: `Page 2` }
           ];
 
-      wrap.innerHTML = `
+      wrap.innerHTML = `<svg class="case-sketch" viewBox="0 0 344 221" role="img" aria-label="First five current rows of orders 101–106. ${deleted?'OFFSET 3 skips 104 after deletion.':'Both methods start at 104.'}" font-family="system-ui, sans-serif">
+<title>First five current rows of orders 101–106. ${deleted?'OFFSET 3 skips 104 after deletion.':'Both methods start at 104.'}</title>
+<rect x="0" y="0" width="344" height="221" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="14" y="26" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Next page after reading #103</text>
+<text x="14" y="65" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Skip three current rows</text>
+<rect x="14" y="75" width="58" height="33" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<text x="43.0" y="97" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${deleted && 0 > 0 ? 102 : 101}</text>
+<rect x="78" y="75" width="58" height="33" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<text x="107.0" y="97" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${deleted && 1 > 0 ? 103 : 102}</text>
+<rect x="142" y="75" width="58" height="33" rx="6" fill="${deleted?'#ffebdc':'#eff2f1'}" stroke="none" stroke-width="1.5" />
+<text x="171.0" y="97" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${deleted && 2 > 0 ? 104 : 103}</text>
+<rect x="206" y="75" width="58" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="235.0" y="97" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${deleted && 3 > 0 ? 105 : 104}</text>
+<rect x="270" y="75" width="58" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="299.0" y="97" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${deleted && 4 > 0 ? 106 : 105}</text>
+<path d="M203 75v32" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<text x="14" y="135" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Start after key 103</text>
+<rect x="14" y="145" width="58" height="33" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<text x="43.0" y="167" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${deleted && 0 > 0 ? 102 : 101}</text>
+<rect x="78" y="145" width="58" height="33" rx="6" fill="#eff2f1" stroke="none" stroke-width="1.5" />
+<text x="107.0" y="167" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${deleted && 1 > 0 ? 103 : 102}</text>
+<rect x="142" y="145" width="58" height="33" rx="6" fill="${deleted?'#dcf2eb':'#eff2f1'}" stroke="none" stroke-width="1.5" />
+<text x="171.0" y="167" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${deleted && 2 > 0 ? 104 : 103}</text>
+<rect x="206" y="145" width="58" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="235.0" y="167" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${deleted && 3 > 0 ? 105 : 104}</text>
+<rect x="270" y="145" width="58" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="299.0" y="167" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${deleted && 4 > 0 ? 106 : 105}</text>
+<path d="M${deleted?'139':'203'} 145v32" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<text x="172" y="206" text-anchor="middle" font-size="16" font-weight="620" fill="${deleted?'#a63613':'#006960'}">${deleted?'Offset skips #104 · cursor keeps it':'Both start at #104'}</text>
+</svg>
         <div class="table-wrap">
           <table class="carbon-table">
             <thead>
-              <tr><th>Row</th><th>OFFSET 3 Window</th><th>Keyset (id &gt; 3)</th></tr>
+              <tr><th>Row</th><th>OFFSET 3 Window</th><th>Keyset (order number &gt; 103)</th></tr>
             </thead>
             <tbody>
               ${rows.map(r => `

@@ -107,6 +107,7 @@ figure h3{margin-top:16px}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+.case-sketch{display:block;width:min(100%,470px);height:auto;max-width:100%;margin:1rem auto;font-family:system-ui,sans-serif;letter-spacing:normal;font-variant-numeric:tabular-nums;line-height:1}
 </style>
 </head>
 <body>
@@ -275,10 +276,42 @@ watch(['rebuild','guard'],()=>{
   $('rebuildText').value=t;
   const stale=t>=4&&!guard;
   const why=['Capture the change position with the snapshot. Item 42 is active at revision 7.','The source withdraws item 42. The live index receives deletion revision 8.','The new index receives deletion 8 while the old snapshot row is still copying.',guard?'The late copy carries revision 7. The deletion marker at 8 prevents resurrection.':'Revision 7 arrives from the snapshot after deletion. An unconditional write restores item 42 in B.',stale?'Block cutover. Index B still proposes a withdrawn product. Restore the deletion and verify the replay path.':'B agrees at the checked position. After validating other items and queries, direct reads to B.'];
-  write('indexState',flow([['Source',t<2?'Active · 7':'Withdrawn · 8'],['Live index A',t<2?'Active · 7':'Removed · 8'],['New index B',t<3?'Copy in flight':stale?'Active · 7':guard?'Removed · 8':'Absent, no marker',stale?'alert':t<3?'idle':'ok']])+note(why[t-1]));
+  write('indexState',`<svg class="case-sketch" viewBox="0 0 344 210" role="img" aria-label="Index B. ${t<3?'Copying':stale?'Stale item 42':guard?'Removed at 8':'Absent without a marker'}" font-family="system-ui, sans-serif">
+<title>Index B. ${t<3?'Copying':stale?'Stale item 42':guard?'Removed at 8':'Absent without a marker'}</title>
+<rect x="0" y="0" width="344" height="210" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="15" y="27" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Two writes race into index B</text>
+<rect x="14" y="48" width="132" height="33" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="80.0" y="70" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">Snapshot · 7</text>
+<rect x="14" y="112" width="132" height="33" rx="6" fill="#ffebdc" stroke="none" stroke-width="1.5" />
+<text x="80.0" y="134" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">Delete · 8</text>
+<path d="M146 65H192V93H244" stroke="${t>=4?'#2254a3':'#526575'}" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M146 128H210V104H244" stroke="${t>=3?'#a63613':'#526575'}" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />${t>=3?`<circle cx="235" cy="104" r="6" stroke="none" stroke-width="2" fill="#a63613"/>`:''}${t>=4?`<circle cx="235" cy="93" r="6" stroke="none" stroke-width="2" fill="#2254a3"/>`:''}<path d="M248 86v24a20 6 0 0 0 40 0v-24Z" stroke="#006960" stroke-width="2" fill="#dcf2eb" stroke-linejoin="round" stroke-linecap="round" />
+<ellipse cx="268" cy="86" rx="20" ry="6" stroke="#006960" stroke-width="2" fill="white"/>
+<path d="M248 98a20 6 0 0 0 40 0" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="269" y="65" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">B · item 42</text>
+<rect x="175" y="136" width="157" height="33" rx="6" fill="${stale?'#ffebdc':'#dcf2eb'}" stroke="none" stroke-width="1.5" />
+<text x="253.5" y="158" text-anchor="middle" font-size="16" font-weight="620" fill="${stale?'#a63613':'#18383b'}">${t<3?'Copying':stale?'Back at 7':guard?'Removed · 8':'No marker'}</text>
+<text x="172" y="196" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${t<2?'Source and A active · 7':'Source and A withdrawn · 8'}</text>
+</svg>`+
+    note(why[t-1]));
 });
 choices('scopeModes',i=>{
-  write('scope',flow([['Lookup key',['42','B / 42','B / retail / 42'][i]],['Cache candidate',['A public · £50','B trade · £40','Miss'][i],i===2?'idle':'alert'],['Buyer response','B retail · £45','ok']])+
+  write('scope',`<svg class="case-sketch" viewBox="0 0 344 184" role="img" aria-label="Cache key and hit. ${['Other merchant.','Other price class.','Full key misses.'][i]}" font-family="system-ui, sans-serif">
+<title>Cache key and hit. ${['Other merchant.','Other price class.','Full key misses.'][i]}</title>
+<rect x="0" y="0" width="344" height="184" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="28" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">One retail lookup for B</text>
+<path d="M24 81V40H320V81H24Z" stroke="#18383b" stroke-width="1.5" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M129 40V81M233 40V81" stroke="#18383b" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="78" y="66" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${i>=1?'Tenant B':'—'}</text>
+<text x="181" y="66" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${i>=2?'Retail':'—'}</text>
+<text x="277" y="66" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${i>=0?'42':'—'}</text>
+<path d="M172 82L172 102" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168 95L172 102L176 95" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="54" y="105" width="236" height="33" rx="6" fill="${i===2?'#dcf2eb':'#ffebdc'}" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="127" text-anchor="middle" font-size="16" font-weight="620" fill="${i===2?'#006960':'#a63613'}">${['Hit · A public £50','Hit · B trade £40','No match · load £45'][i]}</text>
+<text x="172" y="167" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Serve B retail · £45</text>
+</svg>`+
+
     note(['Wrong merchant. Discard this hit and load B’s price under the verified scope.','Right merchant, wrong buyer class. Discard the trade price and load retail terms.','No eligible entry exists. Load the retail price and store it under the full scope.'][i]+' Include the applicable price revision or a reliable invalidation rule.'));
 });
 let quotaMode=0;
@@ -299,7 +332,32 @@ function adapter(){
   const request=kg?'weightKg = 2.50':'weightG = 2500';
   const reply=[kg?'priceGBP = 7.50':'pricePence = 750','429 · wait 30 s','No response',kg?'pricePence = 750':'priceGBP = 7.50'][response];
   const why=['Use the returned reference until expiry. Confirm the promised window at booking.','Defer further calls in the affected quota scope. Offer pickup or an eligible alternative.','The quote has no side effect here. Try an eligible alternative within the remaining deadline.','The adapter received an unexpected unit. Reject the quote, record the contract mismatch and hold the affected rollout.'][response];
-  write('adapter',flow([[name+' request',request],['Reply',reply,response?'alert':'ok'],['Checkout',response?'No final price':'GBP 750 minor units · £7.50',response?'idle':'ok']])+note(why));
+  write('adapter',`<svg class="case-sketch" viewBox="0 0 344 219" role="img" aria-label="The adapter converts 2.5 kg to ${request}. Reply ${reply}." font-family="system-ui, sans-serif">
+<title>The adapter converts 2.5 kg to ${request}. Reply ${reply}.</title>
+<rect x="0" y="0" width="344" height="219" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<path d="M32 45h23l10 10v32h-33z" stroke="#2254a3" stroke-width="2" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M55 45v10h10 M39 62h18m-18 7h18m-18 7h10" stroke="#2254a3" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="50" y="28" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Shop</text>
+<text x="50" y="115" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">2.5 kg</text>
+<path d="M78 67L124 67" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M117 71L124 67L117 63" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M223 67L266 67" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M259 71L266 67L259 63" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="128" y="42" width="92" height="52" rx="6" fill="#e5efff" stroke="#2254a3" stroke-width="1.5" />
+<path d="M144 56h56l-19 16v8l-14 4v-12Z" stroke="#2254a3" stroke-width="2" fill="#ffffff" stroke-linejoin="round" stroke-linecap="round" />
+<text x="174" y="115" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Adapter</text>
+<text x="291" y="28" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${name}</text>
+<path d="M271 55v24a20 6 0 0 0 40 0v-24Z" stroke="#006960" stroke-width="2" fill="#dcf2eb" stroke-linejoin="round" stroke-linecap="round" />
+<ellipse cx="291" cy="55" rx="20" ry="6" stroke="#006960" stroke-width="2" fill="white"/>
+<path d="M271 67a20 6 0 0 0 40 0" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="292" y="115" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${kg?'2.50 kg':'2500 g'}</text>
+<path d="M291 131L50 131" stroke="${response?'#a63613':'#006960'}" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M57 127L50 131L57 135" stroke="${response?'#a63613':'#006960'}" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<text x="172" y="156" text-anchor="middle" font-size="16" font-weight="620" fill="${response?'#a63613':'#006960'}">${reply}</text>
+<rect x="34" y="172" width="276" height="33" rx="6" fill="${response?'#ffebdc':'#dcf2eb'}" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="194" text-anchor="middle" font-size="16" font-weight="620" fill="${response?'#a63613':'#006960'}">${response?'No final price':'750 pence · £7.50'}</text>
+</svg>`+
+    note(why));
 }
 choices('providerModes',i=>{provider=i;adapter()});
 choices('responseModes',i=>{response=i;adapter()});
@@ -311,7 +369,30 @@ function historyView(){
   const order=audit===0?['09:03','Order accepted.']:['E21 · 09:03','Order O7 accepted Q6 at £45 by the checkout service before expiry.'];
   let rows=[change,quote,order].filter(Boolean);
   if(delayed&&audit)rows.push(rows.shift());
-  write('history',steps(rows)+note([delayed?'The customer feed is sorted by business time. It offers no proof of delivery order or permission.':'The feed lacks actor, authority and the quote revision needed for the investigation.',(delayed?'E19 arrived last. Follow the explicit references from O7 to Q6 to revision 9. ':'')+'The record explains the price and identifies the recorded actor. Check G4 was valid for this change.',(delayed?'Arrival order cannot reconstruct the dependency. ':'')+'The price and reason remain explainable. This store alone can no longer resolve U7 to an employee name.'][audit]));
+  write('history',`<svg class="case-sketch" viewBox="0 0 344 183" role="img" aria-label="Follow order to quote to price revision. ${!audit?'Feed lacks references.':delayed?'E19 arrives last.':'E19 arrives first.'}" font-family="system-ui, sans-serif">
+<title>Follow order to quote to price revision. ${!audit?'Feed lacks references.':delayed?'E19 arrives last.':'E19 arrives first.'}</title>
+<rect x="0" y="0" width="344" height="183" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="16" y="24" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">References · read backwards</text>
+<rect x="13" y="43" width="88" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="57.0" y="65" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">O7</text>
+<path d="M104 60L124 60" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M117 64L124 60L117 56" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="128" y="43" width="88" height="33" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="65" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">${audit?'Q6':'?'}</text>
+<path d="M219 60L239 60" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M232 64L239 60L232 56" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="243" y="43" width="88" height="33" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="287.0" y="65" text-anchor="middle" font-size="16" font-weight="620" fill="#2254a3">${audit?'Rev 9':'?'}</text>
+<text x="16" y="107" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">${audit?'Evidence arrival order':'Feed by business time'}</text>
+<path d="M38 140H308" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="60" cy="140" r="7" stroke="#ffffff" stroke-width="2" fill="${audit?'#2254a3':'#526575'}"/>
+<text x="60" y="170" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${audit?(delayed?['E20','E21','E19']:['E19','E20','E21'])[0]:['Change','—','Order'][0]}</text>
+<circle cx="172" cy="140" r="7" stroke="#ffffff" stroke-width="2" fill="${audit?'#006960':'#526575'}"/>
+<text x="172" y="170" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${audit?(delayed?['E20','E21','E19']:['E19','E20','E21'])[1]:['Change','—','Order'][1]}</text>
+<circle cx="284" cy="140" r="7" stroke="#ffffff" stroke-width="2" fill="${audit?'#a63613':'#526575'}"/>
+<text x="284" y="170" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${audit?(delayed?['E20','E21','E19']:['E19','E20','E21'])[2]:['Change','—','Order'][2]}</text>
+</svg>`+
+    steps(rows)+note([delayed?'The customer feed is sorted by business time. It offers no proof of delivery order or permission.':'The feed lacks actor, authority and the quote revision needed for the investigation.',(delayed?'E19 arrived last. Follow the explicit references from O7 to Q6 to revision 9. ':'')+'The record explains the price and identifies the recorded actor. Check G4 was valid for this change.',(delayed?'Arrival order cannot reconstruct the dependency. ':'')+'The price and reason remain explainable. This store alone can no longer resolve U7 to an employee name.'][audit]));
 }
 choices('auditModes',i=>{audit=i;historyView()});
 $('delay').addEventListener('input',historyView);
@@ -321,7 +402,36 @@ watch(['pence','qty'],()=>{
   $('penceText').value=gbp(p);
   $('qtyText').value=n;
   const each=Math.floor((p+5)/10),old=each*n,next=Math.floor((total+5)/10);
-  write('prices',steps([['Legacy',each+'p discount × '+n+' units = '+old+'p. Customer pays '+gbp(total-old)+'.'],['Candidate',gbp(total)+' order × 10% rounds to '+next+'p. Customer pays '+gbp(total-next)+'.']])+
+  write('prices',`<svg class="case-sketch" viewBox="0 0 344 241" role="img" aria-label="Round per item or per basket. Discounts of ${old}p and ${next}p." font-family="system-ui, sans-serif">
+<title>Round per item or per basket. Discounts of ${old}p and ${next}p.</title>
+<rect x="0" y="0" width="344" height="241" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="17" y="27" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Where does rounding happen?</text>
+<text x="17" y="61" text-anchor="start" font-size="16" font-weight="620" fill="#2254a3">Legacy</text>
+<text x="179" y="61" text-anchor="start" font-size="16" font-weight="620" fill="#006960">Candidate</text>
+<path d="M163 43V182" stroke="#c6d4d3" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="15" y="72" width="149" height="32" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="89.5" y="94" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">Round · ${each}p</text>
+<path d="M89 106L89 116" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M85 109L89 116L93 109" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="15" y="118" width="149" height="32" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="89.5" y="140" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">Then × ${n}</text>
+<path d="M89 152L89 162" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M85 155L89 162L93 155" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="15" y="164" width="149" height="32" rx="6" fill="#e5efff" stroke="none" stroke-width="1.5" />
+<text x="89.5" y="186" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">Discount · ${old}p</text>
+<rect x="178" y="72" width="149" height="32" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="252.5" y="94" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">Sum · ${total}p</text>
+<path d="M252 106L252 116" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M248 109L252 116L256 109" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="178" y="118" width="149" height="32" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="252.5" y="140" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">Then 10%</text>
+<path d="M252 152L252 162" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M248 155L252 162L256 155" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="178" y="164" width="149" height="32" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="252.5" y="186" text-anchor="middle" font-size="15" font-weight="620" fill="#18383b">Round · ${next}p</text>
+<text x="172" y="225" text-anchor="middle" font-size="18" font-weight="620" fill="${old===next?'#006960':'#a63613'}">${old===next?'Same total':'Difference · '+Math.abs(old-next)+'p'}</text>
+</svg>`+
+    steps([['Legacy',each+'p discount × '+n+' units = '+old+'p. Customer pays '+gbp(total-old)+'.'],['Candidate',gbp(total)+' order × 10% rounds to '+next+'p. Customer pays '+gbp(total-next)+'.']])+
     note(old===next?'The totals agree for these inputs. Try unit prices ending in 5p.':'The candidate charges '+Math.abs(old-next)+'p '+(old>next?'more':'less')+'. Compare the rounding rule against the accepted quote.'));
 });
 choices('migrationModes',i=>{

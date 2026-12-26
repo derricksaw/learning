@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="462" viewBox="0 0 344 340" role="img" aria-label="A confirmed debit remains recorded while a separate refund moves from uncertain to verified." font-family="system-ui, sans-serif">
+<title>A confirmed debit remains recorded while a separate refund moves from uncertain to verified.</title>
+<rect x="0" y="0" width="344" height="340" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="25" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Cancellation after collection</text>
+<path d="M45 57V273" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="45" cy="65" r="12" stroke="none" stroke-width="2" fill="#006960"/>
+<text x="45" y="70" text-anchor="middle" font-size="14" font-weight="620" fill="#ffffff">1</text>
+<text x="79" y="62" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">PAYMENT-1 settled</text>
+<text x="79" y="84" text-anchor="start" font-size="16" font-weight="620" fill="#006960">RM100 collected</text>
+<circle cx="45" cy="129" r="12" stroke="none" stroke-width="2" fill="#a63613"/>
+<text x="45" y="134" text-anchor="middle" font-size="14" font-weight="620" fill="#ffffff">2</text>
+<text x="79" y="126" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Order cancelled</text>
+<text x="79" y="148" text-anchor="start" font-size="16" font-weight="620" fill="#a63613">Refund now owed</text>
+<circle cx="45" cy="193" r="12" stroke="none" stroke-width="2" fill="#a63613"/>
+<text x="45" y="198" text-anchor="middle" font-size="14" font-weight="620" fill="#ffffff">3</text>
+<text x="79" y="190" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">REFUND-1 times out</text>
+<text x="79" y="212" text-anchor="start" font-size="16" font-weight="620" fill="#a63613">Still unresolved</text>
+<circle cx="45" cy="257" r="12" stroke="none" stroke-width="2" fill="#006960"/>
+<text x="45" y="262" text-anchor="middle" font-size="14" font-weight="620" fill="#ffffff">4</text>
+<text x="79" y="254" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Refund verified</text>
+<text x="79" y="276" text-anchor="start" font-size="16" font-weight="620" fill="#006960">RM100 returned</text>
+<rect x="16" y="293" width="312" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="315" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Two receipts · net RM0</text>
+</svg>

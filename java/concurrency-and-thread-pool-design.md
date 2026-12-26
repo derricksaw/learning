@@ -361,6 +361,17 @@ A rough platform-thread heuristic is `CPU capacity × target utilization × (1 +
 
 With four workers and deterministic 100 ms tasks, one full wave completes about every 100 ms. A task behind 20 queued tasks waits about 500–600 ms before starting, depending on the current workers' remaining time, then needs its own service time. A 200 ms deadline cannot be rescued by accepting it into this queue.
 
+![Twenty waiting tasks form five waves. Task 21 starts no sooner than 500 ms after the first wave begins.](assets/concurrency-and-thread-pool-design/queue-waves.svg)
+
+With four workers free now, how many tasks could wait ahead of task 21 for it to finish within 200 ms? · [SVG source](assets/concurrency-and-thread-pool-design/queue-waves.svg)
+
+<details>
+<summary>Show answer</summary>
+
+At most seven. Two waves fit into 200 ms, giving eight places including the new task. This assumes first-in, first-out service, exactly 100 ms per task and no overhead. With 20 ahead, even the wait alone misses the deadline.
+
+</details>
+
 Bound both task count and retained payload size. A queue of 1,000 tiny IDs differs greatly from 1,000 captured request bodies. When downstream capacity is scarce, enforce a concurrency limit near that dependency. A rate limit controls starts per interval; a concurrency limit controls simultaneous work. Often both are needed.
 
 ## 4. Make overload visible

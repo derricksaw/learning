@@ -104,7 +104,7 @@ footer{font-size:15px;padding:25px 0 44px}
 #ledgerLine small{display:block}
 #dependencies{position:relative;margin-top:18px}
 #branch{margin:auto;width:min(350px,100%);text-align:center}
-#dependencies svg{display:block;width:100%;height:47px;margin:0}
+
 #downstream .box>strong{font-size:18px}
 #downstream p{margin:7px 0 0}
 #downstream b{font-size:21px}
@@ -122,7 +122,7 @@ footer{font-size:15px;padding:25px 0 44px}
  .days,.history-keys{grid-template-columns:repeat(2,minmax(0,1fr))}
  .days button{font-size:14px;padding:10px 7px}
  #ledgerLine>div{grid-template-columns:1fr;gap:2px}
- #dependencies svg{display:none}
+
  #dependencies .trio{position:relative;border-left:2px solid #9aaeca;padding-left:16px;margin-top:15px}
  #downstream .box{position:relative}
  #downstream .box::before{content:"";position:absolute;top:50%;left:-16px;width:16px;border-top:2px solid #9aaeca}
@@ -143,6 +143,10 @@ footer{font-size:15px;padding:25px 0 44px}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;overflow:visible;font:600 16px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round;letter-spacing:0}
+.study-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:22px}
+.study-pair>*{min-width:0}
+@media(max-width:740px){.study-pair{grid-template-columns:minmax(0,1fr);gap:4px}}
 </style>
 </head>
 <body id="top">
@@ -181,6 +185,22 @@ footer{font-size:15px;padding:25px 0 44px}
 </div>
 <div id="serviceDay" class="tools" role="group" aria-label="Effective service date"><button>11 April</button><button>12 April</button><button>15 April · C7</button></div>
 </div>
+<svg id="pricePlane" viewBox="0 0 280 167" role="img" aria-label="Select a recording date on the vertical axis and a service date across the top. Cells show price per collection." class="study-plot">
+<text x="2" y="19" fill="#162f46" text-anchor="start" font-size="16">Service day in April →</text>
+<text x="2" y="49" fill="#52667d" text-anchor="start" font-size="16">Known</text>
+<text x="113" y="49" fill="#52667d" text-anchor="middle" font-size="16">11</text>
+<text x="177" y="49" fill="#52667d" text-anchor="middle" font-size="16">12</text>
+<text x="241" y="49" fill="#52667d" text-anchor="middle" font-size="16">15</text>
+<text x="2" y="90" fill="#162f46" text-anchor="start" font-size="16">30 Apr</text>
+<text x="2" y="138" fill="#162f46" text-anchor="start" font-size="16">6 May</text>
+<rect x="85" y="67" width="56" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="113" y="89" fill="#235986" text-anchor="middle" font-size="16">£10</text>
+<rect x="149" y="67" width="56" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="177" y="89" fill="#235986" text-anchor="middle" font-size="16">£10</text>
+<rect x="213" y="67" width="56" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="241" y="89" fill="#235986" text-anchor="middle" font-size="16">£10</text>
+<rect x="85" y="115" width="56" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="113" y="137" fill="#235986" text-anchor="middle" font-size="16">£10</text>
+<rect x="149" y="115" width="56" height="34" rx="8" fill="#dbf4eb" stroke="#08705a"/><text x="177" y="137" fill="#08705a" text-anchor="middle" font-size="16">£8</text>
+<rect x="213" y="115" width="56" height="34" rx="8" fill="#dbf4eb" stroke="#08705a"/><text x="241" y="137" fill="#08705a" text-anchor="middle" font-size="16">£8</text>
+<rect x="82" y="64" width="62" height="40" rx="9" fill="none" stroke="#a63d1b" stroke-width="3" id="priceFocus"/>
+</svg>
 <p>Predict the total. Change just the recorded time, then move the service date across 12 April.</p>
 <button class="primary" id="readRate">Price these collections</button>
 <div id="clockResult" role="status" hidden></div>
@@ -207,12 +227,34 @@ footer{font-size:15px;padding:25px 0 44px}
 <button><b>16 Apr · 12:00</b>Close day</button>
 <button><b>17 Apr · 08:00</b>D arrives</button>
 </div>
+<svg id="arrivalPlot" viewBox="0 0 280 241" role="img" aria-label="Time runs to the right. Each line connects the pickup time to the receipt of its scan. Only batches received by this snapshot appear." class="study-plot">
+<text x="4" y="20" fill="#235986" text-anchor="start" font-size="16">● Pickup</text>
+<text x="274" y="20" fill="#08705a" text-anchor="end" font-size="16">◆ Arrival</text>
+<path d="M167.6 35V191" fill="none" stroke="#a63d1b" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="168" y="49" fill="#a63d1b" text-anchor="middle" font-size="16" style="paint-order:stroke;stroke:white;stroke-width:5">Close</text>
+<text x="5" y="77" fill="#162f46" text-anchor="start" font-size="16">A</text><g id="tripA"><circle cx="37.2" cy="66" r="5" fill="#235986"/>
+<path d="M37.2 66L38.4 76" fill="none" stroke="#235986" stroke-width="2"/>
+<path d="M38.4 70l6 6-6 6-6-6Z" fill="#08705a"/></g>
+<text x="5" y="109" fill="#162f46" text-anchor="start" font-size="16">B</text><g id="tripB"><circle cx="79.9" cy="98" r="5" fill="#235986"/>
+<path d="M79.9 98L86.3 108" fill="none" stroke="#235986" stroke-width="2"/>
+<path d="M86.3 102l6 6-6 6-6-6Z" fill="#08705a"/></g>
+<text x="5" y="141" fill="#162f46" text-anchor="start" font-size="16">C</text><g id="tripC"><circle cx="100.2" cy="130" r="5" fill="#235986"/>
+<path d="M100.2 130L152.9 140" fill="none" stroke="#235986" stroke-width="2"/>
+<path d="M152.9 134l6 6-6 6-6-6Z" fill="#08705a"/></g>
+<text x="5" y="173" fill="#162f46" text-anchor="start" font-size="16">D</text><g id="tripD"><circle cx="104.2" cy="162" r="5" fill="#235986"/>
+<path d="M104.2 162L265 172" fill="none" stroke="#235986" stroke-width="2"/>
+<path d="M265 166l6 6-6 6-6-6Z" fill="#08705a"/></g>
+<text x="26" y="211" fill="#52667d" text-anchor="middle" font-size="16">15 Apr</text>
+<text x="168" y="211" fill="#a63d1b" text-anchor="middle" font-size="16">16 Apr</text>
+<text x="272" y="211" fill="#52667d" text-anchor="end" font-size="16">17 Apr</text>
+<text x="168" y="234" fill="#a63d1b" text-anchor="middle" font-size="16">Noon</text>
+</svg>
 <div id="ledgerLine"></div>
 <p>Predict the published count and the best count of actual pickups. Do they still agree?</p>
 <div class="tools"><button id="showDay" class="primary">Read report</button><button id="duplicate" aria-pressed="false">Deliver B again</button></div>
 <div class="pair" id="report" hidden></div>
 <div id="dayReason" role="status" hidden></div>
-<figcaption>All four scan batches refer to 15 April. A second delivery of B carries exactly the same ID and payload. The close excludes arrivals at or after noon.</figcaption>
+<figcaption>Follow a pickup to its arrival. In A and B the two marks nearly coincide. All four batches refer to 15 April. A second delivery of B carries exactly the same ID and payload. The close excludes arrivals at or after noon.</figcaption>
 </figure>
 <p><strong>Usable for what?</strong> A dispatcher can plan staffing from a provisional count. A partner who has already paid against a closed statement needs stable figures and explicit adjustments. Closing is a policy about revisions. A quiet inbox cannot establish that all pickups have arrived.</p>
 <p>Give each publication the day, revision number, status, total and intake cutoff. Deliver a replacement with a higher revision and a link to the earlier result. A consumer stores the highest revision per day and replaces its prior total. Adding both totals would count early pickups twice. Keep post-close adjustments separately keyed so retries are harmless.</p>
@@ -230,7 +272,19 @@ footer{font-size:15px;padding:25px 0 44px}
 <p id="published"></p>
 <div id="dependencies">
 <div class="box base" id="branch"><strong>Corrected charge</strong>3 × £8 = £24 · Difference −£6</div>
-<svg viewBox="0 0 900 47" preserveAspectRatio="none" aria-hidden="true"><path d="M450 0V20H150V44M450 20H750V44M450 20V44" fill="none" stroke="#8295ac" stroke-width="2"/><path d="M143 37l7 10 7-10M443 37l7 10 7-10M743 37l7 10 7-10" fill="#8295ac"/></svg>
+<svg viewBox="0 0 280 192" role="img" aria-label="The corrected charge flows into the invoice and the driver entitlement. The report takes the net invoiced amount." class="study-plot">
+<rect x="65" y="3" width="150" height="34" rx="8" fill="#dbf4eb" stroke="#08705a"/><text x="140" y="25" fill="#08705a" text-anchor="middle" font-size="16">Charge £24</text>
+<path d="M104 38L68 73" fill="none" stroke="#235986" stroke-width="2"/><path d="M68 73l-9 -5v10Z" fill="#235986" transform="rotate(135.8 68 73)"/>
+<path d="M172 38L213 73" fill="none" stroke="#235986" stroke-width="2"/><path d="M213 73l-9 -5v10Z" fill="#235986" transform="rotate(40.5 213 73)"/>
+<rect x="1" y="74" width="132" height="55" rx="6" fill="#eaf3fc" stroke="#235986"/>
+<text x="67" y="95" fill="#235986" text-anchor="middle" font-size="16">Invoice</text>
+<text x="67" y="117" fill="#235986" text-anchor="middle" font-size="16" id="invoiceTime">Draft</text>
+<rect x="146" y="74" width="132" height="55" rx="6" fill="#eaf3fc" stroke="#235986"/>
+<text x="212" y="95" fill="#235986" text-anchor="middle" font-size="16">Driver</text>
+<text x="212" y="117" fill="#235986" text-anchor="middle" font-size="16" id="driverTime">Draft</text>
+<path d="M67 130L67 150" fill="none" stroke="#235986" stroke-width="2"/><path d="M67 150l-9 -5v10Z" fill="#235986" transform="rotate(90.0 67 150)"/>
+<rect x="1" y="152" width="132" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="67" y="174" fill="#235986" text-anchor="middle" font-size="16">Report</text>
+</svg>
 <div class="trio" id="downstream"></div>
 </div>
 <p>Which figures can be replaced? Where must a separate entry carry the difference?</p>
@@ -256,10 +310,22 @@ footer{font-size:15px;padding:25px 0 44px}
 <label>Input snapshot<select id="quote"><option>Q9 · £30 recorded then</option><option>Corrected · £24</option></select></label>
 <label>Approval rule<select id="policy"><option>P3 · Limit £35</option><option>P4 · Limit £30</option></select></label>
 </div>
+<div class="study-pair"><svg id="approvalPlot" viewBox="0 0 280 134" role="img" aria-label="Quote plus existing commitments against the approval limit. A total exactly at the line qualifies." class="study-plot">
+<text x="2" y="22" fill="#235986" text-anchor="start" font-size="16">Quote</text>
+<text x="274" y="22" fill="#08705a" text-anchor="end" font-size="16">Prior £5</text>
+<rect x="10" y="61" width="260" height="23" rx="2" fill="#f1f4f9"/>
+<rect x="10" y="61" width="195" height="23" rx="2" fill="#235986" id="priceBar"/>
+<rect x="205" y="61" width="32.5" height="23" rx="2" fill="#08705a" id="priorBar"/>
+<path d="M237.5 49V98" fill="none" stroke="#a63d1b" stroke-width="3" id="approvalLine"/>
+<text x="10" y="123" fill="#52667d" text-anchor="start" font-size="16">£0</text>
+<text x="270" y="123" fill="#52667d" text-anchor="end" font-size="16">£40</text>
+<text x="140" y="44" fill="#a63d1b" text-anchor="middle" font-size="16" id="capLabel">P3 cap £35</text>
+</svg>
 <div id="matrix">
 <div class="heading">Inputs ↓</div><div class="heading">P3</div><div class="heading">P4</div>
 <div class="heading">Q9</div><div id="comb0">?</div><div id="comb1">?</div>
 <div class="heading">Corrected</div><div id="comb2">?</div><div id="comb3">?</div>
+</div>
 </div>
 <p>Predict the decision. Fill the other cells. Can you reproduce the same answer with the wrong inputs?</p>
 <button class="primary" id="evaluate">Evaluate selected cell</button>
@@ -280,6 +346,19 @@ footer{font-size:15px;padding:25px 0 44px}
 <div class="row"><span class="tag">Repair run R9 · Snapshot of eligible summaries</span><button class="reset" id="resetRepair">Reset run</button></div>
 <div class="tools" id="edit" role="group" aria-label="Concurrent edit to C8"><button>C8 grows to four collections</button><button>C8 gets a later £9 exception</button></div>
 <div class="tools" id="race" role="group" aria-label="Repair step"><button>1 · Read snapshot</button><button>2 · Live edits</button><button>3 · Try writes</button><button>4 · Reconcile</button></div>
+<svg id="versionTree" viewBox="0 0 280 213" role="img" aria-label="The snapshot reads C8 version one. A live edit changes the version before the worker tries to write. Compare both strategies." class="study-plot">
+<text x="2" y="19" fill="#162f46" text-anchor="start" font-size="16">C8 · Repair from v1</text>
+<rect x="3" y="33" width="113" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="59" y="55" fill="#235986" text-anchor="middle" font-size="16">v1 · £20</text>
+<g id="editC8"><path d="M117 50L158 50" fill="none" stroke="#235986" stroke-width="2"/><path d="M158 50l-9 -5v10Z" fill="#235986" transform="rotate(0.0 158 50)"/>
+<rect x="160" y="33" width="116" height="34" rx="8" fill="#dbf4eb" stroke="#08705a"/><text x="218" y="55" fill="#08705a" text-anchor="middle" font-size="16">v2 · £32</text></g>
+<g id="writeC8"><path d="M192 68L65 130" fill="none" stroke="#a63d1b" stroke-width="2"/><path d="M65 130l-9 -5v10Z" fill="#a63d1b" transform="rotate(154.0 65 130)"/>
+<path d="M230 68L230 130" fill="none" stroke="#08705a" stroke-width="2"/><path d="M230 130l-9 -5v10Z" fill="#08705a" transform="rotate(90.0 230 130)"/>
+<text x="49" y="107" fill="#a63d1b" text-anchor="middle" font-size="16">Blind</text>
+<text x="220" y="107" fill="#08705a" text-anchor="middle" font-size="16" style="paint-order:stroke;stroke:white;stroke-width:6">Guard</text>
+<rect x="3" y="131" width="121" height="34" rx="8" fill="#ffebdf" stroke="#a63d1b"/><text x="63" y="153" fill="#a63d1b" text-anchor="middle" font-size="16">v3 · £16</text>
+<rect x="153" y="131" width="123" height="34" rx="8" fill="#dbf4eb" stroke="#08705a"/><text x="214" y="153" fill="#08705a" text-anchor="middle" font-size="16">v2 · £32</text></g>
+<text x="139" y="201" fill="#52667d" text-anchor="middle" font-size="16" id="statusC8">Worker plans £16</text>
+</svg>
 <p id="movement"></p>
 <div id="raceTable"></div>
 <p>Before step 3, predict which writes will succeed when they require the version read at step 1. After step 3, which order still needs repair?</p>
@@ -324,6 +403,8 @@ function clocks(reveal){
     $('valid'+i).classList.toggle('active',Math.min(service,1)===i);
   });
   $('laterRate').textContent=(recorded?'£8':'£10')+' each';
+  $('priceFocus').setAttribute('transform','translate('+64*service+' '+48*recorded+')');
+  $('pricePlane').setAttribute('aria-label','For '+day+' April as known on '+(recorded?'6 May':'30 April')+', the rate is £'+rate+' per collection.');
   $('clockResult').hidden=!reveal;
   if(!reveal)return;
   const reason=!recorded?'The correction had yet to enter the system. R1 priced every April collection at £10.':
@@ -346,6 +427,8 @@ const batches=[
 let when,repeat=false;
 function report(reveal){
   const seen=batches.filter(b=>b[4]<=when),closed=when>=2;
+  batches.forEach(([id,n,at,received,step])=>$('trip'+id).style.display=step<=when?'':'none');
+  $('arrivalPlot').setAttribute('aria-label',seen.map(b=>b[0]+', pickup '+b[2]+', arrived '+b[3]).join('. '));
   $('ledgerLine').innerHTML=seen.map(([id,n,at,received,step])=>
     '<div><span><b>'+id+' · '+n+(n===1?' collection':' collections')+'</b><small>Pickup '+at+'</small></span><span>Arrived '+received+'<small>'+(step===3?'After close':'Before close')+'</small></span></div>'
   ).join('')+(repeat?'<div><span><b>B · Redelivery</b></span><span>Same batch ID and payload</span></div>':'');
@@ -366,6 +449,8 @@ setDay(0);
 let stage;
 function downstream(applied,retry=false){
   const issued=stage>=1,paid=stage===2;
+  $('driverTime').textContent=paid?'Paid':'Draft';
+  $('invoiceTime').textContent=issued?'Issued':'Draft';
   $('published').textContent=['All three results are drafts. Nobody outside the team has received them.','The customer has an issued invoice. The revenue report and driver statement are drafts.','The customer has an issued invoice. The driver received £15. The revenue report remains open.'][stage];
   const invoice=applied?(issued?'£30 − £6':'£24'):'£30';
   const pay=applied?(paid?'£15 − £3':'£12'):'£15';
@@ -390,6 +475,11 @@ setCut(0);
 function replay(run){
   const q=$('quote').selectedIndex,p=$('policy').selectedIndex;
   const which=2*q+p,amount=q?24:30,cap=p?30:35,total=amount+5,pass=total<=cap;
+  $('priceBar').setAttribute('width',amount*6.5);
+  $('priorBar').setAttribute('x',10+amount*6.5);
+  $('approvalLine').setAttribute('d','M'+(10+cap*6.5)+' 49V98');
+  $('capLabel').textContent=(p?'P4':'P3')+' cap £'+cap;
+  $('approvalPlot').setAttribute('aria-label','Quote £'+amount+' plus £5 against a £'+cap+' limit.');
   for(let i=0;i<4;i++)$('comb'+i).classList.toggle('selected',i===which);
   $('decision').hidden=!run;
   if(!run)return;
@@ -415,6 +505,10 @@ let step=0,exception=false;
 function repair(check){
   const live=step>=1,writes=step>=2,finished=step===3;
   const current=exception?18:32;
+  $('editC8').style.display=live?'':'none';
+  $('writeC8').style.display=writes?'':'none';
+  $('editC8').lastElementChild.textContent=$('writeC8').lastElementChild.textContent='v2 · £'+current;
+  $('statusC8').textContent=['Worker plans £16','Live version changed','Guard rejects stale write','Guarded value verified'][step];
   $('movement').textContent=[
     'C7, C8 and C9 are all at version 1. The worker calculates £24, £16 and £8 from the snapshot.',
     'Before any batch write, C8 '+(exception?'gets a newer contract exception for £9 per collection.':'increases from two to four collections at £8 each.')+' C9 gets a delivery note only. Both rows advance to version 2.',

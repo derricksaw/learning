@@ -57,6 +57,7 @@ blockquote{font:clamp(23px,2.45vw,32px)/1.4 Georgia,serif;margin:14px 0 22px;max
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+.case-sketch{display:block;width:min(100%,470px);height:auto;max-width:100%;margin:1rem auto;font-family:system-ui,sans-serif;letter-spacing:normal;font-variant-numeric:tabular-nums;line-height:1}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -77,6 +78,7 @@ blockquote{font:clamp(23px,2.45vw,32px)/1.4 Georgia,serif;margin:14px 0 22px;max
 <div class="choices" id="hear"><button>Explain why they moved</button><button>Decide if Room B is ready at 14:00</button><button>List everything IT checked</button></div>
 <div class="callout" role="status" id="hearAnswer" hidden></div>
 <div id="lens" class="tools"><button>Plain transcript</button><button>Decision</button><button>Evidence to verify</button><button>Background</button></div>
+<div id="door"></div>
 <p class="small" id="lensNote" aria-live="polite"></p></div>
 <h3>Listen for the action that waits on your answer</h3>
 <p>The host is waiting to open the door. “Why did we change rooms?” might be interesting, but answering it leaves the host in the same position. If “let them in” could mean admitting spectators or allowing equipment setup, ask which action is waiting. Those actions may have different rules.</p>
@@ -131,6 +133,7 @@ blockquote{font:clamp(23px,2.45vw,32px)/1.4 Georgia,serif;margin:14px 0 22px;max
 <div class="order-lab" data-topic="153"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="panel"><div class="controls"><label>Room B clearance<select id="room"><option value="yes">Cleared</option><option value="no">Refused</option><option value="unknown">Unknown</option></select></label>
 <label>Projector P9<select id="device"><option value="unknown">Unknown</option><option value="yes">Passed</option><option value="no">Failed</option></select></label></div>
+<div id="bothChecks"></div>
 <div class="result" id="out" aria-live="polite"><div><span>What follows</span><b id="truth"></b></div><div><span>Action under this policy</span><b id="action"></b></div></div>
 <blockquote id="reply"></blockquote><p id="logic"></p></div>
 <p>There are two separate questions. “Does it meet the rule?” asks about the underlying facts. “May we start now?” asks for an action given the available evidence. A missing check and a failed check can lead to the same immediate action. They call for different follow-up work. One needs verification and the other needs a repair or a policy change.</p>
@@ -160,7 +163,21 @@ document.querySelectorAll('#hear button').forEach((btn,i)=>btn.onclick=()=>{
  document.querySelectorAll('#hear button').forEach((other,j)=>other.setAttribute('aria-pressed',i===j))
 });
 const notes=['Try stating the request in your own words. Then isolate one kind of information.','The host needs permission for one specific rehearsal. The answer can be yes, no or a hold pending evidence.','“A projector” leaves its identity open. Find the connection to B before using the test result.','Yesterday’s room and the director’s arrival explain the pressure. Neither establishes clearance for B today.'];
-tabs('lens',i=>{document.querySelectorAll('[data-part]').forEach(x=>x.classList.toggle('lit',+x.dataset.part===i));$('lensNote').textContent=notes[i]});
+tabs('lens',i=>{document.querySelectorAll('[data-part]').forEach(x=>x.classList.toggle('lit',+x.dataset.part===i)); $('door').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 177" role="img" aria-label="The pending decision is about opening B at 14:00." font-family="system-ui, sans-serif">
+<title>The pending decision is about opening B at 14:00.</title>
+<rect x="0" y="0" width="344" height="177" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="24" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">The host has one action waiting</text>
+<path d="M25 106V44H80V106M25 44l34 12v59l-34 -9Z" stroke="#18383b" stroke-width="2" fill="#dcf2eb" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="50" cy="85" r="3" stroke="none" stroke-width="2" fill="#006960"/>
+<path d="M93 78L146 78" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M139 82L146 78L139 74" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="156" y="46" width="175" height="62" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="243.5" y="71" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Open Room B?</text>
+<text x="243.5" y="94" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">14:00 · today</text>
+<rect x="14" y="131" width="316" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="153" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">${['Find the action and the time','Start or hold the rehearsal?','Check room and assigned device','Yesterday’s room cannot decide'][i]}</text>
+</svg>`;
+$('lensNote').textContent=notes[i]});
 tabs('time',i=>{
  $('edgeA').setAttribute('d',i?'M159 111L292 272':'M159 111H292');
  ['edgeB','strongB'].forEach(id=>$(id).setAttribute('d',i?'M159 272L292 111':'M159 272H292'));
@@ -171,6 +188,21 @@ tabs('time',i=>{
 function decide(){
  const a=$('room').value,b=$('device').value;
  const blocked=a==='no'||b==='no',ok=a==='yes'&&b==='yes';
+ $('bothChecks').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 167" role="img" aria-label="Both conditions must pass. ${ok?'Start.':blocked?'Failure.':'Missing proof.'}" font-family="system-ui, sans-serif">
+<title>Both conditions must pass. ${ok?'Start.':blocked?'Failure.':'Missing proof.'}</title>
+<rect x="0" y="0" width="344" height="167" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<path d="M88 74V98H256V74M172 98V117" stroke="#18383b" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="14" y="12" width="148" height="62" rx="6" fill="${a==='yes'?'#dcf2eb':a==='no'?'#ffebdc':'#eff2f1'}" stroke="none" stroke-width="1.5" />
+<text x="88.0" y="37" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Room B</text>
+<text x="88.0" y="60" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${a==='yes'?'Pass':a==='no'?'Fail':'Unknown'}</text>
+<rect x="182" y="12" width="148" height="62" rx="6" fill="${b==='yes'?'#dcf2eb':b==='no'?'#ffebdc':'#eff2f1'}" stroke="none" stroke-width="1.5" />
+<text x="256.0" y="37" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">Projector P9</text>
+<text x="256.0" y="60" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${b==='yes'?'Pass':b==='no'?'Fail':'Unknown'}</text>
+<circle cx="172" cy="98" r="21" stroke="none" stroke-width="2" fill="#18383b"/>
+<text x="172" y="103" text-anchor="middle" font-size="16" font-weight="620" fill="#ffffff">AND</text>
+<rect x="69" y="121" width="206" height="33" rx="6" fill="${ok?'#dcf2eb':'#ffebdc'}" stroke="none" stroke-width="1.5" />
+<text x="172.0" y="143" text-anchor="middle" font-size="16" font-weight="620" fill="${ok?'#006960':'#a63613'}">${ok?'Start':blocked?'Hold · failed':'Hold · missing proof'}</text>
+</svg>`;
  $('truth').textContent=blocked?'Rule fails':ok?'Rule satisfied':'Still unknown';
  $('action').textContent=blocked?'Hold and correct':ok?'Start':'Hold and verify';
  $('out').className='result '+(blocked?'halt':ok?'pass':'maybe');

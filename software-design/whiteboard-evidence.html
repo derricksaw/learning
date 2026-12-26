@@ -72,6 +72,16 @@ a{color:var(--blue);text-underline-offset:3px}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+@media(max-width:480px){
+ #trace text,#draft text,#clock text{font-size:19px}
+ #design text{font-size:16px}
+ #trace,#draft,#design{max-width:360px}
+}
+#clock text{paint-order:stroke;stroke:white;stroke-width:4px}
+svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;overflow:visible;font:600 16px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round;letter-spacing:0}
+.study-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:22px}
+.study-pair>*{min-width:0}
+@media(max-width:740px){.study-pair{grid-template-columns:minmax(0,1fr);gap:4px}}
 </style>
 </head>
 <body>
@@ -98,6 +108,29 @@ a{color:var(--blue);text-underline-offset:3px}
 <div class="board"><h3>Which claim can you defend?</h3>
 <p>In this design the hub replies only after saving a command. Each request ID identifies one command for one locker. Add evidence about K7, then say the strongest sentence you could put in a support ticket.</p>
 <div class="row" id="sources" role="group" aria-label="Available evidence"><button>Hub</button><button>+ Controller</button><button>+ Sensor</button></div>
+<svg id="witness" viewBox="0 0 280 207" role="img" aria-label="Locker 12. A saved command proves acceptance. The latch and door require their own observations." class="study-plot">
+<rect x="3" y="30" width="125" height="142" rx="8" fill="#eaf3fc" stroke="#235986"/>
+<rect x="16" y="44" width="99" height="114" rx="5" fill="white" stroke="#235986"/>
+<text x="66" y="21" fill="#162f46" text-anchor="middle" font-size="16">Locker 12</text>
+<path d="M9 57v16M9 131v16" fill="none" stroke="#235986" stroke-width="4"/>
+<g id="unknownDoor"><path d="M18 46H113V156H18Z" fill="none" stroke="#52667d" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="66" y="111" fill="#52667d" text-anchor="middle" font-size="30">?</text></g>
+<g id="movingDoor"><path d="M19 45L72 61V140L19 157Z" fill="none" stroke="#08705a" stroke-width="3"/>
+<rect x="57" y="88" width="7" height="24" rx="2" fill="#08705a"/>
+<path d="M104 147Q93 143 84 130" fill="none" stroke="#08705a" stroke-width="2" stroke-dasharray="5 5"/>
+<path d="M84 130L79 120" fill="none" stroke="#08705a" stroke-width="2"/><path d="M79 120l-9 -5v10Z" fill="#08705a" transform="rotate(-116.6 79 120)"/></g>
+<path d="M128 48H145M128 99H145M128 149H145" fill="none" stroke="#c5d3e2" stroke-width="2"/>
+<rect x="95" y="81" width="20" height="37" rx="3" fill="#eaf3fc" stroke="#235986"/>
+<path d="M100 100h10" fill="none" stroke="#08705a" stroke-width="3"/>
+<g id="latchPulse"><path d="M87 112H93V89H100V112H114" fill="none" stroke="#a63d1b" stroke-width="3"/></g>
+<text x="151" y="42" fill="#162f46" text-anchor="start" font-size="16">Command</text>
+<text x="151" y="64" fill="#08705a" text-anchor="start" font-size="16">Saved</text>
+<text x="151" y="93" fill="#162f46" text-anchor="start" font-size="16">Latch</text>
+<text x="151" y="115" fill="#52667d" text-anchor="start" font-size="16" id="latchSeen">Unknown</text>
+<text x="151" y="144" fill="#162f46" text-anchor="start" font-size="16">Door</text>
+<text x="151" y="166" fill="#52667d" text-anchor="start" font-size="16" id="doorSeen">Unknown</text>
+<text x="140" y="199" fill="#a63d1b" text-anchor="middle" font-size="16">Parcel deposit unobserved</text>
+</svg>
 <div id="records"></div>
 <details id="claim"><summary>Compare your wording</summary><p id="wording"></p></details>
 </div>
@@ -156,12 +189,28 @@ a{color:var(--blue);text-underline-offset:3px}
 <h3>K7 was accepted. No door report reached the hub.</h3>
 <p>The site controller keeps a local journal. Consider just these four explanations. Assume a complete journal through the end of the attempt, a working sensor and a single cause. Other cases remain possible outside this model.</p>
 <div class="row" id="tests" role="group" aria-label="Add one verified observation"><button>Hub only</button><button>Pulse recorded</button><button>No pulse</button><button>Door moved</button></div>
+<div class="study-pair"><svg id="possibilities" viewBox="0 0 280 230" role="img" aria-label="Two histories have no pulse, two have a pulse. Only a lost report has a recorded opening in this model." class="study-plot">
+<rect x="57" y="4" width="166" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="140" y="26" fill="#235986" text-anchor="middle" font-size="16">Pulse recorded?</text>
+<path d="M95 39L66 75" fill="none" stroke="#235986" stroke-width="2"/><path d="M66 75l-9 -5v10Z" fill="#235986" transform="rotate(128.9 66 75)"/>
+<path d="M185 39L211 75" fill="none" stroke="#235986" stroke-width="2"/><path d="M211 75l-9 -5v10Z" fill="#235986" transform="rotate(54.2 211 75)"/>
+<text x="45" y="65" fill="#162f46" text-anchor="middle" font-size="16">No</text>
+<text x="232" y="65" fill="#162f46" text-anchor="middle" font-size="16">Yes</text>
+<path d="M66 76V130H137V206H130M137 163H130" fill="none" stroke="#235986" stroke-width="2"/>
+<rect x="2" y="79" width="126" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="65" y="101" fill="#235986" text-anchor="middle" font-size="16">No motion</text>
+<rect x="154" y="79" width="124" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="216" y="101" fill="#235986" text-anchor="middle" font-size="16">Movement?</text>
+<g id="pulsePath0"><rect x="1" y="146" width="128" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="65" y="168" fill="#235986" text-anchor="middle" font-size="16">No arrival</text></g>
+<g id="pulsePath1"><rect x="1" y="188" width="128" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="65" y="210" fill="#235986" text-anchor="middle" font-size="16">Rejected</text></g>
+<path d="M215 114V130H142V206H152M142 163H152" fill="none" stroke="#235986" stroke-width="2"/>
+<g id="pulsePath2"><rect x="154" y="146" width="124" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="216" y="168" fill="#235986" text-anchor="middle" font-size="16">No · Jam</text></g>
+<g id="pulsePath3"><rect x="154" y="188" width="124" height="34" rx="8" fill="#eaf3fc" stroke="#235986"/><text x="216" y="210" fill="#235986" text-anchor="middle" font-size="16">Yes · Lost</text></g>
+</svg>
 <table><thead><tr><th>History</th><th>Pulse</th><th>Door moved</th><th>Fits?</th></tr></thead><tbody id="candidates">
 <tr><td>Command never arrived</td><td>No</td><td>No</td><td></td></tr>
 <tr><td>Controller rejected K7</td><td>No</td><td>No</td><td></td></tr>
 <tr><td>Latch jammed</td><td>Yes</td><td>No</td><td></td></tr>
 <tr><td>Door report lost</td><td>Yes</td><td>Yes</td><td></td></tr>
 </tbody></table>
+</div>
 <div class="note" id="remaining" aria-live="polite"></div>
 </div>
 <div class="grid"><div><h3>Keep the fork unresolved</h3><p>Two rows with the same predictions are indistinguishable with those observations. Draw both branches, bracket what they share and label the missing discriminator. It is legitimate to leave an arrow open.</p></div>
@@ -237,6 +286,12 @@ const records=[
  ['Sensor','K7 · locker 12 · closed → open']
 ]
 choices('sources',i=>{
+ $('unknownDoor').style.display=i<2?'':'none'
+ $('movingDoor').style.display=i===2?'':'none'
+ $('latchPulse').style.display=i?'':'none'
+ $('latchSeen').textContent=i?'Pulsed':'Unknown'
+ $('doorSeen').textContent=i===2?'Opened':'Unknown'
+ $('witness').setAttribute('aria-label',['Hub accepted K7. Latch pulse and door movement are unknown.','The controller also pulsed the latch. Movement remains unknown.','Door opened according to the sensor.'][i]+' Deposit remains unknown.')
  $('records').innerHTML=records.slice(0,i+1).map(([source,entry])=>`<div class="record"><b>${source}</b><span>${entry}</span></div>`).join('')
  $('claim').open=false
  $('wording').textContent=[
@@ -267,7 +322,7 @@ function drawTrace(){
  const lost=$('lost').checked
  const messages=[
   arrow(55,200,90,'Open K7'),arrow(200,55,144,'Accepted',true),
-  arrow(200,345,198,'Pulse K7'),box(287,222,111,38,'#d9f5ec')+label(342,246,'Door opens',green,15),
+  arrow(200,345,198,'Pulse K7'),box(287,222,111,38,'#d9f5ec')+label(342,246,'Opened',green,16),
   arrow(345,200,302,'Door event',true,lost),
   arrow(200,55,360,lost?'Still waiting':'Opened',true)
  ]
@@ -306,6 +361,8 @@ $('error').oninput=()=>{
 $('error').oninput()
 choices('tests',i=>{
  const matches=[[0,1,2,3],[2,3],[0,1],[3]][i]
+ for(let j=0;j<4;j++)$('pulsePath'+j).setAttribute('opacity',matches.includes(j)?'1':'.22')
+ $('possibilities').setAttribute('aria-label','Histories that still fit · '+matches.map(n=>['no arrival','rejection','jam','lost report'][n]).join(', '))
  Array.from($('candidates').rows).forEach((row,j)=>{
    row.dataset.match=matches.includes(j)?'yes':'no'
    row.cells[3].textContent=matches.includes(j)?'Fits':'Ruled out'
@@ -318,7 +375,7 @@ choices('proposal',i=>{
  else graphic+=box(0,211,119,74,'#d9f5ec')+label(59,241,'Journal')+label(59,265,i===2?'E9 retained':'E9 cleared',green,14)+box(282,211,116,74,'#d9f5ec')+label(340,241,'Hub store')+label(340,265,'E9 saved',green,14)
  +'<path d="M59 92V211M340 92V211" stroke="#056653" stroke-width="2" stroke-dasharray="5 5"/>'+arrow(340,59,157,'Acknowledge E9',true,i===2)
  +'<path d="M53 202l6 9 6-9M334 202l6 9 6-9" fill="none" stroke="#056653" stroke-width="2"/>'
- +label(126,191,'Write before send',green,14)+label(274,191,'Save before reply',green,14)
+ +label(126,190,'Write first',green,15)+label(274,190,'Save first',green,15)
  $('design').innerHTML=graphic
  $('delta').textContent=['The site sends E9 once. A missing message leaves the hub waiting.','The controller journals E9 before sending. After the hub saves it and replies, the site may clear its copy.','The hub has E9, but the site still has a pending entry. It will send E9 again. The hub must recognise the same event and acknowledge it again.'][i]
 })

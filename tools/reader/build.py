@@ -13,7 +13,7 @@ import sys
 import tempfile
 from urllib.parse import unquote, urlsplit
 
-from lxml import html
+from lxml import etree, html
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -253,7 +253,12 @@ def markdown(name, images):
     doc = document(name)
     for code in doc.xpath('.//pre[contains(@class,"mermaid")]'):
         snippet = text(code)
-        image = images[snippet]
+        # Mermaid can serialize HTML line breaks inside foreignObject as <br>.
+        # A standalone SVG image is XML, including when restored from the cache.
+        prefix, payload = images[snippet].split(",", 1)
+        svg = base64.b64decode(payload).replace(b"<br>", b"<br/>")
+        etree.fromstring(svg)
+        image = prefix + "," + base64.b64encode(svg).decode("ascii")
         figure = html.Element("figure")
         figure.set("data-diagram", digest(snippet + image))
         labels = code.xpath("preceding::*[self::h2 or self::h3 or self::h4][1]")
@@ -276,7 +281,7 @@ def markdown(name, images):
         if not img.get("src").startswith("data:"):
             img.set("src", embed(source(Path(name).parent / img.get("src"))))
     for link in doc.xpath(".//a[@href]"):
-        if link.get("href").endswith(".drawio"):
+        if link.get("href").endswith((".drawio", ".svg")):
             target = source(Path(name).parent / link.get("href"))
             link.set("download", target.name)
             link.set("href", embed(target))

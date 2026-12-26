@@ -142,6 +142,14 @@ footer .wrap{flex-wrap:wrap}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+
+/* The drawing keeps its labels at reading size, even inside a narrow panel. */
+.study-drawing{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,44px);margin:22px 0;flex-wrap:wrap}
+.study-drawing>svg{display:block;flex:0 1 356px;width:100%;height:auto;max-width:356px;min-width:0;margin:0}
+.study-drawing svg text{font-family:system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:normal}
+.study-drawing>.study-point{flex:1 1 260px;max-width:38ch;margin:0;color:#344963;font:400 16px/1.5 system-ui,sans-serif}
+.study-drawing .study-point b{display:block;font-weight:700;color:#192f46;margin-bottom:.35em}
+@media print{.study-drawing{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -246,7 +254,28 @@ footer .wrap{flex-wrap:wrap}
       <button>Standard</button><button>Pass</button><button>Blocks</button>
     </div>
     <div class="row"><label for="minutes">Whole minutes</label><output for="minutes" id="duration">32 min</output></div>
-    <input type="range" min="0" max="60" value="32" id="minutes">
+    <div class="study-drawing">
+<svg viewBox="0 0 300 250" role="img" aria-label="The standard fare rises 15p per minute." id="fareCurve">
+<path d="M39 35V191H280" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="10" y="21" fill="#182c42" font-size="16" font-weight="600" text-anchor="start">Fare</text>
+<text x="30" y="196" fill="#495f77" font-size="16" font-weight="600" text-anchor="end">£0</text>
+<path d="M40 191H279" fill="none" stroke="#bfcede" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="39" y="213" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">0</text>
+<text x="30" y="146" fill="#495f77" font-size="16" font-weight="600" text-anchor="end">£3</text>
+<path d="M40 141H279" fill="none" stroke="#bfcede" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="119" y="213" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">20</text>
+<text x="30" y="96" fill="#495f77" font-size="16" font-weight="600" text-anchor="end">£6</text>
+<path d="M40 91H279" fill="none" stroke="#bfcede" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="199" y="213" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">40</text>
+<text x="30" y="46" fill="#495f77" font-size="16" font-weight="600" text-anchor="end">£9</text>
+<path d="M40 41H279" fill="none" stroke="#bfcede" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="279" y="213" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">60</text>
+<text x="161" y="239" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">Whole minutes</text>
+<path d="M39 191L279 41" fill="none" stroke="#086859" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" id="farePath"/>
+<circle cx="167" cy="111" r="6" fill="#304e92" stroke="white" stroke-width="2" id="fareDot"/>
+</svg>
+<p class="study-point"><b>Which change bends the line?</b>Move the slider to 31. The pass has a flat start. Blocks add a pound as soon as the next block begins.</p></div>
+<input type="range" min="0" max="60" value="32" id="minutes">
     <div class="track" role="img" aria-label="Minutes within a one-hour scale"><div id="free"></div><div id="paid"></div></div>
     <div class="row small"><span id="included"></span><span id="billable"></span></div>
     <div class="row"><div id="quote" aria-live="polite"></div><span id="formula"></span></div>
@@ -290,7 +319,18 @@ quote = calculate(ride.minutes, rules)</pre>
     </div>
     <label class="inline"><input type="checkbox" id="grace" checked> New passes include five more minutes</label>
     <label class="inline"><input type="checkbox" id="receipt" checked> Receipts must explain the price</label>
-    <div class="trace" id="impact"></div>
+    <div class="study-drawing">
+<svg viewBox="0 0 300 181" role="img" aria-label="A stored fare result can retain a breakdown or just the total." id="fareRecord">
+<path d="M12 6H288V171L264 162L240 171L216 162L192 171L168 162L144 171L120 162L96 171L72 162L48 171L24 162L12 171Z" fill="white" stroke="#495f77" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="32" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Fare record · 32 minutes</text>
+<path d="M26 45H274M26 112H274" fill="none" stroke="#bfcede" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="150" y="71" fill="#086859" font-size="16" font-weight="600" text-anchor="middle" id="savedAllowance">25 min included</text>
+<text x="150" y="96" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle" id="savedRate">7 min × 12p</text>
+<text x="47" y="140" fill="#495f77" font-size="16" font-weight="600" text-anchor="start">Total</text>
+<text x="254" y="140" fill="#182c42" font-size="16" font-weight="600" text-anchor="end" id="savedCost">84p</text>
+</svg>
+<p class="study-point"><b>Inspect the saved result</b>Which fields could a receipt print directly? Missing fields would need a different source, such as a replay using the original tariff.</p></div>
+<div class="trace" id="impact"></div>
     <div class="response" aria-live="polite"></div>
     <p>The comparison assumes the rider’s original tariff is recorded. In the second design the result also includes the price components, so the receipt already has the data it needs.</p>
   </aside>
@@ -464,6 +504,15 @@ function figure(id,height,description,drawing){
     const included=plan===1?Math.min(20,m):0, paid=m-included;
     const blocks=Math.ceil(m/10), rate=plan===1?12:15;
     const pennies=plan===2?blocks*100:paid*rate;
+    let curve='M39 191';
+    for(let t=1;t<=60;t++){
+      const cost=plan===2?Math.ceil(t/10)*100:plan===1?Math.max(t-20,0)*12:t*15;
+      curve+=(plan===2?'H'+(39+t*4)+'V':'L'+(39+t*4)+' ')+(191-cost/6);
+    }
+    el('farePath').setAttribute('d',curve);
+    el('fareDot').setAttribute('cx',39+m*4);
+    el('fareDot').setAttribute('cy',191-pennies/6);
+    el('fareCurve').setAttribute('aria-label',m+' minutes cost '+money(pennies)+'. '+['Cost rises 15p per minute.','20 minutes included, then 12p per minute.','Steps of one pound per started block.'][plan]);
     el('duration').textContent=m+' min';
     el('free').style.width=included/60*100+'%';
     el('paid').style.width=paid/60*100+'%';
@@ -483,6 +532,11 @@ function figure(id,height,description,drawing){
   const id='contract';
   const paint=options(id,1,saved=>{
     const grace=el('grace').checked, receipt=el('receipt').checked;
+    const included=grace?25:20, cost=(32-included)*12+'p';
+    el('savedAllowance').textContent=saved?included+' min included':'Allowance missing';
+    el('savedRate').textContent=saved?(32-included)+' min × 12p':'Units and rate missing';
+    el('savedCost').textContent=cost;
+    el('fareRecord').setAttribute('aria-label',cost+' stored. '+(saved?included+' minutes included, rest at 12p per minute.':'The stored amount has no breakdown.'));
     const row=(subject,impact,changes)=>'<div class="'+(changes?'changed':'fixed')+'"><b>'+subject+'</b><span>'+impact+'</span></div>';
     el('impact').innerHTML=
       row('Tariff data',grace?'Add PASS-3 · 25 min':'Keep PASS-2 · 20 min',grace)+

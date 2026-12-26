@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="370" viewBox="0 0 344 272" role="img" aria-label="One timeout in five hundred requests becomes about one in six traces if we retain every timeout but only one percent of successes." font-family="system-ui, sans-serif">
+<title>One timeout in five hundred requests becomes about one in six traces if we retain every timeout but only one percent of successes.</title>
+<rect x="0" y="0" width="344" height="272" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="15" y="26" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">10,000 lookups · 20 timeouts</text>
+<text x="15" y="60" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">All requests · 0.2% timeouts</text>
+<rect x="16" y="72" width="312" height="29" rx="3" fill="#006960" stroke="none" stroke-width="1.5" />
+<rect x="16" y="72" width="0.624" height="29" rx="0" fill="#a63613" stroke="none" stroke-width="1.5" />
+<text x="15" y="139" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Biased sample · about 17%</text>
+<rect x="16" y="152" width="312" height="29" rx="3" fill="#006960" stroke="none" stroke-width="1.5" />
+<rect x="16" y="152" width="52" height="29" rx="0" fill="#a63613" stroke="none" stroke-width="1.5" />
+<rect x="16" y="207" width="17" height="17" rx="2" fill="#a63613" stroke="none" stroke-width="1.5" />
+<text x="44" y="222" text-anchor="start" font-size="16" font-weight="620" fill="#a63613">Timeouts</text>
+<rect x="165" y="207" width="17" height="17" rx="2" fill="#006960" stroke="none" stroke-width="1.5" />
+<text x="192" y="222" text-anchor="start" font-size="16" font-weight="620" fill="#006960">Successes</text>
+<text x="172" y="256" text-anchor="middle" font-size="16" font-weight="620" fill="#526575">All failures kept · 1% of successes</text>
+</svg>

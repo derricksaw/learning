@@ -163,7 +163,7 @@ footer{padding:30px 0 60px;border-top:1px solid var(--line);font-size:15px;color
 @media print{aside,.actions,#floating,.start,.treeBar{display:none!important}.layout{display:block}.viz{break-inside:avoid}.titleblock{print-color-adjust:exact}section{margin-bottom:30px}}
 
 .treeBar{margin-top:12px}
-#slots{display:grid;gap:6px;grid-template-columns:repeat(12,minmax(0,1fr));margin:20px 0;position:relative}
+#slots{display:grid;overflow:clip;gap:6px;grid-template-columns:repeat(12,minmax(0,1fr));margin:20px 0;position:relative}
 .slot{text-align:center;line-height:2;padding:8px 1px;font:600 15px/2 var(--mono);color:#71809d;background:#eceef7;border-radius:6px;transition:background .35s}
 .slot.discard{background:#ffd4c7;color:#942c18}
 .slot.keep{background:#c9f3e6;color:#035a4c}
@@ -233,6 +233,14 @@ footer{padding:30px 0 60px;border-top:1px solid var(--line);font-size:15px;color
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+
+/* The drawing keeps its labels at reading size, even inside a narrow panel. */
+.study-drawing{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,44px);margin:22px 0;flex-wrap:wrap}
+.study-drawing>svg{display:block;flex:0 1 356px;width:100%;height:auto;max-width:356px;min-width:0;margin:0}
+.study-drawing svg text{font-family:system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:normal}
+.study-drawing>.study-point{flex:1 1 260px;max-width:38ch;margin:0;color:#344963;font:400 16px/1.5 system-ui,sans-serif}
+.study-drawing .study-point b{display:block;font-weight:700;color:#192f46;margin-bottom:.35em}
+@media print{.study-drawing{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -278,7 +286,30 @@ footer{padding:30px 0 60px;border-top:1px solid var(--line);font-size:15px;color
    <p>First decide what one row represents. In a catalogue, a <strong>book ID</strong> identifies a book. A <strong>publisher ID</strong> identifies a publisher. Several books can share one publisher, so a publisher ID alone cannot identify a book.</p>
    <p>The rule <code>publisher_id → name</code> is a <strong>functional dependency</strong>. Whenever two rows have the same publisher ID, their current publisher names must agree. Two different publishers may still have the same name.</p>
    <p><strong>Normalisation</strong> uses rules like this to separate facts. Give each publisher a single row. The book’s foreign key then points to an existing publisher. A join brings the name back when you display the catalogue.</p>
-   <div class="tip"><strong>What if a book needs its original imprint?</strong> The name printed on an old edition is a historical fact. Store it on that edition if later renames must leave it intact.</div>
+   <div class="study-drawing">
+<svg viewBox="0 0 300 214" role="img" aria-label="Two editions of Drift reference publisher P7, now Pine Press. The 2022 edition says North Press. The 2025 edition says Pine Press.">
+<rect x="44" y="6" width="212" height="32" rx="5" fill="#dcf2ea" stroke="none" stroke-width="1.5"/>
+<text x="150.0" y="27.5" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">Today · P7 · Pine Press</text>
+<path d="M72 82V59H228V82" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 59L150 41" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 41l-4 8h8Z" fill="#495f77" stroke="#495f77" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="6" y="84" width="133" height="122" rx="6" fill="#e8effe" stroke="#304e92" stroke-width="1.5"/>
+<path d="M19 85v120" fill="none" stroke="#304e92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 193h118" fill="none" stroke="#304e92" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="79" y="110" fill="#304e92" font-size="19" font-weight="600" text-anchor="middle">Drift</text>
+<text x="79" y="135" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">2022</text>
+<path d="M52 149h53" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="79" y="178" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">North Press</text>
+<rect x="161" y="84" width="133" height="122" rx="6" fill="#f4f7fa" stroke="#304e92" stroke-width="1.5"/>
+<path d="M174 85v120" fill="none" stroke="#304e92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M175 193h118" fill="none" stroke="#304e92" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="234" y="110" fill="#304e92" font-size="19" font-weight="600" text-anchor="middle">Drift</text>
+<text x="234" y="135" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">2025</text>
+<path d="M207 149h53" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="234" y="178" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Pine Press</text>
+</svg>
+<p class="study-point"><b>Can the catalogue show the imprint from 2022?</b>To reproduce the printed imprint, store it on each edition. A lookup by publisher ID gives today’s name. It would silently rewrite the history of the 2022 edition.</p></div>
+
    <h3>Four tests for a table</h3>
    <p>A <strong>superkey</strong> is a set of columns that identifies a row. Remove redundant columns until no more can be removed and you have a <strong>candidate key</strong>. Pick one as the primary key. An attribute is called prime if it belongs to any candidate key.</p>
    <div class="norms">
@@ -303,7 +334,39 @@ HAVING count(DISTINCT publisher_name) &gt; 1;</pre></details>
   <p class="lede">An index stores keys in a useful order. In a B-tree, each branching page tells you which smaller range to visit next. The leaf pages contain the entries you came to find.</p>
   <div class="order-lab" data-topic="55"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/007-explain-production-order-queries.md" target="_blank" rel="noopener noreferrer">007 · Interpret query plans →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/008-optimise-order-filters-and-indexes.md" target="_blank" rel="noopener noreferrer">008 · Optimise order filters →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/009-paginate-order-history.md" target="_blank" rel="noopener noreferrer">009 · Paginate changing data →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/010-retrieve-related-order-data.md" target="_blank" rel="noopener noreferrer">010 · Retrieve related records →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/011-optimise-product-order-reports.md" target="_blank" rel="noopener noreferrer">011 · Optimise reports →</a></div>
   <div class="prose">
-   <p>Try <a href="#home">the tree at the top</a> with key 42. The first split rules out everything below 40. The second rules out everything from 60 onwards. Only one of four leaf pages is left to search. Real pages typically hold many more entries than this drawing.</p>
+   <div class="study-drawing">
+<svg viewBox="0 0 300 230" role="img" aria-label="The search for key 42 follows the right child at 40, then the left child at 60. The leaf contains 40, 42 and 47.">
+<text x="9" y="20" fill="#304e92" font-size="16" font-weight="600" text-anchor="start">Key 42</text>
+<rect x="105" y="2" width="90" height="32" rx="5" fill="#dcf2ea" stroke="none" stroke-width="1.5"/>
+<text x="150.0" y="23.5" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">40</text>
+<path d="M150 35V46H71V65M150 46H229V65" fill="none" stroke="#bfcede" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M150 35V46H229V65" fill="none" stroke="#086859" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="28" y="66" width="86" height="32" rx="5" fill="#f4f7fa" stroke="none" stroke-width="1.5"/>
+<text x="71.0" y="87.5" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">20</text>
+<rect x="186" y="66" width="86" height="32" rx="5" fill="#dcf2ea" stroke="none" stroke-width="1.5"/>
+<text x="229.0" y="87.5" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">60</text>
+<path d="M71 99V112H37V133M71 112H110V133M229 99V112H264V133" fill="none" stroke="#bfcede" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M229 99V112H188V133" fill="none" stroke="#086859" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="133" width="58" height="89" rx="5" fill="#f4f7fa" stroke="#bfcede" stroke-width="1.5"/>
+<text x="37" y="154" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">5</text>
+<text x="37" y="182" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">10</text>
+<text x="37" y="210" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">15</text>
+<rect x="81" y="133" width="58" height="89" rx="5" fill="#f4f7fa" stroke="#bfcede" stroke-width="1.5"/>
+<text x="110" y="154" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">20</text>
+<text x="110" y="182" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">25</text>
+<text x="110" y="210" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">30</text>
+<rect x="159" y="133" width="58" height="89" rx="5" fill="#dcf2ea" stroke="#086859" stroke-width="1.5"/>
+<text x="188" y="154" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">40</text>
+<rect x="165" y="163" width="46" height="26" rx="5" fill="#086859" stroke="none" stroke-width="1.5"/>
+<text x="188" y="182" fill="white" font-size="16" font-weight="600" text-anchor="middle">42</text>
+<text x="188" y="210" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">47</text>
+<rect x="235" y="133" width="58" height="89" rx="5" fill="#f4f7fa" stroke="#bfcede" stroke-width="1.5"/>
+<text x="264" y="154" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">60</text>
+<text x="264" y="182" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">63</text>
+<text x="264" y="210" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">68</text>
+</svg>
+<p class="study-point"><b>Which page can still hold 42?</b>Go right at 40, then left at 60. Only the leaf for <strong>40 ≤ key &lt; 60</strong> remains. Real pages typically hold many more entries. <a href="#home">Try a different key</a> in the interactive tree.</p></div>
+
    <p>A <strong>composite index</strong> sorts by several keys, much like a directory sorted by surname and then first name. Suppose a library needs one member’s most recent loans. Which key should come first?</p>
   </div>
   <figure class="viz">
@@ -315,7 +378,65 @@ HAVING count(DISTINCT publisher_name) &gt; 1;</pre></details>
    <p class="caption">Find member B’s loans. Read left to right across each row, then down. B6 means member B borrowed a book on day 6, the newest day.</p>
    <div id="slots" aria-label="Sorted index entries"></div>
    <div class="legend"><span><i style="background:#c9f3e6"></i>Return</span><span><i style="background:#ffd4c7"></i>Check and discard</span><span><i style="background:#eceef7"></i>Skip</span></div>
-   <div id="rangeResult" class="slide" aria-live="polite"></div>
+   <div class="study-drawing">
+<svg viewBox="0 0 300 140" role="img" aria-label="Three days. Member first checks three adjacent entries, day first checks twelve. Both return three." id="costComparison">
+<text x="4" y="21" fill="#182c42" font-size="16" font-weight="600" text-anchor="start">Member first</text>
+<text x="296" y="21" fill="#495f77" font-size="16" font-weight="600" text-anchor="end" id="costRange0">3 checked</text>
+<rect x="7" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x0"/>
+<rect x="19" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x1"/>
+<rect x="31" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x2"/>
+<rect x="43" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x3"/>
+<rect x="55" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x4"/>
+<rect x="67" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x5"/>
+<rect x="79" y="30" width="10" height="25" rx="2" fill="#086859" stroke="none" stroke-width="1.5" id="compareDay0x6"/>
+<rect x="91" y="30" width="10" height="25" rx="2" fill="#086859" stroke="none" stroke-width="1.5" id="compareDay0x7"/>
+<rect x="103" y="30" width="10" height="25" rx="2" fill="#086859" stroke="none" stroke-width="1.5" id="compareDay0x8"/>
+<rect x="115" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x9"/>
+<rect x="127" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x10"/>
+<rect x="139" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x11"/>
+<rect x="151" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x12"/>
+<rect x="163" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x13"/>
+<rect x="175" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x14"/>
+<rect x="187" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x15"/>
+<rect x="199" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x16"/>
+<rect x="211" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x17"/>
+<rect x="223" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x18"/>
+<rect x="235" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x19"/>
+<rect x="247" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x20"/>
+<rect x="259" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x21"/>
+<rect x="271" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x22"/>
+<rect x="283" y="30" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay0x23"/>
+<path d="M79 60v4h34v-4" fill="none" stroke="#304e92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="costLine0"/>
+<text x="4" y="89" fill="#182c42" font-size="16" font-weight="600" text-anchor="start">Day first</text>
+<text x="296" y="89" fill="#495f77" font-size="16" font-weight="600" text-anchor="end" id="costRange1">12 checked</text>
+<rect x="7" y="98" width="10" height="25" rx="2" fill="#a13c22" stroke="none" stroke-width="1.5" id="compareDay1x0"/>
+<rect x="19" y="98" width="10" height="25" rx="2" fill="#086859" stroke="none" stroke-width="1.5" id="compareDay1x1"/>
+<rect x="31" y="98" width="10" height="25" rx="2" fill="#a13c22" stroke="none" stroke-width="1.5" id="compareDay1x2"/>
+<rect x="43" y="98" width="10" height="25" rx="2" fill="#a13c22" stroke="none" stroke-width="1.5" id="compareDay1x3"/>
+<rect x="55" y="98" width="10" height="25" rx="2" fill="#a13c22" stroke="none" stroke-width="1.5" id="compareDay1x4"/>
+<rect x="67" y="98" width="10" height="25" rx="2" fill="#086859" stroke="none" stroke-width="1.5" id="compareDay1x5"/>
+<rect x="79" y="98" width="10" height="25" rx="2" fill="#a13c22" stroke="none" stroke-width="1.5" id="compareDay1x6"/>
+<rect x="91" y="98" width="10" height="25" rx="2" fill="#a13c22" stroke="none" stroke-width="1.5" id="compareDay1x7"/>
+<rect x="103" y="98" width="10" height="25" rx="2" fill="#a13c22" stroke="none" stroke-width="1.5" id="compareDay1x8"/>
+<rect x="115" y="98" width="10" height="25" rx="2" fill="#086859" stroke="none" stroke-width="1.5" id="compareDay1x9"/>
+<rect x="127" y="98" width="10" height="25" rx="2" fill="#a13c22" stroke="none" stroke-width="1.5" id="compareDay1x10"/>
+<rect x="139" y="98" width="10" height="25" rx="2" fill="#a13c22" stroke="none" stroke-width="1.5" id="compareDay1x11"/>
+<rect x="151" y="98" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay1x12"/>
+<rect x="163" y="98" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay1x13"/>
+<rect x="175" y="98" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay1x14"/>
+<rect x="187" y="98" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay1x15"/>
+<rect x="199" y="98" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay1x16"/>
+<rect x="211" y="98" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay1x17"/>
+<rect x="223" y="98" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay1x18"/>
+<rect x="235" y="98" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay1x19"/>
+<rect x="247" y="98" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay1x20"/>
+<rect x="259" y="98" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay1x21"/>
+<rect x="271" y="98" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay1x22"/>
+<rect x="283" y="98" width="10" height="25" rx="2" fill="#e0e6ee" stroke="none" stroke-width="1.5" id="compareDay1x23"/>
+<path d="M7 128v4h142v-4" fill="none" stroke="#304e92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="costLine1"/>
+</svg>
+<p class="study-point"><b>Compare both orders</b>Each bracket marks one continuous scan. Move the days slider. How much farther must the day-first scan travel for each extra loan?</p></div>
+<div id="rangeResult" class="slide" aria-live="polite"></div>
    <figcaption>A model of one continuous range with an inclusive day bound. Counts exclude navigation, checks for the end of the range and row visibility. PostgreSQL can choose other strategies.</figcaption>
   </figure>
   <div class="prose">
@@ -1757,6 +1878,16 @@ function indexes(){
    e.animate([{transform:`translate(${old[i].left-now.left}px,${old[i].top-now.top}px)`},{transform:'none'}],{duration:530,easing:'cubic-bezier(.2,.7,.3,1)'});
   });
   $('daysOut').textContent=n;
+  for(let j=0;j<2;j++){
+    const count=j?4*n:n;
+    $('costRange'+j).textContent=count+' checked';
+    $('costLine'+j).setAttribute('d','M'+(j?7:79)+' '+(60+68*j)+'v4h'+(count*12-2)+'v-4');
+    for(let k=0;k<24;k++){
+      const read=j?k<count:k>=6&&k<6+count;
+      $('compareDay'+j+'x'+k).setAttribute('fill',!read?'#e0e6ee':!j||k%4===1?'#086859':'#a13c22');
+    }
+  }
+  $('costComparison').setAttribute('aria-label','Member first checks '+n+' adjacent entries, day first checks '+(n*4)+'. Both return '+n+'.');
   $('rangeResult').innerHTML=`<strong>${byDay?4*n:n} checked · ${n} returned</strong><p>${byDay?'The day range includes loans for A, C and D too. Each of those entries has to be rejected.':'One lookup finds B’s newest loan. The next entries are already in descending day order for that member.'}</p>`;
  }
  seg('keyMode',i=>{byDay=!!i;show(true)});

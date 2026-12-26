@@ -105,6 +105,14 @@ ul{padding-left:22px}li+li{margin-top:7px}
 .order-lab strong{font:700 12px/1.6 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#435b70}
 .order-lab a{color:#2346a6;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#93a8d8;overflow-wrap:anywhere;padding:4px 0}
 .order-lab a:hover,.order-lab a:focus-visible{text-decoration-color:currentColor}
+
+/* The drawing keeps its labels at reading size, even inside a narrow panel. */
+.study-drawing{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,44px);margin:22px 0;flex-wrap:wrap}
+.study-drawing>svg{display:block;flex:0 1 356px;width:100%;height:auto;max-width:356px;min-width:0;margin:0}
+.study-drawing svg text{font-family:system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:normal}
+.study-drawing>.study-point{flex:1 1 260px;max-width:38ch;margin:0;color:#344963;font:400 16px/1.5 system-ui,sans-serif}
+.study-drawing .study-point b{display:block;font-weight:700;color:#192f46;margin-bottom:.35em}
+@media print{.study-drawing{break-inside:avoid}}
 </style></head>
 <body id="top">
 <header><div class="wrap">
@@ -151,6 +159,23 @@ ul{padding-left:22px}li+li{margin-top:7px}
 <h3>Change one fact</h3>
 <p>Choose <b>Move house</b>. The profile changes, but P1 still contains the address the customer agreed to when booking. If the shop reconstructed P1 by joining to the current profile, Monday’s record would appear to have changed on Wednesday.</p>
 </div></div>
+<div class="study-drawing">
+<svg viewBox="0 0 300 152" role="img" aria-label="P1 is cancelled before P2 is booked. Two pickup rows survive but no active intervals overlap.">
+<text x="9" y="21" fill="#495f77" font-size="16" font-weight="600" text-anchor="start">Repair R17</text>
+<text x="292" y="21" fill="#495f77" font-size="16" font-weight="600" text-anchor="end">Time →</text>
+<path d="M42 53H283M42 126H283" fill="none" stroke="#bfcede" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="6" y="58" fill="#182c42" font-size="16" font-weight="600" text-anchor="start">P1</text>
+<text x="6" y="131" fill="#182c42" font-size="16" font-weight="600" text-anchor="start">P2</text>
+<rect x="44" y="37" width="125" height="32" rx="5" fill="#e8effe" stroke="none" stroke-width="1.5"/>
+<text x="106" y="58" fill="#304e92" font-size="16" font-weight="600" text-anchor="middle">8 Birch</text>
+<rect x="183" y="110" width="106" height="32" rx="5" fill="#dcf2ea" stroke="none" stroke-width="1.5"/>
+<text x="236" y="131" fill="#086859" font-size="16" font-weight="600" text-anchor="middle">4 Elm</text>
+<path d="M171 38V90H183V109" fill="none" stroke="#a13c22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M166 48l10 10m0-10l-10 10" fill="none" stroke="#a13c22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="160" y="84" fill="#a13c22" font-size="16" font-weight="600" text-anchor="end">Cancel</text>
+<text x="191" y="100" fill="#086859" font-size="16" font-weight="600" text-anchor="start">Rebook</text>
+</svg>
+<p class="study-point"><b>Can two pickups belong to one repair?</b>Yes, over its lifetime. Imagine P2 starts before P1 is cancelled. Both pickups would then be active, even though both foreign keys are valid.</p></div>
 <div class="cols">
 <div><h3>Keep the promise explicit</h3><p>This shop takes a new address for an existing pickup only through cancellation and rebooking. It waits for proof of cancellation before creating P2. A profile edit alone never redirects a driver. The address snapshot records an agreement, while the profile supplies a default for a future agreement.</p></div>
 <div><h3>Protect the current claim</h3><p>“Many over time” can coexist with “one active now”. Prevent two concurrent bookings with a unique rule on the repair ID for rows that still occupy the slot. Include pending requests and uncertain cancellations until resolved. A foreign key alone permits both inserts.</p></div>
@@ -181,7 +206,20 @@ ul{padding-left:22px}li+li{margin-top:7px}
 <h3>Name the transformations</h3>
 <p>The first process selects P1 for dispatch. The second maps its street to <code>collection.street</code> in the carrier’s request. In a field-level drawing the arrow into that process should carry P1 and the original street. Other fields such as the repair diagnosis stay out of this payload.</p>
 <p>Switch to <b>Live profile</b>. The request now looks valid but contains a street the customer never approved for P1. Defining the source of a value is part of the interface contract.</p>
-<h3>Look for the second copy</h3>
+<h3>Look for the second copy</h3><div class="study-drawing">
+<svg viewBox="0 0 300 179" role="img" aria-label="Only the carrier needs the approved pickup street." id="mappedFields">
+<text x="150" y="21" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">Delivery request and support log</text>
+<rect x="5" y="36" width="290" height="62" rx="5" fill="#f4f7fa" stroke="#bfcede" stroke-width="1.5"/>
+<text x="17" y="59" fill="#182c42" font-size="16" font-weight="600" text-anchor="start">Carrier</text>
+<text x="281" y="59" fill="#304e92" font-size="16" font-weight="600" text-anchor="end">P1</text>
+<text x="150" y="85" fill="#086859" font-size="16" font-weight="600" text-anchor="middle" id="mappedField0">8 Birch Road</text>
+<rect x="5" y="110" width="290" height="62" rx="5" fill="#f4f7fa" stroke="#bfcede" stroke-width="1.5"/>
+<text x="17" y="133" fill="#182c42" font-size="16" font-weight="600" text-anchor="start">Log</text>
+<text x="281" y="133" fill="#304e92" font-size="16" font-weight="600" text-anchor="end">P1</text>
+<text x="150" y="159" fill="#086859" font-size="16" font-weight="600" text-anchor="middle" id="mappedField1">8 Birch Road</text>
+</svg>
+</div>
+
 <p>Enable body logging. The carrier has a reason to receive the street. The support log audience usually needs a request key and an outcome. Capturing the request body gives people with log access another way to read a home address.</p>
 <p class="note">A trust boundary marks a change in access or control. Even an internal log store can sit beyond it. Encryption in transit protects the connection. It cannot decide whether the receiver should retain a field.</p>
 </div></div>
@@ -213,7 +251,21 @@ ul{padding-left:22px}li+li{margin-top:7px}
 <h3>Place two different operations</h3>
 <p><b>Accept a request.</b> Trace an incoming call through the router to either web host and then to A2. The web application commits the request as pending. Only then can it acknowledge acceptance.</p>
 <p><b>Contact the carrier.</b> B2 reads pending work from A2 and submits it to the carrier. A separate recorded confirmation lets the customer see a booked pickup. The web hosts can accept new work during a temporary dispatch outage until backlog limits force a change.</p>
-<h3>Remove a whole zone</h3>
+<h3>Remove a whole zone</h3><div class="study-drawing">
+<svg viewBox="0 0 300 158" role="img" aria-label="Both web hosts need the single database host A2." id="cutDiagram">
+<text x="150" y="19" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle">Accept a new pickup</text>
+<path d="M31 71H49V45H90M49 71V100H90M133 45H171V100H133M171 71H218" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="23" cy="71" r="8" fill="#304e92" stroke="none" stroke-width="2"/>
+<rect x="83" y="29" width="56" height="32" rx="5" fill="#dcf2ea" stroke="#086859" stroke-width="1.5" id="hostBoxA1"/>
+<text x="111" y="50" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="hostNameA1">A1</text>
+<rect x="83" y="84" width="56" height="32" rx="5" fill="#dcf2ea" stroke="#086859" stroke-width="1.5" id="hostBoxB1"/>
+<text x="111" y="105" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="hostNameB1">B1</text>
+<rect x="222" y="55" width="56" height="32" rx="5" fill="#dcf2ea" stroke="#086859" stroke-width="1.5" id="hostBoxA2"/>
+<text x="250" y="76" fill="#182c42" font-size="16" font-weight="600" text-anchor="middle" id="hostNameA2">A2</text>
+<text x="150" y="146" fill="#086859" font-size="16" font-weight="600" text-anchor="middle" id="acceptRoute">Either web host, same writer</text>
+</svg>
+</div>
+
 <p>Try <b>Host A1</b>, then <b>Zone A</b>. Losing A1 leaves B1 able to reach A2. Losing the whole zone removes the database too. B1 may still answer a basic health probe while every new booking fails.</p>
 <p class="note">This experiment assumes surviving network paths, timely health checks, enough spare capacity and no automatic promotion. It tests reachability for new requests. It cannot establish what happened to a request already in flight.</p>
 </div></div>
@@ -242,7 +294,23 @@ ul{padding-left:22px}li+li{margin-top:7px}
 <h3>Start when the request is ready</h3>
 <p>Draw a shop pool and partition it into Dispatch and Desk lanes. Give the carrier a separate pool with no internal steps. A thin circle begins the shop’s work. A thick circle ends a path. A rounded rectangle names a task with a verb and object.</p>
 <p>Dispatch sends P1 and waits for confirmation. Both message flows cross to or from the carrier pool. The normal path records the reply. The desk receives work only if a deadline is reached. A solid sequence arrow may cross the lane divider within the shop.</p>
-<h3>Put the timer on the waiting task</h3>
+<h3>Put the timer on the waiting task</h3><div class="study-drawing">
+<svg viewBox="0 0 300 172" role="img" aria-label="Dispatch waits until the reply or an interrupting timeout. The timer triggers a desk task at 30 minutes if still waiting." id="timerAxis">
+<text x="150" y="18" fill="#a13c22" font-size="16" font-weight="600" text-anchor="middle">Timer · 30 min</text>
+<path d="M150 26V147" fill="none" stroke="#a13c22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="10" y="49" fill="#495f77" font-size="16" font-weight="600" text-anchor="start">Dispatch</text>
+<rect x="13" y="60" width="137" height="15" rx="2" fill="#304e92" stroke="none" stroke-width="1.5" id="dispatchBand"/>
+<text x="287" y="99" fill="#495f77" font-size="16" font-weight="600" text-anchor="end" id="deskStart">Desk starts</text>
+<circle cx="150" cy="111" r="6" fill="#a13c22" stroke="white" stroke-width="2" id="deskSignal"/>
+<path d="M13 141H287" fill="none" stroke="#495f77" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="12" y="166" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">0</text>
+<text x="150" y="166" fill="#495f77" font-size="16" font-weight="600" text-anchor="middle">30</text>
+<text x="288" y="166" fill="#495f77" font-size="16" font-weight="600" text-anchor="end">60</text>
+<path d="M204 48V141" fill="none" stroke="#086859" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="replyCursor"/>
+<circle cx="204" cy="141" r="6" fill="#086859" stroke="white" stroke-width="2" id="replySignal"/>
+</svg>
+<p class="study-point"><b>What survives the timeout?</b>The bar is the receive task. The dot on the time axis is the reply. Move it past 30, then change the timer type. Watch when the bar ends.</p></div>
+
 <p>The timer starts when that task begins. With a solid boundary timer, a timeout interrupts the wait and sends work to the agent. The shop still needs a way to capture and reconcile a late carrier message. Ending a local wait cannot cancel a pickup already accepted elsewhere.</p>
 <p>Clear <b>Interrupt the wait</b>. A dashed timer creates a second path. Dispatch can still receive the reply while the desk investigates. Record a single decision against P1 so both paths cannot trigger replacement pickups.</p>
 <h3>Agree on the operational rule</h3>
@@ -343,6 +411,11 @@ function store(x,y,w,title,subtitle,kind){
 select('fields',0,i=>{
   const leak=$('logBody').checked;
   const street=i?'4 Elm Lane':'8 Birch Road', source=i?'profile.street':'pickup.street';
+  $('mappedField0').textContent=street;
+  $('mappedField0').setAttribute('fill',i?'#a13c22':'#086859');
+  $('mappedField1').textContent=leak?street:'Street omitted';
+  $('mappedField1').setAttribute('fill',leak?'#a13c22':'#086859');
+  $('mappedFields').setAttribute('aria-label','Carrier receives '+street+'. Log '+(leak?'also receives '+street:'omits the street')+'.');
   const flow=i?red:blue;
   let s=rect(5,6,350,318,'base',11,'stroke-dasharray="5 4"')+label(180,24,'DISPATCH ACCESS',muted,12,true);
   s+=store(180,68,238,'Repair register','P1 and profile C8','sea')+
@@ -362,6 +435,14 @@ select('fields',0,i=>{
 
 select('placement',0,i=>{
   const a=i!==1&&i!==2, db=i!==2, b=i!==3,worker=b,carrier=i!==4;
+  for(const [name,online] of Object.entries({A1:a,B1:b,A2:db})){
+    $('hostBox'+name).setAttribute('fill',online?'#dcf2ea':'#fff0e5');
+    $('hostBox'+name).setAttribute('stroke',online?'#086859':'#a13c22');
+    $('hostName'+name).textContent=online?name:name+' ×';
+  }
+  $('acceptRoute').textContent=!db?'No writer reachable':a&&b?'Either web host, same writer':(a?'A1':'B1')+' can still reach A2';
+  $('acceptRoute').setAttribute('fill',db?'#086859':'#a13c22');
+  $('cutDiagram').setAttribute('aria-label',$('acceptRoute').textContent+'. A2 is the only writer.');
   const accepted=(a||b)&&db, dispatched=worker&&db&&carrier;
   function host(x,y,name,role,ok){
     return plate(x,y,145,ok?'live':'bad',name,(ok?'':'× ')+role);
@@ -413,6 +494,13 @@ select('process',0,()=>{
   const n=Number($('delay').value),fired=n>=30,interrupt=$('interrupt').checked;
   const automatic=!fired||!interrupt,normal=automatic?blue:grey,human=fired?blue:grey;
   $('minutes').value=n+' minutes';
+  const stop=fired&&interrupt?30:n, x=13+274*n/60;
+  $('dispatchBand').setAttribute('width',274*stop/60);
+  $('deskSignal').setAttribute('visibility',fired?'visible':'hidden');
+  $('deskStart').textContent=fired?'Desk starts':'No task';
+  $('replyCursor').setAttribute('d','M'+x+' 53V79M'+x+' 110V141');
+  $('replySignal').setAttribute('cx',x);
+  $('timerAxis').setAttribute('aria-label','Dispatch stops waiting at minute '+stop+'. Reply at minute '+n+'. '+(fired?'Desk starts at minute 30.':'No desk task.'));
   let s=rect(3,3,268,477,'base',0)+rect(314,3,43,477,'idle',0)+
     path('M31 3V480M58 3V480M31 340H271',grey)+
     rotate(17,239,'Repair shop')+rotate(45,171,'Dispatch')+rotate(45,410,'Desk')+rotate(335,239,'Carrier')+

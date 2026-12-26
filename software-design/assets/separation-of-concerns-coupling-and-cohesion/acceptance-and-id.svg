@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="302" viewBox="0 0 344 222" role="img" aria-label="Provider A returns an ID at acceptance. B issues it later. Both can promise acceptance." font-family="system-ui, sans-serif">
+<title>Provider A returns an ID at acceptance. B issues it later. Both can promise acceptance.</title>
+<rect x="0" y="0" width="344" height="222" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
+<text x="172" y="26" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">When may the caller use an ID?</text>
+<path d="M138 55V101M138 133V213" stroke="#18383b" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 4"/>
+<text x="138" y="49" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Accepted</text>
+<text x="12" y="98" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Provider A</text>
+<path d="M112 92L320 92" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M313 96L320 92L313 88" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="138" cy="92" r="6" stroke="none" stroke-width="2" fill="#006960"/>
+<circle cx="138" cy="92" r="9" stroke="#006960" stroke-width="2" fill="#ffffff"/>
+<text x="138" y="121" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">ID issued</text>
+<text x="12" y="174" text-anchor="start" font-size="16" font-weight="620" fill="#18383b">Provider B</text>
+<path d="M112 168L320 168" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M313 172L320 168L313 164" stroke="#526575" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="138" cy="168" r="6" stroke="none" stroke-width="2" fill="#006960"/>
+<circle cx="267" cy="168" r="9" stroke="#006960" stroke-width="2" fill="#ffffff"/>
+<text x="267" y="197" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">ID issued</text>
+<path d="M150 154H254" stroke="#a63613" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3"/>
+<text x="203" y="143" text-anchor="middle" font-size="16" font-weight="620" fill="#a63613">Wait</text>
+</svg>
