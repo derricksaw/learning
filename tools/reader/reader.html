@@ -18,18 +18,27 @@
       <div class="intro">
         <div><h1>Software engineering<br><em>&amp; system design</em></h1>
           <p id="volume"></p>
+          <button id="resume" hidden></button>
         </div>
-        <div id="routes" role="group" aria-label="Short routes"></div>
+        <div class="route-list">
+          <div class="route-head">
+            <span class="eyebrow">Short routes</span>
+            <button id="more-routes" aria-controls="routes" aria-expanded="false"></button>
+          </div>
+          <div id="routes" role="group" aria-label="Short routes"></div>
+        </div>
       </div>
     </div>
   </header>
   <main class="wrap">
     <nav id="views" aria-label="Library">
       <button data-view="topics">Topics <span></span></button>
+      <button data-view="progress">Progress <span></span></button>
       <button data-view="saved">Saved <span></span></button>
       <button data-view="practice">Practice <span></span></button>
       <button data-view="planned">Planned <span></span></button>
     </nav>
+    <p id="temporary" role="status" hidden>Progress lasts only on this page. Export a backup in Progress before leaving.</p>
     <div class="layout">
       <aside id="subjects">
         <div class="eyebrow">Browse by subject</div>
@@ -37,11 +46,36 @@
         <select id="subject" aria-label="Choose a subject"></select>
       </aside>
       <div id="collection">
+        <div id="overview" hidden>
+          <div class="overview-head">
+            <h2>My progress</h2>
+            <div class="backups">
+              <button id="export-progress">Export progress</button>
+              <button id="choose-backup">Import</button>
+              <input type="file" id="import-progress" accept=".json,application/json" hidden>
+            </div>
+          </div>
+          <p id="backup-result" role="status"></p>
+          <div id="meters"></div>
+          <p class="study-tip">Set your own status. Choose <b>Review</b> for a second attempt and <b>Done</b> when you can explain, draw or solve a new case unaided.</p>
+          <details>
+            <summary>Where is my progress saved?</summary>
+            <p>Progress stays in this browser when storage is available. Opening a lesson or bookmarking it leaves your status unchanged. Exercise marks are personal and independent of Order Lab’s review records.</p>
+            <p>Export before changing devices, replacing the reader or clearing browser data. Import keeps the newest status for each item, including a change back to Not started. The backup contains only item IDs, statuses and update times.</p>
+          </details>
+        </div>
         <div class="tools">
           <label class="search">
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5L18 18"/></svg>
             <input id="search" type="search" autocomplete="off" placeholder="Search topics or IDs" aria-label="Search this view">
           </label>
+          <select id="progress-filter" aria-label="Filter by progress" hidden>
+            <option value="all">All statuses</option>
+            <option value="learning">In progress</option>
+            <option value="review">Review</option>
+            <option value="done">Done</option>
+            <option value="new">Not started</option>
+          </select>
           <small id="count" role="status"></small>
           <button id="reset" class="link">Reset</button>
         </div>
@@ -58,6 +92,7 @@
   <div id="toolbar">
     <button id="library">← Topics</button>
     <div id="context"><span id="position"></span><strong id="trail"></strong></div>
+    <select id="topic-progress" class="study-status" aria-label="Topic progress"></select>
     <button id="save" aria-pressed="false">Save</button>
     <button id="prior" aria-label="Previous topic">←</button>
     <button id="later" aria-label="Next topic">→</button>
@@ -67,6 +102,7 @@
 </div>
 <script id="catalog" type="application/json">@@catalog@@</script>
 <script id="pages" type="application/json">@@pages@@</script>
+<script>@@progress@@</script>
 <script>@@code@@</script>
 </body>
 </html>

@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Causal reasoning in a rollout · Visual Notes</title>
+<style>
+:root{--ink:#17254a;--blue:#354cbb;--light:#b9ceff}
+:root{--paper:#f6f7fb;--line:#d8dfeb;--muted:#465771;--mint:#dcf6ed;--green:#075d4b;--peach:#fff1e7;--rust:#963819;--pale:#eef1ff;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,p,h1,h2,h3,figure,blockquote,dl,dd{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.56 system-ui,-apple-system,sans-serif}
+.wrap{width:min(1080px,92%);margin:auto}
+a{color:var(--blue);text-underline-offset:3px}
+header{background:var(--ink);color:white}
+header a{color:white;font-weight:630;text-decoration:none}
+header a:hover{text-decoration:underline}
+.top,.tools,.row,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.top,.row{justify-content:space-between}
+.top{padding:20px 0;border-bottom:1px solid #ffffff38}
+.top span,nav b{color:#daf99e}
+h1,h2,blockquote{font:400 clamp(44px,6vw,76px)/1.04 Georgia,serif;letter-spacing:-.043em;text-wrap:balance}
+h1{margin:42px 0 16px;max-width:22ch}
+header em{color:var(--light)}
+header p{font-size:19px;color:#e3eaff}
+nav{padding:26px 0 33px}
+nav a{font-size:14px;border-radius:24px;border:1px solid #ffffff52;padding:8px 13px}
+nav b{font:14px var(--mono)}
+h2{font-size:clamp(34px,4.4vw,51px);margin:8px 0 20px}
+h3{font-size:22px;line-height:1.27;margin:24px 0 10px;letter-spacing:-.025em}
+section{padding:50px 0;border-bottom:1px solid var(--line)}
+.id,.tag,.top span{font:650 12px/1.55 var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.id,.tag{color:var(--blue)}
+p{max-width:75ch}
+p+p{margin-top:12px}
+.lead{color:var(--muted);font-size:18px}
+blockquote{font-size:clamp(24px,2.45vw,32px);letter-spacing:-.02em;line-height:1.25}
+figure,details{background:#fff;border:1px solid var(--line);border-radius:17px;margin:24px 0;padding:clamp(16px,2.6vw,29px);font-size:16px}
+details{margin:18px 0 0;padding:15px 20px;border-radius:13px}
+summary{font-weight:650;color:var(--blue);cursor:pointer}
+details[open] summary{margin-bottom:10px}
+figure>*+*,.stack>*+*{margin-top:16px}
+figure h3:first-child,figure h3:only-child{margin-top:0}
+figure p{max-width:80ch}
+figcaption,.small,small{font-size:14px;line-height:1.5;color:var(--muted)}
+button,select,input,textarea{font:inherit;color:inherit;background:white;border:1px solid #aab7d1;border-radius:9px;padding:9px 13px;max-width:100%}
+button,select{font-size:15px;font-weight:620;cursor:pointer;line-height:1.35;min-height:42px}
+button:hover,select:hover{background:var(--pale);border-color:var(--blue)}
+button[aria-pressed=true],button.primary{color:#fff;background:var(--blue);border-color:var(--blue)}
+button.primary:hover{background:var(--ink)}
+button.reset{font-size:14px;border-color:transparent;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+input[type=range]{width:100%;margin:0;padding:0;min-height:38px;accent-color:var(--blue);cursor:pointer}
+:focus-visible{outline:3px solid #4271e8;outline-offset:4px}
+label{display:block;font-size:15px;font-weight:650}
+textarea{display:block;width:100%;min-height:90px;margin-top:8px;font-size:16px;font-weight:440;resize:vertical}
+code{font: .93em/1.45 var(--mono);overflow-wrap:anywhere}
+.pair,.trio,.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.trio,.flow{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pair>*,.trio>*,.flow>*{min-width:0}
+.box,.note{border-radius:12px;padding:16px 18px;background:var(--paper)}
+.box strong,.note strong{display:block;line-height:1.36;margin-bottom:5px}
+.box p,.note p{font-size:16px}
+.good{background:var(--mint);color:var(--green)}
+.warn{background:var(--peach);color:var(--rust)}
+.base{background:var(--pale);color:var(--blue)}
+.note{border-left:4px solid currentColor;border-radius:0 10px 10px 0}
+.flow{gap:30px}
+.flow>*{position:relative}
+.flow>*+*::before{content:"→";position:absolute;left:-26px;top:calc(50% - .85em);font-size:22px;color:var(--muted)}
+.big{font:600 clamp(24px,3vw,38px)/1.28 var(--mono);letter-spacing:-.04em}
+footer{font-size:15px;padding:25px 0 44px}
+@media(max-width:740px){
+ .pair,.trio,.flow{grid-template-columns:minmax(0,1fr)}
+ .flow{gap:24px}
+ .flow>*+*::before{content:"↓";top:-31px;left:23px}
+ body{font-size:16px}.lead,header p{font-size:17px}
+ .top{padding:14px 0}h1{margin-top:28px}
+ nav{gap:6px;padding:21px 0 25px}nav a{padding:7px 10px;font-size:13px}
+ section{padding:34px 0}figure{padding:15px}details{padding:14px}
+ .box,.note{padding:13px 14px}.tools{gap:7px}
+ button,select{padding:9px 10px;font-size:14px}
+}
+@media print{header,header a,header p,header em{color:var(--ink);background:white}figure,details{break-inside:avoid}nav,.reset{display:none}}
+svg{display:block;width:100%;height:auto;max-width:480px;margin:auto}
+svg text{font:15px Arial,sans-serif;fill:var(--ink)}
+svg .label{font-weight:700}
+#missing{border:2px dashed #778ab5}
+#missing .big{color:var(--blue)}
+#hiddenTime{margin-top:8px}
+#fork{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+#sizes{display:grid;gap:10px}
+.segment{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:6px;align-items:stretch;text-align:center}
+.segment>*{padding:11px 6px;background:var(--paper);border-radius:7px;font-variant-numeric:tabular-nums}
+.segment>strong{background:var(--pale);color:var(--blue)}
+.segment small{display:block}
+.segment .absent{background:var(--peach);color:var(--rust)}
+#queueBars{display:grid;gap:14px;margin-top:16px}
+.band{background:#edf0f7;display:flex;border-radius:8px;overflow:hidden;margin:7px 0;height:32px}
+.band i{background:#e6a346}.band i+i{background:#415bc1}
+#jobs .box{padding:14px}
+#jobs ol{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#jobs li{display:grid;gap:4px;color:var(--green);background:var(--mint);padding:10px 0;text-align:center;border-radius:6px;font:600 16px var(--mono)}
+#jobs li.miss{background:#ffeadf;color:var(--rust);outline:1px dashed #c88f73;outline-offset:-2px}
+#jobs li small{font:13px var(--mono);color:inherit}
+#jobs .total{margin-top:13px;padding-top:10px;border-top:1px solid #b5bed4}
+#chart svg{max-width:540px}
+#chart{padding:13px 0}
+#chart .legend{display:flex;flex-wrap:wrap;gap:5px 18px;justify-content:center;font-size:14px}
+#chart .legend b{color:var(--blue)}
+#chart .legend span{color:var(--green)}
+#spill{max-width:690px;margin:18px auto 0}
+#spill .box{text-align:center}
+#spill svg{max-width:none}
+#dbs .band{background:#dae2f2;height:14px}
+#dbs i{background:#354cbb}
+#dbs .warn i{background:#b04730}
+#dbs .box{margin:0 auto}
+#spill .pair{gap:14px}
+@media(max-width:740px){
+ #fork{grid-template-columns:1fr}
+ .segment>*{font-size:14px;padding:9px 4px}
+ .segment small{font-size:13px}
+ #spill .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #spill .box{padding:10px 4px}
+ #jobs .box{padding:12px 8px}
+ #jobs ol{gap:4px}
+ #jobs li{font-size:14px}
+}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap">
+<div class="top"><a href="../learning-path.md">← Learning path</a><span>Visual Notes · 191–196</span></div>
+<h1>“Did the release make previews <em>faster?</em>”</h1>
+<p>The dashboard fell by 20 milliseconds. To credit the release, you need to say what would have happened without it. Follow six different tests of that claim at a photo service.</p>
+<nav aria-label="Topics">
+<a href="#topic-191"><b>191</b> Counterfactual</a>
+<a href="#topic-192"><b>192</b> Common cause</a>
+<a href="#topic-193"><b>193</b> Mediator</a>
+<a href="#topic-194"><b>194</b> Selection</a>
+<a href="#topic-195"><b>195</b> Site trends</a>
+<a href="#topic-196"><b>196</b> Spillover</a>
+</nav>
+</div></header>
+<main class="wrap">
+<section id="topic-191">
+<div class="id">191 · Counterfactuals</div>
+<h2>The number you need is missing</h2>
+<p class="lead">A photo service rolled out a new preview engine at noon. You want the average time it saved on this afternoon’s incoming photos. Hold the incoming work and starting conditions fixed. Let the engine change everything downstream.</p>
+<figure>
+<div class="row"><span class="tag">One site · Upload accepted to preview ready</span><button class="reset" id="resetWorld">Reset comparison</button></div>
+<div class="trio">
+<div class="box"><strong>Morning · Old engine</strong><div class="big">120 ms</div>Earlier traffic</div>
+<div class="box good"><strong>Afternoon · New engine</strong><div class="big">100 ms</div>Observed traffic</div>
+<div class="box" id="missing"><strong>Afternoon · Old engine</strong><div class="big" id="ghost">? ms</div>Same incoming traffic</div>
+</div>
+<p>Could the new engine have made the afternoon slower? Predict what value in the dashed box would make that true.</p>
+<label for="oldWorld">Suppose the old engine would have taken <output id="assume">120</output> ms</label>
+<input type="range" id="oldWorld" min="70" max="160" step="10" value="120">
+<button id="tryWorld" class="primary">Compare these worlds</button>
+<div id="effect" role="status" hidden></div>
+<figcaption>The slider changes an assumption. No choice recovers a missing observation. Negative differences mean a shorter wait on the new engine.</figcaption>
+</figure>
+<p>That missing result for the same afternoon under the alternative is the <strong>counterfactual</strong>. The morning can stand in for it only if the old engine would have performed the same way that afternoon. Smaller photos or a warm cache could explain the observed drop.</p>
+<h3>Which substitute comes closest?</h3>
+<p>For a question about a fixed workload, replay the same timestamped inputs on two equivalent, isolated copies with the same initial cache and capacity. Repeat in different run orders. This holds more constant than yesterday’s dashboard. It still misses how people might upload more pictures after a faster response.</p>
+<p>For the effect on actual use, consider randomly assigning comparable independent sites to old and new versions over the same dates. That estimates an average over sites. It does not reveal the missing outcome for any one site.</p>
+<details><summary>A café introduces mobile ordering. The lunch queue gets shorter on a rainy day. What is the missing number?</summary><p>For the effect on that rainy lunch, ask how long the queue would have been in the same weather without mobile ordering. Yesterday’s dry lunch changes demand too. A similar café under the same rain may help if its ordinary queue pattern and customer mix are comparable and customers did not switch cafés.</p></details>
+</section>
+
+<section id="topic-192">
+<div class="id">192 · Common causes</div>
+<h2>Who got the new engine first?</h2>
+<p class="lead">Larger customers received an earlier upgrade and submit heavier photo batches. Customer size can therefore change both the version you observe and the latency you measure. Trace the two paths connecting the version to latency.</p>
+<figure>
+<div class="row"><span class="tag">Each request is one observation</span><button id="resetMix" class="reset">Reset groups</button></div>
+<div class="pair" id="fork">
+<div>
+<svg viewBox="0 0 352 225" role="img" aria-label="Customer size influences both version received and latency. A possible causal arrow from version to latency is the question.">
+<defs><marker id="head" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#48579f"/></marker></defs>
+<rect x="89" y="4" width="174" height="49" rx="10" fill="#e4ebff"/>
+<text class="label" x="176" y="34" text-anchor="middle">Customer size</text>
+<g fill="none" stroke="#48579f" stroke-width="2" marker-end="url(#head)">
+<path d="M110 54L57 143"/><path d="M242 54L295 143"/>
+<path d="M117 170H233" stroke-dasharray="6 4"/>
+</g>
+<rect x="2" y="147" width="115" height="48" rx="9" fill="#eef1f8"/>
+<rect x="236" y="147" width="114" height="48" rx="9" fill="#eef1f8"/>
+<g text-anchor="middle">
+<text x="48" y="73">Rollout</text><text x="48" y="91">order</text>
+<text x="305" y="73">Batch</text><text x="305" y="91">load</text>
+<text x="60" y="177" class="label">Version</text><text x="294" y="177" class="label">Latency</text>
+<text x="176" y="153">Effect?</text>
+</g></svg>
+<p class="small">A proposed causal diagram. Solid arrows summarise known routes. The dashed arrow is the one under investigation.</p>
+</div>
+<div id="sizes">
+<div class="segment"><strong>Account</strong><strong>Old</strong><strong>New</strong></div>
+<div class="segment"><b>Small</b><div>100 ms<small>80 calls</small></div><div>90 ms<small>20 calls</small></div></div>
+<div class="segment"><b>Large</b><div id="largeOld">200 ms<small>20 calls</small></div><div>180 ms<small>80 calls</small></div></div>
+</div>
+</div>
+<div id="coverage" class="tools" role="group" aria-label="Customers observed"><button>Both sizes on each version</button><button>No large customers on old</button></div>
+<p>Where can we compare like with like? Choose a population, then interpret the gap.</p>
+<div class="tools" id="compareMix" role="group" aria-label="Target population"><button>Observed traffic</button><button>Small only</button><button>Half of each size</button></div>
+<div id="mixAnswer" role="status" hidden></div>
+</figure>
+<p>Size is a <strong>confounder</strong> in this proposed mechanism. Compare versions within size groups, then give each group the same weight on both versions. Choose weights that describe the users you care about. If one combination is absent, weighting cannot create it. Restrict the claim or collect comparable observations.</p>
+<p>This adjustment addresses one path. If early adopters also had faster networks, the size comparison remains open to that explanation. Check how upgrades were assigned before treating the gap as causal.</p>
+<details><summary>Only premium accounts have a new search tool. Can matching by account age isolate its effect for premium accounts?</summary><p>Age matching leaves no unexposed premium accounts. If premium support or hardware also affects search time, the estimate combines those differences with the tool. Find a premium rollout with genuine overlap or randomise timing among eligible accounts.</p></details>
+</section>
+
+<section id="topic-193">
+<div class="id">193 · Mediators</div>
+<h2>What if the queue is how it works?</h2>
+<p class="lead">The release changes batching. That changes the time spent in the queue, which changes the time to a preview. A variable on a path from the release to the outcome is a <strong>mediator</strong>. Holding it fixed removes that route from the question.</p>
+<figure>
+<div class="row"><span class="tag">One request · Two stages in sequence</span><button id="resetQueue" class="reset">Reset stages</button></div>
+<div class="flow">
+<div class="box"><strong>Release</strong>New batching strategy</div>
+<div class="box base"><strong>Queue wait</strong>Can fall as batches leave earlier</div>
+<div class="box"><strong>Preview ready</strong>Wait + processing time</div>
+</div>
+<p>The new engine also spends 10 ms more processing each request. Predict whether a customer and an engineer testing only processing will agree.</p>
+<div class="tools" id="queueMode" role="group" aria-label="Queue experiment"><button>Let queues respond</button><button>Force both waits to 70 ms</button></div>
+<div id="queueBars"></div>
+<button class="primary" id="answerQueue">What did we measure?</button>
+<div id="queueAnswer" role="status" hidden></div>
+<figcaption>Orange is queue wait. Blue is processing. Each bar spans up to 160 ms. In this model forcing a wait has no side effects on processing.</figcaption>
+</figure>
+<p>For the <strong>total effect</strong>, let the new engine change the queue. For a <strong>controlled direct effect</strong>, specify a common wait and intervene to set it in both versions. That can help isolate the processing cost.</p>
+<p>Filtering a log to 70 ms waits is a different operation. On the new engine it might select unusually heavy traffic. If traffic also slows processing, the filtered comparison mixes processing changes with traffic. A controlled test requires a way to set the wait, or additional causal assumptions.</p>
+<details><summary>A reminder increases attendance because people prepare earlier. Should the main comparison match on preparation after the reminder?</summary><p>If the question is the overall benefit of sending reminders, let preparation change. Matching afterwards can remove the mechanism you are studying. Baseline habits recorded before assignment could be useful for a different reason if they influenced who received reminders and who attended.</p></details>
+</section>
+
+<section id="topic-194">
+<div class="id">194 · Selection effects</div>
+<h2>The fastest dashboard can hide the worst service</h2>
+<p class="lead">The dashboard averages completed previews. The same five photos enter each version. Suppose the new engine struggles with two large photos. What happens to their times if the service cancels slow jobs?</p>
+<figure>
+<div class="row"><span class="tag">Photo IDs A–E · Service time in ms</span><button class="reset" id="resetJobs">Reset jobs</button></div>
+<div id="deadline" class="tools" role="group" aria-label="Stop unfinished jobs at"><button>400 ms deadline</button><button>700 ms deadline</button></div>
+<div class="pair" id="jobs"><div class="box" id="oldJobs"></div><div class="box" id="newJobs"></div></div>
+<p>Which version wins on the dashboard? Which delivers more previews within 400 ms? The service target stays fixed when you change cancellation.</p>
+<button id="inspectJobs" class="primary">Count every attempt</button>
+<div id="jobAnswer" role="status" hidden></div>
+<figcaption>“Out” means the job was still unfinished at cancellation. Extending the deadline reruns these synthetic jobs with unchanged processing times and enough isolated capacity.</figcaption>
+</figure>
+<p>The release affects which requests finish. Restricting the analysis to completions changes the population being compared. Count attempts from intake and join outcomes by ID. Report completion by the target alongside latency for completed work. Wait long enough that all included jobs have reached the target age.</p>
+<p>A timeout tells you the preview was unavailable at the deadline. It does not tell you how much longer the job would have needed. Treating the deadline as its completion time silently changes the result you are estimating.</p>
+<details><summary>A help desk publishes time to resolution for closed tickets. What if a new triage rule leaves complex tickets open?</summary><p>The mean for closed tickets can fall while more customers wait. Group tickets by intake date, wait a fixed interval and count the share resolved within it. Show unresolved cases separately. Explain that the duration summary still applies only to the closed cases.</p></details>
+</section>
+
+<section id="topic-195">
+<div class="id">195 · Rollouts without random assignment</div>
+<h2>Compare changes, then challenge the assumption</h2>
+<p class="lead">East upgrades after week 3. West keeps the old version. A regional network improvement reaches both sites in week 4. You cannot randomise a change that has already happened. Can West tell us how East would have changed anyway?</p>
+<figure>
+<div class="row"><span class="tag">Site averages · Lower is faster</span><button class="reset" id="resetSites">Reset sites</button></div>
+<div class="tools" id="history" role="group" aria-label="Earlier site trends"><button>Similar earlier trends</button><button>East already improving</button></div>
+<div id="chart"></div>
+<p>Use West’s change from week 3 to week 4 to predict East without the release. Then subtract your prediction from East’s observed result.</p>
+<button class="primary" id="project">Draw the missing comparison</button>
+<div id="siteAnswer" role="status" hidden></div>
+<figcaption>The dashed projection is a hypothetical path. Switch the earlier weeks. The last two weeks and the arithmetic stay fixed.</figcaption>
+</figure>
+<p>This is <strong>difference in differences</strong>. Subtracting each site’s earlier level removes a stable gap. Subtracting West’s change removes a common shift measured in milliseconds. The key assumption is parallel trends <em>without</em> the upgrade. The two sites can start at different levels.</p>
+<p>Earlier parallel moves make the story more plausible. They cannot exclude an East-only capacity increase in week 4, an early response to the planned rollout, or a change in which jobs are recorded. Two sites and four weeks illustrate the calculation. They offer little basis for a precise uncertainty estimate.</p>
+<details><summary>West also gets a new cache in week 4. What happens to the estimate if that saves West another 8 ms?</summary><p>West now falls 18 ms instead of 10. East still falls 30. The difference is −12 ms instead of −20 ms. The comparison wrongly credits East with a larger improvement it would have had without the upgrade. Find a site without the cache change or separately justify how to remove that effect.</p></details>
+</section>
+
+<section id="topic-196">
+<div class="id">196 · Spillover between groups</div>
+<h2>The control group shares your database</h2>
+<p class="lead">A faster uploader submits more work each second. The comparison clients keep their old software, but their requests join the same queue. When one group’s treatment changes another group’s outcome, the groups interfere.</p>
+<figure>
+<div class="row"><span class="tag">One database request per upload</span><button id="resetSpill" class="reset">Reset load</button></div>
+<label for="pilotLoad">Pilot rate · <output id="rate">70</output> requests per second</label>
+<input type="range" id="pilotLoad" min="40" max="90" step="5" value="70">
+<div class="tools" id="boundary" role="group" aria-label="Database capacity allocation"><button>One shared queue</button><button>Two isolated queues</button></div>
+<div id="spill">
+<div class="pair">
+<div class="box base"><strong>Pilot clients</strong><span id="pilot"></span></div>
+<div class="box good"><strong>Comparison clients</strong>40 requests/s</div>
+</div>
+<svg id="links" viewBox="0 0 400 41" aria-hidden="true"></svg>
+<div id="dbs"></div>
+</div>
+<p>Both groups sent 40 per second before rollout. Predict where the backlog grows, then move the pilot rate to 60. Can the comparison group still stand in for a world with no release?</p>
+<button id="inspectSpill" class="primary">Trace one minute</button>
+<div id="spillAnswer" role="status" hidden></div>
+<figcaption>A simplified capacity model with steady arrivals, empty starting queues, one unit of work per request, no drops and a first-in, first-out service. Backlog growth is the positive part of arrivals minus capacity.</figcaption>
+</figure>
+<p>Giving each group half the capacity prevents this spillover. It also changes how spare capacity is shared. If production uses a shared database, split real, independent database clusters into upgrade and comparison groups. Measure all requests within each cluster and compare cluster-level outcomes. Count independent clusters when assessing uncertainty.</p>
+<p>If only one cluster exists, try randomly ordered periods with the whole cluster upgraded or unchanged. Balance time-of-day effects and allow old queues to drain before measuring again. If load carries over or clients cannot switch back safely, that design may also fail.</p>
+<details><summary>A new help bot changes the wait for customers who never use it. Where would you randomise?</summary><p>Map which agents serve which queues. If two queues share agents, deflecting work in one can reduce waits in both. Randomise independent staffing pools, measure everyone served by each pool and check whether overflow routing reconnects them.</p></details>
+</section>
+</main>
+<footer class="wrap"><p>These are separate, invented datasets. Times are means unless stated otherwise. For the underlying methods see Hernán and Robins, <a href="https://miguelhernan.org/whatifbook">Causal Inference · What If</a>, the World Bank’s <a href="https://dimewiki.worldbank.org/Difference-in-Differences">guide to differences in differences</a> and Hudgens and Halloran on <a href="https://pubmed.ncbi.nlm.nih.gov/19081744/">interference</a>.</p><p><a href="#top">Back to top ↑</a> &nbsp; · &nbsp; <a href="../learning-path.md">Learning path</a></p></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function group(id,change){
+  const buttons=Array.from($(id).querySelectorAll('button'));
+  const set=i=>{
+    buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+    change(i);
+  };
+  buttons.forEach((b,i)=>b.addEventListener('click',()=>set(i)));
+  return set;
+}
+function note(id,heading,body,style='base'){
+  const panel=$(id),title=document.createElement('strong');
+  title.textContent=heading;
+  panel.className='note '+style;
+  panel.replaceChildren(title,document.createTextNode(body));
+  panel.hidden=false;
+}
+const signed=x=>x<0?'−'+Math.abs(x):x>0?'+'+x:'0';
+let compare=false;
+function world(){
+  const t=Number($('oldWorld').value),gap=100-t;
+  $('assume').value=t;
+  $('ghost').textContent=compare?t+' ms':'? ms';
+  $('effect').hidden=!compare;
+  if(!compare)return;
+  note('effect','New minus hypothetical old · '+signed(gap)+' ms',
+    '100 − '+t+' = '+signed(gap)+' ms. '+(gap>0?'The afternoon would have been faster without the release. The morning comparison points the wrong way.':gap<0?'Under this assumption the release helped. The observed 20 ms drop is the effect only if the old afternoon really would have taken 120 ms.':'The improvement could have happened anyway. The release adds no change in this scenario.'));
+}
+$('oldWorld').oninput=world;
+$('tryWorld').onclick=()=>{compare=true;world()};
+$('resetWorld').onclick=()=>{compare=false;$('oldWorld').value=120;world()};
+world();
+
+let missing;
+const population=group('compareMix',i=>{
+  if(i<0){$('mixAnswer').hidden=true;return}
+  if(i===0){
+    const old=missing?100:120;
+    note('mixAnswer','Old '+old+' ms · New 162 ms',
+      'The new group averages (20 × 90 + 80 × 180) ÷ 100 = 162 ms. '+(missing?'Old has only small accounts.':'Old has four times as many small as large calls, the reverse of new.')+' The observed '+(162-old)+' ms increase combines version with customer mix.','warn');
+  }else if(i===1){
+    note('mixAnswer','Small accounts · 90 − 100 = −10 ms',
+      'Small accounts appear on both versions. Their average is 10 ms lower on new. That comparison says nothing by itself about large customers.','good');
+  }else if(missing){
+    note('mixAnswer','Missing comparison for large accounts',
+      'You need a mean for large customers running old to compute the old half-and-half average. Zero calls gives no estimate. Do not substitute zero latency.','warn');
+  }else{
+    note('mixAnswer','Equal mix · 135 − 150 = −15 ms',
+      'Old averages (100 + 200) ÷ 2. New averages (90 + 180) ÷ 2. Each mean uses 50% small and 50% large calls. This comparison reverses the raw gap. Other differences could still matter.','good');
+  }
+});
+const setMix=group('coverage',i=>{
+  missing=!!i;
+  $('largeOld').innerHTML=missing?'Unknown<small>0 calls</small>':'200 ms<small>20 calls</small>';
+  $('largeOld').className=missing?'absent':'';
+  population(-1);
+});
+$('resetMix').onclick=()=>setMix(0);
+setMix(0);
+
+let forced;
+const setQueue=group('queueMode',i=>{
+  forced=!!i;
+  $('queueAnswer').hidden=true;
+  $('queueBars').innerHTML=[[forced?70:90,50],[forced?70:40,60]].map(([wait,work],k)=>
+    '<div><b>'+(k?'New':'Old')+' · '+(wait+work)+' ms</b><div class="band" aria-hidden="true"><i style="width:'+wait/1.6+'%"></i><i style="width:'+work/1.6+'%"></i></div>'+wait+' ms wait + '+work+' ms processing</div>'
+  ).join('');
+});
+$('answerQueue').onclick=()=>forced?
+  note('queueAnswer','Controlled direct effect · +10 ms','At a forced 70 ms wait the new total is 130 ms and the old total is 120 ms. That isolates the extra processing in this model. It omits the benefit from changing the queue.'):
+  note('queueAnswer','Total effect · −40 ms','The wait falls by 50 ms and processing rises by 10 ms. Customers see a net reduction from 140 to 100 ms, even though the processing step alone is slower.');
+$('resetQueue').onclick=()=>setQueue(0);
+setQueue(0);
+
+const jobs=[[120,130,140,300,350],[120,130,140,500,650]];
+let limit;
+function showJobs(complete){
+  $('jobAnswer').hidden=!complete;
+  jobs.forEach((times,k)=>{
+    const kept=times.filter(t=>t<=limit);
+    const mean=kept.reduce((a,b)=>a+b,0)/kept.length;
+    const tiles=times.map((t,j)=>'<li class="'+(t>limit?'miss':'')+'"><small>'+('ABCDE'[j])+'</small>'+(t<=limit?t:'Out')+'</li>').join('');
+    $(k?'newJobs':'oldJobs').innerHTML='<strong>'+(k?'New':'Old')+' engine</strong><ol>'+tiles+'</ol>Mean of completions <b>'+mean+' ms</b>'+
+      (complete?'<div class="total">'+kept.length+' completed · '+(5-kept.length)+' timed out<br><b>'+times.filter(t=>t<=400).length+' of 5 ready by 400 ms</b></div>':'');
+  });
+  if(complete)note('jobAnswer',limit===400?'The dashboard drops from 208 to 130 ms':'Including D and E raises the new mean to 308 ms',
+    limit===400?'A, B and C are unchanged. D and E slowed down enough to vanish from the new average. Only 3 of 5 new previews meet the target, compared with 5 of 5 old previews.':'The longer run reveals D and E at 500 and 650 ms. All five complete, but only three meet the original target. That failure was visible even without knowing their later completion times.','warn');
+}
+const setJobs=group('deadline',i=>{limit=i?700:400;showJobs(false)});
+$('inspectJobs').onclick=()=>showJobs(true);
+$('resetJobs').onclick=()=>setJobs(0);
+setJobs(0);
+
+let earlier;
+function graph(project){
+  const east=earlier?[220,190,160,130]:[180,170,160,130],west=[140,130,120,110];
+  const x=i=>48+88*i,y=v=>20+(220-v)*1.29;
+  const label=(a,b,s,fill)=>'<text text-anchor="middle" style="fill:'+fill+'" x="'+a+'" y="'+b+'">'+s+'</text>';
+  const line=(values,color,offset,dots)=>'<polyline stroke="'+color+'" stroke-width="2.8" fill="none" points="'+values.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>'+
+    values.map((v,i)=>(dots?'<circle r="4" cx="'+x(i)+'" cy="'+y(v)+'" fill="'+color+'"/>':'<rect x="'+(x(i)-4)+'" y="'+(y(v)-4)+'" width="8" height="8" fill="'+color+'"/>')+label(x(i),y(v)+(project&&i===3&&dots?16:offset),v,color)).join('');
+  let content='<rect x="267" y="2" width="88" height="190" rx="9" fill="#f1f4ff"/>';
+  for(const v of [100,150,200])content+='<path d="M33 '+y(v)+'H351" stroke="#d9deeb"/>'+label(14,y(v)+5,v,'#465771');
+  for(let i=0;i<4;i++)content+=label(x(i),215,'W'+(i+1),'#465771');
+  content+=line(east,'#354cbb',-8,true)+line(west,'#075d4b',19,false);
+  if(project)content+='<path d="M224 '+y(160)+' L312 '+y(150)+'" stroke-dasharray="5 4" stroke="#963819" stroke-width="2.5"/><circle cx="312" cy="'+y(150)+'" r="4" stroke="#963819" stroke-width="2" fill="white"/>'+label(312,y(150)-9,'150?','#963819');
+  const alt='Weeks 1 to 4 in milliseconds. East '+east.join(', ')+'. West '+west.join(', ')+'.'+(project?' Projected East week 4 without release 150.':'');
+  $('chart').innerHTML='<svg viewBox="0 -6 360 235" role="img" aria-label="'+alt+'">'+content+'</svg><div class="legend"><b>● East · Upgraded W4</b><span>■ West · Unchanged</span><small>Time in ms</small></div>';
+  $('siteAnswer').hidden=!project;
+  if(project)note('siteAnswer','East −30 ms · West −10 ms · Difference −20 ms',
+    'West goes from 120 to 110. Subtract 10 from East’s 160 to project 150. East actually reaches 130. '+(earlier?'East was already falling 30 ms per week while West fell 10. Continuing East’s earlier trend alone predicts 130. The contrast is a poor basis for a causal claim.':'Both sites had been falling 10 ms per week. Projecting that shared change is plausible if no other site-specific change intervened.'),earlier?'warn':'base');
+}
+const setSites=group('history',i=>{earlier=i;graph(false)});
+$('project').onclick=()=>graph(true);
+$('resetSites').onclick=()=>setSites(0);
+setSites(0);
+
+let isolated;
+function spill(reveal){
+  const pilot=Number($('pilotLoad').value);
+  $('pilot').textContent=pilot+' requests/s';
+  $('rate').value=pilot;
+  const pools=isolated?[['Pilot',pilot,50],['Comparison',40,50]]:[['Shared',pilot+40,100]];
+  $('links').innerHTML=(isolated?[['M100 0V36',100],['M300 0V36',300]]:[['M100 0V15H200V36',200],['M300 0V15H200',200]]).map(([d,x])=>'<path d="'+d+'" stroke="#60769d" stroke-width="2" fill="none"/><path d="M'+x+' 40l-6 -9h12z" fill="#60769d"/>').join('');
+  $('dbs').className=isolated?'pair':'';
+  $('dbs').innerHTML=pools.map(([name,rate,capacity])=>{
+    const extra=Math.max(0,rate-capacity);
+    return '<div class="box '+(extra?'warn':'good')+'"><strong>'+name+' database</strong>'+rate+' in / '+capacity+' capacity per s<div class="band" aria-hidden="true"><i style="width:'+Math.min(100,100*rate/capacity)+'%"></i></div>'+(extra?extra+' extra/s':rate===capacity?'Exactly full':'Spare capacity')+'</div>';
+  }).join('');
+  $('spillAnswer').hidden=!reveal;
+  const backlog=Math.max(0,pilot-(isolated?50:60))*60;
+  if(reveal)note('spillAnswer',backlog+' requests waiting after one minute',
+    isolated?'The comparison pool has 10 unused slots per second. Only pilot traffic can queue behind pilot demand. Changing the allocation also removes the pilot’s ability to borrow idle capacity.':
+    backlog?'The shared queue grows by '+backlog/60+' per second. Comparison requests now wait behind pilot work too. A direct pilot-versus-comparison gap misses this shared cost.':
+    'There is no accumulating queue in this deterministic example. At 60 pilot requests per second the pool is exactly full. Bursts can still delay both groups in a real system. Sharing capacity makes independence an assumption to check.',backlog?'warn':'base');
+}
+const setSpill=group('boundary',i=>{isolated=i;spill(false)});
+$('pilotLoad').oninput=()=>spill(false);
+$('inspectSpill').onclick=()=>spill(true);
+$('resetSpill').onclick=()=>{$('pilotLoad').value=70;setSpill(0)};
+setSpill(0);
+</script>
+</body>
+</html>

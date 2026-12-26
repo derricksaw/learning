@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Systems that handle late or corrected facts · Visual Notes</title>
+<style>
+:root{--ink:#0d3241;--blue:#155f76;--light:#a5e5dc}
+:root{--paper:#f6f7fb;--line:#d8dfeb;--muted:#465771;--mint:#dcf6ed;--green:#075d4b;--peach:#fff1e7;--rust:#963819;--pale:#eef1ff;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,p,h1,h2,h3,figure,blockquote,dl,dd{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.56 system-ui,-apple-system,sans-serif}
+.wrap{width:min(1080px,92%);margin:auto}
+a{color:var(--blue);text-underline-offset:3px}
+header{background:var(--ink);color:white}
+header a{color:white;font-weight:630;text-decoration:none}
+header a:hover{text-decoration:underline}
+.top,.tools,.row,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.top,.row{justify-content:space-between}
+.top{padding:20px 0;border-bottom:1px solid #ffffff38}
+.top span,nav b{color:#daf99e}
+h1,h2,blockquote{font:400 clamp(44px,6vw,76px)/1.04 Georgia,serif;letter-spacing:-.043em;text-wrap:balance}
+h1{margin:42px 0 16px;max-width:22ch}
+header em{color:var(--light)}
+header p{font-size:19px;color:#e3eaff}
+nav{padding:26px 0 33px}
+nav a{font-size:14px;border-radius:24px;border:1px solid #ffffff52;padding:8px 13px}
+nav b{font:14px var(--mono)}
+h2{font-size:clamp(34px,4.4vw,51px);margin:8px 0 20px}
+h3{font-size:22px;line-height:1.27;margin:24px 0 10px;letter-spacing:-.025em}
+section{padding:50px 0;border-bottom:1px solid var(--line)}
+.id,.tag,.top span{font:650 12px/1.55 var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.id,.tag{color:var(--blue)}
+p{max-width:75ch}
+p+p{margin-top:12px}
+.lead{color:var(--muted);font-size:18px}
+blockquote{font-size:clamp(24px,2.45vw,32px);letter-spacing:-.02em;line-height:1.25}
+figure,details{background:#fff;border:1px solid var(--line);border-radius:17px;margin:24px 0;padding:clamp(16px,2.6vw,29px);font-size:16px}
+details{margin:18px 0 0;padding:15px 20px;border-radius:13px}
+summary{font-weight:650;color:var(--blue);cursor:pointer}
+details[open] summary{margin-bottom:10px}
+figure>*+*,.stack>*+*{margin-top:16px}
+figure h3:first-child,figure h3:only-child{margin-top:0}
+figure p{max-width:80ch}
+figcaption,.small,small{font-size:14px;line-height:1.5;color:var(--muted)}
+button,select,input,textarea{font:inherit;color:inherit;background:white;border:1px solid #aab7d1;border-radius:9px;padding:9px 13px;max-width:100%}
+button,select{font-size:15px;font-weight:620;cursor:pointer;line-height:1.35;min-height:42px}
+button:hover,select:hover{background:var(--pale);border-color:var(--blue)}
+button[aria-pressed=true],button.primary{color:#fff;background:var(--blue);border-color:var(--blue)}
+button.primary:hover{background:var(--ink)}
+button.reset{font-size:14px;border-color:transparent;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+input[type=range]{width:100%;margin:0;padding:0;min-height:38px;accent-color:var(--blue);cursor:pointer}
+:focus-visible{outline:3px solid #4271e8;outline-offset:4px}
+label{display:block;font-size:15px;font-weight:650}
+textarea{display:block;width:100%;min-height:90px;margin-top:8px;font-size:16px;font-weight:440;resize:vertical}
+code{font: .93em/1.45 var(--mono);overflow-wrap:anywhere}
+.pair,.trio,.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.trio,.flow{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pair>*,.trio>*,.flow>*{min-width:0}
+.box,.note{border-radius:12px;padding:16px 18px;background:var(--paper)}
+.box strong,.note strong{display:block;line-height:1.36;margin-bottom:5px}
+.box p,.note p{font-size:16px}
+.good{background:var(--mint);color:var(--green)}
+.warn{background:var(--peach);color:var(--rust)}
+.base{background:var(--pale);color:var(--blue)}
+.note{border-left:4px solid currentColor;border-radius:0 10px 10px 0}
+.flow{gap:30px}
+.flow>*{position:relative}
+.flow>*+*::before{content:"→";position:absolute;left:-26px;top:calc(50% - .85em);font-size:22px;color:var(--muted)}
+.big{font:600 clamp(24px,3vw,38px)/1.28 var(--mono);letter-spacing:-.04em}
+footer{font-size:15px;padding:25px 0 44px}
+@media(max-width:740px){
+ .pair,.trio,.flow{grid-template-columns:minmax(0,1fr)}
+ .flow{gap:24px}
+ .flow>*+*::before{content:"↓";top:-31px;left:23px}
+ body{font-size:16px}.lead,header p{font-size:17px}
+ .top{padding:14px 0}h1{margin-top:28px}
+ nav{gap:6px;padding:21px 0 25px}nav a{padding:7px 10px;font-size:13px}
+ section{padding:34px 0}figure{padding:15px}details{padding:14px}
+ .box,.note{padding:13px 14px}.tools{gap:7px}
+ button,select{padding:9px 10px;font-size:14px}
+}
+@media print{header,header a,header p,header em{color:var(--ink);background:white}figure,details{break-inside:avoid}nav,.reset{display:none}}
+.clock{display:grid;grid-template-columns:1fr 1.6fr;gap:6px;margin-top:6px}
+.clock>div{border-radius:9px;background:var(--paper);padding:13px 15px;position:relative;line-height:1.35}
+.clock b{display:block;font-size:18px;margin-bottom:4px}
+.clock .active{background:var(--ink);color:white}
+.clock .active::after{content:"Selected";display:block;font:13px var(--mono);margin-top:8px;color:var(--light)}
+#versionView .clock{grid-template-columns:1.35fr 1fr}
+#effectiveView .tools,#versionView .tools{margin-top:11px}
+#matrix{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}
+#matrix div{display:grid;align-content:center;padding:14px 7px;background:var(--paper);border-radius:9px}
+#matrix .heading{background:var(--pale);font-weight:650;color:var(--blue)}
+#matrix .selected{background:var(--mint);color:var(--green);outline:2px solid var(--green);outline-offset:-2px}
+#matrix .selected::after{content:"Selected";font-size:13px;font-weight:650}
+.days{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:18px}
+.days button{position:relative;text-align:left;font-size:15px;padding:12px}
+.days b{display:block;font-size:14px;margin-bottom:6px}
+.days button:nth-child(4){border:2px dashed #a76a45}
+#ledgerLine{border-left:2px solid #9aaeca;padding-left:18px}
+#ledgerLine>div{position:relative;display:grid;grid-template-columns:1.2fr 1fr;gap:10px;align-items:center;padding:10px 0}
+#ledgerLine>div::before{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--blue);left:-24px;top:calc(50% - 5px)}
+#ledgerLine small{display:block}
+#dependencies{position:relative;margin-top:18px}
+#branch{margin:auto;width:min(350px,100%);text-align:center}
+#dependencies svg{display:block;width:100%;height:47px;margin:0}
+#downstream .box>strong{font-size:18px}
+#downstream p{margin:7px 0 0}
+#downstream b{font-size:21px}
+#posted{font-variant-numeric:tabular-nums}
+.history-keys{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.history-keys select{display:block;width:100%;margin-top:6px}
+#race button{flex:1 1 160px}
+#raceTable{display:grid;gap:10px}
+.repair-row{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;align-items:stretch}
+.repair-row>div{display:grid;align-content:center;border-radius:9px;padding:11px 15px;line-height:1.4}
+.repair-row b{display:block;font-size:17px}
+.repair-row small{font-size:13px;color:inherit}
+.repair-row>div:first-child{background:var(--paper)}
+@media(max-width:740px){
+ .days,.history-keys{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .days button{font-size:14px;padding:10px 7px}
+ #ledgerLine>div{grid-template-columns:1fr;gap:2px}
+ #dependencies svg{display:none}
+ #dependencies .trio{position:relative;border-left:2px solid #9aaeca;padding-left:16px;margin-top:15px}
+ #downstream .box{position:relative}
+ #downstream .box::before{content:"";position:absolute;top:50%;left:-16px;width:16px;border-top:2px solid #9aaeca}
+ #matrix div{padding:10px 4px;font-size:14px}
+ .repair-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .repair-row>div:first-child{grid-column:1/-1}
+ .repair-row>div{padding:10px}
+ .repair-row b{font-size:15px}
+ #race{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){
+ .clock>div{padding:10px 9px;font-size:14px}
+ .clock b{font-size:16px}
+ .history-keys{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap">
+<div class="top"><a href="../learning-path.md">← Learning path</a><span>Visual Notes · 204–208</span></div>
+<h1>“The price changed last month. <em>What do we owe?</em>”</h1>
+<p>A courier learns in May that an April contract was wrong. Work out which amount belongs on today’s report, which one the customer saw and what the software can still change safely.</p>
+<nav aria-label="Topics">
+<a href="#topic-204"><b>204</b> Two clocks</a>
+<a href="#topic-205"><b>205</b> Late arrivals</a>
+<a href="#topic-206"><b>206</b> Adjustments</a>
+<a href="#topic-207"><b>207</b> Replay</a>
+<a href="#topic-208"><b>208</b> Backfills</a>
+</nav>
+</div></header>
+<main class="wrap">
+<section id="topic-204">
+<div class="id">204 · Effective time and recorded time</div>
+<h2>How can £30 and £24 both be right?</h2>
+<p class="lead">Order C7 covers three collections on 15 April. On 30 April the courier billed £10 each. On 6 May both parties confirmed a correction to £8 per collection, effective from 12 April. It applies to work already performed.</p>
+<figure>
+<div class="row"><span class="tag">Contract K2 · Three collections</span><button class="reset" id="resetClock">Reset dates</button></div>
+<p>First pick the record the system could see. Then look up the rate for the service date inside that record. Each strip has its own clock.</p>
+<div id="versionView">
+<strong>1 · Recorded time. When are we looking?</strong>
+<div class="clock">
+<div id="record0"><b>Through 5 May</b>Revision R1</div><div id="record1"><b>From 6 May</b>Revision R2</div>
+</div>
+<div id="recordDay" class="tools" role="group" aria-label="Recorded time"><button>30 April · Invoice</button><button>6 May · Correction</button></div>
+</div>
+<div id="effectiveView">
+<strong>2 · Effective time. When was the work done?</strong>
+<div class="clock">
+<div id="valid0"><b>Through 11 April</b>£10 each</div><div id="valid1"><b>From 12 April</b><span id="laterRate"></span></div>
+</div>
+<div id="serviceDay" class="tools" role="group" aria-label="Effective service date"><button>11 April</button><button>12 April</button><button>15 April · C7</button></div>
+</div>
+<p>Predict the total. Change just the recorded time, then move the service date across 12 April.</p>
+<button class="primary" id="readRate">Price these collections</button>
+<div id="clockResult" role="status" hidden></div>
+<figcaption>The strips show intervals in order, with widths chosen for readability. All changes take effect at the start of the named day in UTC. Dates other than 15 April test hypothetical orders.</figcaption>
+</figure>
+<p><strong>Effective time</strong> identifies when a term applies to the business. <strong>Recorded time</strong> identifies when a version entered the system’s knowledge. Keeping both histories is called bitemporal modelling. Storing only a current price and an “updated at” timestamp loses the earlier answer.</p>
+<h3>Make the original calculation reproducible</h3>
+<p>Retain R1 and append R2 with its recording time and complete effective schedule. For a given contract, select the latest recorded revision at or before the requested cutoff. Within that revision, find the unique interval covering the service date. Reject overlaps and expose gaps. Never silently use a later price to fill a missing interval.</p>
+<p>Record the revision actually used on each invoice as well. An invoice generator could read a delayed copy. Reconstructing what was in the primary database cannot prove which revision that generator saw.</p>
+<details><summary>A pay rise entered on Friday applies from Monday. A payroll run finished Wednesday. How would you answer “What was Tuesday’s rate?”</summary><p>Keep Tuesday as the effective date. Use Wednesday’s recorded history to explain that payroll run, checking the actual stored calculation inputs. Use Friday’s history to calculate the corrected entitlement. The difference can feed an adjustment without erasing Wednesday’s payslip.</p></details>
+</section>
+
+<section id="topic-205">
+<div class="id">205 · Late events and closing a reporting period</div>
+<h2>When can operations use yesterday’s count?</h2>
+<p class="lead">Now count collections across all customers on 15 April. A driver can upload a scan hours after the pickup. The service day comes from the pickup time. Arrival time determines whether this report can still change.</p>
+<figure>
+<div class="row"><span class="tag">Daily operations report · UTC</span><button class="reset" id="resetDay">Reset report</button></div>
+<p>Publish a provisional count at midnight. Accept revisions until noon on 16 April. At noon freeze that report. A later valid arrival goes into a separate adjustment linked to the original day.</p>
+<div id="arrivals" class="days" role="group" aria-label="Report snapshot">
+<button><b>16 Apr · 00:00</b>A and B in</button>
+<button><b>16 Apr · 09:00</b>C arrives</button>
+<button><b>16 Apr · 12:00</b>Close day</button>
+<button><b>17 Apr · 08:00</b>D arrives</button>
+</div>
+<div id="ledgerLine"></div>
+<p>Predict the published count and the best count of actual pickups. Do they still agree?</p>
+<div class="tools"><button id="showDay" class="primary">Read report</button><button id="duplicate" aria-pressed="false">Deliver B again</button></div>
+<div class="pair" id="report" hidden></div>
+<div id="dayReason" role="status" hidden></div>
+<figcaption>All four scan batches refer to 15 April. A second delivery of B carries exactly the same ID and payload. The close excludes arrivals at or after noon.</figcaption>
+</figure>
+<p><strong>Usable for what?</strong> A dispatcher can plan staffing from a provisional count. A partner who has already paid against a closed statement needs stable figures and explicit adjustments. Closing is a policy about revisions. A quiet inbox cannot establish that all pickups have arrived.</p>
+<p>Give each publication the day, revision number, status, total and intake cutoff. Deliver a replacement with a higher revision and a link to the earlier result. A consumer stores the highest revision per day and replaces its prior total. Adding both totals would count early pickups twice. Keep post-close adjustments separately keyed so retries are harmless.</p>
+<details><summary>A subscriber has closed revision 3, then receives provisional revision 2 and the same adjustment twice. What should its records contain?</summary><p>Keep revision 3 as the frozen report. Ignore the older replacement. Apply the adjustment once using its stable identity and keep the reference to the original day. A revision that repeats an ID with different content needs investigation.</p></details>
+</section>
+
+<section id="topic-206">
+<div class="id">206 · Corrections across dependent records</div>
+<h2>Where should the £6 difference go?</h2>
+<p class="lead">Return to C7. Three collections at £10 were worth £30. At £8 they are worth £24. The driver earns half the net charge. The invoice, revenue report and driver payout have different rules about what can change.</p>
+<figure>
+<div class="row"><span class="tag">Correction K2-R2 · Order C7</span><button class="reset" id="resetBranch">Reset records</button></div>
+<div class="tools" id="cut" role="group" aria-label="Stage when the correction arrives"><button>All drafts</button><button>Invoice issued</button><button>Driver already paid</button></div>
+<p id="published"></p>
+<div id="dependencies">
+<div class="box base" id="branch"><strong>Corrected charge</strong>3 × £8 = £24 · Difference −£6</div>
+<svg viewBox="0 0 900 47" preserveAspectRatio="none" aria-hidden="true"><path d="M450 0V20H150V44M450 20H750V44M450 20V44" fill="none" stroke="#8295ac" stroke-width="2"/><path d="M143 37l7 10 7-10M443 37l7 10 7-10M743 37l7 10 7-10" fill="#8295ac"/></svg>
+<div class="trio" id="downstream"></div>
+</div>
+<p>Which figures can be replaced? Where must a separate entry carry the difference?</p>
+<div class="tools"><button class="primary" id="applyCredit">Apply correction</button><button id="repeatCredit" hidden>Deliver it again</button></div>
+<div id="posted" role="status" hidden></div>
+<figcaption>Illustrative contract with no tax, fees or rounding. Here issued invoices and paid statements are immutable. The driver agreement allows a separately approved adjustment on the next statement.</figcaption>
+</figure>
+<p>Trace dependencies by business ID. A replacement calculation is safe for a disposable draft. An issued invoice already has a reader outside your system. Keep the original and issue a linked credit. A credit reduces the amount owed. If the customer already paid, track the refund or agreed account credit separately through confirmation.</p>
+<p>Use one identity per correction, order and affected output. Record the identity and its adjustment atomically. If the payout system is external, preserve the outgoing request identity and reconcile an uncertain reply before trying again. A local “sent” flag alone cannot establish whether money moved.</p>
+<p>Reconcile the open revenue report from the resulting net entries. Replacing £30 with £24 and then subtracting another £6 would produce £18. Choose one source for the net effect and show its derivation.</p>
+<details><summary>A later revision changes the rate again to £9. Is the next credit £3?</summary><p>The target is now £27. If the earlier credit was applied, the recognised amount is £24, so the next change is a £3 increase. Compare with the amount already recognised. Record a new correction identity and reconcile any unsettled external action before issuing another.</p></details>
+</section>
+
+<section id="topic-207">
+<div class="id">207 · Replaying historical decisions</div>
+<h2>Would we approve it, and why did we approve it?</h2>
+<p class="lead">C7 needed approval on 15 April. The decision record shows a £30 quote, £5 already committed, and rule P3. Approval was automatic when the combined total was at or below £35. Today’s P4 limit is £30. Both policies send higher totals for manual review.</p>
+<figure>
+<div class="row"><span class="tag">Approval A17 · Read-only simulation</span><button class="reset" id="resetReplay">Reset replay</button></div>
+<div class="box"><strong>Original record · Approved</strong>C7 · Quote Q9 £30 · Prior commitments £5 · Policy P3 · Stored total £35</div>
+<div class="history-keys">
+<label>Input snapshot<select id="quote"><option>Q9 · £30 recorded then</option><option>Corrected · £24</option></select></label>
+<label>Approval rule<select id="policy"><option>P3 · Limit £35</option><option>P4 · Limit £30</option></select></label>
+</div>
+<div id="matrix">
+<div class="heading">Inputs ↓</div><div class="heading">P3</div><div class="heading">P4</div>
+<div class="heading">Q9</div><div id="comb0">?</div><div id="comb1">?</div>
+<div class="heading">Corrected</div><div id="comb2">?</div><div id="comb3">?</div>
+</div>
+<p>Predict the decision. Fill the other cells. Can you reproduce the same answer with the wrong inputs?</p>
+<button class="primary" id="evaluate">Evaluate selected cell</button>
+<div id="decision" role="status" hidden></div>
+<figcaption>Every run holds the other £5 fixed. The simulation never approves an actual order. Only the top-left decision cell uses both historical inputs and historical policy.</figcaption>
+</figure>
+<p>For a historical explanation, recover the exact policy artefact, evaluated facts, time, relevant settings and any human override. Use the original decision’s input references, including values obtained from other services. Reading today’s account balance silently changes the question.</p>
+<p>Compare the reproduced outcome <em>and reasoning</em> with the recorded decision. The same verdict can result from different thresholds and amounts. A fresh evaluation may guide a new action. It cannot establish what the reviewer knew on 15 April. If the record is incomplete, state which parts can only be inferred.</p>
+<details><summary>A customer qualified for expedited delivery. The address service now returns a different zone. Can rerunning the old code prove the first decision was wrong?</summary><p>No. The old code with a new zone tests a different input. Recover the zone response or a reliable versioned lookup from the original decision time. If neither exists, explain that the original decision cannot be fully reproduced.</p></details>
+</section>
+
+<section id="topic-208">
+<div class="id">208 · Backfills alongside live changes</div>
+<h2>Repair the past without overwriting this morning</h2>
+<p class="lead">A backfill is a batch repair of existing records. Here it updates a rebuildable price summary for three orders in a fixed snapshot. The target is the 12 April rate of £8. Live edits can change a quantity or add a note while the batch is running.</p>
+<figure>
+<div class="row"><span class="tag">Repair run R9 · Snapshot of eligible summaries</span><button class="reset" id="resetRepair">Reset run</button></div>
+<div class="tools" id="edit" role="group" aria-label="Concurrent edit to C8"><button>C8 grows to four collections</button><button>C8 gets a later £9 exception</button></div>
+<div class="tools" id="race" role="group" aria-label="Repair step"><button>1 · Read snapshot</button><button>2 · Live edits</button><button>3 · Try writes</button><button>4 · Reconcile</button></div>
+<p id="movement"></p>
+<div id="raceTable"></div>
+<p>Before step 3, predict which writes will succeed when they require the version read at step 1. After step 3, which order still needs repair?</p>
+<button id="coverageCheck" class="primary">Check coverage at this step</button>
+<div id="proof" role="status" hidden></div>
+<figcaption>Compare a blind update with a guarded update on identical copies. Every writer advances the row version. The amount depends only on the quantity and applicable rate captured with that row. The issued documents from topic 206 stay separate.</figcaption>
+</figure>
+<h3>A conflict is a question about the newest record</h3>
+<p>Write only when the order ID, expected version and eligibility still match in one atomic operation. A separate read followed by an unconditional write leaves a race. If the write affects zero rows, reload. A later exception can supersede the repair. A changed note might leave the original defect intact.</p>
+<p>Recompute from current facts, repeat the guard and limit retries. If the pricing rule lives in a different record, also validate that revision within the write transaction or use an equivalent consistency mechanism. A row version cannot protect a change it never sees.</p>
+<h3>Prove that every intended key was handled</h3>
+<p>Freeze the eligible IDs and input revisions at a cutoff. Keep the run ID, intended rule, per-key outcome and evidence for each skip. Compare the manifest with verified outcomes by ID. Three successes could be three attempts on the same order. Check for missing IDs and unexpected writes, then verify the resulting amounts.</p>
+<p>Handle orders arriving after the cutoff through the corrected live path or an explicit catch-up scan. A process can finish its last page while unresolved conflicts remain. Report those separately and resume from the manifest.</p>
+<details><summary>The worker crashed after updating C7 but before marking the manifest. Is it safe to run the original write again?</summary><p>Check the current row and its pricing revision first. A stale version guard should prevent a second blind write. If the intended value and provenance are present, record it as verified. Otherwise recompute under a fresh guard. If the repair can issue credits, also reconcile the original correction identity before producing any new financial effect.</p></details>
+</section>
+</main>
+<footer class="wrap"><p>The courier, contract, prices and closing policies are invented. Further reading includes <a href="https://www.martinfowler.com/articles/bitemporal-history.html">Martin Fowler on bitemporal history</a>, <a href="https://beam.apache.org/documentation/programming-guide/#watermarks-and-late-data">Apache Beam on late data</a> and <a href="https://www.postgresql.org/docs/15/transaction-iso.html">PostgreSQL on concurrent updates</a>.</p><p><a href="#top">Back to top ↑</a> &nbsp; · &nbsp; <a href="../learning-path.md">Learning path</a></p></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function group(id,change){
+  const buttons=Array.from($(id).querySelectorAll('button'));
+  const set=i=>{
+    buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+    change(i);
+  };
+  buttons.forEach((b,i)=>b.addEventListener('click',()=>set(i)));
+  return set;
+}
+function note(id,heading,body,style='base'){
+  const panel=$(id),title=document.createElement('strong');
+  title.textContent=heading;
+  panel.className='note '+style;
+  panel.replaceChildren(title,document.createTextNode(body));
+  panel.hidden=false;
+}
+let recorded=0,service=2;
+function clocks(reveal){
+  const day=[11,12,15][service],rate=recorded&&service>0?8:10;
+  [0,1].forEach(i=>{
+    $('record'+i).classList.toggle('active',recorded===i);
+    $('valid'+i).classList.toggle('active',Math.min(service,1)===i);
+  });
+  $('laterRate').textContent=(recorded?'£8':'£10')+' each';
+  $('clockResult').hidden=!reveal;
+  if(!reveal)return;
+  const reason=!recorded?'The correction had yet to enter the system. R1 priced every April collection at £10.':
+    !service?'R2 preserves the original price for work done before 12 April. The correction is now known, but it does not cover this date.':
+    'R2 sets the lower rate starting on 12 April. Use this amount for the corrected entitlement. Preserve the amount actually billed under R1.';
+  note('clockResult',day+' April under R'+(recorded+1)+' · 3 × £'+rate+' = £'+3*rate,reason);
+}
+const setRecord=group('recordDay',i=>{recorded=i;clocks(false)});
+const setService=group('serviceDay',i=>{service=i;clocks(false)});
+$('readRate').onclick=()=>clocks(true);
+$('resetClock').onclick=()=>{setRecord(0);setService(2)};
+setRecord(0);setService(2);
+
+const batches=[
+  ['A',3,'15 Apr · 09:15','15 Apr · 09:30',0],
+  ['B',1,'15 Apr · 18:00','15 Apr · 19:20',0],
+  ['C',2,'15 Apr · 22:10','16 Apr · 09:00',1],
+  ['D',1,'15 Apr · 23:00','17 Apr · 08:00',3]
+];
+let when,repeat=false;
+function report(reveal){
+  const seen=batches.filter(b=>b[4]<=when),closed=when>=2;
+  $('ledgerLine').innerHTML=seen.map(([id,n,at,received,step])=>
+    '<div><span><b>'+id+' · '+n+(n===1?' collection':' collections')+'</b><small>Pickup '+at+'</small></span><span>Arrived '+received+'<small>'+(step===3?'After close':'Before close')+'</small></span></div>'
+  ).join('')+(repeat?'<div><span><b>B · Redelivery</b></span><span>Same batch ID and payload</span></div>':'');
+  $('duplicate').setAttribute('aria-pressed',String(repeat));
+  $('report').hidden=$('dayReason').hidden=!reveal;
+  if(!reveal)return;
+  const received=seen.reduce((s,b)=>s+b[1],0),published=seen.filter(b=>b[4]<2).reduce((s,b)=>s+b[1],0);
+  $('report').innerHTML='<div class="box base"><strong>Revision '+Math.min(3,when+1)+(closed?' · Closed':' · Provisional')+'</strong><div class="big">'+published+'</div>Published count</div><div class="box good"><strong>Known pickups</strong><div class="big">'+received+'</div>'+published+' published + '+(received-published)+' adjustments</div>';
+  const reason=['A and B are enough for a first estimate. Other scans could still arrive.','Replace the total with six. Revision 1 included four of these pickups.','The day is closed at six. Publish a new revision for the change of status even though the count did not change.','Keep the closed revision at six. Link a +1 adjustment for D to 15 April. The best count now includes seven pickups.'][when];
+  note('dayReason',repeat?'B is counted once':'Read the revision and its status',reason+(repeat?' Redelivering B adds nothing because its identity has already been recorded.':''));
+}
+const setDay=group('arrivals',i=>{when=i;report(false)});
+$('duplicate').onclick=()=>{repeat=!repeat;report(true)};
+$('showDay').onclick=()=>report(true);
+$('resetDay').onclick=()=>{repeat=false;setDay(0)};
+setDay(0);
+
+let stage;
+function downstream(applied,retry=false){
+  const issued=stage>=1,paid=stage===2;
+  $('published').textContent=['All three results are drafts. Nobody outside the team has received them.','The customer has an issued invoice. The revenue report and driver statement are drafts.','The customer has an issued invoice. The driver received £15. The revenue report remains open.'][stage];
+  const invoice=applied?(issued?'£30 − £6':'£24'):'£30';
+  const pay=applied?(paid?'£15 − £3':'£12'):'£15';
+  const cards=[
+    ['Invoice I7',invoice,issued?(applied?'Keep I7 and issue a £6 credit linked to it.':'Issued document'):(applied?'Replace draft lines.':'Draft invoice')],
+    ['Open report',applied?'£24':'£30',applied?(issued?'Sum invoice and credit once.':'Recompute from corrected lines.'):'Draft revenue total'],
+    ['Driver payout',pay,paid?(applied?'Keep £15 paid. Request a separate −£3 adjustment.':'Paid statement'):(applied?'Recompute half of £24.':'Draft statement')]
+  ];
+  $('downstream').innerHTML=cards.map(([name,value,why],k)=>'<div class="box '+(applied?((k===0&&issued)||(k===2&&paid)?'warn':'good'):'')+'"><strong>'+name+'</strong><b>'+value+'</b><p>'+why+'</p></div>').join('');
+  $('posted').hidden=$('repeatCredit').hidden=!applied;
+  $('applyCredit').textContent=applied?'Show original records':'Apply correction';
+  if(applied)note('posted',retry?'Same correction · No new entry':'Net charge £24 · Driver entitlement £12',
+    (retry?'Each output already has an outcome for K2-R2 and C7. The new delivery cannot subtract the difference twice. ':'')+
+    (paid?'The driver has still received £15. The £3 difference remains open until the adjustment is approved and settled.':issued?'The new credit changes the balance without editing the original invoice.':'All replacement values can be recomputed from the same corrected facts.'));
+}
+const setCut=group('cut',i=>{stage=i;downstream(false)});
+$('applyCredit').onclick=()=>downstream($('posted').hidden);
+$('repeatCredit').onclick=()=>downstream(true,true);
+$('resetBranch').onclick=()=>setCut(0);
+setCut(0);
+
+function replay(run){
+  const q=$('quote').selectedIndex,p=$('policy').selectedIndex;
+  const which=2*q+p,amount=q?24:30,cap=p?30:35,total=amount+5,pass=total<=cap;
+  for(let i=0;i<4;i++)$('comb'+i).classList.toggle('selected',i===which);
+  $('decision').hidden=!run;
+  if(!run)return;
+  $('comb'+which).textContent=pass?'Approve':'Review';
+  const description=[
+    'This reproduces the recorded amount, threshold and approval. The inclusive limit matters because the total equals £35.',
+    'Only the policy changed. P4 would have sent the original quote for review. This comparison cannot establish an earlier mistake.',
+    'The corrected quote qualifies under P3. This checks what the old policy would have done with the later price. It cannot explain the recorded £35.',
+    'Today’s rule approves the corrected amount. The verdict agrees with A17, even though both the input and policy differ. Compare the calculation as well as the decision.'
+  ][which];
+  note('decision','£'+amount+' + £5 = £'+total+' · Limit £'+cap+' · '+(pass?'Approve':'Review'),description,which===0?'good':'base');
+}
+$('quote').onchange=$('policy').onchange=()=>replay(false);
+$('evaluate').onclick=()=>replay(true);
+$('resetReplay').onclick=()=>{
+  $('quote').selectedIndex=$('policy').selectedIndex=0;
+  for(let i=0;i<4;i++)$('comb'+i).textContent='?';
+  replay(false);
+};
+replay(false);
+
+let step=0,exception=false;
+function repair(check){
+  const live=step>=1,writes=step>=2,finished=step===3;
+  const current=exception?18:32;
+  $('movement').textContent=[
+    'C7, C8 and C9 are all at version 1. The worker calculates £24, £16 and £8 from the snapshot.',
+    'Before any batch write, C8 '+(exception?'gets a newer contract exception for £9 per collection.':'increases from two to four collections at £8 each.')+' C9 gets a delivery note only. Both rows advance to version 2.',
+    'Blind writes apply all three old calculations. Guarded writes require version 1. Only C7 still matches. Inspect C8 and C9 independently.',
+    'The guarded worker reloads both conflicts. C8 already has the right amount. C9 still needs a repair using version 2. The blind run stopped after its original writes.'
+  ][step];
+  const records=[
+    ['C7 · 3 collections','Expected £24',writes?24:30,writes?24:30,writes?2:1,writes?2:1,writes?'Updated':'Read',writes?'Verified':'Read'],
+    ['C8 · '+(live&&!exception?4:2)+' collections',live?'Expected £'+current+(exception?' · New rate':' · New quantity'):'Expected £16',writes?16:live?current:20,live?current:20,writes?3:live?2:1,live?2:1,writes?'Stale write':live?'Live edit':'Read',finished?(exception?'Superseded':'Verified live edit'):writes?'Conflict':live?'Live edit':'Read'],
+    ['C9 · 1 collection','Expected £8'+(live?' · Note added':''),writes?8:10,finished?8:10,writes?3:live?2:1,finished?3:live?2:1,writes?'Updated':live?'Live note':'Read',finished?'Recomputed':writes?'Conflict':live?'Live note':'Read']
+  ];
+  $('raceTable').innerHTML=records.map(([name,target,a,b,va,vb,whyA,whyB],i)=>{
+    function cell(label,amount,v,detail,style){
+      return '<div class="'+style+'"><small>'+label+'</small><b>£'+amount+' · v'+v+'</b>'+detail+'</div>';
+    }
+    return '<div class="repair-row"><div><b>'+name+'</b><small>'+target+'</small></div>'+
+      cell('Blind',a,va,whyA,writes?i===1?'warn':'good':'base')+
+      cell('Guarded',b,vb,whyB,writes?i&&!finished?'warn':'good':'base')+'</div>';
+  }).join('');
+  $('proof').hidden=!check;
+  if(check)note('proof',['0 of 3 verified','0 of 3 verified','1 of 3 verified','3 of 3 accounted for'][step],[
+    'A list of candidates proves scope. None has a verified outcome yet.',
+    'C8 has the right live amount, but the batch has not checked it. C9’s version advanced without repairing its price.',
+    'C7 was updated. Two conflicts remain open. The blind worker reports three successful writes, yet C8 now holds £16 instead of £'+current+'.',
+    'C7 was updated. C8 was '+(exception?'excluded after checking its newer exception':'verified against the four live collections')+'. C9 was repaired using the latest version and kept its note. No snapshot key remains unexamined.'
+  ][step],finished?'good':'base');
+}
+const setStep=group('race',i=>{step=i;repair(false)});
+const setEdit=group('edit',i=>{exception=!!i;setStep(0)});
+$('coverageCheck').onclick=()=>repair(true);
+$('resetRepair').onclick=()=>setEdit(0);
+setEdit(0);
+</script>
+</body>
+</html>

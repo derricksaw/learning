@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Following a question as it changes · Visual Notes</title>
+<style>
+:root{--ink:#142b45;--blue:#24538c;--light:#a6e6f4}
+:root{--paper:#f6f7fb;--line:#d8dfeb;--muted:#465771;--mint:#dcf6ed;--green:#075d4b;--peach:#fff1e7;--rust:#963819;--pale:#eef1ff;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,p,h1,h2,h3,figure,blockquote,dl,dd{margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.56 system-ui,-apple-system,sans-serif}
+.wrap{width:min(1080px,92%);margin:auto}
+a{color:var(--blue);text-underline-offset:3px}
+header{background:var(--ink);color:white}
+header a{color:white;font-weight:630;text-decoration:none}
+header a:hover{text-decoration:underline}
+.top,.tools,.row,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.top,.row{justify-content:space-between}
+.top{padding:20px 0;border-bottom:1px solid #ffffff38}
+.top span,nav b{color:#daf99e}
+h1,h2,blockquote{font:400 clamp(44px,6vw,76px)/1.04 Georgia,serif;letter-spacing:-.043em;text-wrap:balance}
+h1{margin:42px 0 16px;max-width:22ch}
+header em{color:var(--light)}
+header p{font-size:19px;color:#e3eaff}
+nav{padding:26px 0 33px}
+nav a{font-size:14px;border-radius:24px;border:1px solid #ffffff52;padding:8px 13px}
+nav b{font:14px var(--mono)}
+h2{font-size:clamp(34px,4.4vw,51px);margin:8px 0 20px}
+h3{font-size:22px;line-height:1.27;margin:24px 0 10px;letter-spacing:-.025em}
+section{padding:50px 0;border-bottom:1px solid var(--line)}
+.id,.tag,.top span{font:650 12px/1.55 var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.id,.tag{color:var(--blue)}
+p{max-width:75ch}
+p+p{margin-top:12px}
+.lead{color:var(--muted);font-size:18px}
+blockquote{font-size:clamp(24px,2.45vw,32px);letter-spacing:-.02em;line-height:1.25}
+figure,details{background:#fff;border:1px solid var(--line);border-radius:17px;margin:24px 0;padding:clamp(16px,2.6vw,29px);font-size:16px}
+details{margin:18px 0 0;padding:15px 20px;border-radius:13px}
+summary{font-weight:650;color:var(--blue);cursor:pointer}
+details[open] summary{margin-bottom:10px}
+figure>*+*,.stack>*+*{margin-top:16px}
+figure h3:first-child,figure h3:only-child{margin-top:0}
+figure p{max-width:80ch}
+figcaption,.small,small{font-size:14px;line-height:1.5;color:var(--muted)}
+button,select,input,textarea{font:inherit;color:inherit;background:white;border:1px solid #aab7d1;border-radius:9px;padding:9px 13px;max-width:100%}
+button,select{font-size:15px;font-weight:620;cursor:pointer;line-height:1.35;min-height:42px}
+button:hover,select:hover{background:var(--pale);border-color:var(--blue)}
+button[aria-pressed=true],button.primary{color:#fff;background:var(--blue);border-color:var(--blue)}
+button.primary:hover{background:var(--ink)}
+button.reset{font-size:14px;border-color:transparent;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+input[type=range]{width:100%;margin:0;padding:0;min-height:38px;accent-color:var(--blue);cursor:pointer}
+:focus-visible{outline:3px solid #4271e8;outline-offset:4px}
+label{display:block;font-size:15px;font-weight:650}
+textarea{display:block;width:100%;min-height:90px;margin-top:8px;font-size:16px;font-weight:440;resize:vertical}
+code{font: .93em/1.45 var(--mono);overflow-wrap:anywhere}
+.pair,.trio,.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.trio,.flow{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pair>*,.trio>*,.flow>*{min-width:0}
+.box,.note{border-radius:12px;padding:16px 18px;background:var(--paper)}
+.box strong,.note strong{display:block;line-height:1.36;margin-bottom:5px}
+.box p,.note p{font-size:16px}
+.good{background:var(--mint);color:var(--green)}
+.warn{background:var(--peach);color:var(--rust)}
+.base{background:var(--pale);color:var(--blue)}
+.note{border-left:4px solid currentColor;border-radius:0 10px 10px 0}
+.flow{gap:30px}
+.flow>*{position:relative}
+.flow>*+*::before{content:"→";position:absolute;left:-26px;top:calc(50% - .85em);font-size:22px;color:var(--muted)}
+.big{font:600 clamp(24px,3vw,38px)/1.28 var(--mono);letter-spacing:-.04em}
+footer{font-size:15px;padding:25px 0 44px}
+@media(max-width:740px){
+ .pair,.trio,.flow{grid-template-columns:minmax(0,1fr)}
+ .flow{gap:24px}
+ .flow>*+*::before{content:"↓";top:-31px;left:23px}
+ body{font-size:16px}.lead,header p{font-size:17px}
+ .top{padding:14px 0}h1{margin-top:28px}
+ nav{gap:6px;padding:21px 0 25px}nav a{padding:7px 10px;font-size:13px}
+ section{padding:34px 0}figure{padding:15px}details{padding:14px}
+ .box,.note{padding:13px 14px}.tools{gap:7px}
+ button,select{padding:9px 10px;font-size:14px}
+}
+@media print{header,header a,header p,header em{color:var(--ink);background:white}figure,details{break-inside:avoid}nav,.reset{display:none}}
+.records{display:grid;grid-template-columns:1fr 32px 1.3fr;gap:10px 0;align-items:stretch}
+.records .arrow{align-self:center;text-align:center;font-size:22px;color:var(--muted)}
+.records .box{display:flex;flex-direction:column;justify-content:center}
+.records .masked{border:1px dashed #94a5c3;color:var(--muted);background:white}
+#rules .box{display:grid;gap:7px}
+#rules .box>span{font-size:15px}
+#gate{position:relative;margin:27px auto 0;width:min(90%,450px);text-align:center}
+#gate::before{content:"";position:absolute;height:20px;bottom:100%;left:50%;border-left:2px solid #8096b8}
+#checks{position:relative;padding-bottom:12px}
+#checks::after{content:"";position:absolute;left:25%;right:25%;bottom:-8px;height:18px;border:2px solid #8096b8;border-top:0}
+.bar{background:#eef2f9;display:flex;height:34px;border-radius:6px;overflow:hidden;margin:6px 0 10px}
+.bar i{display:block;background:#325f9e}
+.bar i+i{background:#158670}
+#timing .box strong{font-size:16px}
+#timing .box{font-variant-numeric:tabular-nums}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;background:#325f9e}
+.key.render{background:#158670;margin-left:12px}
+#timing{display:grid;gap:10px}
+.talk{border-left:2px solid #b0c0da;padding-left:20px}
+.talk p{position:relative}
+.talk p::before{position:absolute;content:"";left:-26px;top:.5em;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+#aside{padding:16px;border:1px dashed #c28a64;border-radius:9px;color:var(--rust)}
+@media(max-width:740px){#checks::after,#gate::before{display:none}#checks{padding-bottom:0}#gate{width:auto;margin-top:12px}}
+@media(max-width:530px){.records{grid-template-columns:minmax(0,1fr);gap:0}.records .arrow{transform:rotate(90deg)}.records div:nth-child(4){margin-top:16px}}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap">
+<div class="top"><a href="../learning-path.md">← Learning path</a><span>Visual Notes · 161–165</span></div>
+<h1>“Wait, are we still talking about <em>the same thing?</em>”</h1>
+<p>A ticket buyer sees two payment alerts. Five minutes later, someone wants a release decision. Practise the sentences that let you follow the change without guessing.</p>
+<nav aria-label="Topics">
+<a href="#topic-161"><b>161</b> Premises</a>
+<a href="#topic-162"><b>162</b> Decisions</a>
+<a href="#topic-163"><b>163</b> Comparisons</a>
+<a href="#topic-164"><b>164</b> New question</a>
+<a href="#topic-165"><b>165</b> Interruption</a>
+</nav>
+</div></header>
+<main class="wrap">
+<section id="topic-161">
+<div class="id">161 · Hidden premises</div>
+<h2>“Why did the retry charge them twice?”</h2>
+<p class="lead">You can hear a whole story in that question. A second charge happened. Both charges paid for the same thing. The retry caused the second one. If you start explaining retries, you may quietly accept all three claims.</p>
+<figure>
+<div class="row"><span class="tag">One ticket · Booking B7 · £32 due</span><button class="reset" id="resetPay">Reset case</button></div>
+<p>The passenger saw two bank alerts after a retry. For this exercise, the provider’s final ledger has one stable ID per settled debit. A pending hold has no settled debit. Neither alert contains a booking ID.</p>
+<div class="tools" id="payCases" role="group" aria-label="Provider records"><button>Case A</button><button>Case B</button><button>Case C</button></div>
+<div class="records">
+<div class="box"><strong>09:01 · £32</strong>Alert A</div><span aria-hidden="true" class="arrow">→</span><div id="debitA" class="box"></div>
+<div class="box"><strong>09:03 · £32</strong>Alert B</div><span aria-hidden="true" class="arrow">→</span><div id="debitB" class="box"></div>
+</div>
+<p><b>Before opening the ledger, which statement can you defend?</b></p>
+<div class="tools" role="group" id="payClaim" aria-label="Defensible claim from alerts"><button>Two alerts</button><button>Two settled debits for B7</button><button>The retry caused both</button></div>
+<div id="payReason" role="status" hidden></div>
+<button id="ledger" class="primary">Open the ledger</button>
+<div id="payResult" role="status" hidden></div>
+<figcaption>Keep the alerts fixed and try the other two ledgers. The arrows match each notification to its record. The times alone cannot establish those matches.</figcaption>
+</figure>
+<h3>Challenge the premise without dismissing the passenger</h3>
+<p>“I see both alerts. I’ll check how many payments settled for your ticket.” After two settlements are confirmed, ask for the provider’s request references. Compare them with the original payment attempt and the retry. A second submission from another device could produce the same ledger. Even a matching retry leaves a further question about why the provider accepted it.</p>
+<details><summary>Two emails say “your parcel shipped”. Did the warehouse send two boxes?</summary><p>Count distinct physical handovers for this order. A carrier scan tied to each package is stronger evidence than two messages or two printed labels. Even two boxes could be intentional if the order ships in parts. Check the packing plan before alleging duplicate fulfilment.</p></details>
+</section>
+
+<section id="topic-162">
+<div class="id">162 · Questions inside questions</div>
+<h2>“Can we ship, and if we do, can we undo it?”</h2>
+<p class="lead">Put the two questions on separate lines. Ask which answer could rule out the other action. Here the team requires a successful payment check and a tested return to the old reader before any release that writes ticket records.</p>
+<figure id="rules">
+<div class="row"><span class="tag">Friday release · Decision due at noon</span><button class="reset" id="resetGate">Reset release</button></div>
+<div class="tools" id="modes" role="group" aria-label="Proposed release"><button>Write new format</button><button>Write compatible format</button><button>Preview only</button></div>
+<p id="gateCase"></p>
+<div class="pair" id="checks">
+<div class="box" id="backBox"><strong>Can the old version resume?</strong><span id="readTest"></span></div>
+<div class="box" id="moneyBox"><strong>Did the payment check pass?</strong><span id="moneyTest"></span></div>
+</div>
+<div class="box base" id="gate" role="status"></div>
+<div class="tools"><button class="primary" id="assess">Check release gates</button><button id="payTest">Run payment check</button></div>
+<div id="gateReason" role="status" hidden></div>
+<figcaption>Predict which answer blocks release. Change the write format without changing the payment evidence. Preview runs on an isolated copy, makes no payments and has its own approval.</figcaption>
+</figure>
+<p>A rollback test has to read a <strong>record created after deployment</strong>. Starting the old binary against yesterday’s data misses the hard part. A compatible format can solve that problem while still leaving the payment test open. Reverting the code also cannot reverse a settled debit. That needs a separate, authorised correction.</p>
+<p>Try saying “I can answer the rollback part first. It blocks the live release. Do you also want to decide on the isolated preview?” That last sentence checks whether the second decision is genuinely conditional.</p>
+<details><summary>“Can we delete the old reports and still reproduce last year’s totals?” Which answer comes first?</summary><p>If reproducibility is a deletion condition, prove it on a copy without those reports. Use the source snapshot and rule versions from last year. Even a successful reproduction leaves retention and legal-hold checks. If the reports must be retained anyway, the immediate deletion answer is already settled.</p></details>
+</section>
+
+<section id="topic-163">
+<div class="id">163 · Missing comparisons</div>
+<h2>“Is this slower?”</h2>
+<p class="lead">A passenger waits for a usable ticket. An engineer times the API. Both can measure accurately and give opposite answers. Before you pick a graph, ask “Slower than which version, for which booking, until what happens?”</p>
+<figure>
+<div class="row"><span class="tag">Checkout · Mean time per booking</span><button class="reset" id="resetTime">Reset comparison</button></div>
+<div class="trio">
+<div><label for="baseline">Earlier version</label><select id="baseline"><option>One ticket</option><option>Six tickets</option></select></div>
+<div><label for="candidate">New version</label><select id="candidate"><option>One ticket</option><option selected>Six tickets</option></select></div>
+<div><label for="finish">Stop the clock</label><select id="finish"><option>Ticket visible</option><option>API replied</option></select></div>
+</div>
+<p class="small"><span class="key"></span>API call <span class="key render"></span>Render after reply · Common scale 0–800 ms</p>
+<div id="timing" aria-live="polite"></div>
+<p>Predict which comparison can tell us about the change for a single passenger. Try it with both stop events.</p>
+<button class="primary" id="showTime">Interpret this comparison</button>
+<div id="timeReason" role="status" hidden></div>
+<figcaption>Illustrative test averages with a fixed device, network, load and cache state. Each run starts at the call. The two stages run in sequence. Every booking completes.</figcaption>
+</figure>
+<p>Subtracting two numbers is easy. The hard part is giving that difference a name. A comparison across different party sizes describes those two tests. To isolate a version change, hold party size fixed. A faster response can still deliver a slower screen if more work moves to the client.</p>
+<p>Here we can add the two stage means because they cover the same requests in sequence. For a 95th percentile, compute each request’s total and then take the percentile. Different requests can supply the slowest API call and the slowest render.</p>
+<details><summary>Support says “the queue is worse”. Which two comparisons might lead to different fixes?</summary><p>Compare tickets waiting at opening time on similar weekdays to plan staffing. Compare time from submission to a first human response for equally urgent requests to check the service promise. More arrivals can raise the first count while extra staff keep the second measure steady.</p></details>
+</section>
+
+<section id="topic-164">
+<div class="id">164 · Switching the question midstream</div>
+<h2>From “could it happen?” to “must we fix it today?”</h2>
+<p class="lead">A test deliberately forces two checkout requests to overlap. Follow the timeline, then change what the reviewer asks. The evidence on the page stays the same.</p>
+<figure>
+<div class="row"><span class="tag">Staging · One forced overlap</span><button class="reset" id="resetRisk">Reset discussion</button></div>
+<div class="flow">
+<div class="box"><strong>1 · First call</strong>Reads “no payment” for B7.</div>
+<div class="box"><strong>2 · Retry</strong>Reads the same value before the first call records success.</div>
+<div class="box warn"><strong>3 · Test provider</strong>Accepts two distinct debits for B7.</div>
+</div>
+<div id="riskAsk" class="tools" role="group" aria-label="Review question"><button>Can it happen?</button><button>How often?</button><button>Block launch?</button></div>
+<blockquote id="riskQ"></blockquote>
+<div id="riskPolicy" hidden>
+<label for="barrier">Live rollout constraint</label>
+<select id="barrier"><option>Unchecked retries</option><option>Tested payment guard</option></select>
+<p id="policyText"></p>
+</div>
+<p>Which part of the test still answers the question? Say what you need next.</p>
+<button id="showRisk" class="primary">Hear one response</button>
+<div id="riskAnswer" role="status" hidden></div>
+</figure>
+<p>A single valid execution establishes possibility under its assumptions. Forcing an overlap samples the dangerous moment on purpose. You cannot use its success rate as the ordinary frequency. For a release decision you may already have enough if policy forbids even one unprotected path.</p>
+<p>When someone changes the question, try the transition aloud. “We’ve established the overlap. You’re asking whether the launch can proceed. I need to check which protection the live route actually uses.”</p>
+<details><summary>A prototype loses an unsent draft when its window closes. Must you delay a demo?</summary><p>The test proves one loss path. Check whether the demo uses real drafts and what the audience is promised. An isolated demonstration with disposable text may proceed with an explicit warning. A pilot collecting irreplaceable work needs a recovery path or a narrower scope.</p></details>
+</section>
+
+<section id="topic-165">
+<div class="id">165 · Recovering after an interruption</div>
+<h2>Leave yourself enough to come back</h2>
+<p class="lead">A full transcript takes too long to write. Keep an agreed fact, the branch still being discussed and the decision somebody owes. Save one identifier or time that would prevent a mistaken substitution.</p>
+<figure>
+<div class="row"><span class="tag">Rehearse a handoff</span><button class="reset" id="resetNote">Clear this case</button></div>
+<div class="tools" id="handoff" role="group" aria-label="Rehearsal"><button>Passenger call</button><button>Release meeting</button></div>
+<div class="talk" id="transcript"></div>
+<label for="scratch">Your scratch note · Use fictional data<textarea id="scratch" placeholder="Agreed …   Still open …   Decide …"></textarea></label>
+<div id="aside" hidden></div>
+<p class="small" id="cue"></p>
+<div class="tools"><button class="primary" id="interrupt">Take the interruption</button><button id="resumeTalk" hidden>Compare my return</button></div>
+<div id="returnLine" role="status" hidden></div>
+<figcaption>Speak your return before comparing. Try again with fewer words. Each case keeps its own draft until reset or reload.</figcaption>
+</figure>
+<p>If you cannot recover a fact, ask for just that link. “Was the second debit tied to B7, or was that still open?” invites a short correction. If the interruption changes a premise, revise the affected branch before continuing.</p>
+<details><summary>“The hall is free. The lift inspection is pending. Shall we advertise step-free access today?” Someone interrupts to confirm catering. Resume in one sentence.</summary><p>“We have the hall, but we still need the lift result before promising step-free access. Who can confirm it before today’s announcement?” Catering can wait because it does not establish an accessible route. A verified alternative route could change the answer.</p></details>
+</section>
+</main>
+<footer class="wrap"><p>All ticket records, release rules and measurements here are fictional. For shorter practice, try <a href="real-time-reasoning-drills.html#topic-160">updating a single fact</a>.</p><p><a href="#top">Back to top ↑</a> &nbsp; · &nbsp; <a href="../learning-path.md">Learning path</a></p></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function group(id,change){
+  const buttons=Array.from($(id).querySelectorAll('button'));
+  const set=i=>{
+    buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+    change(i);
+  };
+  buttons.forEach((b,i)=>b.addEventListener('click',()=>set(i)));
+  return set;
+}
+function note(id,heading,body,style='base'){
+  const panel=$(id),title=document.createElement('strong');
+  title.textContent=heading;
+  panel.className='note '+style;
+  panel.replaceChildren(title,document.createTextNode(body));
+  panel.hidden=false;
+}
+const debits=[
+  ['Hold H1 · £32','Released without settling','Debit D9 · £32','Settled for B7','One settled debit for B7','The first alert was a hold. Both messages are genuine. Only D9 collected money.'],
+  ['Debit D8 · £32','Settled for B7','Debit D9 · £32','Settled for B7','Two settled debits for B7','D8 and D9 are distinct, both belong to B7, and only £32 was due. Investigate a duplicate and arrange the appropriate correction. The ledger alone cannot identify which call caused D9.'],
+  ['Debit D8 · £32','Settled for B6','Debit D9 · £32','Settled for B7','Two bookings, one debit each','The amount matches. The booking does not. Verify whether the passenger intended to buy B6 separately.']
+];
+let payment;
+const claim=group('payClaim',i=>{
+  if(i<0){$('payReason').hidden=true;return}
+  note('payReason',i===0?'Supported by the alerts':'That goes beyond the alerts',[
+    'Messages establish what the passenger saw. Match each one to a final disposition.',
+    'An alert can be a hold, and the same amount can belong to a different booking.',
+    'You need the settled debits and the attempt that generated each. Timing alone cannot identify a cause.'
+  ][i],i===0?'good':'warn');
+});
+const setPay=group('payCases',i=>{
+  payment=i;
+  ['debitA','debitB'].forEach(n=>{$(n).textContent='Provider record hidden';$(n).className='box masked'});
+  claim(-1);
+  $('payResult').hidden=true;
+  $('ledger').textContent='Open the ledger';
+});
+$('ledger').onclick=()=>{
+  if(!$('payResult').hidden){setPay(payment);return}
+  const row=debits[payment];
+  ['debitA','debitB'].forEach((n,j)=>{
+    const b=document.createElement('strong');
+    b.textContent=row[j*2];
+    $(n).replaceChildren(b,document.createTextNode(row[j*2+1]));
+    $(n).className=payment===1?'box warn':'box base';
+  });
+  note('payResult',row[4],row[5],payment===1?'warn':'base');
+  $('ledger').textContent='Hide the ledger';
+};
+$('resetPay').onclick=()=>setPay(0);
+setPay(0);
+
+let mode,paid=false;
+function gates(reveal){
+  const preview=mode===2;
+  $('gateCase').textContent=['Live checkout will write records in a new layout.','Live checkout will keep the old fields and add one optional field.','The isolated preview writes no live records and issues no live payments.'][mode];
+  $('readTest').textContent=['Replay failed. Old code rejects a ticket issued by the new version.','Replay passed. Old code can read and amend new tickets.','No live tickets to recover.'][mode];
+  $('moneyTest').textContent=preview?'No payment route in scope.':paid?'Passed in the shared payment component.':'Payment check still pending.';
+  $('backBox').className=$('moneyBox').className='box';
+  $('gate').className='box base';
+  $('gate').textContent='Do these gates allow this release?';
+  $('gateReason').hidden=!reveal;
+  $('payTest').hidden=preview;
+  $('payTest').textContent=paid?'Remove payment result':'Run passing payment check';
+  if(!reveal)return;
+  $('backBox').classList.add(mode?'good':'warn');
+  $('moneyBox').classList.add(preview||paid?'good':'warn');
+  const open=preview||mode===1&&paid;
+  $('gate').className='box '+(open?'good':'warn');
+  $('gate').textContent=preview?'Preview approved':open?'Both gates passed':'Hold the live release';
+  const why=preview?'This decision has its own scope. Approval tells you nothing about live handover.':
+    !mode?'A failed rollback test is decisive even if payments pass. Keep the old fields or supply a tested recovery plan.':
+    !paid?'Rollback is possible. We still need a result for the independent payment gate.':
+    'Under these two rules, the live release can proceed. A later payment correction would be a separate operation.';
+  note('gateReason',preview?'Independent decision':'Two required checks',why);
+}
+const setMode=group('modes',i=>{mode=i;gates(false)});
+$('assess').onclick=()=>gates(true);
+$('payTest').onclick=()=>{paid=!paid;gates(true)};
+$('resetGate').onclick=()=>{paid=false;setMode(0)};
+setMode(0);
+
+function timings(reveal){
+  const a=$('baseline').selectedIndex,b=$('candidate').selectedIndex,api=$('finish').selectedIndex;
+  const phases=[a?[460,160]:[300,100],b?[420,320]:[220,240]];
+  $('timing').replaceChildren();
+  const totals=phases.map(([request,paint],i)=>{
+    const render=api?0:paint,total=request+render;
+    const panel=document.createElement('div');
+    panel.className='box';
+    panel.innerHTML='<strong>'+(i?'New':'Earlier')+' · '+total+' ms</strong><div aria-hidden="true" class="bar"><i style="width:'+request/8+'%"></i><i style="width:'+render/8+'%"></i></div>'+request+' ms API'+(api?'':' + '+render+' ms render');
+    $('timing').append(panel);
+    return total;
+  });
+  $('timeReason').hidden=!reveal;
+  if(!reveal)return;
+  const d=totals[1]-totals[0];
+  note('timeReason','New version measured '+Math.abs(d)+' ms '+(d<0?'faster':'slower'),
+   a!==b?'Two things changed at once. Use the same booking size for both versions before attributing that gap to the release.':
+   api?'The API replies sooner for this booking size. The passenger still has to wait for rendering. Move the stop event to see the full wait.':
+   'The new API saves '+(phases[0][0]-phases[1][0])+' ms but rendering adds '+(phases[1][1]-phases[0][1])+' ms. For this booking size the passenger waits longer.',a===b?'base':'warn');
+}
+['baseline','candidate','finish'].forEach(n=>$(n).onchange=()=>timings(false));
+$('showTime').onclick=()=>timings(true);
+$('resetTime').onclick=()=>{
+  $('baseline').selectedIndex=$('finish').selectedIndex=0;
+  $('candidate').selectedIndex=1;
+  timings(false);
+};
+timings(false);
+
+let ask;
+function risk(){
+  $('riskQ').textContent=['“Could this overlap lead to two payments?”','“How many passengers will this affect?”','“Should we stop Friday’s launch for this?”'][ask];
+  $('riskPolicy').hidden=ask!==2;
+  $('policyText').textContent='Launch policy blocks any route that can settle twice for one booking. '+($('barrier').selectedIndex?
+    'Every live route goes through a verified guard that atomically enforces one debit per booking. Staging bypassed it.':
+    'Live checkout has the same timing window and payment behaviour as this test.');
+  $('riskAnswer').hidden=true;
+}
+const setRisk=group('riskAsk',i=>{ask=i;risk()});
+$('barrier').onchange=risk;
+$('showRisk').onclick=()=>{
+  const [title,body]=[
+    ['Possibility under these conditions','“Yes, we forced the two reads to happen before either write. To apply that to live traffic I need to check the same payment behaviour is possible there.”'],
+    ['The test supplies no live rate','“I need distinct bookings with duplicate settlements divided by comparable live bookings in a defined window. I’ll also check for missing outcomes before using that rate.”'],
+    ['Hold under the stated policy','“The live path admits this overlap. We need to protect or disable it before launch, even if we expect few retries.”'],
+    ['This test alone would not block launch','“The live guard rules out that second debit. Keep a test that exercises the guard, and check for any path that bypasses it before extending the rollout.”']
+  ][ask===2?2+$('barrier').selectedIndex:ask];
+  note('riskAnswer',title,body);
+};
+$('resetRisk').onclick=()=>{$('barrier').selectedIndex=0;setRisk(0)};
+setRisk(0);
+
+const talks=[
+  ['Passenger|I got two alerts for £32. Can you refund one today?',
+   'Support|D9 settled for B7. We have a second debit D8 but its booking ID is missing here.',
+   'Lead|I can get the provider reference before the refund desk closes at four.',
+   'A conductor asks which platform the evening train uses. You answer and return to the call.',
+   '“D9 settled for B7. We’re checking whether D8 belongs to the same booking so we can decide on the refund before four.”',
+   'D8 exists. Assigning it to B7 is the unresolved link. The platform question left that evidence unchanged.'],
+  ['Release lead|The payment check passed. Can we deploy to live ticket sales at noon?',
+   'Engineer|The old version opened a ticket from yesterday. We are still testing one created by the new version.',
+   'Reviewer|Rollback must work on newly issued tickets before release.',
+   'A colleague reports that the isolated preview is approved. You return to the live release discussion.',
+   '“Payments passed. We still need rollback on a newly issued ticket before we approve the noon release.”',
+   'The preview has its own approval. Testing yesterday’s ticket answers a different compatibility question.']
+];
+const drafts=['',''];
+let call;
+const setCall=group('handoff',i=>{
+  call=i;
+  $('scratch').value=drafts[i];
+  $('transcript').replaceChildren();
+  talks[i].slice(0,3).forEach(line=>{
+    const [name,body]=line.split('|');
+    const p=document.createElement('p'),b=document.createElement('b');
+    b.textContent=name+' · ';
+    p.append(b,body);
+    $('transcript').append(p);
+  });
+  $('aside').hidden=$('resumeTalk').hidden=$('returnLine').hidden=true;
+  $('transcript').hidden=false;
+  $('cue').textContent='The interruption will hide the transcript. Keep only what you need to continue.';
+  $('interrupt').textContent='Take the interruption';
+});
+$('scratch').oninput=()=>drafts[call]=$('scratch').value;
+$('interrupt').onclick=()=>{
+  if($('transcript').hidden){setCall(call);return}
+  $('transcript').hidden=$('returnLine').hidden=true;
+  $('aside').hidden=$('resumeTalk').hidden=false;
+  $('aside').textContent=talks[call][3];
+  $('cue').textContent='Use just your note. Which fact is settled, which link is open, and who needs a decision?';
+  $('interrupt').textContent='Read transcript again';
+};
+$('resumeTalk').onclick=()=>note('returnLine',talks[call][4],talks[call][5]);
+$('resetNote').onclick=()=>{drafts[call]='';setCall(call)};
+setCall(0);
+</script>
+</body>
+</html>

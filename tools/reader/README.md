@@ -4,10 +4,18 @@ Open [learning-path.html](../../learning-path.html) directly in a browser with J
 
 ## What to edit
 
-- [learning-path.md](../../learning-path.md) owns the subjects, topics, short routes, exercise links and future outlines. The first link in each topic title identifies the source lesson and its section. Keep the IDs stable.
+- [learning-path.md](../../learning-path.md) owns the subjects, topics, short routes, exercise links and future outlines. The first link in each topic title identifies the source lesson and its section. Keep the IDs stable. Each route’s last cell holds a plain-text prompt and a sample response in `<details><summary>Compare a reply</summary><p>…</p></details>`. The reader reveals the response only on request.
 - Edit the linked lesson for its content. HTML lessons include their own styles, scripts and diagrams. Markdown lessons use Pandoc, [markdown.css](markdown.css) and embedded images.
 - [reader.html](reader.html), [reader.css](reader.css) and [reader.js](reader.js) control browsing and navigation. Lessons run in a sandboxed frame. The parent handles history and bookmarks. No server is required.
-- The practice map refers to the [requirements index](../../practice/order-service/requirements/README.md). The reader includes the questions and links to the full briefs on GitHub. Exercise code, statuses and learner answers stay outside the book.
+- The practice map refers to the [requirements index](../../practice/order-service/requirements/README.md). The reader includes the questions and links to the full briefs on GitHub. Exercise code, formal review statuses and learner answers stay outside the book.
+
+## Personal progress
+
+[progress.js](progress.js) stores a status and update time for each item you mark. A single lesson may contain several topics. The number on the toolbar identifies which one you are updating. Use the topic links or the arrow buttons to change it. The latest item marked **In progress** or **Review** becomes the home screen shortcut. A short route resumes at its first unfinished topic.
+
+Keep the topic and exercise IDs stable across editions. Topic `15` and exercise `015` have separate storage keys. Changing a status back to **Not started** records the reset so an earlier backup cannot undo it. Each browser keeps its own data. A warning appears if access to local storage fails. In that case, export before closing or refreshing.
+
+Use **Progress → Export progress** to save a JSON file. **Import** checks the entire file before merging. It keeps the newer timestamp per item, skips IDs missing from this edition and leaves other entries in place. Browser clocks affect which record wins. Backups exclude bookmarks, answers and notes. Keep them outside the repository.
 
 ## Rebuild and check
 

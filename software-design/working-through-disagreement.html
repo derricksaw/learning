@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When “we can handle it” means three things · Visual Notes</title>
+<style>
+:root{--ink:#18213e;--blue:#2d48b8;--slate:#485772;--rule:#d7ddeb;--teal:#076652;--tint:#e8f6f0;--rose:#983e1e;--warm:#fff0e7}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f6f7fb;font:17px/1.59 system-ui,sans-serif;overflow-wrap:anywhere}
+html{scroll-padding-top:62px}
+main,header>div,footer,nav>div{width:min(1060px,92%);margin:auto}
+header,nav{background:#16213f;color:white}
+header>div{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:42px;padding:55px 0}
+h1,h2{font:normal clamp(34px,4.4vw,51px)/1.06 Georgia,serif;letter-spacing:-.035em;margin:12px 0 20px;text-wrap:balance}
+h1{font-size:clamp(44px,5.7vw,73px)}
+header p{color:#dce3ff;max-width:54ch}
+h1 i{color:#bad1ff}
+h3{font-size:20px;line-height:1.25;letter-spacing:-.018em;margin:20px 0 9px}
+p{margin:8px 0 15px}
+.tag,.speaker,small{font:650 12px/1.45 ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--blue)}
+header .tag{color:#d7ffab}
+nav{position:sticky;top:0;z-index:2;border-top:1px solid #ffffff33}
+nav>div,.line{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+nav>div{justify-content:space-between}
+nav a{padding:12px 2px;color:white;text-decoration:none;font-size:14px}
+nav a:hover{text-decoration:underline}
+section{padding:54px 0;border-bottom:1px solid var(--rule)}
+.lead{max-width:70ch;font-size:19px;color:#364768}
+.card,details{padding:clamp(16px,2.4vw,28px);background:white;border:1px solid var(--rule);border-radius:16px;margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.card>:first-child,details>:first-child{margin-top:0}
+.card>:last-child,details>:last-child{margin-bottom:0}
+.quote,.aside,.model{background:#eff2fd;padding:14px 17px;border-radius:11px;margin:13px 0}
+.quote{border-radius:15px 15px 15px 3px}
+header .quote{background:#24375f;color:white;border:1px solid #465d8c}
+header .quote:nth-child(2){margin-left:12%;background:#dff5ed;color:var(--ink);border-radius:15px 15px 3px 15px}
+.speaker{display:block;margin-bottom:5px}
+header .speaker{color:#bed7ff}
+header .quote:nth-child(2) .speaker,.model .speaker{color:var(--teal)}
+.model{background:var(--tint);border-left:4px solid #21977b}
+.aside{background:var(--warm)}
+.tip{font-size:15px;color:var(--slate)}
+button,textarea,input,select{font:inherit;color:inherit;max-width:100%}
+button,select{background:white;border:1px solid #acbad3;color:var(--blue);font-weight:600;font-size:15px;border-radius:9px;line-height:1.38;min-height:42px;padding:10px 14px;cursor:pointer}
+button:hover{background:#f0f3ff}
+button[aria-pressed=true],.primary{color:white;background:var(--blue);border-color:var(--blue)}
+:focus-visible{outline:3px solid #d37b19;outline-offset:3px}
+summary{color:var(--blue);font-weight:650;cursor:pointer}
+details[open] summary{margin-bottom:12px}
+.stack{display:grid;gap:8px}
+.stack button{text-align:left}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input{accent-color:var(--blue)}
+textarea{width:100%;min-height:100px;padding:12px;border:1px solid #aebad3;border-radius:9px;display:block;resize:vertical;background:#fdfdff}
+.checks label{display:flex;align-items:flex-start;gap:9px;font-size:16px;font-weight:500}
+.checks input,input[type=checkbox]{width:18px;height:18px;flex-shrink:0;margin-top:4px}
+.turn{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;padding:13px 0;border-bottom:1px solid var(--rule)}
+.turn b{font-size:15px}
+.turn:last-child{border:0}
+.ruler,.shift{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.ruler{font-size:12px;font-weight:650;color:var(--slate);text-align:center;margin:20px 0 7px}
+.shift{margin-bottom:10px}
+.shift span{background:#e5eaf5;min-height:42px;display:grid;place-items:center;border-radius:6px;color:#4c5d78;font-weight:650;font-size:13px}
+.shift .on{background:var(--teal);color:white}
+.shift .gap{background:var(--warm);color:var(--rose);border:1px dashed #bf6c4e}
+output{display:block}
+ol{padding-left:22px}
+li+li{margin-top:9px}
+a{color:var(--blue);text-underline-offset:3px}
+footer{padding:24px 0 65px}
+[hidden]{display:none!important}
+@media(max-width:850px){nav span{display:none}header>div,.grid{grid-template-columns:1fr;gap:8px}header>div{padding:36px 0}section{padding:38px 0}.card{margin:14px 0}}
+@media(max-width:500px){body{font-size:16px}.lead{font-size:17px}nav>div{gap:2px}.line{gap:6px}button,select{font-size:14px;padding:9px 11px}.turn{grid-template-columns:1fr;gap:3px}.shift span,.ruler{font-size:11px}.quote,.model,.aside{padding:12px}.tag{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div>
+<div><div class="tag">Visual Notes · 215–220 · Collaboration</div>
+<h1>“We can<br>handle it.”<br><i>Who is we?</i></h1>
+<p>You have six minutes left in a release meeting. Three people seem to agree. Listen again and see whether anyone has agreed to the same thing.</p></div>
+<div aria-label="Three statements from the release meeting">
+<div class="quote"><span class="speaker">Ren · Product</span>“Friday matters. We promised a launch.”</div>
+<div class="quote"><span class="speaker">Jo · Support</span>“We can restart a stuck export.”</div>
+<div class="quote"><span class="speaker">Max · Engineering</span>“It happens once in ten thousand jobs. We can live with that.”</div>
+</div></div></header>
+<nav aria-label="Topics"><div>
+<a href="#topic-215">215 <span>Listen</span></a><a href="#topic-216">216 <span>Invite dissent</span></a><a href="#topic-217">217 <span>Push back</span></a><a href="#topic-218">218 <span>Negotiate</span></a><a href="#topic-219">219 <span>Repair</span></a><a href="#topic-220">220 <span>Hand over</span></a>
+</div></nav>
+<main>
+<section id="topic-215"><div class="tag">215 / Listening for the interest behind a position</div>
+<h2>What has to be true on Friday?</h2>
+<p class="lead">A position is the action someone is asking for. Their interest is the result they need to protect. Several actions may serve that result. Reflect what you heard, then let the person correct your interpretation.</p>
+<div class="grid">
+<div class="card">
+<h3>Ask Ren one question</h3>
+<p>These are possible conversations in an illustrative team. Say your own version aloud first. Try a different opening and see what it uncovers.</p>
+<div class="stack" id="listen" role="group" aria-label="Choose your opening">
+<button>“Could we get a two-day extension?”</button>
+<button>“Which promise would we break if we limited Friday’s rollout?”</button>
+<button>“So all customers need access on Friday?”</button>
+</div>
+</div>
+<div class="card" aria-live="polite">
+<div class="speaker">Ren replies</div>
+<div class="quote" id="ren">Choose an opening to hear the reply.</div>
+<p id="listenWhy">Before you ask, name one answer that would change your proposal.</p>
+<button id="listenReset">Try again</button>
+</div>
+</div>
+<details><summary>Reflect the answer without promising delivery</summary>
+<div class="model">“I hear a commitment to let the pilot team run a real export at noon. Would an attended session meet it if we keep overnight jobs off?”</div>
+<p>Ren can correct the scope. Once confirmed, the team can consider a narrow launch. A contractual promise to every customer would require a different conversation with whoever can change that promise.</p></details>
+<p class="tip">On a different team, “We need a dashboard” might mean “I need to know before a customer calls.” Ask what the person would do differently with the information. That question opens options without dismissing the proposed solution.</p>
+</section>
+<section id="topic-216"><div class="tag">216 / Making it easier to disagree</div>
+<h2>What did silence actually tell you?</h2>
+<p class="lead">Ren confirms that an attended pilot would meet the commitment. The most senior engineer says “Sounds safe.” A colleague who works the afternoon shift has gone quiet.</p>
+<div class="card">
+<h3>Choose how to spend the next minute</h3>
+<div class="line" id="round" role="group" aria-label="How to ask for concerns"><button>Ask for objections</button><button>Ask for independent predictions</button><button>Call on the quietest person</button></div>
+<div class="grid">
+<div><div id="voices" aria-live="polite"><p class="tip">Whose evidence does the team still need? Predict what each invitation might cost the person speaking up.</p></div></div>
+<div><h3>What the facilitator can infer</h3><p id="inference">Each option shows one plausible response. People vary. The goal is to test whether the relevant operational knowledge made it into the decision.</p>
+<button id="roundReset">Replay the minute</button></div>
+</div></div>
+<p><b>Make the invitation specific.</b> Ask everyone to write down a point where the plan could stall before hearing each other’s predictions. Offer a private way to raise a concern and allow people to pass. If the decision can wait, give absent operators a deadline for responding. Avoid interpreting silence as consent.</p>
+<details><summary>What if someone says “Our alert never reaches the afternoon shift”?</summary><p>Thank them, write down the claim and identify a way to test it. “Let’s send one test alert to that rota and see who actually receives it. Jo, can you help verify the route, or should we find the shift lead?” Avoid assigning all remediation to the person who surfaced the problem.</p></details>
+</section>
+<section id="topic-217"><div class="tag">217 / Disagreeing with a senior decision maker</div>
+<h2>Be precise about what you object to</h2>
+<p class="lead">The sponsor asks for unattended access all weekend. The pilot needs one supervised session. Before replying, decide whether your concern is an ordinary trade-off, a missing fact or a limit the group cannot waive.</p>
+<div class="grid">
+<div class="card">
+<h3>Let the situation change</h3>
+<div class="line" id="boundary" role="group" aria-label="Type of disagreement">
+<button>Cost</button><button>Unknown</button><button>Binding rule</button></div>
+<div class="quote" id="condition" aria-live="polite"></div>
+<label for="dissent">What would you say to the sponsor?</label>
+<textarea id="dissent" placeholder="I support… My concern is… I propose…"></textarea>
+<p class="tip">Try the sentence in your own words. Switching the case keeps your draft so you can edit only what changed.</p>
+</div>
+<div>
+<h3>Choose how strongly to intervene</h3>
+<p>An ordinary cost can be accepted by the person who owns that budget. For an unknown, propose a check or limit exposure until the evidence arrives. For a binding rule, identify who can authorise a compliant alternative and use the agreed escalation process.</p>
+<details id="response"><summary>Compare a reply for this case</summary>
+<div class="model" id="phrasing"></div><p id="why"></p></details>
+<p class="tip">The rule in this exercise is hypothetical. At work, name the actual policy and verify who can approve an exception. Keep sensitive details in the appropriate channel.</p>
+</div></div>
+</section>
+<section id="topic-218"><div class="tag">218 / Negotiating scope and workload</div>
+<h2>Trade a feature for a credible commitment</h2>
+<p class="lead">A useful offer specifies what you can cover, what you will give up and whose approval is needed. Put the schedule on the table so the other person can change the offer.</p>
+<div class="grid">
+<div class="card">
+<h3>Friday’s pilot · local time</h3>
+<p>One session occupies a full hour. The same operator must keep the following hour available to investigate and verify the result. Jo is available from noon until 15:00. Ren needs the noon session.</p>
+<label for="session">Offer</label>
+<select id="session"><option value="1">Noon session only</option><option value="2">Noon and 13:00 sessions</option><option value="3">Noon and 14:00 sessions</option></select>
+<label><input type="checkbox" id="extra"> Kim confirms a 13:00–16:00 shift</label>
+<label><input type="checkbox" id="urgent"> Jo must cover the support desk from 13:00</label>
+<p class="tip">Assign the earliest session to Jo. If Jo is already occupied, use Kim when confirmed. A person cannot take two duties at once. Do not split an assignment across operators.</p>
+</div>
+<figure class="card">
+<div class="tag">Each cell covers one hour</div>
+<div class="ruler"><span>12–13</span><span>13–14</span><span>14–15</span><span>15–16</span><span>16–17</span></div>
+<b>Jo</b><div class="shift" id="jo"></div>
+<b>Kim</b><div class="shift" id="kim"></div>
+<figcaption class="tip">Run = session. Check = reserved follow-up. A dash indicates time outside the shift. A gap needs cover. Desk / gap means Jo has been reassigned and the check has no owner.</figcaption>
+<output class="note model" id="offer" aria-live="polite"></output>
+<button id="scheduleReset">Restore the original offer</button>
+</figure></div>
+<details><summary>Why can two people still leave a gap?</summary><p>When Jo returns to the desk at 13:00, the noon session loses its follow-up. Kim starts at 13:00 and cannot take the noon session from the start. The same-operator rule blocks a handover. Ask for desk cover, a different launch time or approval for a rehearsed handover procedure. State which option needs a new agreement.</p></details>
+<p class="tip">In a real rota, check breaks, access, other alerts and the actual distribution of repair times. This exercise treats one hour of follow-up as a staffing requirement. That assumption alone gives no guarantee about recovery time.</p>
+</section>
+<section id="topic-219"><div class="tag">219 / Correcting a mistake and giving feedback</div>
+<h2>Repair the shared record first</h2>
+<p class="lead">You told the launch channel that support was available all afternoon. Jo had only confirmed 12:00–15:00. The sponsor has already forwarded your message.</p>
+<div class="grid">
+<div class="card">
+<h3>Build the correction</h3>
+<p>Select the parts you would send. Read the resulting message as someone about to schedule a 15:00 session.</p>
+<div class="checks" id="repair">
+<label><input type="checkbox">I gave the wrong coverage window earlier.</label>
+<label><input type="checkbox">Jo confirmed Friday 12:00–15:00 local time.</label>
+<label><input type="checkbox">Jo’s original message was confusing.</label>
+<label><input type="checkbox">Hold any added sessions until we confirm cover.</label>
+<label><input type="checkbox">I’ll correct the forwarded notice and schedule by 11:30.</label>
+</div></div>
+<div class="card"><div class="speaker">Launch channel · draft</div>
+<p id="correction" class="quote"></p><p id="feedback" aria-live="polite"></p>
+<button id="clearCorrection">Clear draft</button>
+</div></div>
+<h3>Have the process conversation separately</h3>
+<p>Move personal feedback to an appropriate private discussion. Describe a specific observation, the consequence and a change the two of you can try. Ask for their account before diagnosing motive.</p>
+<blockquote class="model">“I treated ‘afternoon’ as the whole shift and put the wrong hours in the plan. What did you have in mind? Could we write the start, end and time zone in the next handover?”</blockquote>
+<details><summary>What if the original mistake exposed a customer’s personal information?</summary><p>Use the incident and privacy channels promptly. Correct the operational action in the appropriate audience without copying the sensitive information into another public message. Ask the responsible team to handle containment and notification under its procedure.</p></details>
+</section>
+<section id="topic-220"><div class="tag">220 / Confirmed handoffs</div>
+<h2>Close the loop before the room empties</h2>
+<p class="lead">A request, an acknowledgement and a completed task are three different events. A read-back makes the recipient’s interpretation visible while there is still time to correct it.</p>
+<div class="card">
+<div class="tag">10:45 Friday · one noon session proposed</div>
+<p>Jo has an approved pre-shift slot to test the rota. Ren needs confirmation for the session, its follow-up and an alert test that simulates the Friday 13:30 route.</p>
+<div class="quote"><span class="speaker">Ren · release owner</span>“Jo, can you take the noon session and the follow-up until 14:00, verify the alert by 11:30 and tell me here? If we lack confirmation at 11:30 I’ll keep the pilot paused.”</div>
+<div class="line" id="handoff" role="group" aria-label="Jo’s response"><button>No reply</button><button>Partial reply</button><button>Read-back</button><button>Verified result</button></div>
+<div class="model" id="answer" aria-live="polite"></div>
+<label for="close">What is still open? Who should act next?</label>
+<textarea id="close" placeholder="We agree on… We still need… If that hasn’t happened by…"></textarea>
+<details id="checkClose"><summary>Compare your closing statement</summary><p id="closing"></p><p class="tip">For this decision assume the scope, rollout controls and other launch checks are already approved. The interaction tests only the staffing and alert conditions.</p></details>
+</div>
+<h3>Transfer it to an unexpected question</h3>
+<p>A teammate says, “Support can restart it. Do we need to spend two days fixing a one-in-10,000 problem?” Take a breath. Give one sentence that lets the meeting continue, then ask the person responsible for recovery to confirm what they can do.</p>
+<details><summary>One defensible opening</summary>
+<blockquote class="model">“I’d keep the noon pilot if a restart is safe and we have a confirmed responder before the customer’s cutoff. Who can show us that recovery works during this window?”</blockquote>
+<p>That buys time to check the consequence without promising a full release. If restarting could duplicate a payout, the staffing discussion no longer settles the question. Pause that flow and establish a safe recovery procedure first.</p>
+<p><b>Practise with a partner.</b> Ask them to interrupt you with “Jo’s shift just changed.” Resume from the last confirmed fact. They should be able to repeat your proposed scope, owner and stop condition. If they cannot, change one sentence and try again.</p>
+</details>
+<p class="tip">These are rehearsal drafts. They are never sent or graded and disappear when the lesson is reloaded.</p>
+</section>
+</main>
+<footer>For a quantitative check, try <a href="operational-risk.html#topic-115">weighing the stalled export</a>. To practise when someone changes the question, try <a href="changing-questions.html#topic-165">recovering after an interruption</a>.</footer>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+function choose(id, fn, initial=0) {
+ const buttons=Array.from($(id).children)
+ const select=i=>{
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
+   fn(i)
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>select(i))
+ if (initial===null){
+   buttons.forEach(b=>b.setAttribute('aria-pressed','false'))
+   return ()=>select(-1)
+ }
+ select(initial)
+}
+const openings=[
+ ['“Our pilot team has already booked time for Friday.”','You found a scheduling cost. Asking for a delay first also narrows the conversation to a yes or no. Follow up by asking what that booked time must achieve.'],
+ ['“The pilot team needs to run a real export at noon. We haven’t promised overnight access.”','You now have a time, an audience and a minimum outcome. Check that the proposed scope meets those needs before offering it.'],
+ ['“All customers? I was talking about the pilot group.”','A question can smuggle in a claim. This reply happens to correct it. An open question about the intended audience gives Ren more room to describe the commitment.']
+]
+const resetListen=choose('listen',i=>{
+ const [reply,reason]=openings[i]||['Choose an opening to hear the reply.','Before you ask, name one answer that would change your proposal.']
+ $('ren').textContent=reply
+ $('listenWhy').textContent=reason
+},null)
+$('listenReset').onclick=resetListen
+const rounds=[
+ [['Facilitator','“Any objections?”'],['Room','A pause. Someone reaches for the next slide.'], 'This made space for an objection. It gives little evidence that the shift rota was checked. Ask what would happen to a specific alert at 13:30.'],
+ [['Facilitator','“Take 20 seconds. Write down one point where recovery could stall. You can pass or message me privately.”'],['Jo','“I can restart it. I’m unsure who receives the alert after lunch.”'],['Min','“The afternoon rota changed. Let’s try the new route before the pilot.”'], 'Independent answers can surface different assumptions. Put “test the 13:30 route” on the board and find someone who can check it. The concern is still a prediction.'],
+ [['Facilitator','“Min, you’ve been quiet. What’s wrong?”'],['Min','“Nothing, I’m just checking the schedule.”'], 'Being singled out can make the conversation about Min’s behaviour. Try asking the whole group about afternoon coverage and giving Min time to verify the rota.']
+]
+const resetRound=choose('round',i=>{
+ const data=rounds[i]
+ $('voices').replaceChildren()
+ if(!data){
+  $('voices').textContent='Whose evidence does the team still need?'
+  $('inference').textContent='Try another invitation and compare what people can safely say.'
+  return
+ }
+ for(const [name,line] of data.slice(0,-1)){
+  const turn=document.createElement('div'), speaker=document.createElement('b'), text=document.createElement('span')
+  turn.className='turn'
+  speaker.textContent=name
+  text.textContent=line
+  turn.append(speaker,text)
+  $('voices').append(turn)
+ }
+ $('inference').textContent=data.at(-1)
+},null)
+$('roundReset').onclick=resetRound
+const situations=[
+ ['Weekend cover is available for £400. The sponsor can approve the spend. The customer needs only Friday.','“Friday is covered. Weekend staffing costs another £400. I’d keep it off unless the extra access is worth that spend to you. Do you want to approve it?”','Make the cost and your recommendation visible. Leave the value judgement to the authorised owner.'],
+ ['Nobody has tested whether the weekend support account can restart jobs. The release owner can limit access to Friday.','“I can support Friday. For the weekend, we still need a restart using the weekend account. Can we keep unattended access off until the on-call lead demonstrates it?”','Name the smallest check that would remove the objection. Confirm which result counts as a successful recovery.'],
+ ['The team’s release policy requires a staffed recovery window for every active session. Weekend staffing is unavailable. The sponsor cannot grant exceptions.','“I can help run Friday. Weekend access would breach our staffing requirement. I’ll keep that part paused and ask the duty manager to find cover or review an authorised exception.”','Acknowledge the shared goal and identify the actual limit. If pressure continues, document the disagreement and follow the escalation path.']
+]
+choose('boundary',i=>{
+ $('response').open=false
+ ;[$('condition').textContent,$('phrasing').textContent,$('why').textContent]=situations[i]
+})
+function schedule(){
+ const kim=$('extra').checked, desk=$('urgent').checked
+ const choice=Number($('session').value)
+ const jo=['Run',desk?'Desk / gap':'Check',desk?'Desk':'Free','–','–']
+ const second=kim?['–','Free','Free','Free','–']:Array(5).fill('–')
+ const messages=[]
+ if(desk)messages.push('The desk takes Jo at 13:00. Nobody can finish the noon assignment under the current rule. Arrange desk cover or renegotiate the time.')
+ if(choice>1){
+   const start=choice-1
+   if(kim){
+     second[start]='Run'
+     second[start+1]='Check'
+   }else{
+     second[start]='Gap'
+     second[start+1]='Gap'
+     messages.push(choice===2?'At 13:00 Jo already has a duty. The second session needs an operator available from 13:00 to 15:00.':'A 14:00 session needs a check until 16:00. Jo’s shift ends at 15:00. No confirmed operator covers both hours.')
+   }
+ }
+ for(const [id,cells] of [['jo',jo],['kim',second]]){
+   $(id).innerHTML=cells.map(c=>`<span class="${['Run','Check'].includes(c)?'on':c.toLowerCase().includes('gap')?'gap':''}">${c}</span>`).join('')
+ }
+ const feasible=choice===1?'“Jo can cover one session at noon and check it until 14:00. Can we keep other starts disabled and confirm Jo’s desk cover?”':
+  `“With Kim confirmed we can add the ${choice===2?'13:00':'14:00'} session. I’ll keep any later starts disabled and ask Ren to approve those two slots.”`
+ $('offer').className=messages.length?'aside':'model'
+ $('offer').textContent=messages.length?messages.join(' '):feasible
+}
+for(const id of ['session','extra','urgent'])$(id).onchange=schedule
+$('scheduleReset').onclick=()=>{
+ $('extra').checked=$('urgent').checked=false
+ $('session').value='1'
+ schedule()
+}
+schedule()
+const choices=Array.from($('repair').querySelectorAll('input'))
+function compose(){
+ const [own,windowSet,blame,action,follow]=choices.map(c=>c.checked)
+ $('correction').textContent=choices.filter(c=>c.checked).map(c=>c.parentElement.textContent.trim()).join(' ')||'Select the sentences you would send.'
+ $('feedback').textContent=blame?'Remove the judgement about Jo. It does not help a reader decide which session to stop. Discuss wording privately.':
+ !windowSet?'What are the confirmed hours? A forwarded reader may never have seen Jo’s message.':
+ !action?'The fact is visible. Add an immediate instruction so nobody schedules extra work while you verify cover.':
+ !own?'Identify whose earlier statement is being corrected. Acknowledge your part in the error.':
+ !follow?'Who will reach the people who saw the forwarded version, and when?':
+ 'The correction owns the error, gives the window, sets a temporary action and names a follow-up. Replace “local time” with the actual site time zone for a distributed group.'
+}
+$('repair').onchange=compose
+$('clearCorrection').onclick=()=>{choices.forEach(c=>c.checked=false);compose()}
+compose()
+const responses=[
+ ['No reply from Jo.','“We have asked Jo. Coverage and the alert test remain open. Ren will pause the pilot at 11:30 unless both are confirmed. I’ll contact Jo now and ask about availability.”'],
+ ['Jo replies “I can do noon.”','“Thanks. Does that include checking the result until 14:00? Can you also test the alert by 11:30 and reply here? Both conditions are still open.”'],
+ ['Jo replies “I’ll run the noon session, stay until 14:00 and test the alert by 11:30. I’ll post the result here.”','“Coverage is accepted. We still need the test outcome. Ren owns the pause if we lack the result at 11:30.” A read-back proves the scope was understood. It cannot prove the task has run.'],
+ ['At 11:22 Jo replies “I’ll take the noon session and its follow-up until 14:00. A17 simulated Friday 13:30. Min on the afternoon rota acknowledged it and confirmed the handoff to me. Here’s the receipt.”','“The noon coverage and alert conditions are met. Ren can release the one approved slot. Jo owns the session and follow-up. Further sessions still need agreement.” The evidence is scoped to the tested route and time.']
+]
+choose('handoff',i=>{
+ $('checkClose').open=false
+ $('answer').textContent=responses[i][0]
+ $('closing').textContent=responses[i][1]
+})
+</script>
+</body></html>

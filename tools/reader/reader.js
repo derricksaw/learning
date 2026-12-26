@@ -56,6 +56,148 @@ const counts = {
   practice: labs.length,
   planned: plans.reduce((n, p) => n + p.items.length, 0),
 }
+const topicKey = (id) => 'topic:' + id
+const exerciseKey = (id) => 'exercise:' + id
+const topicKeys = ids.map(topicKey)
+const exerciseKeys = labs.map((lab) => exerciseKey(lab.id))
+const trackKeys = [...topicKeys, ...exerciseKeys]
+const statusLabels = { new: 'Not started', learning: 'In progress', review: 'Review', done: 'Done' }
+let shelfStale = false
+let returnToChallenge = false
+let refreshTimer
+const study = createStudyLog(trackKeys, () => {
+  // A backup imported by another tab can generate one event per item.
+  clearTimeout(refreshTimer)
+  refreshTimer = setTimeout(progressChanged, 50)
+})
+const stateOf = (id) => study.status(topicKey(id))
+const completed = (keys) => keys.filter((key) => study.status(key) === 'done').length
+const newest = (a, b) => study.changedAt(b) - study.changedAt(a)
+const updatedDate = new Intl.DateTimeFormat(undefined, {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+})
+
+function statusOptions(state) {
+  return Object.entries(statusLabels)
+    .map(
+      ([value, label]) =>
+        `<option value="${value}" ${value === state ? 'selected' : ''}>${label}</option>`,
+    )
+    .join('')
+}
+
+function statusPicker(key, label) {
+  const state = study.status(key)
+  return `<select class="study-status" aria-label="Progress for ${escapeText(label)}"
+    data-track="${key}" data-state="${state}">${statusOptions(state)}</select>`
+}
+
+function syncToolbar() {
+  if (!active) return
+  const picker = el('topic-progress')
+  // A single lesson can contain multiple topics. Make the target explicit.
+  for (const option of picker.options)
+    option.textContent = number(active) + ' · ' + statusLabels[option.value]
+  picker.value = picker.dataset.state = stateOf(active)
+  picker.setAttribute(
+    'aria-label',
+    'Progress for topic ' + number(active) + ' · ' + topics[active].title,
+  )
+}
+
+function progressChanged() {
+  if (!active) return refresh()
+  shelfStale = true
+  syncToolbar()
+}
+
+function markProgress(key, state) {
+  if (study.status(key) === state) return
+  study.mark(key, state)
+  progressChanged()
+  if (study.memoryOnly && active)
+    hint('Progress lasts only on this page. Export it from Progress before leaving.')
+}
+el('topic-progress').innerHTML = statusOptions('new')
+el('topic-progress').onchange = (e) => markProgress(topicKey(active), e.target.value)
+el('collection').addEventListener('change', (e) => {
+  const key = e.target.dataset.track
+  if (key) markProgress(key, e.target.value)
+})
+el('progress-filter').onchange = () => refresh()
+
+function meter(name, label, keys) {
+  const tally = { done: 0, learning: 0, review: 0, new: 0 }
+  for (const key of keys) tally[study.status(key)]++
+  const segments = Object.entries(tally)
+    .map(([state, count]) => `<i data-state="${state}" style="flex:${count}"></i>`)
+    .join('')
+  return `<div class="metric" id="progress-${name}">
+    <div class="eyebrow">${label}</div>
+    <p><strong>${tally.done} / ${keys.length}</strong> done</p>
+    <div class="segments" aria-hidden="true">${segments}</div>
+    <div class="legend"><span>${tally.learning} in progress</span><span>${tally.review} for review</span></div>
+  </div>`
+}
+
+function updateOverview() {
+  const showing = view === 'progress'
+  el('temporary').hidden = !study.memoryOnly
+  el('overview').hidden = el('progress-filter').hidden = !showing
+  counts.progress = completed(topicKeys) + '/' + topicKeys.length
+  if (showing) {
+    el('meters').innerHTML =
+      meter('topics', 'Topics', topicKeys) + meter('exercises', 'Order Lab exercises', exerciseKeys)
+  }
+  const pending = trackKeys
+    .filter((key) => ['learning', 'review'].includes(study.status(key)))
+    .sort(newest)[0]
+  el('resume').hidden = !pending
+  if (pending) {
+    const [kind, id] = pending.split(':')
+    const title =
+      kind === 'topic'
+        ? number(id) + ' · ' + topics[id].title
+        : 'Exercise ' + id + ' · ' + labs.find((lab) => lab.id === id).title
+    el('resume').textContent =
+      (study.status(pending) === 'review' ? 'Review ' : 'Continue ') + title + ' →'
+    el('resume').onclick = () => {
+      if (kind === 'exercise') return change('practice', '', null, id)
+      change('progress')
+      lastButton = '[data-num="' + id + '"] .go'
+      routeTo(Number(id))
+    }
+  }
+  syncToolbar()
+}
+
+el('export-progress').onclick = () => {
+  const url = URL.createObjectURL(new Blob([study.backup()], { type: 'application/json' }))
+  const download = document.createElement('a')
+  download.download = 'learning-progress-' + new Date().toISOString().slice(0, 10) + '.json'
+  download.href = url
+  download.click()
+  setTimeout(() => URL.revokeObjectURL(url), 30000)
+  el('backup-result').textContent = 'Backup prepared. Keep the JSON file to restore your progress.'
+}
+el('choose-backup').onclick = () => el('import-progress').click()
+el('import-progress').onchange = async (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+  e.target.value = ''
+  try {
+    if (file.size > 1024 * 1024) throw new Error('File too large')
+    const { updated, skipped } = study.restore(await file.text())
+    refresh()
+    el('backup-result').textContent =
+      `Imported ${updated} changes. Skipped ${skipped} older, unchanged or unavailable items.`
+  } catch {
+    el('backup-result').textContent =
+      'Could not import this file. Choose a valid progress backup under 1 MB.'
+  }
+}
 const normalized = (s) =>
   s
     .toLowerCase()
@@ -67,7 +209,7 @@ el('volume').textContent =
   ids.length +
   ' topics · ' +
   Object.keys(pages).length +
-  ' lessons · Choose a short route or explore by subject.'
+  ' lessons · Choose a route or explore by subject.'
 el('routes').innerHTML = routes
   .map(
     (r, i) =>
@@ -76,24 +218,54 @@ el('routes').innerHTML = routes
       '">' +
       escapeText(r.title) +
       '<span class="sequence" aria-hidden="true">' +
-      r.ids.map((id) => '<b>' + number(id) + '</b>').join('') +
+      r.ids.map((id) => '<b data-step="' + id + '">' + number(id) + '</b>').join('') +
       '</span></button>',
   )
   .join('')
-const choices = [{ key: '', label: 'All topics', ids }, ...areas]
-el('filters').innerHTML = choices
-  .map(
-    (a) =>
-      '<button data-area="' +
-      escapeText(a.key) +
-      '">' +
-      escapeText(a.label) +
-      '<span>' +
-      a.ids.length +
-      '</span></button>',
-  )
-  .join('')
-for (const a of choices) el('subject').add(new Option(a.label + ' (' + a.ids.length + ')', a.key))
+function showRoutes(expanded) {
+  const toggle = el('more-routes')
+  toggle.hidden = routes.length <= 3
+  toggle.setAttribute('aria-expanded', expanded)
+  toggle.textContent = expanded ? 'Show fewer ↑' : 'Show all ' + routes.length + ' ↓'
+  for (const button of el('routes').children)
+    button.hidden = !expanded && Number(button.dataset.route) >= 3
+}
+el('more-routes').onclick = () =>
+  showRoutes(el('more-routes').getAttribute('aria-expanded') !== 'true')
+showRoutes(false)
+
+function showSubjects() {
+  const progress = view === 'progress'
+  el('subjects').hidden = (!progress && view !== 'topics') || !!selectedRoute
+  if (el('subjects').hidden) return
+  const choices = [
+    {
+      key: '',
+      label: progress ? 'All items' : 'All topics',
+      keys: progress ? trackKeys : topicKeys,
+    },
+    ...(progress ? [{ key: 'exercises', label: 'Order Lab', keys: exerciseKeys }] : []),
+    ...areas.map((a) => ({ ...a, keys: a.ids.map(topicKey) })),
+  ]
+  const buttons = [],
+    options = []
+  for (const a of choices) {
+    const done = completed(a.keys)
+    const count = progress ? done + '/' + a.keys.length : a.keys.length
+    const bar = progress ? `<i style="width:${(done / a.keys.length) * 100}%"></i>` : ''
+    buttons.push(`<button data-area="${escapeText(a.key)}" aria-pressed="${a.key === subject}">
+      ${escapeText(a.label)}<span>${count}</span>${bar}</button>`)
+    options.push(`<option value="${escapeText(a.key)}">${escapeText(a.label)} (${count})</option>`)
+  }
+  const focused = document.activeElement.dataset.area
+  el('filters').innerHTML = buttons.join('')
+  el('subject').innerHTML = options.join('')
+  el('subject').value = subject
+  if (focused !== undefined)
+    el('filters')
+      .querySelector('[data-area="' + focused + '"]')
+      ?.focus({ preventScroll: true })
+}
 
 function toggleSaved(id) {
   readSaved()
@@ -139,7 +311,9 @@ function topicCard(id) {
     '</p>' +
     practice +
     '</div>' +
-    '<div class="actions"><button class="go" aria-label="Read ' +
+    '<div class="actions">' +
+    statusPicker(topicKey(id), number(id) + ' · ' + item.title) +
+    '<button class="go" aria-label="Read ' +
     label +
     '">Read →</button>' +
     '<button class="mark" data-save="' +
@@ -184,22 +358,48 @@ function exerciseCard(lab) {
     github(lab.href) +
     '">Exercise ' +
     lab.id +
-    ' on GitHub ↗</a></div></article>'
+    ' on GitHub ↗</a></div><div class="actions">' +
+    statusPicker(exerciseKey(lab.id), 'exercise ' + lab.id) +
+    '</div></article>'
   )
 }
 
+function progressEntry(key) {
+  const [kind, id] = key.split(':')
+  const isTopic = kind === 'topic'
+  const name = isTopic ? topics[id].title : labs.find((l) => l.id === id).title
+  const label = isTopic ? 'Topic ' + number(id) : 'Exercise ' + id
+  const date = study.changedAt(key)
+  const tag = isTopic ? `data-num="${id}"` : `data-lab="${id}"`
+  return `<article class="entry" ${tag}>
+    <div><small>${label}${date ? ' · ' + updatedDate.format(date) : ''}</small>
+      <h3><button class="go">${escapeText(name)} →</button></h3></div>
+    ${statusPicker(key, label)}
+  </article>`
+}
+
 function refresh() {
+  shelfStale = false
+  const focusedKey = document.activeElement.dataset.track
+  const nextKey =
+    focusedKey &&
+    document.activeElement.closest('article')?.nextElementSibling?.querySelector('[data-track]')
+      ?.dataset.track
+  updateOverview()
   counts.saved = saved.size
   for (const b of el('views').children) {
     b.setAttribute('aria-pressed', b.dataset.view === view)
     b.querySelector('span').textContent = counts[b.dataset.view]
   }
-  for (const b of el('routes').children)
+  for (const b of el('routes').children) {
+    const route = routes[b.dataset.route]
+    const n = completed(route.ids.map(topicKey))
+    b.setAttribute('aria-label', `${route.title} · ${n} of ${route.ids.length} done`)
+    for (const step of b.querySelectorAll('[data-step]'))
+      step.dataset.state = stateOf(step.dataset.step)
     b.setAttribute('aria-pressed', routes[b.dataset.route] === selectedRoute)
-  for (const b of el('filters').children)
-    b.setAttribute('aria-pressed', b.dataset.area === subject && !selectedRoute)
-  el('subject').value = subject
-  el('subjects').hidden = view !== 'topics' || !!selectedRoute
+  }
+  showSubjects()
   const query = normalized(el('search').value)
   const input = query.replace(/^(?:#|path\s+|topic\s+)/, '')
   const match = (id, ...fields) => {
@@ -229,7 +429,30 @@ function refresh() {
       list.filter((id) => match(id, title, topics[id].title, topics[id].goal)).map(topicCard),
     )
   }
-  if (view === 'practice') {
+  if (view === 'progress') {
+    const state = el('progress-filter').value
+    const selected = areas.find((a) => a.key === subject)
+    const list = []
+    if (subject !== 'exercises' && !/^exercise\s+/.test(query)) {
+      for (const area of selected ? [selected] : areas) {
+        for (const id of area.ids) {
+          if (match(id, area.title, topics[id].title, topics[id].goal)) list.push(topicKey(id))
+        }
+      }
+    }
+    if (!selected && !/^(?:topic|path)\s+/.test(query)) {
+      for (const lab of labs) {
+        if (match(lab.id, 'Order Lab exercise ' + lab.id, lab.title, lab.goal))
+          list.push(exerciseKey(lab.id))
+      }
+    }
+    for (const status of ['review', 'learning', 'done', 'new']) {
+      if (state !== 'all' && status !== state) continue
+      const items = list.filter((key) => study.status(key) === status)
+      if (status !== 'new') items.sort(newest)
+      group('Matching items · ' + items.length, statusLabels[status], items.map(progressEntry))
+    }
+  } else if (view === 'practice') {
     guide =
       '<p>Predict the outcome first. The numbered buttons open related lessons offline. The full tasks and starter code live in Order Lab.</p>'
     const byTopic = /^(?:topic|path) \d+$/.test(query)
@@ -274,16 +497,33 @@ function refresh() {
     topicGroup('Reading list', 'Saved topics', [...saved])
   } else if (selectedRoute) {
     const r = selectedRoute
+    const done = completed(r.ids.map(topicKey))
+    const next = r.ids.find((id) => stateOf(id) !== 'done') ?? r.ids[0]
+    const action =
+      done === r.ids.length
+        ? 'Revisit '
+        : r.ids.some((id) => stateOf(id) !== 'new')
+          ? 'Continue at '
+          : 'Start at '
     guide =
-      '<div class="eyebrow">What to produce</div><p>' +
+      '<div class="eyebrow">What to produce · ' +
+      done +
+      ' of ' +
+      r.ids.length +
+      ' done</div><p>' +
       escapeText(r.result) +
-      '</p><p><b>Then change the case.</b> ' +
-      escapeText(r.change) +
       '</p><button data-related="' +
-      r.ids[0] +
-      '">Start at ' +
-      number(r.ids[0]) +
-      ' →</button>'
+      next +
+      '">' +
+      action +
+      number(next) +
+      ' →</button><details id="challenge"><summary>Try the follow-up</summary>' +
+      '<p>' +
+      escapeText(r.change) +
+      '</p><p>Say your next sentence aloud before checking.</p>' +
+      '<details><summary>Compare a reply</summary><p>' +
+      escapeText(r.reply) +
+      '</p></details></details>'
     topicGroup('Short route', r.title, r.ids)
   } else {
     areas.forEach((a, i) => {
@@ -295,27 +535,55 @@ function refresh() {
         )
     })
   }
+  const keepChallenge =
+    selectedRoute && el('challenge')?.open && el('challenge').dataset.route === selectedRoute.title
+  const keepReply = keepChallenge && el('challenge').querySelector('details').open
   el('guide').innerHTML = guide
+  if (selectedRoute) {
+    el('challenge').dataset.route = selectedRoute.title
+    el('challenge').open = Boolean(keepChallenge)
+    el('challenge').querySelector('details').open = Boolean(keepReply)
+  }
   el('results').innerHTML = markup
+  if (focusedKey) {
+    const rowControl = (key) => el('results').querySelector('[data-track="' + key + '"]')
+    const same = rowControl(focusedKey)
+    const next = rowControl(nextKey)
+    // Keep the learner's place if the edited row moved to another group.
+    const box = same?.getBoundingClientRect()
+    const moved = !box || box.bottom < 0 || box.top > innerHeight
+    const target =
+      (moved && next) ||
+      same ||
+      el('results').querySelector('[data-track]') ||
+      el('progress-filter')
+    target.focus({ preventScroll: view !== 'progress' })
+  }
   el('count').textContent = total + (total === 1 ? ' match' : ' matches')
   el('empty').hidden = total !== 0
   el('empty').textContent =
     view === 'saved' && !saved.size
       ? 'No saved topics yet. Choose Topics and use the bookmark icon.'
-      : 'No matches in this view. Reset to browse all available topics.'
+      : view === 'progress'
+        ? 'No items match these filters. Clear filters to see all topics and exercises.'
+        : 'No matches in this view. Reset to browse all available topics.'
 }
 
 function change(next, area = '', route = null, query = '') {
+  el('progress-filter').value = 'all'
+  el('reset').textContent = next === 'progress' ? 'Clear filters' : 'Reset'
   view = next
   subject = area
   selectedRoute = route
   el('search').value = query
   el('search').placeholder =
-    view === 'practice'
-      ? 'Search exercises or IDs'
-      : view === 'planned'
-        ? 'Search future topics'
-        : 'Search topics or IDs'
+    view === 'progress'
+      ? 'Search topics or exercises'
+      : view === 'practice'
+        ? 'Search exercises or IDs'
+        : view === 'planned'
+          ? 'Search future topics'
+          : 'Search topics or IDs'
   refresh()
   el('views').scrollIntoView({ block: 'start' })
   if (route) el('guide').querySelector('button').focus({ preventScroll: true })
@@ -329,17 +597,26 @@ el('views').onclick = (e) => {
   const b = e.target.closest('button')
   if (b) change(b.dataset.view)
 }
+function chooseSubject(key) {
+  if (view !== 'progress') return change(view, key)
+  subject = key
+  refresh()
+  el('views').scrollIntoView({ block: 'start' })
+}
 el('filters').onclick = (e) => {
   const b = e.target.closest('button')
-  if (b) change('topics', b.dataset.area)
+  if (b) chooseSubject(b.dataset.area)
 }
-el('subject').onchange = (e) => change('topics', e.target.value)
+el('subject').onchange = (e) => chooseSubject(e.target.value)
 el('search').oninput = refresh
 el('reset').onclick = () => {
-  change('topics')
+  change(view === 'progress' ? 'progress' : 'topics')
   el('search').focus()
 }
 el('collection').onclick = (e) => {
+  if (e.target.closest('select')) return
+  const lab = e.target.closest('[data-lab]')
+  if (lab) return change('practice', '', null, lab.dataset.lab)
   const practice = e.target.closest('[data-practice]')
   if (practice) return change('practice', '', null, 'topic ' + number(practice.dataset.practice))
   const save = e.target.closest('[data-save]')
@@ -446,8 +723,20 @@ function fromHash() {
     el('shelf').inert = false
     el('reader').hidden = true
     document.body.classList.remove('reading')
-    if (lastButton)
-      (document.querySelector(lastButton) || el('search')).focus({ preventScroll: true })
+    if (shelfStale) refresh()
+    if (returnToChallenge && selectedRoute) {
+      returnToChallenge = false
+      const challenge = el('challenge')
+      challenge.open = true
+      challenge.querySelector('details').open = false
+      challenge.querySelector('summary').focus({ preventScroll: true })
+      challenge.scrollIntoView({ block: 'center' })
+      return
+    }
+    if (lastButton) {
+      const target = document.querySelector(lastButton) || el('search')
+      target.focus({ preventScroll: view !== 'progress' })
+    }
     return
   }
   const [file, section] = topics[active].href.split('#')
@@ -469,10 +758,19 @@ function fromHash() {
   el('trail').textContent = number(active) + ' · ' + topics[active].title
   el('trail').title = el('trail').textContent
   el('library').textContent =
-    '← ' + { topics: 'Topics', practice: 'Practice', planned: 'Planned', saved: 'Saved' }[view]
+    '← ' +
+    {
+      topics: 'Topics',
+      practice: 'Practice',
+      planned: 'Planned',
+      saved: 'Saved',
+      progress: 'Progress',
+    }[view]
   el('prior').disabled = step === 0
   el('later').disabled = step === steps.length - 1
+  if (inRoute) el('library').textContent = el('later').disabled ? '← Follow-up' : '← Route'
   updateSave()
+  syncToolbar()
   delete frame.dataset.section
   if (currentFile !== file) {
     currentFile = file
@@ -523,7 +821,10 @@ window.addEventListener('message', (e) => {
   routeTo(file === currentFile ? active : related[0], section)
 })
 el('save').onclick = () => toggleSaved(active)
-el('library').onclick = () => routeTo(0)
+el('library').onclick = () => {
+  returnToChallenge = selectedRoute?.ids.at(-1) === active
+  routeTo(0)
+}
 el('prior').onclick = () => routeTo(steps[steps.indexOf(active) - 1])
 el('later').onclick = () => routeTo(steps[steps.indexOf(active) + 1])
 window.addEventListener('keydown', (e) => {

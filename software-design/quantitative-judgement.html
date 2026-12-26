@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much evidence is enough? · Visual Notes</title>
+<style>
+:root{--dark:#20204d;--a:#523a9f;--wash:#f0edff;--pop:#ffe59f;--paper:#f6f7fa;--line:#d3dbe6;--ink:#17233a;--muted:#475873;--good:#086753;--mint:#dbf4e9;--warn:#973d20;--peach:#ffeadf;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.58 system-ui,sans-serif;overflow-wrap:anywhere}
+.wrap{width:min(1060px,92%);margin:auto}
+header{background:var(--dark);color:white}
+header a{color:white}
+a{color:var(--a);text-decoration-thickness:1px;text-underline-offset:.19em}
+.top,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top{border-bottom:1px solid #ffffff42;padding:20px 0;font-size:14px}
+.top span{color:var(--pop)}
+.hero,.side,.pair{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:34px}
+.hero{padding:42px 0 50px}
+.hero svg{display:block;width:100%;max-width:444px;margin:auto}
+.hero p{color:#f3f5ff;margin:18px 0 0;max-width:49ch}
+h1,h2{font:400 clamp(34px,4vw,49px)/1.06 Georgia,serif;letter-spacing:-.03em;text-wrap:balance;margin:10px 0 18px}
+h1{font-size:clamp(43px,6vw,74px)}
+h3{margin:0 0 10px;font-size:21px;line-height:1.24;letter-spacing:-.025em}
+p{max-width:81ch;margin:12px 0}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;padding:16px 0 4px}
+nav a{background:white;border:1px solid var(--line);border-radius:12px;padding:11px 13px;line-height:1.3;font-size:15px;font-weight:640;text-decoration:none;color:var(--ink)}
+nav a:hover{border-color:var(--a)}
+nav b,.tag,.top span{display:block;text-transform:uppercase;letter-spacing:.065em;font:600 13px/1.5 var(--mono)}
+nav b,.tag{color:var(--a);margin-bottom:5px}
+section{padding:52px 0;border-bottom:1px solid var(--line);scroll-margin-top:6px}
+.lead{font-size:clamp(18px,2vw,21px);line-height:1.5;max-width:74ch}
+figure{margin:23px 0;padding:clamp(16px,2.6vw,30px);border:1px solid var(--line);border-radius:19px;background:white;box-shadow:0 7px 24px #25304006}
+figure p{font-size:16px}
+figure p:first-child{margin-top:0}
+figure p:last-child{margin-bottom:0}
+figure h3+p{margin-top:4px}
+figcaption,.small{font-size:14px;color:var(--muted);line-height:1.55}
+figcaption{margin:13px 0 0}
+.side{align-items:start;gap:25px;margin:16px 0}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px;margin:14px 0}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:13px 0}
+button,input,select{font:inherit;accent-color:var(--a);cursor:pointer;color:inherit}
+button,select,.choice{background:white;border:1px solid #b3c0d3;border-radius:9px;min-height:43px;padding:8px 13px;font-weight:620;font-size:15px;line-height:1.35;max-width:100%}
+.choice{display:flex;align-items:center;gap:9px;margin:8px 0;cursor:pointer}
+input[type=checkbox]{width:19px;height:19px;margin:0;flex:none}
+input[type=range]{display:block;width:100%;margin:2px 0 10px;min-height:33px}
+button:hover,.choice:hover,select:hover{border-color:var(--a)}
+button[aria-pressed=true]{background:var(--a);color:white;border-color:var(--a)}
+:focus-visible{outline:3px solid #f28e26;outline-offset:3px}
+output,.num{font:600 15px/1.4 var(--mono);color:var(--a)}
+label.row{font-size:15px;font-weight:600;gap:4px;margin-top:8px}
+.panel,.result,.answer{background:var(--wash);padding:15px 17px;border-radius:12px;font-size:16px}
+.result{margin-top:15px;border-left:4px solid var(--a)}
+.result b:first-child{display:block}
+.pass{background:var(--mint);color:var(--good);border-color:var(--good)}
+.risk{background:var(--peach);color:var(--warn);border-color:var(--warn)}
+.answer{margin-top:25px;background:#fff;border:1px solid var(--line);padding:17px 21px}
+.answer p{margin:4px 0 8px}
+summary{cursor:pointer;color:var(--a);font-weight:650;padding:5px 0}
+details[open] summary{margin-bottom:8px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 11px;border-bottom:1px solid var(--line)}
+thead th{background:var(--wash)}
+caption{text-align:left;font-weight:650;margin-bottom:8px}
+footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
+.big{font:400 clamp(33px,4.2vw,49px)/1.17 Georgia,serif;letter-spacing:-.025em;display:block;color:var(--dark);font-variant-numeric:tabular-nums}
+.amount{font-variant-numeric:tabular-nums;font-weight:650}
+.ratio,.rail{height:20px;background:#e7ebf3;border-radius:6px;overflow:hidden;display:flex}
+.ratio{margin:10px 0;background:#ffcfad}
+.ratio i,.rail i{display:block;background:var(--a)}
+.pulse{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px;row-gap:6px;font-size:15px;margin:12px 0}
+.pulse .rail{grid-column:1/-1}
+.analysis{display:grid;grid-template-columns:1fr 1.15fr;gap:25px;align-items:center}
+.plot{display:block;margin:0 auto;width:100%;max-width:465px}
+.math{font:600 15px/1.6 var(--mono);padding:14px;border-radius:10px;background:var(--wash);margin:12px 0}
+.read{border-left:3px solid var(--a);padding:0 0 0 14px;font-size:15px}
+.trip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.trip .big{font-size:clamp(25px,3vw,35px)}
+.trip .panel{font-size:14px}
+.week{display:grid;gap:4px;grid-template-columns:repeat(10,minmax(0,1fr));margin:9px 0}
+.week i{height:14px;background:#dce3ef;border-radius:3px}
+.week .lit{background:var(--a)}
+.rangebar{position:relative;background:#eef0f6;height:22px;border-radius:6px;margin:6px 0 14px}
+.rangebar i{display:block;background:var(--a);height:100%;position:absolute;border-radius:4px}
+.rangebar em{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed #bd361b}
+thead th{font-size:14px}
+td{text-align:right}
+@media(max-width:720px){.analysis{grid-template-columns:1fr;gap:16px}.trip{gap:6px}.trip .panel{padding:11px}}
+@media(max-width:480px){.trip{grid-template-columns:1fr}.trip .panel{display:flex;align-items:center;justify-content:space-between;gap:8px}.trip .big{font-size:24px}thead th{font-size:12px}}
+@media(max-width:795px){.hero,.side{grid-template-columns:1fr;gap:16px}.hero{padding:29px 0 34px}.hero svg{max-width:384px}.hero h1{max-width:17ch}.hero p{max-width:none}nav{grid-template-columns:repeat(3,1fr)}section{padding:38px 0}figure{margin:17px 0}}
+@media(max-width:520px){body{font-size:16px}.pair{grid-template-columns:1fr}.answer{padding:14px}.small{font-size:14px}nav{grid-template-columns:1fr 1fr;gap:7px}nav a{padding:8px 10px}th,td{padding:8px 5px;font-size:13px}button{font-size:14px;padding:8px 10px}.result,.panel{padding:12px 13px}.top{padding:15px 0;gap:5px}h3{font-size:19px}}
+@media print{body{background:white}.hero{padding:1em 0}header,.hero p,header a{color:var(--ink)}nav,.top,.hero svg{display:none}section{padding:1em 0}figure,.answer{break-inside:avoid}}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap">
+<div class="top"><a href="../learning-path.md">← Learning path</a><span>Quantitative judgement · 185–190</span></div>
+<div class="hero"><div><h1>How much evidence is enough?</h1><p>A monitor catches nine incidents in ten. A warning just arrived. Would you pause a delivery? Count who triggered it, test an extra signal and price the consequences of being wrong.</p></div><svg viewBox="0 0 366 218" role="img" aria-label="Of 1,170 warnings, 180 represent real incidents. Each block stands for 15 warnings." font-size="15" fill="white">
+<defs><pattern id="squares" patternUnits="userSpaceOnUse" width="26" height="19"><rect width="21" height="14" rx="2" fill="#888bd1"/></pattern><pattern id="selected" patternUnits="userSpaceOnUse" width="26" height="19"><rect width="21" height="14" rx="2" fill="#ffe59f"/></pattern></defs>
+<text x="14" y="26" font-size="13" letter-spacing="1.6">1,170 WARNINGS</text><g transform="translate(14 42)"><rect width="338" height="114" fill="url(#squares)"/><rect width="52" height="114" fill="url(#selected)"/></g>
+<rect x="14" y="177" width="13" height="13" rx="2" fill="#ffe59f"/><text x="35" y="189">180 real incidents</text>
+<rect x="187" y="177" width="13" height="13" rx="2" fill="#888bd1"/><text x="208" y="189">990 false alarms</text>
+</svg></div>
+</div></header>
+<main class="wrap">
+<nav aria-label="Topics"><a href="#topic-185"><b>185</b>Base rates</a><a href="#topic-186"><b>186</b>Updating</a><a href="#topic-187"><b>187</b>Rare targets</a><a href="#topic-188"><b>188</b>Exposure</a><a href="#topic-189"><b>189</b>Sensitivity</a><a href="#topic-190"><b>190</b>Thresholds</a></nav>
+<section id="topic-185"><div class="tag">185 / Base rates and false alarms</div>
+<h2>Ask which group is in the denominator</h2><p class="lead">A courier service checks 20,000 deliveries. A late scan triggers a warning. The monitor flags 90% of deliveries with a real incident and 5% of ordinary deliveries. You receive a warning. Is an incident more likely than a false alarm?</p>
+<p>The <b>base rate</b> is the proportion with an incident before you see the warning. Suppose it is 1%. There are 200 real incidents to find and 19,800 ordinary deliveries that could trigger false alarms. Even a small fraction of the larger group can dominate the inbox.</p>
+<figure><h3>Count the two ways into the inbox</h3><p>Predict what happens to the share of genuine warnings when you move from ordinary traffic to a high-risk route. Both detection rates stay fixed.</p>
+<div class="controls" role="group" aria-label="Incident rate" id="base"><button>1% ordinary</button><button>0.2% quiet</button><button>10% high risk</button></div>
+<div class="side"><div>
+<table><caption>Deliveries, grouped by the eventual truth</caption><thead><tr><th>Outcome</th><th>Warned</th><th>Quiet</th><th>All</th></tr></thead><tbody id="counts"></tbody></table>
+<p class="small">Read across the incident row for detection. Read down the warning column for the chance that a warning is genuine.</p></div>
+<div class="panel"><b>Genuine share of warnings</b><strong class="big" id="precision"></strong>
+<div class="ratio" aria-hidden="true"><i id="precBar"></i></div><div id="split"></div></div></div>
+<div class="result" id="baseRead" role="status"></div>
+<figcaption>Purple represents true warnings and peach represents false warnings. These invented counts assume complete follow-up and one possible warning per delivery.</figcaption>
+</figure>
+<p>The detection rate is also called <b>sensitivity</b> or recall. The genuine fraction of warnings is <b>precision</b>. If an investigator opens only warned deliveries, missed cases stay hidden. Audit a sample of quiet deliveries too, and account for different sampling fractions when estimating population rates.</p>
+<div class="answer"><div class="tag">Try another case</div><p>A reviewer finds 30 real leaks among 40 alerts. A separate audit finds another 20 leaks in the quiet group. Treat those as complete counts. What did the system catch and what can the reviewer trust?</p><details><summary>Show answer</summary><p>The system caught 30 out of 50 leaks, or 60%. The reviewer found a real leak in 30 out of 40 alerts, or 75%. Improving the inbox could still leave many leaks undiscovered.</p></details></div>
+</section>
+<section id="topic-186"><div class="tag">186 / Updating a belief with evidence</div>
+<h2>Did a second warning add information?</h2><p class="lead">Start again with ordinary traffic. The first warning narrows the field to 180 genuine incidents and 990 false alarms. Now a second check also fires. Use the first inbox as the population for this update.</p>
+<p>On a separate test set, a driver confirmation signal fired for 80% of incidents and 10% of ordinary deliveries. Applying those rates inside the inbox assumes the checks are <b>conditionally independent</b>. Among actual incidents, the first alert must leave the second signal’s firing rate unchanged. The same must hold separately among ordinary deliveries.</p>
+<figure><h3>Pass the inbox through another check</h3><p>Which would change your mind more, a driver confirmation or a second dashboard reading from the same scanner?</p>
+<div class="controls" role="group" aria-label="Second check" id="signal"><button>Separate evidence</button><button>Shared scanner fault</button><button>Same alert repeated</button></div>
+<div class="side"><div id="funnel"></div><div><div class="tag">Among double warnings</div><div class="big" id="after"></div><div class="math" id="calculation"></div><div id="missed" class="small"></div></div></div>
+<div class="result" id="updateCall" role="status"></div>
+<figcaption>The bars show the retained fraction of each original group. In the shared-fault scenario, the rates are measured within the first inbox. The counts are illustrative.</figcaption>
+</figure>
+<p>This is Bayes’ rule by counting. Begin with the two candidate groups, multiply each group by how often the new evidence appears there, then divide one surviving count by their sum. A signal that survives equally often in both groups cannot change their relative odds. In service, estimate the two conditional rates on the traffic where the second check will actually run.</p>
+<div class="answer"><div class="tag">Try another case</div><p>Of 50 flagged logins, 10 were suspicious. A new challenge fails for five suspicious and twenty ordinary logins. Does failing that challenge strengthen the case?</p><details><summary>Show answer</summary><p>No. The initial chance was 10/50. Among challenge failures it is 5/25, still 20%. Half of each group failed. A different result would require evidence that separates the two groups.</p></details></div>
+</section>
+<section id="topic-187"><div class="tag">187 / Evidence for a rare-event target</div>
+<h2>How reassuring is zero?</h2><p class="lead">A dispatch update should lose at most one handoff in 10,000. A pilot sees zero losses. If the real loss rate were exactly at the limit, how surprising would a clean pilot be?</p>
+<p>Each independent trial at the limit succeeds with probability 0.9999. Multiply this chance once per trial. For 1,000 trials a clean run is still about 90.5% likely. A poor system can also get lucky. Decide in advance what amount of evidence would count.</p>
+<figure>
+<h3>Plan a fixed, clean pilot</h3><p>Try 10,000 trials first. Predict whether this rules out the target rate at a one-sided 5% significance level. Then test the exact boundary.</p>
+<div class="analysis"><div>
+<label class="row" for="trials">Total handoffs<output id="trialsOut" for="trials"></output></label><input type="range" id="trials" min="1000" max="100000" step="1" value="10000">
+<div class="controls"><button id="minimum">Try 29,956</button><button id="less">One fewer</button></div>
+<label class="choice"><input type="checkbox" id="repeat">Blocks of 20 share exactly one outcome</label>
+<div id="effective" class="small"></div>
+</div><svg class="plot" viewBox="0 0 340 211" id="survival" role="img" aria-label="Chance of zero losses at the target rate versus independent trials"></svg></div>
+<div class="pair"><div class="panel">Chance of zero at the limit<strong class="big" id="zero"></strong></div><div class="panel">95% upper limit per 10,000<strong class="big" id="upper"></strong></div></div>
+<div class="result" id="pilotCall" role="status"></div>
+<figcaption>Horizontal axis shows independent outcomes. For the shared model, independent blocks each have a 0.0001 chance of losing every handoff inside. We count the final partial block once. This is a specific dependence model.</figcaption>
+</figure>
+<h3>Read the limit in the right direction</h3>
+<p>After zero losses in <i>n</i> independent, representative trials with a constant loss rate, solve <b>(1 − p)<sup>n</sup> = 0.05</b>. The exact one-sided 95% upper confidence limit is <b>1 − 0.05<sup>1/n</sup></b>. At 29,956 independent trials it reaches just below 0.0001. Riskier rates would make zero losses even less likely.</p>
+<p>The confidence statement describes how often the procedure covers the true rate across repeated pilots. It assigns no probability to the unknown rate itself. A missed class of handoffs, silent logging failures or stopping whenever a favourable result appears undermines the claim. A pilot with losses needs a different interval calculation.</p>
+<div class="answer"><div class="tag">Try another case</div><p>A team repeats one successful import 50,000 times on the same small file. Can it claim a one-in-10,000 limit for all customer files?</p><details><summary>Show answer</summary><p>No. File size, encoding, partner and failover conditions may expose different failure paths. Repetition can test randomness under one fixed input. Sample representative file classes, instrument losses independently and decide how to handle shared failures before using a binomial bound.</p></details></div>
+</section>
+<section id="topic-188"><div class="tag">188 / Risk over repeated exposure</div>
+<h2>Who will experience a failure?</h2><p class="lead">Suppose each request has a 0.05% chance of failing. One customer makes the same number of requests every day for 90 days. What is their chance of at least one failure? What if a bad day takes every request with it?</p>
+<p>Count opportunities to escape harm. For independent calls, each call is a new opportunity for failure. For a daily outage model, each day gets one draw. A bad day fails every call. Both models have the same per-request risk and expected number of failed requests.</p>
+<figure><h3>Compare 100 similar customers</h3>
+<label class="row" for="calls">Calls per customer each day<output id="callsOut" for="calls"></output></label><input type="range" id="calls" min="1" max="100" step="1" value="40">
+<div class="pair"><div><b>Independent calls</b><div id="singleGrid" class="week" aria-hidden="true"></div><div class="big" id="singleRisk"></div><div class="small" id="singleWork"></div></div>
+<div><b>All calls share a daily outcome</b><div id="burstGrid" class="week" aria-hidden="true"></div><div class="big" id="burstRisk"></div><div class="small" id="burstWork"></div></div></div>
+<div class="result" id="exposureCall" role="status"></div>
+<figcaption>Each filled square represents one customer in the expected count affected out of 100, rounded to the nearest person. This is a model average. Customers can share the same outage.</figcaption></figure>
+<p>At one call per day the models agree. More calls per day make the independent risk climb. In the burst model, the number of exposed days is fixed but the harm on a bad day grows. Track both customers affected and failures per affected customer. For work per incident, see <a href="engineering-reasoning.html#topic-113">clustering and repair effort</a>.</p>
+<div class="answer"><div class="tag">Try another case</div><p>A backup job retries three times immediately during a ten-minute outage. Should you use the product of four independent failure probabilities?</p><details><summary>Show answer</summary><p>Only if the attempts have independent outcomes under the conditions that triggered the retry. A continuing outage can defeat all four. Estimate the conditional probability of another failure after the first, and test a delayed retry or a genuinely independent route.</p></details></div>
+</section>
+<section id="topic-189"><div class="tag">189 / Ranges and sensitivity</div>
+<h2>Which estimate would change staffing?</h2><p class="lead">Support has 180 staff minutes a month for manual recovery. The estimate is 30,000 jobs, four failures per 10,000 and ten minutes per failure. That is 120 minutes. Which assumption deserves a better measurement?</p>
+<p>A <b>sensitivity analysis</b> varies inputs and checks whether the recommendation changes. First move one input at a time while holding the others at their central estimates. Then try a combination. Each failure here requires a separate repair.</p>
+<figure><h3>What can cross the line alone?</h3>
+<div class="analysis"><div>
+<label class="row" for="volume">Jobs per month<output id="volumeOut" for="volume"></output></label><input type="range" id="volume" min="20000" max="40000" step="1000" value="30000">
+<label class="row" for="rate">Failures per 10,000<output id="rateOut" for="rate"></output></label><input type="range" id="rate" min="2" max="8" step="1" value="4">
+<label class="row" for="effort">Minutes per repair<output id="effortOut" for="effort"></output></label><input type="range" id="effort" min="8" max="14" step="1" value="10">
+<div class="controls"><button id="central">Central estimates</button><button id="highCase">All high</button></div>
+</div>
+<div><div class="tag">One input at a time · fixed baseline</div><div id="ranges"></div>
+<div class="small">All bars share a scale of 0–450 staff minutes. The dashed line marks 180. The bottom bar uses your three choices together.</div></div></div>
+<div id="totalWork" class="math"></div><div class="result" id="staffCall" role="status"></div>
+</figure>
+<p>At the centre, frequency alone can cross the line. Six failures per 10,000 use the full allowance. Better volume estimates alone cannot settle whether four or eight is realistic. Even the combination of 40,000 jobs, four failures per 10,000 and 14 minutes consumes 224 minutes. Check whether difficult months increase several inputs together.</p>
+<p>These are scenario bounds for <em>expected</em> work, with no probability attached. A small average leaves room for a bad month, and even spare monthly capacity says little about deadlines in a burst.</p>
+<div class="answer"><div class="tag">Try another case</div><p>A team gets 100–120 tickets weekly. Each takes 3–7 minutes. The central estimate is 110 tickets at five minutes. There are 700 minutes available. What should you investigate first?</p><details><summary>Show answer</summary><p>Handling time. At five minutes, volume alone moves the estimate from 500 to 600. At 110 tickets, handling time moves it from 330 to 770. Check difficult ticket types and whether they arrive together. A mean under 700 still leaves variability to plan for.</p></details></div>
+</section>
+<section id="topic-190"><div class="tag">190 / Decision thresholds</div>
+<h2>When should the service intervene?</h2><p class="lead">A missed delivery incident costs £200. An unnecessary automatic hold costs £50. A correct immediate decision has zero extra loss in this model. A manual review costs £10 for every warning. Start by assuming the reviewer is always right and responds in time.</p>
+<p>Let <b>p</b> be the estimated incident probability <em>after</em> seeing the evidence. Observing without intervention costs £200 × p on average. Acting automatically costs £50 × (1 − p). The simplified review costs £10. Compare all three at the same probability.</p>
+<figure><h3>Move the warning across the cutoffs</h3><p>Predict the action for an ordinary warning at 15.4%, then try the double warning at 59.3%. Would imperfect review change it?</p>
+<label class="row" for="belief">Incident probability after evidence<output id="beliefOut" for="belief"></output></label><input type="range" id="belief" min="0" max="1000" step="1" value="154">
+<div class="controls"><button id="ordinary">First warning</button><button id="second">After confirmation</button></div>
+<label class="choice"><input type="checkbox" id="imperfect">Review misses 10% of incidents and holds 10% of ordinary deliveries</label>
+<svg id="lossChart" class="plot" viewBox="0 0 348 209" role="img" aria-label="Expected costs by incident probability for observing, reviewing and acting"></svg>
+<div class="trip" id="prices"></div><div class="result" id="threshold" role="status"></div>
+<figcaption>Rust shows observation, purple review and green a hold. The vertical line marks your estimate. The lowest curve at that point has the smallest expected cost. At a tie, compare constraints and risks omitted from the model.</figcaption>
+</figure>
+<p>With perfect review, observing and reviewing tie at 5%. Review and automatic action tie at 80%. Without review, the two remaining costs intersect at 20%. That last crossing is irrelevant while review is cheaper. Imperfect review costs £10 + £20 × p + £5 × (1 − p), so it wins only between about 8.1% and 53.8%.</p>
+<p>Before automating, check whether predictions match actual frequencies in each group, how long review takes and what actions policy permits. A mandatory safeguard or severe irreversible harm can remove an option entirely. A financial average alone cannot authorise it.</p>
+<div class="answer"><div class="tag">Try another case</div><p>Observation costs £300 per missed incident. A false intervention costs £30. With no manual capacity, what would you do at a 10% incident probability?</p><details><summary>Show answer</summary><p>Observation costs £30 on average. Acting costs £27. Acting has the lower modelled loss, with a crossing at 30 ÷ 330, about 9.1%. The margin is £3 per warning. Check the estimate carefully if probability or false-intervention cost could move enough to reverse the decision.</p></details></div>
+</section>
+</main>
+<footer class="wrap row"><a href="#top">↑ Back to topics</a><span>Illustrative cases · No data is saved</span><a href="../learning-path.md">Learning path →</a></footer>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const num = id => Number($(id).value)
+function show(id, heading, text, tone = '') {
+  const box = $(id)
+  box.className = 'result ' + tone
+  box.innerHTML = '<b>' + heading + '</b>' + text
+}
+function observe(ids, update) {
+  ids.forEach(id => $(id).addEventListener('input', update))
+  update()
+}
+function choose(id, update) {
+  const buttons = Array.from($(id).querySelectorAll('button'))
+  function set(selected) {
+    buttons.forEach((b,i) => b.setAttribute('aria-pressed',i === selected))
+    update(selected)
+  }
+  buttons.forEach((b,i) => b.onclick = () => set(i))
+  set(0)
+}
+const fmt = (x,d=0) => x.toLocaleString('en-GB',{maximumFractionDigits:d})
+const pct = (p,d=1) => (100*p).toFixed(d)+'%'
+choose('base',i=>{
+  const real=[200,40,2000][i], normal=20000-real
+  const hits=real*.9, falseAlarms=normal*.05, total=hits+falseAlarms
+  const share=hits/total
+  $('counts').innerHTML=[['Incident',hits,real],['Ordinary',falseAlarms,normal],['Total',total,20000]].map(([s,n,m])=>'<tr><th scope="row">'+s+'</th><td class="amount">'+fmt(n)+'</td><td>'+fmt(m-n)+'</td><td>'+fmt(m)+'</td></tr>').join('')
+  $('precision').textContent=pct(share)
+  $('precBar').style.width=pct(share,4)
+  $('split').textContent=fmt(hits)+' genuine + '+fmt(falseAlarms)+' false = '+fmt(total)+' warnings.'
+  show('baseRead',fmt(hits)+' ÷ '+fmt(total)+' = '+pct(share)+' genuine.',share>.5?'Incidents are common enough that most warnings are real. The same monitor still misses one in ten incidents.':'Most warnings are false. A small fraction of '+fmt(normal)+' ordinary deliveries creates more warnings than 90% of '+fmt(real)+' incidents.')
+})
+choose('signal',i=>{
+  const a=[.8,.8,1][i], b=[.1,.6,1][i], yes=180*a, no=990*b
+  $('funnel').innerHTML=[['Real incidents',180,a],['False alarms',990,b]].map(([label,n,k])=>'<div class="pulse"><b>'+label+'</b><span>'+fmt(n*k)+' of '+n+'</span><div class="rail"><i style="width:'+pct(k)+'"></i></div><span>'+pct(k,0)+' confirm</span></div>').join('')
+  $('after').textContent=pct(yes/(yes+no))
+  $('calculation').textContent=yes+' ÷ ('+yes+' + '+no+')'
+  $('missed').textContent=(180-yes)+' of the originally detected incidents do not pass this check.'
+  show('updateCall',['A meaningful update','Less independent evidence','No update'][i],[
+    'A genuine warning is eight times as likely to pass this check as a false one. Multiplying the original odds by eight gives the same result.',
+    'Scanner faults often trigger both signals. The second check retains 60% of false alarms in this inbox. Using the overall 10% rate would overstate your confidence.',
+    'Repeating the same observation keeps every case. Both groups survive equally. Counting the same evidence twice creates unwarranted confidence.'
+  ][i])
+})
+const label=(x,y,t,anchor='middle',color='#38435d')=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="'+anchor+'" font-size="13">'+t+'</text>'
+const line=(x,y,x2,y2,color='#bac3d4',dash='')=>'<path d="M'+x+' '+y+' L'+x2+' '+y2+'" stroke="'+color+'" stroke-width="1.6" stroke-dasharray="'+dash+'"/>'
+const curve=(fn,stroke)=>'<polyline fill="none" stroke="'+stroke+'" stroke-width="2.8" points="'+Array.from({length:201},(_,i)=>fn(i/200).join(',')).join(' ')+'"/>'
+function pilot(){
+  const n=num('trials'), effective=$('repeat').checked?Math.ceil(n/20):n
+  const zero=Math.pow(.9999,effective),upper=-Math.expm1(Math.log(.05)/effective)
+  $('trialsOut').value=fmt(n)
+  $('effective').textContent=fmt(effective)+' independent outcomes.'
+  $('zero').textContent=pct(zero,5)
+  $('upper').textContent=(upper*10000).toFixed(5)
+  const x=48+272*effective/100000,y=176-151*zero
+  $('survival').innerHTML=label(48,15,'Chance of zero losses','start')+
+    [0,.5,1].map(p=>label(41,180-151*p,pct(p,0),'end')+line(48,176-151*p,320,176-151*p)).join('')+
+    [0,25000,50000,75000,100000].map(n=>label(48+272*n/100000,195,n?n/1000+'k':'0')).join('')+
+    line(48,168.45,320,168.45,'#a14422','5 3')+label(317,160,'5% limit','end','#a14422')+
+    curve(v=>[48+272*v,176-151*Math.pow(.9999,v*100000)],'#523a9f')+
+    line(x,25,x,176,'#046d59','4 3')+'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#046d59"/>'
+  show('pilotCall',upper<=.0001?'The bound reaches the target.':'The bound is still above the target.',upper<=.0001?'At the target rate, a clean run this long occurs at most 5% of the time. This result still depends on the trial design.':'You need '+fmt(29956-effective)+' more independent clean outcomes to reach 29,956. Choose the sample size before starting a confirmatory pilot.',upper<=.0001?'pass':'risk')
+}
+observe(['trials','repeat'],pilot)
+function tryPilot(n){$('trials').value=n;$('repeat').checked=false;pilot()}
+$('minimum').onclick=()=>tryPilot(29956)
+$('less').onclick=()=>tryPilot(29955)
+observe(['calls'],()=>{
+  const calls=num('calls'), count=calls*90, mean=count*.0005
+  $('callsOut').value=calls
+  for(const [label,n] of [['single',count],['burst',90]]){
+    const chance=1-Math.pow(.9995,n)
+    $(label+'Grid').innerHTML=Array.from({length:100},(_,i)=>'<i class="'+(i<Math.round(chance*100)?'lit':'')+'"></i>').join('')
+    $(label+'Risk').textContent=pct(chance,2)
+    $(label+'Work').innerHTML=fmt(n)+' independent draws. Risk = 1 − (0.9995)<sup>'+fmt(n)+'</sup>.'
+  }
+  show('exposureCall',fmt(mean,3)+' expected failures per customer in either model.',fmt(count)+' calls × 0.0005. '+(calls===1?'One draw per day in both models.':'When a bad day happens, '+calls+' calls fail together. Fewer distinct customers are likely to be touched, with more failures each among those affected.'))
+})
+function staffing(){
+  const v=num('volume'), f=num('rate'),m=num('effort'),work=v*f*m/10000
+  $('volumeOut').value=fmt(v);$('rateOut').value=f;$('effortOut').value=m+' min'
+  $('ranges').innerHTML=[['Volume',80,160],['Frequency',60,240],['Handling time',96,168],['Your scenario',0,work]].map(([s,a,b])=>'<div class="row small"><b>'+s+'</b><span>'+(a?a+'–':'')+fmt(b,1)+' min</span></div><div class="rangebar"><i style="left:'+pct(a/450,4)+';width:'+pct((b-a)/450,4)+';background:'+(b>180?'#a74420':'#523a9f')+'"></i><em style="left:40%"></em></div>').join('')
+  $('totalWork').textContent=fmt(v)+' × '+f+' ÷ 10,000 × '+m+' = '+fmt(work,1)+' min'
+  show('staffCall',work>180?fmt(work-180,1)+' min over capacity':work===180?'No spare capacity':fmt(180-work,1)+' min spare on average','At this volume and handling time, '+fmt(180*10000/(v*m),2)+' failures per 10,000 would use all 180 minutes (rounded).',work>=180?'risk':'pass')
+}
+observe(['volume','rate','effort'],staffing)
+function assumptions(v,f,m){$('volume').value=v;$('rate').value=f;$('effort').value=m;staffing()}
+$('central').onclick=()=>assumptions(30000,4,10)
+$('highCase').onclick=()=>assumptions(40000,8,14)
+function decide(){
+  const p=num('belief')/1000, flawed=$('imperfect').checked
+  $('beliefOut').value=pct(p)
+  const options=[['Observe',x=>200*x,'#a43b22'],['Review',x=>flawed?15+15*x:10,'#523a9f'],['Hold',x=>50*(1-x),'#00705c']]
+  const prices=options.map(([,loss])=>loss(p))
+  const best=Math.min(...prices)
+  const x=t=>44+285*t, y=cost=>171-.72*cost
+  $('lossChart').innerHTML=label(44,15,'Expected loss per warning','start')+
+    [0,50,100,150,200].map(n=>line(44,y(n),329,y(n))+label(39,y(n)+4,'£'+n,'end')).join('')+
+    [0,.25,.5,.75,1].map(n=>label(x(n),193,pct(n,0))).join('')+
+    options.map(([s,fn,c])=>curve(v=>[x(v),y(fn(v))],c)).join('')+
+    line(x(p),27,x(p),171,'#17233a','3 3')+
+    options.map(([,fn,c])=>'<circle cx="'+x(p)+'" cy="'+y(fn(p))+'" r="4" fill="'+c+'"/>').join('')
+  $('prices').innerHTML=options.map(([s,,c],i)=>'<div class="panel" style="border-top:4px solid '+c+'"><b>'+s+'</b><strong class="big">£'+prices[i].toFixed(2)+'</strong></div>').join('')
+  const winners=options.filter((_,i)=>Math.abs(prices[i]-best)<1e-8).map(([s])=>s)
+  const answer=winners.length>1?'Tie · '+winners.join(' / '):winners[0]+' costs least'
+  const reason=winners.length>1?'Either tied action has the same modelled loss. A constraint or delay could decide between them.':winners[0]==='Observe'?'The expected harm of a miss is smaller than the expected cost of either intervention.':winners[0]==='Review'?'Review avoids enough mistaken decisions to cover its fee. Check that a person can respond in time.':'The chance of an unnecessary hold is low enough that waiting for review costs more.'
+  show('threshold',answer,reason+' '+(flawed?'Review costs £15 + £15 × p here.':'Review costs a flat £10 here.'))
+}
+observe(['belief','imperfect'],decide)
+$('ordinary').onclick=()=>{$('belief').value=154;decide()}
+$('second').onclick=()=>{$('belief').value=593;decide()}
+</script>
+</body>
+</html>

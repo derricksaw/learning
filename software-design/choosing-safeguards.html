@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which risks should we cover? · Visual Notes</title>
+<style>
+:root{--dark:#123c38;--a:#00695e;--wash:#e0f3ee;--pop:#ffe3a3;--paper:#f6f7fa;--line:#d3dbe6;--ink:#17233a;--muted:#475873;--good:#086753;--mint:#dbf4e9;--warn:#973d20;--peach:#ffeadf;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.58 system-ui,sans-serif;overflow-wrap:anywhere}
+.wrap{width:min(1060px,92%);margin:auto}
+header{background:var(--dark);color:white}
+header a{color:white}
+a{color:var(--a);text-decoration-thickness:1px;text-underline-offset:.19em}
+.top,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top{border-bottom:1px solid #ffffff42;padding:20px 0;font-size:14px}
+.top span{color:var(--pop)}
+.hero,.side,.pair{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:34px}
+.hero{padding:42px 0 50px}
+.hero svg{display:block;width:100%;max-width:444px;margin:auto}
+.hero p{color:#f3f5ff;margin:18px 0 0;max-width:49ch}
+h1,h2{font:400 clamp(34px,4vw,49px)/1.06 Georgia,serif;letter-spacing:-.03em;text-wrap:balance;margin:10px 0 18px}
+h1{font-size:clamp(43px,6vw,74px)}
+h3{margin:0 0 10px;font-size:21px;line-height:1.24;letter-spacing:-.025em}
+p{max-width:81ch;margin:12px 0}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;padding:16px 0 4px}
+nav a{background:white;border:1px solid var(--line);border-radius:12px;padding:11px 13px;line-height:1.3;font-size:15px;font-weight:640;text-decoration:none;color:var(--ink)}
+nav a:hover{border-color:var(--a)}
+nav b,.tag,.top span{display:block;text-transform:uppercase;letter-spacing:.065em;font:600 13px/1.5 var(--mono)}
+nav b,.tag{color:var(--a);margin-bottom:5px}
+section{padding:52px 0;border-bottom:1px solid var(--line);scroll-margin-top:6px}
+.lead{font-size:clamp(18px,2vw,21px);line-height:1.5;max-width:74ch}
+figure{margin:23px 0;padding:clamp(16px,2.6vw,30px);border:1px solid var(--line);border-radius:19px;background:white;box-shadow:0 7px 24px #25304006}
+figure p{font-size:16px}
+figure p:first-child{margin-top:0}
+figure p:last-child{margin-bottom:0}
+figure h3+p{margin-top:4px}
+figcaption,.small{font-size:14px;color:var(--muted);line-height:1.55}
+figcaption{margin:13px 0 0}
+.side{align-items:start;gap:25px;margin:16px 0}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px;margin:14px 0}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:13px 0}
+button,input,select{font:inherit;accent-color:var(--a);cursor:pointer;color:inherit}
+button,select,.choice{background:white;border:1px solid #b3c0d3;border-radius:9px;min-height:43px;padding:8px 13px;font-weight:620;font-size:15px;line-height:1.35;max-width:100%}
+.choice{display:flex;align-items:center;gap:9px;margin:8px 0;cursor:pointer}
+input[type=checkbox]{width:19px;height:19px;margin:0;flex:none}
+input[type=range]{display:block;width:100%;margin:2px 0 10px;min-height:33px}
+button:hover,.choice:hover,select:hover{border-color:var(--a)}
+button[aria-pressed=true]{background:var(--a);color:white;border-color:var(--a)}
+:focus-visible{outline:3px solid #f28e26;outline-offset:3px}
+output,.num{font:600 15px/1.4 var(--mono);color:var(--a)}
+label.row{font-size:15px;font-weight:600;gap:4px;margin-top:8px}
+.panel,.result,.answer{background:var(--wash);padding:15px 17px;border-radius:12px;font-size:16px}
+.result{margin-top:15px;border-left:4px solid var(--a)}
+.result b:first-child{display:block}
+.pass{background:var(--mint);color:var(--good);border-color:var(--good)}
+.risk{background:var(--peach);color:var(--warn);border-color:var(--warn)}
+.answer{margin-top:25px;background:#fff;border:1px solid var(--line);padding:17px 21px}
+.answer p{margin:4px 0 8px}
+summary{cursor:pointer;color:var(--a);font-weight:650;padding:5px 0}
+details[open] summary{margin-bottom:8px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 11px;border-bottom:1px solid var(--line)}
+thead th{background:var(--wash)}
+caption{text-align:left;font-weight:650;margin-bottom:8px}
+footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
+.rail{padding:17px 14px;border-radius:12px;background:var(--wash)}
+.rail h3{font-size:18px}
+.rail p{font-size:15px}
+#options{max-width:64ch}
+.tokens{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;margin:14px 0 10px}
+.tile{background:#f0f2f7;border:1px solid var(--line);padding:14px 3px;border-radius:9px;text-align:center;color:var(--muted);font-size:14px;line-height:1.3}
+.tile b{display:block;font:600 18px/1.4 var(--mono);color:inherit}
+.tile.a{border-color:#6cbeac;background:var(--mint);color:var(--good)}
+.tile.b{border-color:#d9aa69;background:#fff1d9;color:#834719}
+.tile.both{border-color:#8c94ba;background:#e8eafb;color:#343e86}
+.tile.miss{color:var(--warn);background:var(--peach);border-color:#e6b694}
+.gauge{background:#e7ecf1;height:16px;border-radius:7px;overflow:hidden}
+.gauge i{display:block;height:100%;background:var(--a)}
+.figureNum{font:400 clamp(31px,4vw,43px)/1.14 Georgia,serif;letter-spacing:-.025em;margin:2px 0}
+.timetrack{padding:28px 0;background:#f7f9fc;border-radius:10px;position:relative;margin:13px 0}
+#timeline{height:39px;display:flex;align-items:stretch}
+#timeline span{display:flex;justify-content:center;align-items:center;background:var(--a);color:white;font:bold 13px var(--mono);white-space:nowrap}
+#timeline span:nth-child(2){background:#5a538e}
+#timeline span:nth-child(3){background:#385980}
+#timeline span:nth-child(4){background:#906224}
+.cutoff{position:absolute;top:6px;bottom:6px;left:50%;border-left:2px dashed #a3331f}
+.cutoff b,.starttime,.endtime{position:absolute;font:600 12px/1 var(--mono);top:9px}
+.cutoff b{top:1px;left:6px;color:#973d20;white-space:nowrap}
+.starttime{left:5px}.endtime{right:5px}
+#finish{position:absolute;bottom:7px;font:600 13px/1 var(--mono);transform:translateX(-50%)}
+.tree{display:grid;grid-template-columns:minmax(80px,.8fr) minmax(0,1.4fr);align-items:center;gap:30px;position:relative}
+.tree .rail{position:relative}
+.tree .rail:first-child{grid-row:span 2}
+.tree::after,.tree .rail+.rail::before{position:absolute;height:2px;width:16px;top:50%;content:"";background:#8a9db0}
+.tree::after{left:calc((100% - 30px) * .8 / 2.2)}
+.tree .rail+.rail::before{left:-16px}
+.tree::before{content:"";position:absolute;top:calc(25% - 3px);bottom:calc(25% - 4px);left:calc((100% - 30px) * .8 / 2.2 + 14px);width:2px;background:#8a9db0}
+.tree .rail+.rail{text-align:left;height:100%;min-height:78px}
+.tree{grid-template-rows:1fr 1fr;row-gap:12px}
+.tree p{font-size:14px;margin:5px 0 0}
+#regret{table-layout:fixed;font-size:16px;text-align:center}
+#regret td strong{display:block}
+#regret td.worst{box-shadow:inset 0 0 0 2px var(--warn)}
+#regret th:first-child{text-align:left}
+#regret th:last-child{background:#e7ebf1}
+#pickFixes .choice{font-weight:520;min-height:53px}
+#pickFixes span{margin-left:auto;font:600 14px var(--mono);white-space:nowrap}
+#log{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:9px 0}
+#decision button{flex:1 1 120px}
+@media(max-width:720px){.tokens{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{font-size:13px}.tile b{font-size:16px}.cutoff b{font-size:11px}}
+@media(max-width:500px){.tree .rail{padding:12px 8px;font-size:14px}.tree p{font-size:13px}.cutoff b{top:-1px;left:4px}.endtime{display:none}#regret th,#regret td{padding:9px 2px;font-size:12px}#regret th:first-child{width:24%}#regret th:last-child{width:18%}.rail{padding:12px}.controls{gap:6px}}
+@media(max-width:795px){.hero,.side{grid-template-columns:1fr;gap:16px}.hero{padding:29px 0 34px}.hero svg{max-width:384px}.hero h1{max-width:17ch}.hero p{max-width:none}nav{grid-template-columns:repeat(3,1fr)}section{padding:38px 0}figure{margin:17px 0}}
+@media(max-width:520px){body{font-size:16px}.pair{grid-template-columns:1fr}.answer{padding:14px}.small{font-size:14px}nav{grid-template-columns:1fr 1fr;gap:7px}nav a{padding:8px 10px}th,td{padding:8px 5px;font-size:13px}button{font-size:14px;padding:8px 10px}.result,.panel{padding:12px 13px}.top{padding:15px 0;gap:5px}h3{font-size:19px}}
+@media print{body{background:white}.hero{padding:1em 0}header,.hero p,header a{color:var(--ink)}nav,.top,.hero svg{display:none}section{padding:1em 0}figure,.answer{break-inside:avoid}}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap">
+<div class="top"><a href="../learning-path.md">← Learning path</a><span>Release decisions · 197–203</span></div>
+<div class="hero"><div><h1>Which risks should we cover?</h1><p>A college will release results to students tomorrow. There are two engineering days left. Decide what has to be safe, which failures the team can catch in time and how to spend the remaining hours.</p></div><svg viewBox="0 0 356 205" role="img" aria-label="Four incidents covered by preflight and three covered by template fixes add up to five distinct incidents. Two are shared.">
+<g font-size="14" fill="white"><text x="11" y="25">A · Preflight</text><text x="344" y="25" text-anchor="end">B · Templates</text></g>
+<rect x="8" y="43" rx="18" width="256" height="103" fill="#7dd6c7" fill-opacity=".25" stroke="#93e7d9" stroke-width="2"/>
+<rect x="142" y="54" rx="18" width="201" height="103" fill="#ffce86" fill-opacity=".27" stroke="#ffe3a3" stroke-width="2"/>
+<g text-anchor="middle" font-size="15" font-weight="700"><circle r="20" cx="44" cy="100" fill="#9ee3d7"/><text x="44" y="105" fill="#123c38">01</text><circle r="20" cx="109" cy="100" fill="#9ee3d7"/><text x="109" y="105" fill="#123c38">02</text><circle r="20" cx="174" cy="100" fill="#fff"/><text x="174" y="105" fill="#123c38">03</text><circle r="20" cx="239" cy="100" fill="#fff"/><text x="239" y="105" fill="#123c38">04</text><circle r="20" cx="304" cy="100" fill="#ffe3a3"/><text x="304" y="105" fill="#123c38">05</text></g>
+<g text-anchor="middle" fill="white" font-size="14"><text x="73" y="185">2 only in A</text><text x="204" y="185">2 shared</text><text x="302" y="185">1 only in B</text></g></svg></div>
+</div></header>
+<main class="wrap">
+<nav aria-label="Topics"><a href="#topic-197"><b>197</b>Minimums</a><a href="#topic-198"><b>198</b>Overlap</a><a href="#topic-199"><b>199</b>Deadlines</a><a href="#topic-200"><b>200</b>Information</a><a href="#topic-201"><b>201</b>Regret</a><a href="#topic-202"><b>202</b>Budget</a><a href="#topic-203"><b>203</b>Reopening</a></nav>
+<section id="topic-197"><div class="tag">197 / Mandatory safeguards</div>
+<h2>Which options are allowed at all?</h2><p class="lead">A result must go only to its student, after the examination board signs it off. The college also aims to publish quickly. A slow page and a premature disclosure can both be rare. A retry might deliver a result in time. It cannot make someone forget a grade.</p>
+<p>Start with the minimum protection needed for every route, including manual exports. A policy can impose a minimum. So can an explicit decision by the service owner that a particular irreversible harm is unacceptable. Cost and frequency help choose among options that meet that minimum.</p>
+<figure><h3>Make the release decision</h3><p>Model a download request. Could a smaller pilot compensate for a missing check? Try turning off one guarantee, then reducing the audience.</p>
+<div class="side">
+<div><label class="choice"><input type="checkbox" id="identity" checked>Server checks the signed-in student against this exact record</label>
+<label class="choice"><input type="checkbox" id="signed" checked>Server verifies board approval of this revision</label>
+<label class="choice"><input type="checkbox" id="pilot">Invite only 30 students</label>
+</div><div id="options"><div class="tag">Eligible release options</div><div id="allowed"></div><div class="result" id="gate" role="status"></div></div>
+</div>
+<figcaption>These are illustrative college rules. The model assumes a verified, staffed alternative for urgent requests that applies both checks independently.</figcaption>
+</figure>
+<p>Verify the claim by requesting a classmate’s record, a withdrawn revision and a newly corrected result. Confirm the server refuses each disallowed response, including cached downloads. Keep enough evidence for an audit without copying grades into logs. A disclosure already viewed cannot be recalled. A low expected count cannot undo one either.</p>
+<div class="answer"><div class="tag">Try another case</div><p>A one-off administrative export has no automatic entitlement check. Can a supervisor approve a manual alternative?</p><details><summary>Show answer</summary><p>Only if the governing rule permits that route and the alternative enforces the same minimum. Verify the recipient, record scope, current approval and delivery path. If the policy explicitly requires an automated check, an informal sign-off cannot authorise a bypass.</p></details></div>
+</section>
+<section id="topic-198"><div class="tag">198 / Overlapping safeguards</div>
+<h2>What does the second fix buy?</h2><p class="lead">Assume the mandatory checks pass. The team has eight distinct incidents that delayed publication in a rehearsal. Replay each with the same input and change one safeguard at a time. A case counts only if the change would have prevented the delay.</p>
+<p>Fix A catches four defects during preflight, leaving time for correction. Fix B supports a legacy template responsible for three delays. Two incidents qualify for both. Before adding counts, ask which <em>incident IDs</em> would be new.</p>
+<figure><h3>Build the union one case at a time</h3>
+<div class="controls"><label class="choice"><input type="checkbox" id="preflight" checked>A · Preflight</label><label class="choice"><input type="checkbox" id="template">B · Template support</label></div>
+<div id="coverage" class="tokens" aria-label="Cases prevented by each selected fix"></div>
+<div class="small">01–02 have bad field formats. 03–04 have legacy headers caught by either check. 05 uses an unsupported legacy layout. 06–08 are delivery failures.</div>
+<div class="result" id="union" role="status"></div>
+<figcaption>“Both” means either fix would have sufficed on its own. These are historical replays. You still need to verify that early detection leaves time for correction in the next release.</figcaption>
+</figure>
+<p>Count the union by adding both totals and subtracting the overlap once. With A already funded, B adds just case 05. With B already funded, A adds cases 01 and 02. One extra case may matter more than ten if it blocks a whole cohort. Keep a column for students affected and deadlines missed.</p>
+<div class="answer"><div class="tag">Try another case</div><p>One guard prevents incidents 2, 3 and 5. A second prevents 3, 5 and 6. A third produces an alert about 6 after the deadline. How many additional cases do the last two controls prevent?</p><details><summary>Show answer</summary><p>Only one. The second guard adds 6. The late alert can help investigate, but cannot prevent the original harm. Count it separately if it shortens a later disruption.</p></details></div>
+</section>
+<section id="topic-199"><div class="tag">199 / Recovery before a deadline</div>
+<h2>Work backwards from the promise</h2><p class="lead">A delivery stalls at 09:20. The registrar needs a verified receipt by 10:00. There are 40 minutes for detection, queueing for an operator, repair and verification. The final click alone cannot prove the registrar has the result.</p>
+<figure><h3>Find the last useful alarm</h3>
+<p>Start with a 12-minute repair and a five-minute receipt check. If the responder needs ten minutes to start, predict the latest safe alert time before moving detection.</p>
+<div class="side">
+<div><label class="row" for="detect">1 · Detect the stall<output id="detectOut" for="detect"></output></label><input type="range" id="detect" min="1" max="20" step="1" value="5"><label class="row" for="respond">2 · Wait for an operator<output id="respondOut" for="respond"></output></label><input type="range" id="respond" min="1" max="20" step="1" value="10"></div>
+<div><label class="row" for="repair">3 · Repair and resend<output id="repairOut" for="repair"></output></label><input type="range" id="repair" min="1" max="25" step="1" value="12"><label class="row" for="verify">4 · Verify receipt<output id="verifyOut" for="verify"></output></label><input type="range" id="verify" min="1" max="15" step="1" value="5"></div></div>
+<div class="timetrack" aria-hidden="true"><span class="starttime">09:20</span><span class="endtime">10:40</span><div id="timeline"></div><div class="cutoff"><b>10:00</b></div><span id="finish"></span></div>
+<div class="pair"><div class="panel">Last useful alert<div id="alarm" class="figureNum"></div></div><div class="panel">Latest repair start<div id="repairStart" class="figureNum"></div></div></div>
+<div class="result" id="deadline" role="status"></div>
+<div class="controls"><button id="atEdge">Reach the cutoff exactly</button><button id="slow">Try a busy queue</button><button id="usual">Reset</button></div>
+<figcaption>Numbered segments follow the controls in order. Times are local to one site and phases are sequential. An alarm before the stall would require foreknowledge. A computed time before 09:20 therefore rules out this reactive plan.</figcaption>
+</figure>
+<p>Work backwards for each milestone. Receipt by 10:00 minus five minutes gives a completed repair by 09:55. Subtract 12 minutes for the latest repair start, then ten for the alert deadline. At the exact limit, any delay breaks the promise. Rehearse the whole path under load. Adding typical stage times cannot establish a reliable worst case.</p>
+<div class="answer"><div class="tag">Try another case</div><p>A refund must settle by 18:00. The provider needs 25 minutes and the operator needs ten minutes after notification to submit it. A problem starts at 17:30. Can instant detection save this payment?</p><details><summary>Show answer</summary><p>No. The latest notification was 17:25. A faster alert cannot remove the five-minute deficit. An already-approved quicker settlement path could help. Otherwise notify the customer and reconcile the eventual payment.</p></details></div>
+</section>
+<section id="topic-200"><div class="tag">200 / Value of more information</div>
+<h2>Would you pay for half a day of investigation?</h2><p class="lead">In a separate planning estimate, the new export format either works for every college or exposes a compatibility problem. A normal release costs £0 extra if it works and £1,600 in recovery if it fails. A supervised release costs £500 in either state and avoids that recovery.</p>
+<p>The team can run a half-day compatibility check for £150 of engineering time plus the cost of waiting. Assume the check perfectly identifies this one problem before release. Put the same cost categories and time horizon on each branch.</p>
+<figure><h3>Compare the decision now with the decision after testing</h3><p>Before using the model, choose what you would do after each possible result. If your choice cannot change, what is the check worth for this decision?</p>
+<div class="side"><div><label class="row" for="prob">Chance of incompatibility<output id="probOut" for="prob"></output></label><input type="range" id="prob" min="0" max="100" step="1" value="25"><label class="row" for="wait">Cost of waiting half a day<output id="waitOut" for="wait"></output></label><input type="range" id="wait" min="0" max="400" step="10" value="80">
+<label class="choice"><input type="checkbox" id="informative" checked>Check can distinguish the two states</label>
+</div>
+<div class="tree"><div class="rail"><b id="checkCost"></b><p>Time and delay</p></div>
+<div class="rail" id="clean"></div><div class="rail" id="fault"></div></div></div>
+<div class="pair"><div class="panel">Best expected cost now<div class="figureNum" id="nowCost"></div><div id="nowPlan"></div></div><div class="panel">Check, then choose<div class="figureNum" id="laterCost"></div><div id="laterPlan"></div></div></div>
+<div class="result" id="information" role="status"></div>
+<figcaption>The wait cost is incurred once even if the test passes. An uninformative check leaves the two original possibilities unresolved. An imperfect but useful test needs its actual error rates.</figcaption>
+</figure>
+<p>At 25%, releasing normally costs £400 in expectation, less than £500. With perfect information, supervise only the incompatible quarter. The resulting expected release cost is £125, so the <b>gross value of perfect information</b> is £275. Subtract £230 for the check and waiting. The net saving is £45. A weaker test cannot be worth more for this same decision.</p>
+<div class="answer"><div class="tag">Try another case</div><p>Your only two options both depend on a provider accepting a format. A test reveals that the provider is slow, but cannot distinguish which format it accepts. Does that settle the choice?</p><details><summary>Show answer</summary><p>No. If the result does not change the expected ranking or enable a new action, its information has zero value for this particular choice. It might help plan a longer timeout. Price that separate decision on its own merits.</p></details></div>
+</section>
+<section id="topic-201"><div class="tag">201 / Regret across scenarios</div>
+<h2>How far behind could each choice finish?</h2><p class="lead">The registrar disputes the probabilities. Instead of assigning odds, the team estimates extra staff and delay costs for three plausible futures. A lower cost is better. Within each future, measure the gap to the cheapest available action. That gap is regret.</p>
+<figure><h3>Read one column at a time</h3><p>Find the cheapest choice in each column. Then switch to regret. Which row has the smallest worst gap?</p>
+<div class="controls" role="group" aria-label="Table measure" id="metric"><button>Total cost</button><button>Regret</button></div>
+<table id="regret"><caption id="measure"></caption><thead><tr><th>Plan</th><th>Quiet</th><th>Busy</th><th>Surge</th><th>Worst</th></tr></thead><tbody id="rows"></tbody></table>
+<label class="choice"><input type="checkbox" id="worse">A restriction still leaves £1,300 of surge cost</label>
+<div class="result" id="regretCall" role="status"></div>
+<figcaption>Green cells mark the cheapest choice in each future. Outlined cells show the largest entry in each row. “Restrict” limits the release to supported cohorts. “Delay” buys a verified replacement window.</figcaption></figure>
+<p>In a quiet week, restricting costs £150 more than shipping. During a normal surge it costs £50 more than delaying. Its largest regret is £150. Delaying has a lower worst <em>total cost</em> of £600, but gives up £600 in the quiet week. Choose the criterion that fits the commitment. A hard £600 loss ceiling would remove the other two options.</p>
+<p>Minimising maximum regret treats the chosen scenarios seriously without pretending to know their odds. It depends on which futures you include and which alternatives you compare. Change the surge assumption and rerun the choice before defending it.</p>
+<div class="answer"><div class="tag">Try another case</div><p>Two plans cost [£30, £70] and [£50, £60] in quiet and busy periods. Which has the smaller maximum regret?</p><details><summary>Show answer</summary><p>The best costs are £30 and £60. The first plan’s regrets are £0 and £10. The second plan’s are £20 and £0. The first minimises worst regret, although the second keeps total cost at or below £60.</p></details></div>
+</section>
+<section id="topic-202"><div class="tag">202 / Choosing a set of fixes on a budget</div>
+<h2>Spend two days without counting a save twice</h2><p class="lead">Return to the eight rehearsal incidents. Mandatory safeguards already pass. You have two engineering days to prevent as many late results as possible. For this first comparison each case has equal weight. Detection is useful only when a responder can recover in time.</p>
+<figure><h3>Build a release package</h3><p>Try both prevention fixes. Now trade one for an alarm and a tested replay. Predict the extra cases saved before comparing the rows.</p>
+<div class="side"><div id="pickFixes">
+<label class="choice"><input type="checkbox" id="fix0" checked>A · Preflight<span>1 day</span></label><label class="choice"><input type="checkbox" id="fix1" checked>B · Template support<span>1 day</span></label><label class="choice"><input type="checkbox" id="fix2" >C · Delivery alarm<span>½ day</span></label><label class="choice"><input type="checkbox" id="fix3" >D · Safe replay<span>½ day</span></label>
+<label class="choice"><input type="checkbox" id="staffed" checked>Trained operator on duty</label>
+</div><div><div class="tag">Effort booked</div><div id="spent" class="figureNum"></div><div class="gauge"><i id="effortUsed"></i></div>
+<p class="small"><b>C</b> detects 04–08. <b>D</b> needs the event ID from C. Only 04, 06 and 07 allow verified replay before cutoff. A staffed operator is required. A and B retain their earlier coverage.</p>
+</div></div>
+<div class="tokens" id="bundle"></div>
+<div class="result" id="packageCall" role="status"></div>
+<div class="controls"><button id="compare">Compare feasible plans</button></div>
+<div id="comparison" hidden></div>
+<figcaption>“Found” means detected without avoiding lateness. “Miss” means neither prevented nor detected by this package. Shown costs include setup and testing. The operator must already be available outside this engineering budget.</figcaption>
+</figure>
+<p>Keep prevention, detection and successful recovery separate. A prevented case cannot be recovered a second time. For 05, the template must change. For 08, the external acknowledgement is missing and replay would be unsafe. Name the colleague who will reconcile these outcomes and the point when students must be told.</p>
+<div class="answer"><div class="tag">Try another case</div><p>Only case 05 delays an entire class. Every other case affects one student. Should you still maximise the number of cases handled?</p><details><summary>Show answer</summary><p>Recalculate with students affected or a deadline-based harm measure. A plan covering 05 can dominate a higher raw count. If the class has a mandatory deadline, filter out infeasible plans before ranking the rest. Check that the other cases do not overlap the same students.</p></details></div>
+</section>
+<section id="topic-203"><div class="tag">203 / When to reopen a decision</div>
+<h2>Decide in advance what will change the plan</h2><p class="lead">A college can tolerate occasional late records while the service is staffed. A confirmed disclosure to the wrong student is different. Agree on a trigger, the immediate action and evidence for resuming before the pressure of a live incident.</p>
+<div class="pair"><div class="rail"><h3>Severe event</h3><p>One confirmed wrong-recipient disclosure stops the affected route immediately. Contain it and notify the incident owner. Restart only after the cause is fixed, the failure is retested and an independent owner approves.</p></div>
+<div class="rail"><h3>Routine delays</h3><p>Restrict after two consecutive complete weeks above 2% late. Lift a routine restriction after a verified fix and two consecutive pilot weeks at or below 1%. Each week needs at least 500 comparable records. An ineligible week breaks the sequence.</p></div></div>
+<figure><h3>Take the release chair</h3><p>Choose a record, then decide. Each pair contains complete, comparable weeks. Cases are independent. The severe-event rule takes priority.</p>
+<div class="controls" role="group" aria-label="Release record" id="record"><button>One spike</button><button>Two weeks</button><button>Disclosure</button><button>Small pilot</button><button>Recovery</button><button>Exactly 2%</button></div>
+<div class="tag" id="current"></div><div id="log"></div><p id="facts"></p>
+<div class="controls" id="decision" role="group" aria-label="Choose an action"><button>Keep current limits</button><button>Restrict</button><button>Stop route</button><button>Lift restriction</button></div>
+<div class="result" id="trigger" role="status"></div>
+<figcaption>These are operational triggers for this case. Two green weeks do not prove a universal failure rate. Investigate credible alerts immediately even before confirmation.</figcaption></figure>
+<p>Give the duty manager authority to restrict, record the decision time and set the next review. Monitor stalled work that never produced a completion event. Restricting service changes the population you observe. Compare similar cohorts and deliberately test the path you plan to restore.</p>
+<div class="answer"><div class="tag">Challenge a reassuring number</div><p>A new release has zero reports of data exposure in a week, but the team disabled the only detector. Can the incident owner use this week to lift a safety hold?</p><details><summary>Show answer</summary><p>No. The missing evidence comes from an observation failure. Restore independent detection, reconcile delivered records and verify the repaired boundary against the original failure. Use the agreed owner’s approval before reopening.</p></details></div>
+</section>
+</main>
+<footer class="wrap row"><a href="#top">↑ Back to topics</a><span>Illustrative cases · No data is saved</span><a href="../learning-path.md">Learning path →</a></footer>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const num = id => Number($(id).value)
+function show(id, heading, text, tone = '') {
+  const box = $(id)
+  box.className = 'result ' + tone
+  box.innerHTML = '<b>' + heading + '</b>' + text
+}
+function observe(ids, update) {
+  ids.forEach(id => $(id).addEventListener('input', update))
+  update()
+}
+function choose(id, update) {
+  const buttons = Array.from($(id).querySelectorAll('button'))
+  function set(selected) {
+    buttons.forEach((b,i) => b.setAttribute('aria-pressed',i === selected))
+    update(selected)
+  }
+  buttons.forEach((b,i) => b.onclick = () => set(i))
+  set(0)
+}
+const checked = id=>$(id).checked
+const money = value=>'£'+value.toLocaleString('en-GB',{maximumFractionDigits:2})
+observe(['identity','signed','pilot'],()=>{
+  const who=checked('identity'),what=checked('signed'),small=checked('pilot')
+  $('allowed').innerHTML='<p class="panel pass">Verified manual requests · Allowed</p><p class="panel '+(who&&what?'pass':'risk')+'">'+(small?'Pilot release':'General release')+' · '+(who&&what?'Eligible':'Blocked')+'</p>'
+  const reason=[!who?'Recipient identity is unverified.':'',!what?'Approval of this revision is unverified.':''].join(' ')
+  show('gate',who&&what?'Minimum met in this model':'Keep automatic publication off',who&&what?'Now compare operational risk, time to recover and audience size. These checks alone say nothing about delivery speed.':reason+' '+(small?'A smaller audience reduces exposure but the same duty applies to every student.':'Use the verified route for urgent requests.'),who&&what?'pass':'risk')
+})
+const ids=[1,2,3,4,5,6,7,8]
+const label=n=>String(n).padStart(2,'0')
+const A=[1,2,3,4],B=[3,4,5],D=[4,6,7]
+function tile(n,name,kind){
+  return '<div class="tile '+kind+'"><b>'+label(n)+'</b>'+name+'</div>'
+}
+observe(['preflight','template'],()=>{
+  const a=checked('preflight'),b=checked('template')
+  const covered=[]
+  $('coverage').innerHTML=ids.map(n=>{
+    const first=a&&A.includes(n),second=b&&B.includes(n)
+    if(first||second)covered.push(n)
+    return first&&second?tile(n,'Both','both'):first?tile(n,'A','a'):second?tile(n,'B','b'):tile(n,'Open','')
+  }).join('')
+  const remaining=ids.filter(n=>!covered.includes(n)).map(label).join(', ')
+  show('union',covered.length+' of 8 prevented.',(a&&b?'4 + 3 − 2 = 5. Two cases are shared.':a?'B would add 05 only.':b?'A would add 01 and 02.':'Nothing changes yet.')+' Still exposed · '+remaining+'.')
+})
+const clock=m=>label(Math.floor((560+m)/60))+':'+label((560+m)%60)
+const times=['detect','respond','repair','verify']
+function deadline(){
+  const values=times.map(num),sum=values.reduce((a,b)=>a+b),slack=40-sum
+  const start=40-values[2]-values[3],last=start-values[1]
+  times.forEach((id,i)=>$(id+'Out').value=values[i]+' min')
+  $('timeline').innerHTML=values.map((v,i)=>'<span style="width:'+100*v/80+'%">'+(v>=5?i+1:'')+'</span>').join('')
+  $('finish').style.left=Math.max(10,Math.min(90,sum*100/80))+'%'
+  $('finish').textContent=clock(sum)
+  $('alarm').textContent=clock(last)
+  $('repairStart').textContent=clock(start)
+  const result=slack<0?(-slack)+' min late':slack===0?'Exactly on time, no margin':slack+' min to spare'
+  show('deadline',result,'Alert at '+clock(values[0])+', repair begins at '+clock(values[0]+values[1])+', receipt verified at '+clock(sum)+'. '+(last<0?'Even instant detection could not rescue this schedule. Shorten a later phase or use a different route.':'The four phases take '+sum+' minutes against a 40-minute allowance.'),slack<=0?'risk':'pass')
+}
+observe(times,deadline)
+function setTimes(values){times.forEach((k,i)=>$(k).value=values[i]);deadline()}
+$('atEdge').onclick=()=>setTimes([13,10,12,5])
+$('slow').onclick=()=>setTimes([5,20,18,8])
+$('usual').onclick=()=>setTimes([5,10,12,5])
+observe(['prob','wait','informative'],()=>{
+  const p=num('prob'), cost=150+num('wait'), perfect=checked('informative')
+  const normal=16*p, now=Math.min(500,normal)
+  const release=perfect?5*p:now, gross=now-release, net=gross-cost
+  const action=normal<500?'Normal release':'Supervised release'
+  $('probOut').value=p+'%'
+  $('waitOut').value=money(num('wait'))
+  $('checkCost').textContent=money(cost)
+  $('clean').innerHTML='<b>Compatible · '+(100-p)+'%</b><p>'+(perfect?'Normal release':action)+' · '+money(perfect||normal<500?0:500)+'</p>'
+  $('fault').innerHTML='<b>Incompatible · '+p+'%</b><p>'+(perfect?'Supervised release':action)+' · '+money(perfect||normal>=500?500:1600)+'</p>'
+  $('nowCost').textContent=money(now)
+  $('nowPlan').textContent=action+'. Compare '+money(normal)+' with £500.'
+  $('laterCost').textContent=money(release+cost)
+  $('laterPlan').textContent=money(release)+' expected release cost + '+money(cost)+' for the test and waiting.'
+  show('information',net>0?'Checking saves '+money(net)+' in expectation.':net<0?'Choosing now saves '+money(-net)+' in expectation.':'The options tie.',(perfect?'The check avoids '+money(gross)+' of expected loss before its own costs.':'Neither state can be distinguished, so the same choice applies in both. There is no information gain for this decision.')+' The check costs '+money(cost)+'.',net>0?'pass':'')
+})
+let mode=0
+function regrets(){
+  const costs=[[0,300,1800],[150,180,checked('worse')?1300:650],[600,600,600]]
+  const best=costs[0].map((_,j)=>Math.min(...costs.map(r=>r[j])))
+  const names=['Ship','Restrict','Delay']
+  const cells=costs.map(r=>r.map((v,j)=>v-(mode?best[j]:0)))
+  const worst=cells.map(r=>Math.max(...r))
+  const winner=worst.indexOf(Math.min(...worst))
+  $('measure').textContent=mode?'Regret in pounds · cost minus column minimum':'Extra cost in pounds'
+  $('rows').innerHTML=cells.map((row,i)=>'<tr><th scope="row">'+names[i]+'</th>'+row.map((v,j)=>'<td class="'+(costs[i][j]===best[j]?'pass ':'')+(v===worst[i]?'worst':'')+'">'+v+'</td>').join('')+'<td><strong>'+worst[i]+'</strong></td></tr>').join('')
+  show('regretCall',names[winner]+' has the smallest worst '+(mode?'regret':'cost')+' at '+money(worst[winner])+'.',mode?'The best surge cost is £600. Restriction falls behind it by '+money(cells[1][2])+'. Compare the largest gaps across all three rows.':'The cheapest choices cost £0, £180 and £600. Subtract each minimum from its own column to see the cost of choosing differently.')
+}
+$('worse').oninput=regrets
+choose('metric',i=>{mode=i;regrets()})
+const fixIds=['fix0','fix1','fix2','fix3']
+function review([a,b,c,d]){
+  const days=Number(a)+Number(b)+.5*Number(c)+.5*Number(d)
+  const actions=ids.map(n=>{
+    if((a&&A.includes(n))||(b&&B.includes(n)))return 'Prevent'
+    if(c&&d&&checked('staffed')&&D.includes(n))return 'Recover'
+    return c&&n>=4?'Found':'Miss'
+  })
+  const left=ids.filter(n=>['Found','Miss'].includes(actions[n-1]))
+  return {days,actions,left,valid:days<=2&&(!d||c)}
+}
+function packageView(){
+  const picks=fixIds.map(checked)
+  const {days,actions,left,valid}=review(picks)
+  $('spent').textContent=days+' of 2 days'
+  $('effortUsed').style.width=Math.min(days*50,100)+'%'
+  $('effortUsed').style.background=days>2?'var(--warn)':''
+  $('bundle').innerHTML=actions.map((s,i)=>tile(i+1,s,({Prevent:'a',Recover:'both',Found:'b',Miss:'miss'})[s])).join('')
+  const over=days>2?'Over budget by '+(days-2)+' days. ':''
+  const missing=picks[3]&&!picks[2]?'D needs C to identify the delivery. ':''
+  const staff=picks[3]&&!checked('staffed')?'Without a responder no late case is recovered. ':''
+  show('packageCall',valid?(8-left.length)+' of 8 delays avoided':'Infeasible package',over+missing+staff+(valid?'Still late · '+left.map(label).join(', ')+'.':'The tiles show hypothetical effects only. Change the plan before counting them.'),valid?'':'risk')
+  const possible=[]
+  for(let mask=0;mask<16;mask++){
+    const bits=fixIds.map((_,i)=>!!(mask&(1<<i)))
+    const plan=review(bits)
+    if(plan.valid)possible.push({...plan,name:'ABCD'.split('').filter((_,i)=>bits[i]).join('')||'None'})
+  }
+  possible.sort((x,y)=>x.left.length-y.left.length||x.days-y.days)
+  const top=possible[0]
+  $('comparison').innerHTML='<p><b>'+top.name+' avoids '+(8-top.left.length)+' delays.</b> '+(checked('staffed')?'A prevents 01–04. C and D rescue 06 and 07. Replay of 04 adds nothing after A.':'Only prevention changes outcomes without a responder. A and B together cover 01–05.')+'</p><table><caption>Feasible choices · most delays avoided first</caption><thead><tr><th>Plan</th><th>Days</th><th>Saved</th><th>Still late</th></tr></thead><tbody>'+possible.map(p=>'<tr><th scope="row">'+p.name+'</th><td>'+p.days+'</td><td>'+(8-p.left.length)+'</td><td>'+p.left.map(label).join(', ')+'</td></tr>').join('')+'</tbody></table>'
+}
+observe([...fixIds,'staffed'],packageView)
+$('compare').setAttribute('aria-controls','comparison')
+$('compare').setAttribute('aria-expanded','false')
+$('compare').onclick=()=>{
+  $('comparison').hidden=!$('comparison').hidden
+  $('compare').setAttribute('aria-expanded',!$('comparison').hidden)
+  $('compare').textContent=$('comparison').hidden?'Compare feasible plans':'Hide comparison'
+}
+const weeks=[
+  [false,[8,1000],[35,1000],'No severe event. The duty manager is investigating a slow queue.',0,'Only the second week exceeds 2%. Keep operating under current limits and investigate the spike now.'],
+  [false,[23,1000],[14,500],'No severe event. Both queues have confirmed timestamps.',1,'2.3% and 2.8% both exceed 2% with sufficient volume. Restrict while the team investigates.'],
+  [false,[3,1000],[2,1000],'One confirmed disclosure to the wrong student today.',2,'A single confirmed disclosure triggers containment immediately, regardless of routine delay rates. A separate restart decision requires a fix, retest and independent approval.'],
+  [true,[1,100],[3,500],'The routine delay fix is verified. No disclosure occurred.',0,'The first week has too few records. Only the second qualifies. Keep the restriction until two consecutive eligible pilot weeks pass.'],
+  [true,[5,500],[7,1000],'The routine delay fix is verified. No disclosure occurred.',3,'Both 1.0% and 0.7% satisfy the inclusive recovery threshold with adequate volume. Lift the routine restriction and monitor the restored cohort.'],
+  [false,[20,1000],[22,1000],'No disclosure occurred. The first count has been independently verified.',0,'Exactly 2% does not exceed 2%. Only the second week meets the escalation rule. Continue monitoring and check for rising backlog.']
+]
+let selected=0
+const actions=[...$('decision').querySelectorAll('button')]
+choose('record',i=>{
+  selected=i
+  const [limited,w1,w2,facts]=weeks[i]
+  $('current').textContent=limited?'Current state · Routine restriction':'Current state · Normal operation'
+  $('log').innerHTML=[w1,w2].map(([n,d],j)=>'<div class="rail"><b>Week '+(j+1)+'</b><div class="figureNum">'+(100*n/d).toFixed(1)+'%</div>'+n+' late of '+d+'</div>').join('')
+  $('facts').textContent=facts
+  actions.forEach(b=>b.setAttribute('aria-pressed','false'))
+  show('trigger','Your decision','Choose an action above and name the rule that authorises it.')
+})
+actions.forEach((b,i)=>b.onclick=()=>{
+  const [,,,,key,why]=weeks[selected]
+  actions.forEach((button,j)=>button.setAttribute('aria-pressed',i===j))
+  show('trigger',i===key?'That follows the policy.':'Recheck the trigger.',why,i===key?'pass':'risk')
+})
+</script>
+</body>
+</html>

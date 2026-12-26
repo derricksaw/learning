@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Did the locker open? · Whiteboard practice</title>
+<style>
+:root{--ink:#14223f;--blue:#304bbe;--muted:#475976;--border:#c9d5e5;--sky:#ebefff;--teal:#056653;--mint:#ddf6ea;--warm:#fff0d8}
+*{box-sizing:border-box}
+html{scroll-padding-top:64px}
+body{margin:0;background:#f6f8fc;font:17px/1.6 system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere}
+main,header>div,nav>div,footer{width:min(1080px,92%);margin:auto}
+header,nav{background:#14223f;color:white}
+header>div{display:grid;align-items:center;gap:5%;grid-template-columns:1.4fr 1fr;padding:65px 0}
+header p{color:#dce5fa;max-width:58ch}
+h1,h2{font:400 clamp(34px,4.8vw,51px)/1.04 Georgia,serif;letter-spacing:-.035em;margin:14px 0;text-wrap:balance}
+h1{font-size:clamp(44px,6vw,80px)}
+h1 em{color:#c1d2ff}
+h3{font-size:20px;line-height:1.25;letter-spacing:-.015em;margin:18px 0 8px}
+p{margin:8px 0 17px}
+.tag,small,dt{font:650 12px/1.5 ui-monospace,monospace;letter-spacing:.07em;color:var(--blue);text-transform:uppercase}
+header .tag{color:#c6ffa0}
+nav{position:sticky;top:0;z-index:4;border-top:1px solid #ffffff42}
+nav>div,.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+nav>div{justify-content:space-between}
+nav a{padding:12px 4px;color:white;text-decoration:none;font-size:14px}
+nav a:hover,nav a:focus-visible{color:#c6ffa0;text-decoration:underline}
+section{padding:55px 0;border-bottom:1px solid var(--border)}
+.lead{font-size:19px;max-width:71ch;color:#354768}
+.board,details,.paper{border:1px solid var(--border);border-radius:15px;padding:clamp(16px,2.4vw,28px);background:white;margin:20px 0}
+.paper{background-color:white;background-image:radial-gradient(#d8e1f2 .8px,transparent .8px);background-size:14px 14px}
+.board>:first-child,.paper>:first-child{margin-top:0}
+.board>:last-child,.paper>:last-child,details>:last-child{margin-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.grid>*{min-width:0}
+figure{margin:0}
+svg{display:block;width:100%;height:auto;max-width:555px;margin:auto}
+figcaption,.muted{color:var(--muted);font-size:15px;line-height:1.55}
+figcaption{margin-top:14px}
+button,input,select,textarea{font:inherit}
+button,select{background:#fff;color:var(--blue);font-weight:620;border:1px solid #aebed8;border-radius:9px;font-size:15px;line-height:1.4;min-height:42px;padding:9px 14px;cursor:pointer;max-width:100%}
+button:hover,select:hover{background:var(--sky)}
+button[aria-pressed=true],button.primary{background:var(--blue);color:white;border-color:var(--blue)}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #d97a10;outline-offset:3px}
+label{display:block;margin:14px 0 6px;font-weight:600}
+input[type=range],textarea{width:100%;accent-color:var(--blue)}
+textarea{display:block;min-height:105px;border:1px solid #aebed8;background:#fff;border-radius:10px;padding:12px;resize:vertical;color:var(--ink)}
+output{font-weight:650;color:var(--blue)}
+.note,.case,blockquote{padding:14px 18px;border-radius:10px;background:var(--sky);margin:16px 0}
+.case{background:var(--warm)}
+blockquote{border-left:4px solid var(--teal);background:var(--mint)}
+summary{cursor:pointer;color:var(--blue);font-weight:650}
+details[open] summary{margin-bottom:14px}
+code{font-size:.94em}
+.record{border-top:1px solid var(--border);padding:11px 0;display:grid;gap:8px;grid-template-columns:74px 1fr}
+.record b{color:var(--teal)}
+.stack{display:grid;gap:9px}
+.stack button{text-align:left}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45;margin-top:14px}
+td,th{padding:12px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+th{background:#ecf0fa}
+tbody tr[data-match=yes]{background:var(--mint)}
+tbody tr[data-match=no]{color:#53627c;background:#f3f5f8}
+footer{padding:24px 0 68px}
+a{color:var(--blue);text-underline-offset:3px}
+[hidden]{display:none!important}
+@media(max-width:875px){nav a span{display:none}.grid{grid-template-columns:1fr;gap:12px}header>div{grid-template-columns:1fr;padding:35px 0;gap:14px}header svg{max-width:340px}section{padding:38px 0}}
+@media(max-width:500px){body{font-size:16px}nav>div{gap:2px}.lead{font-size:17px}.paper{padding:10px}th,td{font-size:13px;padding:9px 4px}nav a{padding-inline:3px}button{font-size:14px}.tag{font-size:11px}.board{padding:15px}}
+</style>
+</head>
+<body>
+<header><div>
+<div><div class="tag">Visual Notes · 209–214 · Technical expression</div>
+<h1>Did the locker<br><em>actually open?</em></h1>
+<p>The courier saw “Success”. The customer says the parcel never arrived. You have a marker and a blank board. What can you draw without making a promise the system cannot keep?</p>
+<p>Use this illustrative incident to practise drawing what happened, where the evidence ends and how you would change the design.</p></div>
+<svg viewBox="0 0 400 275" role="img" aria-label="The courier sees Accepted for request K7. Whether locker 12 opened is still unknown.">
+<g fill="#25375c" stroke="#889ccb" stroke-width="1.5"><rect x="191" y="13" width="195" height="241" rx="10"/><path d="M206 30h75v60h-75zM295 30h76v60h-76zM206 104h75v60h-75zM206 178h75v60h-75zM295 178h76v60h-76z"/></g>
+<g fill="none" stroke="#c6ffa0" stroke-width="2.4"><path d="M295 104h76v60h-76z" stroke-dasharray="5 4"/><path d="M108 134H285" stroke-dasharray="6 5"/><path d="m274 126 11 8-11 8"/></g>
+<rect x="6" y="55" width="110" height="160" rx="16" fill="#f3f6ff"/><path d="M48 69h26M44 202h34" stroke="#526483" stroke-width="4" stroke-linecap="round"/>
+<g font-family="system-ui" text-anchor="middle" fill="#152344" font-size="17"><text x="61" y="105">K7</text><text x="61" y="140" fill="#006b52" font-weight="700">Accepted</text><text x="61" y="172" font-size="13">Locker 12</text><text x="333" y="145" fill="#c6ffa0" font-size="33">?</text><text x="152" y="119" fill="#dfeaff" font-size="14">Proof</text></g>
+</svg></div></header>
+<nav aria-label="Topics"><div>
+<a href="#topic-209">209 <span>Define</span></a><a href="#topic-210">210 <span>Trace</span></a><a href="#topic-211">211 <span>Order</span></a><a href="#topic-212">212 <span>Compare</span></a><a href="#topic-213">213 <span>Propose</span></a><a href="#topic-214">214 <span>Rehearse</span></a>
+</div></nav>
+<main>
+<section id="topic-209"><div class="tag">209 / Operational definitions</div>
+<h2>Give “success” a witness</h2>
+<p class="lead">An operational definition says how to recognise a condition. Take the sentence you heard, underline the verb and name a record or observation that would justify using that verb.</p>
+<div class="grid">
+<div class="board"><h3>Which claim can you defend?</h3>
+<p>In this design the hub replies only after saving a command. Each request ID identifies one command for one locker. Add evidence about K7, then say the strongest sentence you could put in a support ticket.</p>
+<div class="row" id="sources" role="group" aria-label="Available evidence"><button>Hub</button><button>+ Controller</button><button>+ Sensor</button></div>
+<div id="records"></div>
+<details id="claim"><summary>Compare your wording</summary><p id="wording"></p></details>
+</div>
+<div><h3>Write a legend before the first box</h3>
+<p><b>Accepted</b> means the hub durably recorded K7. <b>Actuated</b> means the controller pulsed the latch. A jam can keep a pulsed latch shut. <b>Opened</b> means the door moved from closed to open. A calibrated contact can witness that movement.</p>
+<p>Each term has a different witness. A parcel being deposited is a fourth claim. Even a reliable door sensor cannot see the contents of the locker.</p>
+<blockquote>“When we say delivered, do we mean the door opened, or that a parcel went inside? The distinction changes what we need to instrument.”</blockquote>
+<p class="muted">For this exercise assume one operation at a time on locker 12, an intact event log and a verified sensor. Without those assumptions, qualify the claim as a sensor report and check the operation binding.</p>
+</div></div>
+<details><summary>A printer accepted a boarding pass. Can the gate assume the traveller has it?</summary><p>Acceptance establishes that a job entered the system. A printer completion record could support a claim about printing. Neither proves collection by the traveller. Ask which of those claims matters to the gate.</p></details>
+</section>
+<section id="topic-210"><div class="tag">210 / Knowledge at each hop</div>
+<h2>Draw the return arrow separately</h2>
+<p class="lead">A command travels toward an effect. Evidence of that effect has to get back to somebody. Start with the actual exchange and stop the pen as soon as you run out of observations.</p>
+<div class="grid">
+<figure class="paper">
+<svg id="trace" viewBox="0 0 400 386" role="img" aria-label="Sequence diagram drawn one message at a time"></svg>
+<figcaption>Time runs down. Solid arrows are commands. Dashed arrows carry evidence. The pale vertical lines show who could exchange a message.</figcaption>
+</figure>
+<div>
+<h3>Reconstruct one successful opening</h3>
+<p>First draw the courier’s app, the hub and the locker. The hub persists the request, replies to the app, then sends the command to the locker. Draw these messages one at a time. Predict when the app first has evidence of movement.</p>
+<div class="row"><button id="back">← Undo</button><button class="primary" id="forward">Draw next →</button><button id="clear">Clear</button></div>
+<div class="note" id="traceInfo" aria-live="polite"></div>
+<label><input type="checkbox" id="lost"> Drop the door report on the way back</label>
+<p class="muted">Change the switch with all six steps visible. Keep the physical movement fixed. Compare what each participant can safely record now.</p>
+</div></div>
+<details><summary>At which line could the app first display “Door opened”?</summary><p>Line six carries the hub’s confirmed observation to the app. At line four the movement has occurred, but the evidence is still local to the locker. With a lost report the app can show “Waiting for door confirmation” and query the site later if it retains a record. A request timeout alone cannot justify a second pulse.</p></details>
+</section>
+<section id="topic-211"><div class="tag">211 / Ordering uncertain timestamps</div>
+<h2>When do two clocks disagree enough to matter?</h2>
+<p class="lead">Two teams export logs. On the board, replace each timestamp with a range of possible times on the same reference clock. Leave a gap between events only when the bounds justify it.</p>
+<div class="board">
+<div class="grid"><div>
+<h3>Did the door open before the courier cancelled?</h3>
+<p>In a second incident the locker recorded movement at <b>12:00:04</b>. The app recorded a cancel tap at <b>12:00:07</b>. Neither record acknowledges the other. Assume each timestamp describes the event itself, with the same bound on each clock’s absolute error.</p>
+<label for="error">Clock error bound ±<output id="err"></output> seconds</label>
+<input id="error" type="range" min="0" max="3" value="1" step=".5">
+<p class="muted">Try ±1.5. Does touching count as strictly earlier? Give two possible histories at ±2.</p>
+</div>
+<figure><svg id="clock" viewBox="0 0 400 203" role="img" aria-label="Time intervals for movement and cancel tap"></svg>
+<figcaption>Seconds after noon. Every point along a bar is compatible with its recorded time and error bound.</figcaption>
+<p class="note" id="order" aria-live="polite"></p></figure></div>
+</div>
+<h3>Show the calculation under the axis</h3>
+<p>With bound <i>e</i>, movement is in [4 − <i>e</i>, 4 + <i>e</i>] and cancellation in [7 − <i>e</i>, 7 + <i>e</i>]. The first event is definitely earlier only if <b>4 + <i>e</i> &lt; 7 − <i>e</i></b>. The three-second gap has to cover both errors.</p>
+<details><summary>Try two histories at ±2, then check</summary><p>Opening at 2 and tapping cancel at 9 fits. Opening at 6 and tapping at 5 also fits. Both could generate these logs. A screenshot that rounds timestamps to seconds would introduce another uncertainty to account for.</p><p>In production, verify the bound at the time of the incident. A log timestamp taken on ingestion may include an unknown delay. One independent ordering clue could be a cancel request containing the identifier of a door event the app had already received. That would place the observed event before the request was sent. You would still need evidence connecting it to the user’s tap.</p></details>
+</section>
+<section id="topic-212"><div class="tag">212 / Distinguishing possible histories</div>
+<h2>Draw the fork that matters</h2>
+<p class="lead">A blank space in a trace can conceal several histories. To plan the next investigation, draw one row per candidate history. Add a column only if some possible observation would split the rows.</p>
+<div class="board">
+<h3>K7 was accepted. No door report reached the hub.</h3>
+<p>The site controller keeps a local journal. Consider just these four explanations. Assume a complete journal through the end of the attempt, a working sensor and a single cause. Other cases remain possible outside this model.</p>
+<div class="row" id="tests" role="group" aria-label="Add one verified observation"><button>Hub only</button><button>Pulse recorded</button><button>No pulse</button><button>Door moved</button></div>
+<table><thead><tr><th>History</th><th>Pulse</th><th>Door moved</th><th>Fits?</th></tr></thead><tbody id="candidates">
+<tr><td>Command never arrived</td><td>No</td><td>No</td><td></td></tr>
+<tr><td>Controller rejected K7</td><td>No</td><td>No</td><td></td></tr>
+<tr><td>Latch jammed</td><td>Yes</td><td>No</td><td></td></tr>
+<tr><td>Door report lost</td><td>Yes</td><td>Yes</td><td></td></tr>
+</tbody></table>
+<div class="note" id="remaining" aria-live="polite"></div>
+</div>
+<div class="grid"><div><h3>Keep the fork unresolved</h3><p>Two rows with the same predictions are indistinguishable with those observations. Draw both branches, bracket what they share and label the missing discriminator. It is legitimate to leave an arrow open.</p></div>
+<div><h3>Try it before revealing</h3><p>The journal confirms no pulse. Which record would separate the remaining cases?</p>
+<details><summary>Compare a useful next observation</summary><p>Find an authenticated rejection for K7 on this controller. Its presence puts the command at the site, which rules out non-arrival. An empty, truncated log would leave both histories open. Start by checking journal coverage.</p></details></div></div>
+</section>
+<section id="topic-213"><div class="tag">213 / Drawing a design change</div>
+<h2>Show the new obligation in the same place</h2>
+<p class="lead">Make the current and proposed views comparable. Freeze the positions, keep the same request ID, and draw the one new responsibility in a different line style. Give it an owner and a failure case.</p>
+<div class="grid">
+<div>
+<h3>Recover evidence after a network outage</h3>
+<p>The current site sends the report once. The proposed controller keeps a durable copy and resends it until the hub acknowledges a durable write. Predict what happens when the acknowledgement itself disappears.</p>
+<div class="row" id="proposal" role="group" aria-label="Design variant"><button>Current</button><button>Proposed</button><button>Lost acknowledgement</button></div>
+<p class="note" aria-live="polite" id="delta"></p>
+<p class="muted">Scope the claim to events that have reached durable site storage. Power loss between physical motion and recording the event still leaves a gap.</p>
+</div>
+<figure class="paper">
+<svg id="design" viewBox="0 0 400 315" role="img" aria-label="A site controller sends door event E9 to the hub. The proposed change adds a durable journal and acknowledgements."></svg>
+<figcaption>Solid lines show the existing path. Dashed lines show the proposal. E9 is the event ID. K7 identifies the original command.</figcaption>
+</figure></div>
+<details><summary>Someone proposes replaying K7 whenever E9 is missing. How do you edit the drawing?</summary><p>Put the replay arrow on the journal’s <em>event</em> path. Repeating K7 could pulse a door that has since been closed. Replaying E9 repeats an observation. The hub needs a stable event ID and an atomic way to apply the observation once. Set a retention policy for outages and surface unacknowledged backlog before the site runs out of storage.</p></details>
+</section>
+<section id="topic-214"><div class="tag">214 / Whiteboard rehearsal</div>
+<h2>Can another person reconstruct your claim?</h2>
+<p class="lead">Try a fresh system. A lab terminal sends print job J2. The queue accepts J2, sends it to a label printer and initially hears nothing else. A colleague wants to click Print again.</p>
+<p>Build a diagram of the available evidence. Choose a message and add an arrow. Keep the same participant names. Aim for the smallest drawing that answers “Do we know that a label came out?”</p>
+<div class="grid"><div class="board">
+<div class="stack" id="pencils">
+<button>Printer → Queue · Printed J2</button>
+<button>Queue → Terminal · Accepted J2</button>
+<button>Terminal → Queue · Submit J2</button>
+<button>Queue → Printer · Print J2</button>
+<button>Printer → Queue · Failed J2</button>
+</div>
+<p class="muted">The queue returns its acknowledgement before dispatch. Include only observed messages, in order.</p>
+<label><input id="receipt" type="checkbox"> New evidence · the queue received a completion report for J2 after dispatch</label>
+<div class="row"><button id="erase">Undo</button><button id="restart">Clear</button><button id="check" class="primary">Check drawing</button></div>
+<p class="note" id="critique" role="status">Your first arrow should establish who made the request.</p>
+</div>
+<figure class="paper">
+<svg viewBox="0 0 400 354" id="draft" role="img" aria-label="Empty sequence drawing for J2"></svg>
+<figcaption>Read the arrows aloud. Cover the board and explain the last line to someone at the terminal.</figcaption>
+</figure></div>
+<label for="reply">Say what you know, one possible history and your next move.</label>
+<textarea id="reply" placeholder="The last evidence we have is…"></textarea>
+<p class="muted">Use this space for rehearsal. The drawing check compares the arrows. Your words stay on this page and are yours to assess.</p>
+<details><summary>Compare a concise answer and a follow-up</summary>
+<blockquote>“The queue dispatched J2. A printed label with a lost receipt would look the same here as a jam. Before reprinting, I’d check the physical output and the printer’s J2 history.”</blockquote>
+<p><b>New fact.</b> The printer reports J2 complete, but someone removed a label from the tray. Switch on the new evidence and add the arrow that represents the queue receiving that message. Check your drawing again. Leave the collector’s identity unconfirmed. If you learned it at the printer panel, annotate the panel instead. Moving the evidence to another participant changes the story.</p>
+<p><b>Self-check.</b> Would a colleague know which attempt to inspect? Can they point to the evidence for your claim? Could they name a history in which reprinting would create a duplicate?</p>
+</details>
+</section>
+</main>
+<footer>Continue with <a href="drawing-systems.html#topic-25">reconstructing a system from evidence</a> or <a href="technical-writing.html#topic-142">writing a precise guarantee</a>.</footer>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+function choices(id,act){
+ const buttons=Array.from($(id).querySelectorAll('button'))
+ function select(i){
+   buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)))
+   act(i)
+ }
+ buttons.forEach((button,i)=>button.onclick=()=>select(i))
+ select(0)
+}
+const records=[
+ ['Hub','K7 · locker 12 · accepted'],
+ ['Device','K7 · locker 12 · latch pulsed'],
+ ['Sensor','K7 · locker 12 · closed → open']
+]
+choices('sources',i=>{
+ $('records').innerHTML=records.slice(0,i+1).map(([source,entry])=>`<div class="record"><b>${source}</b><span>${entry}</span></div>`).join('')
+ $('claim').open=false
+ $('wording').textContent=[
+  'The hub accepted K7 for locker 12. Delivery to the locker remains unknown.',
+  'The controller pulsed the latch for K7. The door might still have stayed shut.',
+  'The sensor recorded locker 12 opening during K7. We have no observation of a parcel entering.'
+ ][i]
+})
+const ink='#14223f',blue='#304bbe',green='#056653',red='#a33b15'
+function label(x,y,value,color=ink,size=16){
+ return `<text x="${x}" y="${y}" fill="${color}" text-anchor="middle" font-family="system-ui" font-size="${size}" font-weight="600">${value}</text>`
+}
+function box(x,y,w,h,fill='#e6edff'){
+ return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}"/>`
+}
+function arrow(a,b,y,title,dashed=false,loss=false){
+ const color=loss?red:dashed?green:blue, sign=Math.sign(b-a)
+ const end=b-(loss?23:4)*sign
+ const tip=loss?`M${end-6} ${y-6}l12 12m0-12l-12 12`:`M${end-9*sign} ${y-6}L${end} ${y}l${-9*sign} 6`
+ return `<path d="M${a} ${y}H${end}" fill="none" stroke="${color}" stroke-width="2.2" ${dashed?'stroke-dasharray="6 4"':''}/><path d="${tip}" fill="none" stroke="${color}" stroke-width="2.5"/>` +label((a+b)/2,y-11,title,color,15)
+}
+const lanes=[55,200,345]
+function lifelines(names,height){
+ return names.map((n,i)=>box(lanes[i]-52,5,104,39)+label(lanes[i],30,n)+`<path stroke="#9eb1cf" stroke-width="1.5" d="M${lanes[i]} 44V${height}"/>`).join('')
+}
+let stage=0
+function drawTrace(){
+ const lost=$('lost').checked
+ const messages=[
+  arrow(55,200,90,'Open K7'),arrow(200,55,144,'Accepted',true),
+  arrow(200,345,198,'Pulse K7'),box(287,222,111,38,'#d9f5ec')+label(342,246,'Door opens',green,15),
+  arrow(345,200,302,'Door event',true,lost),
+  arrow(200,55,360,lost?'Still waiting':'Opened',true)
+ ]
+ $('trace').innerHTML=lifelines(['App','Hub','Locker'],379)+messages.slice(0,stage).join('')
+ const explanation=[
+  'The board starts with the actors. Which one can physically observe a door?',
+  'The app requests an opening. Nothing here proves acceptance yet.',
+  'The hub has saved K7. The app can display “Request accepted”.',
+  'The hub issues the command. Check the gap between a command and its effect.',
+  'The door opens. The locker sees it locally. The hub and app have no new evidence.',
+  lost?'The report is lost. The door is open while the hub still has only the earlier facts.':'The report reaches the hub. The app has not seen it yet.',
+  lost?'The hub sends a pending status. It cannot distinguish a jam from a lost observation.':'The hub notifies the app of the opening. Nobody has evidence that a parcel was deposited.'
+ ][stage]
+ $('trace').setAttribute('aria-label',`Step ${stage}. ${explanation}`)
+ $('traceInfo').textContent=`${stage} / 6 · ${explanation}`
+ $('back').disabled=stage===0
+ $('forward').disabled=stage===6
+}
+$('back').onclick=()=>{stage--;drawTrace()}
+$('forward').onclick=()=>{stage++;drawTrace()}
+$('clear').onclick=()=>{stage=0;$('lost').checked=false;drawTrace()}
+$('lost').onchange=drawTrace
+drawTrace()
+$('error').oninput=()=>{
+ const e=Number($('error').value),x=t=>25+35*t
+ $('err').textContent=e
+ let graph=''
+ for(let t=0;t<=10;t++)graph+=`<path d="M${x(t)} 39V166" stroke="#d2deed"/>`+label(x(t),188,t,ink,14)
+ for(const [center,y,text,color] of [[4,60,'Door movement',green],[7,137,'Cancel tap',blue]]){
+   graph+=label(x(center),y-23,text+' · '+(center-e)+'–'+(center+e),color,15)
+   graph+=`<path d="M${x(center-e)} ${y}H${x(center+e)}" stroke="${color}" stroke-width="13" stroke-linecap="butt"/><circle cx="${x(center)}" cy="${y}" r="5" fill="white" stroke="${color}" stroke-width="3"/>`
+ }
+ $('clock').innerHTML=graph
+ $('order').textContent=e<1.5?'Movement must come first. The smallest possible gap is '+(3-2*e)+' s.':e===1.5?'The intervals touch at 5.5 s. Simultaneous events remain possible.':'Both orders fit. The ranges overlap by '+(2*e-3)+' s.'
+}
+$('error').oninput()
+choices('tests',i=>{
+ const matches=[[0,1,2,3],[2,3],[0,1],[3]][i]
+ Array.from($('candidates').rows).forEach((row,j)=>{
+   row.dataset.match=matches.includes(j)?'yes':'no'
+   row.cells[3].textContent=matches.includes(j)?'Fits':'Ruled out'
+ })
+ $('remaining').textContent=['All four fit the hub record. Silence tells you little about the point of failure.','Two histories remain. Inspect the movement record to separate them.','Two histories remain. Even a perfect door sensor will report the same thing for both.','Only the lost report fits these four histories. A faulty sensor or manual opening would require a larger model.'][i]
+})
+choices('proposal',i=>{
+ let graphic=box(0,20,119,72)+label(59,50,'Controller')+label(59,74,'Locker 12',blue,14)+box(282,20,116,72)+label(340,62,'Hub')+arrow(119,282,69,'E9 · opened · K7')
+ if(i===0) graphic+=label(200,173,'If E9 is lost, no retry is scheduled.',red,16)
+ else graphic+=box(0,211,119,74,'#d9f5ec')+label(59,241,'Journal')+label(59,265,i===2?'E9 retained':'E9 cleared',green,14)+box(282,211,116,74,'#d9f5ec')+label(340,241,'Hub store')+label(340,265,'E9 saved',green,14)
+ +'<path d="M59 92V211M340 92V211" stroke="#056653" stroke-width="2" stroke-dasharray="5 5"/>'+arrow(340,59,157,'Acknowledge E9',true,i===2)
+ +'<path d="M53 202l6 9 6-9M334 202l6 9 6-9" fill="none" stroke="#056653" stroke-width="2"/>'
+ +label(126,191,'Write before send',green,14)+label(274,191,'Save before reply',green,14)
+ $('design').innerHTML=graphic
+ $('delta').textContent=['The site sends E9 once. A missing message leaves the hub waiting.','The controller journals E9 before sending. After the hub saves it and replies, the site may clear its copy.','The hub has E9, but the site still has a pending entry. It will send E9 again. The hub must recognise the same event and acknowledge it again.'][i]
+})
+const pencil=[[2,1,'Printed J2',true],[1,0,'Accepted J2',true],[0,1,'Submit J2',false],[1,2,'Print J2',false],[2,1,'Failed J2',true]]
+const draft=[],buttons=Array.from($('pencils').children)
+function render(){
+ $('draft').innerHTML=lifelines(['Terminal','Queue','Printer'],345)+draft.map((n,i)=>{
+  const [a,b,t,dashed]=pencil[n];return arrow(lanes[a],lanes[b],91+i*57,t,dashed)
+ }).join('')
+ $('draft').setAttribute('aria-label',draft.map(i=>buttons[i].textContent).join('. ')||'No arrows yet')
+ buttons.forEach((b,i)=>b.disabled=draft.includes(i))
+ $('erase').disabled=!draft.length
+ $('critique').textContent=draft.length?draft.length+' messages drawn. Check when ready.':'Choose the first observed message.'
+}
+buttons.forEach((button,i)=>button.onclick=()=>{draft.push(i);render()})
+$('receipt').onchange=render
+$('erase').onclick=()=>{draft.pop();render()}
+$('restart').onclick=()=>{draft.length=0;render()}
+$('check').onclick=()=>{
+ const receipt=$('receipt').checked, expected=receipt?[2,1,3,0]:[2,1,3], mismatch=draft.findIndex((id,i)=>id!==expected[i])
+ let msg
+ if(receipt && draft.includes(4))msg='The new evidence confirms a completion report. It does not include a failure report.'
+ else if(!receipt && draft.some(id=>id===0||id===4))msg='The queue never heard back. Remove any claim about printing or failure. The last observed action is a dispatch.'
+ else if(mismatch===0)msg='Start with the terminal submitting J2. An acceptance needs a request to refer to.'
+ else if(receipt && draft.indexOf(0)>=0 && draft.indexOf(0)<3) msg='Place the completion report after the observed submission, acceptance and dispatch.'
+ else if(mismatch>0)msg='Check the order after submission. In this version the queue replies before dispatching.'
+ else if(draft.length<3)msg=['Who starts J2?','Which evidence returned to the terminal?','The queue also sent work onward. Which arrow shows that?'][draft.length]
+ else if(receipt) msg=draft.length===3?'Add the new observation. Who reports completion to whom?':'All four messages match. The queue now knows what the printer reported. Who collected the label remains unknown.'
+ else msg='All three observed messages are in order. The missing reply leaves at least two possibilities. Explain both before deciding about a reprint.'
+ $('critique').textContent=msg
+}
+render()
+</script></body></html>

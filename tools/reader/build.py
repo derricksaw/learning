@@ -114,8 +114,12 @@ def catalog():
         return ids
 
     for label, ids, result, change in rows("short-routes"):
-        require(text(label) and text(result) and text(change), f"Incomplete route {text(label)}")
-        routes.append(dict(title=text(label), ids=numbers(ids), result=text(result), change=text(change)))
+        prompt = (change.text or "").strip()
+        reply = change.find("details/p")
+        require(text(label) and text(result) and prompt and reply is not None and text(reply),
+                f"Incomplete route or missing follow-up response for {text(label)}")
+        routes.append(dict(title=text(label), ids=numbers(ids), result=text(result),
+                           change=prompt, reply=text(reply)))
 
     for link, ids, goal in rows("order-lab-practice"):
         number, title = text(link).split(" · ", 1)
@@ -275,7 +279,7 @@ def build(mermaid_js):
              for name in names}
     print(f"{len(data['topics'])} topics in {len(pages)} lessons, {len(data['labs'])} exercises, "
           f"{sum(len(p['items']) for p in data['plans'])} proposals")
-    parts = {"style": asset("reader.css"), "code": asset("reader.js"),
+    parts = {"style": asset("reader.css"), "code": asset("reader.js"), "progress": asset("progress.js"),
              "catalog": as_json(data), "pages": as_json(pages)}
     template = asset("reader.html")
     require(sorted(re.findall(r"@@(\w+)@@", template)) == sorted(parts), "Check reader template markers")

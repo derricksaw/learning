@@ -4,9 +4,13 @@ Visual notes on software engineering, system design and technical decisions. Bro
 
 ## [Software engineering learning path](learning-path.md)
 
-**[160 available topics](learning-path.md)** span 36 lessons. To read them offline, open the [HTML reader](learning-path.html), choose **Download raw file** on GitHub and open the saved file in a browser. Choose a [short route](learning-path.md#short-routes) or search by topic number. Each route gives you something to draw or decide, then changes one fact so you can test your answer.
+**[220 available topics](learning-path.md)** span 46 lessons. To read them offline, open the [HTML reader](learning-path.html), choose **Download raw file** on GitHub and open the saved file in a browser. Choose **Show all 8** to see the [short routes](learning-path.md#short-routes) or search by topic number. Each route gives you something to draw or decide. At the last topic, choose **Follow-up** and try answering before revealing a sample reply.
 
-**Try this in ten minutes.** Open topic **115** and decide whether to delay a release for one stalled export in 10,000. Choose **Tenfold traffic**. Does your recommendation change? Explain which limit you reached and who could recover the failed jobs.
+**Try this in ten minutes.** Open **Recover the thread** and try topic **165**. When the interruption arrives, name the last fact you trust, the branch still open and the decision you owe. Later, use **214** to practise drawing from scratch or **220** to close a meeting with a confirmed handoff.
+
+**Track your learning.** Choose **In progress**, **Review** or **Done** beside a topic or exercise. The numbered selector inside a lesson updates that topic. Use **Progress** to find your next review, filter by subject and see separate totals for topics and Order Lab. Only your choices count. Future outlines are excluded.
+
+Progress stays in this browser. Use **Progress → Export progress** before replacing the file or moving devices, then **Import** in the new copy. The backup keeps the most recent status per item. Bookmarks and answers stay out of the backup.
 
 Use **Saved** to bookmark topics in this browser. In **Practice**, search `015` for an exercise or `topic 151` for related exercises. Questions and lessons work offline. Full exercise briefs on GitHub need a connection.
 
@@ -15,17 +19,15 @@ Use **Saved** to bookmark topics in this browser. In **Practice**, search `015` 
 | Identify the question and track changing facts | [Find the question](learning-path.md#logical-thinking-in-real-time) | 151 → 152 → 154 → 159 → 160 |
 | Draw a system and trace a request | [Draw a system](learning-path.md#system-diagrams-and-visual-expression) | 09 → 13 → 14 → 16 → 24 |
 | Decide whether a rare failure warrants a fix | [Weigh a risk](learning-path.md#engineering-judgement-and-decision-making) | 114 → 115 → 121 → 125 |
+| Resume after an interruption | [Recover the thread](learning-path.md#following-a-question-as-it-changes) | 161 → 162 → 164 → 165 |
+| Follow several related conditions | [Untangle rules](learning-path.md#reasoning-about-rules-that-interact) | 166 → 167 → 168 → 169 → 170 |
+| Explain a disputed outcome at a whiteboard | [Draw the evidence](learning-path.md#explaining-evidence-at-a-whiteboard) | 172 → 178 → 209 → 210 → 214 |
+| Decide whether rollout evidence is enough | [Test a rollout](learning-path.md#choosing-which-risks-to-cover) | 185 → 187 → 194 → 198 → 202 |
+| Work through disagreement without losing the decision | [Handle pushback](learning-path.md#working-through-disagreement) | 215 → 216 → 217 → 218 → 220 |
 
-### [48 planned topics](learning-path.md#planned-paths)
+### [16 planned topics](learning-path.md#planned-paths)
 
-The reader’s **Planned** tab lists topics 161–208 as outlines for eight future paths. **Topics** contains the lessons available now.
-
-| Topic IDs | Planned path | Topic IDs | Planned path |
-|---|---|---|---|
-| 161–165 | [Following a changing question](learning-path.md#following-a-question-as-it-changes) | 185–190 | [Quantitative judgement](learning-path.md#quantitative-judgement) |
-| 166–171 | [Rules that interact](learning-path.md#reasoning-about-rules-that-interact) | 191–196 | [Causal reasoning](learning-path.md#causal-reasoning) |
-| 172–178 | [Drawing dependencies](learning-path.md#drawing-complicated-dependencies) | 197–203 | [Choosing which risks to cover](learning-path.md#choosing-which-risks-to-cover) |
-| 179–184 | [Checking design guarantees](learning-path.md#checking-whether-a-design-can-keep-its-promises) | 204–208 | [Late or corrected facts](learning-path.md#systems-that-handle-late-or-corrected-facts) |
+The **Planned** tab contains outlines for testing arguments, explaining data visually, coordinating across teams and coaching another engineer. Topics 221–236 are excluded from completion totals.
 
 ### Extend a lesson
 
@@ -90,6 +92,16 @@ Use this index to find likely matches, then search the relevant notes for detail
 | Software design | [Finding the real question](software-design/finding-the-question.html) | Trace a last-minute equipment swap and decide whether a rehearsal can start. | 151–153, scope, relevance, time, missing evidence |
 | Software design | [Reasoning about relationships](software-design/relationship-reasoning.html) | Test claims about prints at an art fair by tracing identity, direction, rules and order. | 154–158, quantifiers, necessary and sufficient conditions, dependencies |
 | Software design | [Real-time reasoning drills](software-design/real-time-reasoning-drills.html) | Practise finding the decision and updating a conclusion in twelve short scenarios. | 159–160, attention, changing facts, short practice |
+| Software design | [Following a question as it changes](software-design/changing-questions.html) | Trace a ticket complaint through three ledgers, a release decision, a performance comparison and an interruption. | 161–165, premises, baselines, reframing, recovery |
+| Software design | [Reasoning about rules that interact](software-design/combining-rules.html) | Test who can approve an invoice or a refund, then recover a feasible reviewer assignment. | 166–171, quantifiers, exceptions, precedence, constraints, conflicts |
+| Software design | [Drawing complicated dependencies](software-design/dependency-diagrams.html) | Prepare a museum opening with a dependency matrix, a timed plan, a fault tree and an audit of the deployed system. | 172–178, cycle, critical path, slack, staffing, shared failure |
+| Software design | [Checking whether a design can keep its promises](software-design/testing-guarantees.html) | Use two buyers and one seat to find a broken promise, then check the model against a production trace. | 179–184, safety, liveness, states, interleavings, fairness |
+| Software design | [Quantitative judgement](software-design/quantitative-judgement.html) | Measure how much a warning or a clean pilot tells you and when it justifies intervention. | 185–190, base rate, conditional probability, confidence, sensitivity, thresholds |
+| Software design | [Causal reasoning](software-design/causal-reasoning.html) | Test a rollout claim against missing outcomes, pre-existing differences and shared infrastructure. | 191–196, counterfactual, confounding, mediators, selection, spillover |
+| Software design | [Choosing which risks to cover](software-design/choosing-safeguards.html) | Choose a set of safeguards under a deadline and budget, count overlapping coverage and set review triggers. | 197–203, manual recovery, value of information, regret, risk budget |
+| Software design | [Systems that handle late or corrected facts](software-design/correcting-history.html) | Reconstruct decisions made before a correction and trace what changes in reports and dependent records. | 204–208, effective time, recorded time, closing periods, replay, backfill |
+| Software design | [Explaining evidence at a whiteboard](software-design/whiteboard-evidence.html) | Sketch what a locker opening proves, reason about imprecise clocks and draw a printer trace from scratch. | 209–214, operational definitions, knowledge, competing histories, design changes |
+| Software design | [Working through disagreement](software-design/working-through-disagreement.html) | Practise a release meeting with a senior sponsor and negotiate a pilot that the support rota can cover. | 215–220, soft skills, listening, disagreement, negotiation, feedback, handoffs |
 | LeetCode | [146. LRU Cache](leetcode/146-lru-cache.md) | Cache recency, preserved Java attempts, and an efficient reference solution. | least recently used, eviction, HashMap, doubly linked list, LinkedHashMap |
 
 ## Turn learning into practice

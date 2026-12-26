@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When rules meet · Visual Notes</title>
+<style>
+:root{--dark:#152d3d;--a:#1d547e;--wash:#eaf2fa;--pop:#abedce;--paper:#f6f7fa;--line:#d3dbe6;--ink:#17233a;--muted:#475873;--good:#086753;--mint:#dbf4e9;--warn:#973d20;--peach:#ffeadf;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.58 system-ui,sans-serif;overflow-wrap:anywhere}
+.wrap{width:min(1060px,92%);margin:auto}
+header{background:var(--dark);color:white}
+header a{color:white}
+a{color:var(--a);text-decoration-thickness:1px;text-underline-offset:.19em}
+.top,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top{border-bottom:1px solid #ffffff42;padding:20px 0;font-size:14px}
+.top span{color:var(--pop)}
+.hero,.side,.pair{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:34px}
+.hero{padding:42px 0 50px}
+.hero svg{display:block;width:100%;max-width:444px;margin:auto}
+.hero p{color:#f3f5ff;margin:18px 0 0;max-width:49ch}
+h1,h2{font:400 clamp(34px,4vw,49px)/1.06 Georgia,serif;letter-spacing:-.03em;text-wrap:balance;margin:10px 0 18px}
+h1{font-size:clamp(43px,6vw,74px)}
+h3{margin:0 0 10px;font-size:21px;line-height:1.24;letter-spacing:-.025em}
+p{max-width:81ch;margin:12px 0}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;padding:16px 0 4px}
+nav a{background:white;border:1px solid var(--line);border-radius:12px;padding:11px 13px;line-height:1.3;font-size:15px;font-weight:640;text-decoration:none;color:var(--ink)}
+nav a:hover{border-color:var(--a)}
+nav b,.tag,.top span{display:block;text-transform:uppercase;letter-spacing:.065em;font:600 13px/1.5 var(--mono)}
+nav b,.tag{color:var(--a);margin-bottom:5px}
+section{padding:52px 0;border-bottom:1px solid var(--line);scroll-margin-top:6px}
+.lead{font-size:clamp(18px,2vw,21px);line-height:1.5;max-width:74ch}
+figure{margin:23px 0;padding:clamp(16px,2.6vw,30px);border:1px solid var(--line);border-radius:19px;background:white;box-shadow:0 7px 24px #25304006}
+figure p{font-size:16px}
+figure p:first-child{margin-top:0}
+figure p:last-child{margin-bottom:0}
+figure h3+p{margin-top:4px}
+figcaption,.small{font-size:14px;color:var(--muted);line-height:1.55}
+figcaption{margin:13px 0 0}
+.side{align-items:start;gap:25px;margin:16px 0}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px;margin:14px 0}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:13px 0}
+button,input,select{font:inherit;accent-color:var(--a);cursor:pointer;color:inherit}
+button,select,.choice{background:white;border:1px solid #b3c0d3;border-radius:9px;min-height:43px;padding:8px 13px;font-weight:620;font-size:15px;line-height:1.35;max-width:100%}
+.choice{display:flex;align-items:center;gap:9px;margin:8px 0;cursor:pointer}
+input[type=checkbox]{width:19px;height:19px;margin:0;flex:none}
+input[type=range]{display:block;width:100%;margin:2px 0 10px;min-height:33px}
+button:hover,.choice:hover,select:hover{border-color:var(--a)}
+button[aria-pressed=true]{background:var(--a);color:white;border-color:var(--a)}
+:focus-visible{outline:3px solid #f28e26;outline-offset:3px}
+output,.num{font:600 15px/1.4 var(--mono);color:var(--a)}
+label.row{font-size:15px;font-weight:600;gap:4px;margin-top:8px}
+.panel,.result,.answer{background:var(--wash);padding:15px 17px;border-radius:12px;font-size:16px}
+.result{margin-top:15px;border-left:4px solid var(--a)}
+.result b:first-child{display:block}
+.pass{background:var(--mint);color:var(--good);border-color:var(--good)}
+.risk{background:var(--peach);color:var(--warn);border-color:var(--warn)}
+.answer{margin-top:25px;background:#fff;border:1px solid var(--line);padding:17px 21px}
+.answer p{margin:4px 0 8px}
+summary{cursor:pointer;color:var(--a);font-weight:650;padding:5px 0}
+details[open] summary{margin-bottom:8px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 11px;border-bottom:1px solid var(--line)}
+thead th{background:var(--wash)}
+caption{text-align:left;font-weight:650;margin-bottom:8px}
+footer{padding:29px 0 60px;font-size:15px;color:var(--muted)}
+.matrix{text-align:center;table-layout:fixed}
+.matrix button{min-height:48px;width:100%;padding:7px;background:#f1f4f9;color:var(--muted);border-color:var(--line)}
+.matrix button[aria-pressed=true]{background:var(--a);color:white}
+.matrix .yes{background:var(--mint);color:var(--good)}
+.track{height:55px;background:linear-gradient(90deg,var(--mint) 40%,var(--wash) 40% 80%,var(--peach) 80%);position:relative;border-radius:7px;margin:32px 0 8px}
+.track span{position:absolute;font:600 14px var(--mono);top:17px;transform:translateX(-50%);white-space:nowrap}
+#marker{position:absolute;height:63px;top:-4px;border-left:3px solid var(--dark)}
+#marker b{position:absolute;font:600 13px var(--mono);width:24px;text-align:center;left:-13px;top:-20px}
+#branch{border-left:3px solid var(--line);padding-left:18px;margin-left:3px}
+#branch p{border-radius:10px;padding:10px 13px;margin:7px 0}
+#branch p:nth-child(2){margin-left:12px}
+#branch p:nth-child(3){margin-left:24px}
+.map{display:block;max-width:425px;width:100%;margin:auto}
+.ladder{padding-left:24px;font-size:16px}
+.ladder li{padding:4px}
+.ladder li::marker{font-weight:bold;color:var(--a)}
+#coreList{display:grid;gap:6px}
+#coreList .choice{margin:0}
+#slots{display:flex;flex-wrap:wrap;gap:9px}
+#slots span{padding:7px 12px;background:var(--wash);border-radius:8px;font:600 14px var(--mono)}
+@media(max-width:500px){.matrix button{font-size:13px;padding:5px 3px}.matrix th,.matrix td{padding:7px 3px}.matrix th{font-size:12px}.track span{font-size:12px}}
+@media(max-width:795px){.hero,.side{grid-template-columns:1fr;gap:16px}.hero{padding:29px 0 34px}.hero svg{max-width:384px}.hero h1{max-width:17ch}.hero p{max-width:none}nav{grid-template-columns:repeat(3,1fr)}section{padding:38px 0}figure{margin:17px 0}}
+@media(max-width:520px){body{font-size:16px}.pair{grid-template-columns:1fr}.answer{padding:14px}.small{font-size:14px}nav{grid-template-columns:1fr 1fr;gap:7px}nav a{padding:8px 10px}th,td{padding:8px 5px;font-size:13px}button{font-size:14px;padding:8px 10px}.result,.panel{padding:12px 13px}.top{padding:15px 0;gap:5px}h3{font-size:19px}}
+@media print{body{background:white}.hero{padding:1em 0}header,.hero p,header a{color:var(--ink)}nav,.top,.hero svg{display:none}section{padding:1em 0}figure,.answer{break-inside:avoid}}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap">
+<div class="top"><a href="../learning-path.md">← Learning path</a><span>Logical reasoning · 166–171</span></div>
+<div class="hero"><div><h1>When rules meet</h1><p>Two cases each have a qualified reviewer. Can the team review both today? Start with a tiny example, find the rule that connects the cases, then decide which change would actually help.</p></div><svg viewBox="0 0 360 212" role="img" aria-label="Tax and Value both need Cy. Moving Tax to Bo frees Cy for Value." font-size="15" text-anchor="middle" fill="white">
+<g fill="#abcce4" font-size="13" letter-spacing="1"><text x="80" y="19">A COLLISION</text><text x="280" y="19">A MATCH</text></g>
+<g fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M43 83L77 147 118 83" stroke="#ffb98a"/><path d="M242 83V147M319 83V147" stroke="#abedce"/><path d="M242 83L319 147" stroke="#91aaba" stroke-dasharray="3 6"/><path d="M165 116H193l-8-8m8 8-8 8" stroke="white"/></g>
+<g fill="#f2f6fc"><rect x="10" y="44" width="66" height="39" rx="9"/><rect x="85" y="44" width="66" height="39" rx="9"/><rect x="209" y="44" width="66" height="39" rx="9"/><rect x="286" y="44" width="66" height="39" rx="9"/></g>
+<circle fill="#ffbd95" cx="77" cy="164" r="24"/><circle fill="#abedce" cx="242" cy="164" r="24"/><circle fill="#abedce" cx="319" cy="164" r="24"/>
+<g fill="#182536" font-weight="700"><text x="43" y="69">Tax</text><text x="118" y="69">Value</text><text x="242" y="69">Tax</text><text x="319" y="69">Value</text><text x="77" y="169">Cy</text><text x="242" y="169">Bo</text><text x="319" y="169">Cy</text></g></svg></div>
+</div></header>
+<main class="wrap">
+<nav aria-label="Topics"><a href="#topic-166"><b>166</b>Scope</a><a href="#topic-167"><b>167</b>Exceptions</a><a href="#topic-168"><b>168</b>Precedence</a><a href="#topic-169"><b>169</b>Propagation</a><a href="#topic-170"><b>170</b>Conflict</a><a href="#topic-171"><b>171</b>Repair</a></nav>
+<section id="topic-166"><div class="tag">166 / Scope of a condition</div>
+<h2>Whose name can change?</h2><p class="lead">“Each invoice has an approver.” “One approver has approved every invoice.” Both sentences mention the same people and the same bills. In the second, you must name someone before looking down the list.</p>
+<figure>
+<h3>Sign two invoices</h3><p>A tick records one approval. Predict which claim survives if you remove Bo’s approval of invoice 42. Then make both claims true by adding a single approval to the original batch.</p>
+<div class="side"><table class="matrix" id="matrix">
+<caption>Approvals on record</caption>
+<thead><tr><th>Invoice</th><th>Ana</th><th>Bo</th><th>Anyone?</th></tr></thead>
+<tbody><tr><th scope="row">41</th><td><button aria-label="Ana approved invoice 41" aria-pressed="true">✓ Yes</button></td><td><button aria-label="Bo approved invoice 41" aria-pressed="false">No</button></td><td id="bill0"></td></tr><tr><th scope="row">42</th><td><button aria-label="Ana approved invoice 42" aria-pressed="false">No</button></td><td><button aria-label="Bo approved invoice 42" aria-pressed="true">✓ Yes</button></td><td id="bill1"></td></tr></tbody>
+<tfoot><tr><th>Both?</th><td id="person0"></td><td id="person1"></td><td></td></tr></tfoot>
+</table>
+<div><div class="tag">Look across each row</div><p><b>For every invoice, find someone.</b> The name may change between rows.</p><div class="tag">Look down a column</div><p><b>Find someone who covers every invoice.</b> Keep that name fixed. Other signatures are allowed.</p><button id="resetBills">Restore split approvals</button></div></div>
+<div class="result" id="scope" role="status"></div>
+<figcaption>Each approval counts only once. In a real audit match the current revision, the batch and the authorised person before counting it.</figcaption>
+</figure>
+<p>For a nonempty batch, two invoices and two people are the smallest counterexample. With a single invoice, whoever approves it covers the whole batch. With just one available person, every approval must come from them. For an empty submission, decide separately whether the workflow accepts empty batches.</p>
+<div class="answer"><div class="tag">Try another case</div><p>A deployment requires every environment to have a maintainer on duty. Does it follow that one person can deploy across the entire fleet?</p><details><summary>Show answer</summary><p>No. Minh could cover staging and Rai could cover production. To promise a single operator, intersect the sets of on-duty maintainers for all environments and check that someone in the intersection also has deployment permission.</p></details></div>
+</section>
+<section id="topic-167"><div class="tag">167 / Nested exceptions</div>
+<h2>Does a voucher lose the whole refund?</h2><p class="lead">The desk accepts requests through day 14. A documented delivery delay extends the window through day 28, except for vouchers. A voucher buyer calls on day 10. Which sentence could disqualify them?</p>
+<p>Attach each qualifier to the smallest clause it changes. First ask whether the ordinary window covers the request. Only the extra days depend on the delay and the type of purchase.</p>
+<figure><h3>Test the edges of the window</h3>
+<div class="side"><div><label class="row" for="day">Completed days since purchase<output id="dayOut" for="day"></output></label><input type="range" id="day" min="0" max="35" step="1" value="10">
+<label class="choice"><input type="checkbox" id="late" checked>A delay is documented</label><label class="choice"><input type="checkbox" id="voucher" checked>Purchase is a voucher</label>
+</div><div>
+<div class="track" aria-hidden="true"><span style="left:20%">0–14</span><span style="left:60%">15–28</span><span style="left:90%">29+</span><div id="marker"><b></b></div></div>
+<div class="small">Ordinary window · Extra days · Too late</div>
+<div id="branch"></div></div></div><div class="result" id="windowCall" role="status"></div>
+<figcaption>Count whole days here. At a real cutoff, specify whether local calendar dates or elapsed hours govern, which clock supplies receipt time and what happens at the exact boundary.</figcaption>
+</figure>
+<p>An easy mistake is to put “and no voucher” after the entire eligibility check. Day 14 with a voucher catches that error. Day 15 with a delayed voucher catches the opposite error. Day 29 with a delayed non-voucher tests the outer cap.</p>
+<div class="answer"><div class="tag">Try another case</div><p>A service includes two exports a month. Teachers get a third unless they are on a trial. A teacher on a trial has used one export. Can they run another?</p><details><summary>Show answer</summary><p>Yes. The trial exclusion applies to the extra export. They still have their second ordinary export. A trial-wide prohibition would need a separate rule.</p></details></div>
+</section>
+<section id="topic-168"><div class="tag">168 / Rule precedence</div>
+<h2>Two rules at the same decision point</h2><p class="lead">Policy R tells staff to pay an eligible regional refund today. Policy H forbids paying a held account. Both policies cover the same customer, payment and instant. Can changing the order of two checks settle this?</p>
+<p>First check the verbs. If R only permits a customer to <em>apply</em>, staff can accept the claim and withhold the transfer. Our stricter wording requires payment, creating a real conflict when both conditions hold.</p>
+<figure>
+<h3>Find the disputed cell</h3><p>Before choosing an interpretation, point to the row and column where one rule requires what the other forbids.</p>
+<div class="controls" role="group" aria-label="Proposed policy" id="rulings"><button>No ruling</button><button>Hold wins</button><button>Signed exception</button></div>
+<div class="side"><table class="matrix"><caption>Action on a refund request</caption><thead><tr><th scope="col">R applies?</th><th scope="col">Clear</th><th scope="col">On hold</th></tr></thead><tbody>
+<tr><th scope="row">No</th><td>Decline</td><td>Decline</td></tr><tr><th scope="row">Yes</th><td class="pass">Pay today</td><td id="dispute"></td></tr>
+</tbody></table>
+<div id="owner"></div></div>
+<figcaption>Only this regional scheme is in scope. A signed exception here means the authority over H explicitly exempts this refund class. Compare possible rulings in the model only.</figcaption></figure>
+<p>While authority is unresolved, prevent an irreversible transfer and escalate before the payout deadline. Waiting can itself breach the promise. The owner of H must establish whether any exception is lawful. Finance owns the refund promise. Record the ruling, scope, effective date and example in both teams’ acceptance checks. Recheck the hold at payment time.</p>
+<div class="answer"><div class="tag">Try another case</div><p>A customer can download statements for 90 days. A deletion request is due today. What fact should you seek before deciding that deletion wins?</p><details><summary>Show answer</summary><p>Identify exactly which copies each rule covers, the effective dates and who has authority over retention. Access to one customer copy and deletion of a separate analytics copy can coexist. A genuine clash on the same data needs an explicit ruling.</p></details></div>
+</section>
+<section id="topic-169"><div class="tag">169 / Constraint propagation</div>
+<h2>One absence changes three assignments</h2><p class="lead">At noon three reviews are due. A reviewer needs the relevant training, cannot review their own work and can take one case this morning. Predict the forced assignments if Di calls in sick.</p>
+<p>Ana knows Region. Bo knows all three subjects but wrote Value. Cy knows Tax and Value. Di knows Value. Start by drawing only eligible links. A case with one remaining link forces a choice. A person at capacity then disappears from all other lists. Repeating this deduction is <b>constraint propagation</b>.</p>
+<figure><h3>Remove one reviewer</h3>
+<div class="controls" role="group" aria-label="Absent reviewer" id="absence"><button>Everyone here</button><button>Di absent</button><button>Bo absent</button><button>Bo and Di absent</button></div>
+<div class="side">
+<svg viewBox="0 0 340 270" class="map" id="links" role="img" aria-label="Eligible and forced reviewer assignments"></svg>
+<div><div class="tag">Reason through the links</div><ol id="trace" class="ladder"></ol><div class="small">Solid green links are assigned. Dashed blue links are options. Crossed labels are absences. Bo’s own case is excluded throughout.</div></div>
+</div><div class="result" id="propagate" role="status"></div>
+</figure>
+<p>When everyone is available, no case is initially forced. That alone proves little. Try a candidate and check that the remaining cases still fit. With both absences, each individual case still has someone, but Tax and Value compete for a single slot. Counting reviewers for the whole department would hide that bottleneck.</p>
+<div class="answer"><div class="tag">Try another case</div><p>Three reviews need a specialist. Each can use either Kim or Ravi. Each specialist has one slot. Nothing has a single candidate. Can all three reviews finish?</p><details><summary>Show answer</summary><p>No. Take the three cases together. They reach only two distinct slots. This shortage proves impossibility even before any individual choice is forced. A greedy assignment can hide this until its final step.</p></details></div>
+</section>
+<section id="topic-170"><div class="tag">170 / Minimal conflicts</div>
+<h2>Which facts make this impossible?</h2><p class="lead">Bo and Di are unavailable. Strip away one requirement at a time. You want a small explanation that still fails by itself, with every remaining fact doing necessary work.</p>
+<figure><h3>Isolate the shortage</h3><p>Predict one condition you can drop while leaving the clash intact. Then remove each remaining condition in turn, restoring it before trying the next.</p>
+<div class="side"><div id="coreList"><label class="choice"><input type="checkbox" id="rule0" checked>Region due</label><label class="choice"><input type="checkbox" id="rule1" checked>Tax due</label><label class="choice"><input type="checkbox" id="rule2" checked>Value due</label><label class="choice"><input type="checkbox" id="rule3" checked>Bo unavailable</label><label class="choice"><input type="checkbox" id="rule4" checked>Di unavailable</label><label class="choice"><input type="checkbox" id="rule5" checked>Cy limited to one review</label></div>
+<div><div class="tag">One possible schedule</div><div id="slots"></div><div class="result" id="core" role="status"></div><div class="controls"><button id="allRules">Restore all six</button></div></div></div>
+<figcaption>Training and independence stay fixed. Unchecking a deadline removes that case from this morning. Without Cy’s cap, Cy can complete two short reviews sequentially. Any actual policy change still needs approval.</figcaption></figure>
+<p>A conflict is <b>minimal</b> if removing any one of its conditions makes that set feasible. Restoring the dropped Region case cannot help solve a shortage. This is why, for these constraints, testing single removals suffices. Other minimal conflicts in a larger schedule can have different sizes. Fixing one may reveal another.</p>
+<div class="answer"><div class="tag">Try another case</div><p>A change requires a database reviewer and a different release reviewer. Inez alone is qualified for either role. The build is green. Which fact can leave the conflict?</p><details><summary>Show answer</summary><p>The green build. With the two role requirements, the separation rule and only Inez available, no pair exists. Drop either role, permit one person to fill both, or add another qualified reviewer and a pair of assignments becomes possible. These tests identify causes without authorising a waiver.</p></details></div>
+</section>
+<section id="topic-171"><div class="tag">171 / Restoring feasibility</div>
+<h2>What would buy a real second slot?</h2><p class="lead">Both absences stand. Region can go to Ana. Tax and Value each need 20 minutes. Cy has 50 minutes free but policy normally caps Cy at one review. Di returns at 13:00. The customer was promised noon.</p>
+<figure><h3>Choose a proposed change</h3><p>Predict whether the proposal creates capacity where the conflict occurs. For a feasible plan, name the person who must approve its cost.</p>
+<div class="controls" role="group" aria-label="Candidate action" id="repair"><button>Borrow a generalist</button><button>Raise the cap</button><button>Hire a Tax specialist</button><button>Move Value to 14:00</button></div>
+<div id="schedule" class="pair"></div><div class="result" id="repairCall" role="status"></div>
+<figcaption>All borrowed reviewers are independent. Costs and availability are illustrative. Every tab starts from the original two absences.</figcaption>
+</figure>
+<p>Write a constructive proof by naming a qualified person, a free interval and a deadline for each case. If noon is fixed and the cap is mandatory, the specialist is the only workable offer shown. Confirm their availability and reserve the slot before promising delivery. Two schedulers can otherwise spend the same capacity.</p>
+<div class="answer"><div class="tag">Carry the method to another team</div><p>Two teams need the only test rig by noon. The tests each take 40 minutes and the rig has 60 minutes left. Would adding a tester solve it?</p><details><summary>Show answer</summary><p>No. The scarce resource is rig time. A second compatible rig, a verified reduction of at least 20 minutes of total rig use, or an agreed extension can close the gap. Include setup and verification time before promising a schedule.</p></details></div>
+</section>
+</main>
+<footer class="wrap row"><a href="#top">↑ Back to topics</a><span>Illustrative cases · No data is saved</span><a href="../learning-path.md">Learning path →</a></footer>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const num = id => Number($(id).value)
+function show(id, heading, text, tone = '') {
+  const box = $(id)
+  box.className = 'result ' + tone
+  box.innerHTML = '<b>' + heading + '</b>' + text
+}
+function observe(ids, update) {
+  ids.forEach(id => $(id).addEventListener('input', update))
+  update()
+}
+function choose(id, update) {
+  const buttons = Array.from($(id).querySelectorAll('button'))
+  function set(selected) {
+    buttons.forEach((b,i) => b.setAttribute('aria-pressed',i === selected))
+    update(selected)
+  }
+  buttons.forEach((b,i) => b.onclick = () => set(i))
+  set(0)
+}
+const signs = [...$('matrix').querySelectorAll('button')]
+function audit(){
+  const bits = signs.map(b=>b.getAttribute('aria-pressed')==='true')
+  signs.forEach((b,i)=>b.textContent=bits[i]?'✓ Yes':'No')
+  const rows = [bits[0]||bits[1],bits[2]||bits[3]]
+  const cols = [bits[0]&&bits[2],bits[1]&&bits[3]]
+  for(const [label,flags] of [['bill',rows],['person',cols]]) flags.forEach((ok,i)=>{
+    const cell=$(label+i)
+    cell.textContent=ok?'Yes':'No'
+    cell.className=ok?'yes':''
+  })
+  const common = ['Ana','Bo'].filter((_,i)=>cols[i]).join(' and ')
+  if(common)show('scope','Both claims hold.',common+' approved both invoices. Follow a complete column.','pass')
+  else if(rows.every(Boolean))show('scope','Only the first claim holds.','Every row has a tick. Neither column is full. No single person can attest to the entire batch.')
+  else show('scope','Neither claim holds.','Invoice '+(rows[0]?42:41)+' lacks an approval, so nobody covers the whole batch either.','risk')
+}
+signs.forEach(b=>b.onclick=()=>{
+  b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')
+  audit()
+})
+$('resetBills').onclick=()=>{
+  signs.forEach((b,i)=>b.setAttribute('aria-pressed',i===0||i===3))
+  audit()
+}
+audit()
+observe(['day','late','voucher'],()=>{
+  const day=num('day'), delay=$('late').checked, voucher=$('voucher').checked
+  const base=day<=14, extended=delay&&!voucher, valid=base||(day<=28&&extended)
+  $('dayOut').value=day
+  $('marker').style.left='calc((100% - 3px) * '+day+' / 35)'
+  $('marker').firstElementChild.style.left=day<2?'0':day>33?'-24px':'-13px'
+  $('marker').firstElementChild.textContent=day
+  $('branch').innerHTML='<p class="'+(base?'pass':'risk')+'">Through day 14 · '+(base?'Yes':'No')+'</p><p class="panel">Delivery delay · '+(delay?'Recorded':'Absent')+'</p><p class="panel">Extra days · '+(voucher?'Voucher excluded':delay?'Available':'No delay')+'</p>'
+  show('windowCall',valid?'Inside the window':'Outside the window',base?'The ordinary window suffices. No exception is needed.':day>28?'Even the extension ends on day 28.':valid?'The documented delay adds days 15–28 for this purchase.':voucher?'Vouchers keep the ordinary window only.':'The extension needs evidence of a delay.',valid?'pass':'risk')
+})
+choose('rulings',i=>{
+  $('dispute').textContent=['Conflict','Hold','Pay today'][i]
+  $('dispute').className=i?'pass':'risk'
+  show('owner',['No agreed answer','Hold takes priority','Exception approved'][i],[
+    'R requires payment and H forbids it. A first-match routine silently chooses a policy. Record the conflict and ask the owners.',
+    'The account authority requires a pause. Preserve the refund claim. Finance must address the missed payment promise.',
+    'The account authority has authorised this specific exemption. Check its scope and expiry, record the ruling and pay. All other holds remain in force.'
+  ][i],i?'pass':'risk')
+})
+const names=['Ana','Bo','Cy','Di'], cases=['Region','Tax','Value']
+const options=[[0,1],[1,2],[2,3]]
+choose('absence',i=>{
+  const absent=[[],[3],[1],[1,3]][i]
+  const assigned=[[],[0,1,2],[0,2,3], [0]][i]
+  const desc=[
+    ['Each case starts with two candidates.','One witness is Ana for Region, Bo for Tax and Cy for Value. Di is spare.'],
+    ['Value forces Cy. Remove Cy from Tax.','Tax now forces Bo. Remove Bo from Region.','Region must go to Ana.'],
+    ['Region forces Ana.','Tax forces Cy. Remove Cy from Value.','Value must go to Di.'],
+    ['Region can go to Ana.','Tax needs Cy. So does Value.','Whichever gets Cy, the other loses its last option.']
+  ][i]
+  $('trace').innerHTML=desc.map(s=>'<li>'+s+'</li>').join('')
+  const y=j=>60+j*74, z=k=>27+k*70
+  const edges=options.flatMap((row,j)=>row.filter(k=>!absent.includes(k)).map(k=>{
+    const forced=assigned[j]===k
+    if(!forced && assigned.includes(k))return ''
+    return '<path d="M96 '+y(j)+' L242 '+z(k)+'" stroke="'+(forced?'#08755b':'#35658b')+'" stroke-width="'+(forced?4:2)+'" '+(forced?'':'stroke-dasharray="5 5"')+'/>'
+  })).join('')
+  const label=(x,y,s,away)=>'<rect x="'+x+'" y="'+(y-20)+'" width="92" height="40" rx="9" fill="'+(away?'#ffeadf':'#eaf2fa')+'"/><text fill="#152d3d" font-weight="650" font-size="16" text-anchor="middle" x="'+(x+46)+'" y="'+(y+6)+'">'+s+'</text>'
+  $('links').innerHTML=edges+cases.map((s,j)=>label(4,y(j),s,false)).join('')+names.map((s,k)=>label(242,z(k),(absent.includes(k)?'× ':'')+s,absent.includes(k))).join('')
+  $('links').setAttribute('aria-label',desc.join(' '))
+  show('propagate',['Several assignments work','Di’s absence forces the whole chain','Bo’s absence makes Di essential','No complete assignment'][i],[
+    'For example, give Region to Bo, Tax to Cy and Value to Di instead. An available option becomes a commitment only after assignment.',
+    'Cy is the only independent Value reviewer available. A local change reaches Region even though Di never reviewed Region.',
+    'Bo cannot be replaced one for one. Cy takes Tax, leaving Value for Di.',
+    'Ana still has the wrong expertise for those two reviews. Reordering the queue cannot create a second eligible slot.'
+  ][i],i===3?'risk':'pass')
+})
+const ruleIds=Array.from({length:6},(_,i)=>'rule'+i)
+function explainCore(){
+  const rules=ruleIds.map(id=>$(id).checked)
+  const [region,tax,value,boOut,diOut,cap]=rules
+  const conflict=tax&&value&&boOut&&diOut&&cap
+  const slots=[]
+  if(region)slots.push('Region → Ana')
+  if(!conflict){
+    if(tax)slots.push('Tax → '+(boOut?'Cy':'Bo'))
+    if(value)slots.push('Value → '+(diOut?'Cy':'Di'))
+  }
+  if(conflict)slots.push('Tax + Value → Cy only')
+  $('slots').innerHTML=slots.map(s=>'<span>'+s+'</span>').join('')||'No cases due.'
+  if(conflict)show('core',region?'Impossible, with a spare condition':'A minimal conflict',region?'Region uses Ana. Would dropping Region free anyone for Tax or Value?':'Either case can be dropped, either missing reviewer can return, or Cy can take two. Test each change. The shortage disappears each time.','risk')
+  else show('core','Feasible for these conditions',tax&&value&&boOut&&diOut?'Cy can now take both reviews. Check the actual time and policy before changing the cap.':'Every case still due has an independent reviewer within capacity. Check the list, then restore one condition.','pass')
+}
+observe(ruleIds,explainCore)
+$('allRules').onclick=()=>{ruleIds.forEach(id=>$(id).checked=true);explainCore()}
+choose('repair',i=>{
+  const [tax,value,title,cost]=[
+    ['Cy · 11:10–11:30','No qualified slot','Still short','The extra person is trained only on Region. They can relieve Ana but cannot take either contested case.'],
+    ['Cy · 11:10–11:30','Cy · 11:30–11:50','Feasible with a waiver','Cy has ten minutes spare. The review lead must be allowed to waive the cap and accept the additional fatigue risk.'],
+    ['Ena · 11:10–11:30','Cy · 11:10–11:30','Feasible within the cap','Ena can cover Tax for £120. Confirm training and access before 11:10. The budget owner must authorise the fee.'],
+    ['Cy · 11:10–11:30','Di · 13:00–13:20','Feasible after renegotiation','Only Value moves. Its result arrives 80 minutes after the original promise. The customer must agree to the later deadline and Di must reserve the slot.']
+  ][i]
+  $('schedule').innerHTML='<div class="panel"><b>Tax</b><br>'+tax+'</div><div class="panel"><b>Value</b><br>'+value+'</div>'
+  show('repairCall',title,cost,i?'pass':'risk')
+})
+</script>
+</body>
+</html>

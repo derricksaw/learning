@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawing dependencies · Can the gallery open at noon?</title>
+<style>
+:root{--ink:#142c36;--dim:#425b68;--paper:#f5f6f3;--line:#ccd8d7;--sea:#006958;--mint:#def4ea;--hot:#9b381b;--peach:#ffebe0;--blue:#2b5296;--sky:#e6efff;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-padding:1rem}
+body,h1,h2,h3,p,figure,ol,ul{margin:0}body{background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+header,footer{background:var(--ink);color:white}.wrap{width:min(1050px,92%);margin:auto}
+a{color:var(--blue);text-underline-offset:4px}a:hover{color:var(--sea)}header a,footer a,header a:hover,footer a:hover{color:white}
+.top,nav,.tools,footer .wrap{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap}.top,footer .wrap{justify-content:space-between;padding:1.3rem 0}.top{border-bottom:1px solid #ffffff44}
+.top span,.tag,figcaption,.micro{font:650 13px/1.5 var(--mono);letter-spacing:.05em;text-transform:uppercase}.top span,header em{color:#9eead6}
+h1,h2{font:400 clamp(42px,6vw,78px)/1.05 Georgia,serif;letter-spacing:-.04em;text-wrap:balance}
+h1{margin:2.5rem 0 1.2rem}h2{font-size:clamp(34px,4.8vw,52px);margin:.55rem 0 1.2rem}h3{font-size:1.33rem;line-height:1.3;letter-spacing:-.02em;margin:1.5rem 0 .65rem}
+p{max-width:75ch}p+p{margin-top:.8rem}header p{color:#dfedec;font-size:1.17rem;max-width:65ch}
+nav{padding:1.8rem 0 2.2rem;gap:.48rem}nav a{font-size:.9rem;border:1px solid #ffffff66;border-radius:8px;padding:.43rem .75rem;text-decoration:none}nav a:hover{background:#ffffff1a}
+section{padding:clamp(32px,5vw,65px) 0;border-bottom:1px solid var(--line)}.tag,figcaption,.micro{color:var(--sea)}
+.lead{font-size:1.16rem;color:var(--dim)}figure,.card{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.5vw,28px);min-width:0}
+figure,.split{margin:1.55rem 0}figcaption{margin-bottom:1.1rem}.split,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,3vw,2rem)}.split{align-items:center}
+.split>*,.pair>*{min-width:0}.split figure,.split h3:first-child,.card h3:first-child{margin-top:0}.split figure{margin-bottom:0}
+ol,ul{padding-left:1.35rem}li+li{margin-top:.5rem}li::marker{font-weight:bold;color:var(--sea)}
+.note,.reply{padding:1rem 1.15rem;background:var(--mint);border-left:4px solid var(--sea);max-width:none;border-radius:0 10px 10px 0}
+.reply{margin-top:1rem;font-size:1rem}.alert{border-color:var(--hot);background:var(--peach)}.aside{color:var(--dim);font-size:.94rem}
+details{padding:1rem 1.2rem;border:1px solid var(--line);border-radius:12px;background:white;margin-top:1.5rem}
+summary{cursor:pointer;font-weight:650}details p{margin-top:.85rem}summary::marker{color:var(--sea)}
+button,select,input{font:inherit;accent-color:var(--sea);cursor:pointer}button,select,.toggle{font-size:.96rem;padding:.56rem .85rem;max-width:100%;border-radius:8px;background:#fff;color:var(--ink);border:1px solid #879e9e;font-weight:600;min-height:44px}
+button:hover,.toggle:hover{background:var(--mint)}button[aria-pressed=true],.primary{background:var(--sea);color:white;border-color:var(--sea)}.primary:hover{background:var(--ink)}
+:focus-visible{outline:3px solid #d97809;outline-offset:3px}.toggle{display:flex;align-items:center;gap:.5rem;cursor:pointer}.toggle input{flex-shrink:0;width:18px;height:18px;margin:0}
+.tools{gap:.5rem}.tools+p{margin-top:1rem}.rowgap{display:grid;gap:1rem}
+svg{display:block;width:100%;max-width:460px;margin:auto;height:auto;overflow:visible}svg text{fill:var(--ink);font:600 15px system-ui,sans-serif;text-anchor:middle}svg .verb{font:600 14px system-ui,sans-serif;fill:var(--sea)}svg rect{fill:var(--mint);stroke:var(--sea);rx:8}svg path[marker-end]{stroke:var(--sea);stroke-width:2;fill:none}
+[hidden]{display:none!important}
+</style>
+<style>
+.line{display:grid;grid-template-columns:1fr minmax(78px,1.5fr) 1fr;align-items:center;gap:.45rem;text-align:center}
+.node,.gate{border:1px solid var(--sea);border-radius:9px;padding:.65rem .3rem;background:var(--mint);font-weight:650;text-align:center}
+.line .arrow{color:var(--sea);font-size:.93rem;font-weight:600;line-height:1.25}.arrow:after{content:"";display:block;height:13px;background:currentColor;clip-path:polygon(0 42%,92% 42%,92% 0,100% 50%,92% 100%,92% 58%,0 58%);margin-top:.25rem}
+.line:first-child .node{background:var(--ink);color:white;grid-column:1/-1}
+.draft{display:grid;gap:.7rem;padding-bottom:1.25rem}.draft .line+.line{border-top:1px dashed var(--line);padding-top:.75rem}
+table{border-collapse:separate;border-spacing:3px;table-layout:fixed;width:100%;text-align:center;font-size:1rem}th,td{border-radius:5px;padding:.48rem .1rem;background:#f0f3f4}
+th:first-child{width:32%;text-align:left;padding-left:.55rem}th{background:var(--ink);color:white}
+td[data-needs]{background:var(--mint);color:var(--sea);font-weight:bold}
+td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);color:var(--blue)}th.lit{background:var(--blue)}
+.key{font-size:.92rem;color:var(--dim);margin:.9rem 0 1.2rem}
+.gantt{padding-right:7px;margin:1.5rem 0;display:grid;grid-template-columns:minmax(55px,15%) 1fr;gap:9px .55rem;align-items:center;font-size:.92rem;font-weight:650}
+.track{position:relative;height:34px;background:repeating-linear-gradient(to right,var(--line) 0 1px,#f0f4f6 1px calc(100% / 7));border-right:1px solid var(--line)}
+.track:after{content:"";position:absolute;left:var(--due);top:-5px;height:44px;border-left:2px dashed var(--hot)}
+.bar{position:absolute;top:2px;height:30px;border-radius:5px;text-align:center;line-height:30px;color:#fff;background:var(--blue);font:600 14px/30px var(--mono)}
+.bar.person{background:var(--sea)}.bar.wait{color:var(--hot);border:1px dashed;background:var(--peach);font-size:12px}.scale{display:flex;justify-content:space-between;font:600 13px var(--mono);margin:0 -7px}
+.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:1.1rem}.readouts div{background:var(--sky);border-radius:9px;font-size:.93rem;padding:.65rem}.readouts strong{display:block;font:500 1.5rem Georgia,serif;margin-top:.45rem}
+.tree{text-align:center;font-size:.97rem;margin-bottom:1.4rem}.tree>.gate{width:fit-content;margin:auto;padding:.55rem 1rem}.tree .pair{position:relative;gap:.8rem}
+.tree .pair:before{content:"";position:absolute;top:0;left:25%;right:25%;height:10px;border:solid var(--dim);border-width:1px 1px 0}
+.branch{margin-top:10px;border:1px solid var(--line);padding:.8rem;border-radius:10px}.join{font:700 14px var(--mono);color:var(--dim);display:grid;justify-items:center;gap:3px}
+.join:before,.join:after{content:"";height:.65rem;border-left:1px solid}.tree .bad{background:var(--peach);border-color:var(--hot);color:var(--hot)}.branch .pair{gap:.5rem}.tree small,.node small{display:block;font-size:.88rem;font-weight:500}
+.views{display:grid;grid-template-columns:1fr .95fr 1.15fr;gap:.9rem;margin:1.25rem 0}.views>div{background:#f2f5f6;padding:1rem;border-radius:10px}.views h3{font-size:1rem;margin:0 0 1rem}
+.step{border-left:2px solid var(--blue);padding:0 0 1rem 1rem;position:relative;font-size:.96rem}.step:before{content:"";position:absolute;top:.45rem;left:-.36rem;background:var(--blue);width:.6rem;height:.6rem;border-radius:50%}.step:last-child{padding-bottom:0}
+.down{text-align:center;color:var(--dim);padding:.4rem;font-size:.9rem}.down:after{display:block;content:"↓";font-size:1.4rem;line-height:1.1}
+@media(max-width:820px){.split,.views{grid-template-columns:1fr}.line .arrow{font-size:.9rem}.tools{gap:.5rem}.views{gap:1rem}}
+@media(max-width:560px){body{font-size:16px}.pair:not(.tree .pair){grid-template-columns:1fr}.line{font-size:.9rem;gap:.25rem}.line .arrow{font-size:.8rem}.branch{padding:.35rem}.tree .pair{gap:.4rem}.branch .pair{grid-template-columns:1fr}.branch .pair:before{display:none}.branch .node{padding:.4rem .1rem;font-size:.88rem}.gantt{font-size:.8rem}.bar.wait{font-size:10px}.readouts div{font-size:.8rem;padding:.45rem}.readouts strong{font-size:1.15rem}table{font-size:.87rem}.top span{font-size:12px}}
+</style>
+</head>
+<body>
+<header id="start"><div class="wrap">
+<div class="top"><a href="../learning-path.md">← Learning path</a><span>Visual notes · 172–178</span></div>
+<h1>Can the gallery <em>open at noon?</em></h1>
+<p>A museum is releasing a digital collection. The files are ready. The public page still says “closed”. Draw what an opening depends on, then test each reason the plan could fail.</p>
+<nav aria-label="Drawing dependencies">
+<a href="#topic-172">172 · Live sketch</a><a href="#topic-173">173 · Matrix</a><a href="#topic-174">174 · Cycles</a><a href="#topic-175">175 · Slack</a><a href="#topic-176">176 · Staffing</a><a href="#topic-177">177 · Fault tree</a><a href="#topic-178">178 · Cross-check</a>
+</nav></div></header>
+<main class="wrap">
+<section id="topic-172">
+<div class="tag">172 / Sketching a dependency chain live</div>
+<h2>Start with the blocked outcome</h2>
+<p class="lead">A curator says, “The scan finished. Why can’t you open the gallery?” Write the specific result they expected. Ask what the component responsible for that result still needs.</p>
+<div class="split">
+<div><h3>Draw along on paper</h3>
+<ol>
+<li>Box the outcome. The <b>Gate</b> service makes collection 42 public.</li>
+<li>The rights <b>Desk</b> decides whether publication is allowed. Draw the dependency from the party asking.</li>
+<li>The Gate also fetches a list of public files from the <b>Manifest</b> service. Show who reads.</li>
+<li>The <b>Scan</b> job must complete before the Manifest can be built. Draw the earlier task first. Which way will this arrow point?</li>
+</ol></div>
+<figure><figcaption>One sentence per line · collection 42</figcaption>
+<div class="draft" id="draft">
+<div class="line"><div class="node">Gate opens collection 42</div></div>
+<div class="line" hidden><div class="node">Gate</div><span class="arrow">needs approval from</span><div class="node">Desk</div></div>
+<div class="line" hidden><div class="node">Gate</div><span class="arrow">reads from</span><div class="node">Manifest</div></div>
+<div class="line" hidden><div class="node">Scan</div><span class="arrow">must finish before</span><div class="node">Manifest build</div></div>
+</div>
+<div class="tools" id="stroke" role="group" aria-label="Reveal sketch through this step">
+<button aria-pressed="true">1 · Result</button><button aria-pressed="false">2 · Permission</button><button aria-pressed="false">3 · Files</button><button aria-pressed="false">4 · Time</button>
+</div>
+<p class="reply" id="pencil" aria-live="polite">Circle “opens”. A completed scan proves one earlier event. Which actor could still refuse permission?</p>
+</figure></div>
+<p><b>Read the sketch back as sentences.</b> A request for permission points to the decider. A time constraint points to the later task. If you walk all three arrows as a timeline, the drawing will lie to you. Repeat a box with the same name when the lines would cross. Distinguish the build task from the service that serves its output.</p>
+<details><summary>The Desk approved yesterday’s file list. Which mark is missing?</summary><p>Attach the same manifest version to the decision and the Gate’s read. Approval for list 6 cannot authorise files added in list 7 unless the policy explicitly covers later changes. Draw “approves list 6” and “reads list 7” before alleging a broken service.</p></details>
+</section>
+<section id="topic-173">
+<div class="tag">173 / Dependency matrices</div>
+<h2>Who would notice a broken reader?</h2>
+<p class="lead">For a rollout, switch to one kind of arrow. A mark at row X, column Y means “X directly requires Y’s new interface before X can upgrade”. A blank means no such direct requirement in this plan.</p>
+<div class="split">
+<figure>
+<figcaption>Upgrade requirements · consumer → provider</figcaption>
+<table id="matrix" aria-label="Rows require the marked columns. G Gate, D Desk, M Manifest, I Import, S Schema">
+<thead><tr><th scope="col">Needs →</th><th scope="col">G</th><th scope="col">D</th><th scope="col">M</th><th scope="col">I</th><th scope="col">S</th></tr></thead>
+<tbody>
+<tr><th scope="row">G Gate</th><td>·</td><td data-needs>×</td><td data-needs>×</td><td>·</td><td>·</td></tr>
+<tr><th scope="row">D Desk</th><td>·</td><td>·</td><td data-needs>×</td><td>·</td><td>·</td></tr>
+<tr><th scope="row">M Manifest</th><td>·</td><td>·</td><td>·</td><td data-needs>×</td><td>·</td></tr>
+<tr><th scope="row">I Import</th><td>·</td><td>·</td><td>·</td><td>·</td><td data-needs>×</td></tr>
+<tr><th scope="row">S Schema</th><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
+</tbody></table>
+<p class="key">× required &nbsp; · none direct &nbsp; ◇ selected row or column outlined</p>
+<div class="tools">
+<label for="focus">Component</label><select id="focus"><option>Gate</option><option>Desk</option><option selected>Manifest</option><option>Import</option><option>Schema</option></select>
+</div>
+<div class="tools" id="direction" role="group" aria-label="Read direction" style="margin-top:.65rem"><button aria-pressed="true">Across →</button><button aria-pressed="false">Down ↓</button></div>
+<p class="reply" aria-live="polite" id="readout"></p>
+</figure>
+<div>
+<h3>Convert one requirement</h3>
+<p>The new Manifest reads a field written by the new Import job. Put a cross at <b>M, I</b>. A cross at I, M would force the writer to wait for its reader. This rollout needs only the first direction.</p>
+<h3>Trace the consequences</h3>
+<p>Before switching to “Down”, predict who directly waits for Manifest. Now select Import. Trace the impact beyond the highlighted column by visiting each consumer’s column in turn. Keep a list of visited names to avoid counting the Gate twice.</p>
+<p>Import depends on the new Schema. Lay the table beside a rollout ticket and ask which requirement each cross records. Include only hard constraints. The earlier scan is an operational task outside this interface upgrade.</p>
+</div>
+</div>
+<details><summary>If Import slips, how many other upgrades could be delayed?</summary><p>Three. Manifest waits directly. Desk needs Manifest. Gate needs Manifest and Desk. Follow columns I, M and D and count each distinct consumer once. A delay reaches Gate’s start date only if it exhausts the time available. The matrix alone contains no durations.</p></details>
+</section>
+<section id="topic-174">
+<div class="tag">174 / Cycles and release groups</div>
+<h2>Find the upgrade with no first move</h2>
+<p class="lead">One change to the plan. Import v2 now requires a rights code from Desk v2. Keep every arrow pointing towards the required upgrade. Can any one of Desk, Manifest or Import safely go first?</p>
+<div class="split">
+<figure>
+<figcaption>Each arrow means “requires v2 of”</figcaption>
+<svg viewBox="0 0 320 275" role="img" aria-labelledby="releaseLabel">
+<title id="releaseLabel">Gate requires Desk and Manifest. Desk requires Manifest, Manifest requires Import, Import requires Desk and Schema.</title>
+<defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#006958"/></marker></defs>
+<g id="grouped" hidden>
+<rect x="37" y="92" width="246" height="82"/><text x="160" y="122">One release group</text><text x="160" y="148">Desk · Manifest · Import</text>
+<path d="M160 52V91" marker-end="url(#tip)"/><path d="M160 174V216" marker-end="url(#tip)"/>
+</g>
+<g id="unfolded">
+<rect x="8" y="91" width="94" height="39"/><text x="55" y="116">Desk</text>
+<rect x="200" y="91" width="112" height="39"/><text x="256" y="116">Manifest</text>
+<rect x="104" y="160" width="112" height="39"/><text x="160" y="185">Import</text>
+<path d="M124 52L55 89" marker-end="url(#tip)"/><path d="M196 52L256 89" marker-end="url(#tip)"/>
+<path d="M102 110H198" marker-end="url(#tip)"/><path d="M256 130L208 159" marker-end="url(#tip)"/>
+<path id="cycle" d="M112 160L55 131" marker-end="url(#tip)"/><path d="M160 199V216" marker-end="url(#tip)"/>
+<text id="bridge" x="54" y="185" class="verb" hidden>v1 OK</text>
+</g>
+<rect x="98" y="13" width="124" height="39"/><text x="160" y="38">Gate</text>
+<rect x="98" y="218" width="124" height="39"/><text x="160" y="243">Schema</text>
+</svg>
+<div class="tools" id="rollout" role="group" aria-label="Upgrade graph"><button aria-pressed="true">All edges</button><button aria-pressed="false">Collapse cycle</button><button aria-pressed="false">Accept v1 codes</button></div>
+<p class="reply" id="order" aria-live="polite"></p>
+</figure>
+<div>
+<h3>Trace a loop, then test membership</h3>
+<p>From Desk, follow Manifest, Import, Desk. Each of these three can reach every other by following arrows. This maximal set is a <b>strongly connected component</b>. Try returning to Gate, or leaving Schema. Neither joins the loop.</p>
+<p>Replace the set with one box. Keep arrows crossing its boundary and drop arrows internal to the box. With this direction convention, start upgrading at a box with <b>no outgoing requirements</b>. Cross it off and repeat.</p>
+<h3>Make a first move possible</h3>
+<p>The group marks a coordination problem. A simultaneous restart still risks a mixed-version interval. Try removing one hard edge instead. Import v2 can accept a signed Desk v1 code while both versions coexist, provided its meaning and expiry still meet policy.</p>
+</div>
+</div>
+<p class="note">Check both directions of the bridge. Can the new Import validate old codes, and can the old Manifest still read its output? This example assumes every old consumer tolerates its new provider. Retire v1 only after old writers and replayable messages are gone.</p>
+<details><summary>Another new requirement makes Manifest wait directly for Desk. Does accepting old codes free every upgrade?</summary><p>No. Removing Import → Desk clears the three-node loop, but Desk → Manifest → Desk remains. Schema and Import can proceed. Recompute the group and make one direction of the remaining pair compatible or arrange a genuinely coordinated cutover.</p></details>
+</section>
+<section id="topic-175">
+<div class="tag">175 / Critical paths and slack</div>
+<h2>How late can repairs start?</h2>
+<p class="lead">On opening day, the files are ready at 08:00. Rights checks take three hours. Image repairs take two. Publishing takes one hour and needs both results. Start with separate operators. These are illustrative durations with no handoff cost.</p>
+<figure>
+<figcaption>Plan in hours · dashed line at the deadline</figcaption>
+<div class="tools"><label for="due">Deadline</label>
+<select id="due"><option value="4">12:00</option><option value="5">13:00</option><option value="3">11:00</option></select>
+<label for="delay">Start repairs</label>
+<select id="delay"><option value="0">08:00</option><option value="1">09:00</option><option value="2">10:00</option><option value="3">11:00</option></select>
+</div>
+<div class="gantt" id="plan" aria-hidden="true"></div>
+<div id="metrics" class="readouts"></div>
+<div class="reply" id="timing" aria-live="polite"></div>
+</figure>
+<div class="pair">
+<div><h3>Work forwards from 08:00</h3>
+<p>Rights ends at 11:00. Repairs can end at 10:00. The join waits for the <b>later</b> of those finishes. Add one hour to publish. Rights → Publish is the critical path in the earliest schedule. Its four hours set the shortest completion time.</p></div>
+<div><h3>Work backwards from noon</h3>
+<p>Publish must start by 11:00. Both inputs must end by then. Subtract three hours for Rights and two for Repairs. Their latest starts are 08:00 and 09:00. Latest start minus earliest start gives <b>zero hours</b> and <b>one hour</b> of slack.</p></div>
+</div>
+<h3>Which finish are you protecting?</h3>
+<p>Move the deadline to 13:00. Predict the result of starting repairs at 10:00. The first hour of delay uses the gap at the join. The second moves the opening but still meets the promise. A negative deadline margin means the current plan already misses. Slack shared by successive tasks can be spent only once.</p>
+<details><summary>Suppose both inputs take three hours. Would cutting one hour from Rights open the page sooner?</summary><p>No. Both branches are critical in the earliest schedule. Repairs still ends at 11:00. Shortening both branches by an hour would help. So would shortening the shared publishing step, if the final checks could still be completed.</p></details>
+</section>
+<section id="topic-176">
+<div class="tag">176 / Shared resource constraints</div>
+<h2>Put a name on each bar</h2>
+<p class="lead">Only Jo can perform either manual task today. Each needs the operator’s full attention. Keep the 08:00 start, three hours of Rights, two of Repairs, then one automated hour to publish. Can rearranging Jo’s work save noon?</p>
+<figure>
+<figcaption>Staff rota · dashed line at noon</figcaption>
+<div class="tools" id="staff" role="group" aria-label="Staffing options">
+<button aria-pressed="true">Jo checks first</button><button aria-pressed="false">Jo repairs first</button><button aria-pressed="false">Add Lee at 08:00</button><button aria-pressed="false">Lee arrives at 10:00</button>
+</div>
+<div class="gantt" id="rota" aria-hidden="true"></div>
+<p class="aside">The two green bars name the assigned operator. A dashed block shows time waiting for one. Publishing needs neither operator.</p>
+<div class="reply" id="resource" aria-live="polite"></div>
+</figure>
+<p><b>Draw the extra constraint in pencil.</b> If Jo checks first, add Rights → Repairs, labelled “Jo becomes available”. Reversing the order changes who waits. Both orders require five hours of Jo before the one-hour publication. A qualified second person can remove two hours of overlap lost to staffing. The four-hour dependency path still sets a lower bound.</p>
+<details><summary>Lee can only check rights and arrives at 10:00. When is the earliest opening?</summary><p>14:00. If Jo repairs first, Lee checks from 10:00 to 13:00, then publishing ends at 14:00. If Jo checks first, Lee cannot take the repairs. With indivisible tasks, neither arrangement beats Jo working alone. Ask what the extra person can actually do before buying capacity.</p></details>
+</section>
+<section id="topic-177">
+<div class="tag">177 / Fault trees</div>
+<h2>Which single failure defeats both routes?</h2>
+<p class="lead">Visitors can use a live gallery or a static mirror. Both addresses rely on one name service. For a new visitor with no cached address, draw the unwanted event “neither route works” at the top. What must fail together?</p>
+<figure>
+<figcaption>Read from failures at the leaves to the event above</figcaption>
+<div class="tree" aria-hidden="true">
+<div class="gate" id="outage">Neither works<small></small></div>
+<div class="join">AND</div>
+<div class="pair">
+<div class="branch"><div class="gate" id="lf">Live route fails<small></small></div><div class="join">OR</div>
+<div class="pair"><div class="node" id="l">L · Live server<small></small></div><div class="node" id="n1">N · Names<small></small></div></div></div>
+<div class="branch"><div class="gate" id="mf">Mirror route fails<small></small></div><div class="join">OR</div>
+<div class="pair"><div class="node" id="m">M · Mirror<small></small></div><div class="node" id="n2">N · Names<small></small></div></div></div>
+</div></div>
+<div class="tools" role="group" aria-label="Introduce failures">
+<label class="toggle"><input id="live" type="checkbox" checked>Live server down</label>
+<label class="toggle"><input id="mirror" type="checkbox">Mirror down</label>
+<label class="toggle"><input id="names" type="checkbox">Name service down</label>
+</div>
+<p class="reply" id="routes" aria-live="polite"></p>
+</figure>
+<div class="pair">
+<div><h3>Reduce to minimal failure sets</h3>
+<p>AND requires every child to be true. OR requires at least one. Write <b>(L or N) and (M or N)</b>. If N fails, both routes fail even when both servers work. If N works, both L and M must fail. So the smallest sufficient sets by inclusion are <b>{N}</b> and <b>{L, M}</b>.</p></div>
+<div><h3>Try removing one event</h3>
+<p>Check all three boxes. Restore just the live server. Why does the outage remain? A set is minimal only if removing <em>any</em> member stops that set from causing the outage. A repeated N denotes one event. Multiplying route failure probabilities as if independent would count the shared dependency incorrectly.</p></div>
+</div>
+<details><summary>The mirror gets a dedicated name service B. What are the new minimal sets?</summary><p>Live now fails on L or N, mirror on M or B. Take one event from each side. The pairs are {L, M}, {L, B}, {N, M} and {N, B}. This assumes no remaining common failure inside the model. Check power, account access and network routes before calling the systems independent.</p></details>
+</section>
+<section id="topic-178">
+<div class="tag">178 / Consistency across diagrams</div>
+<h2>Who actually makes the page public?</h2>
+<p class="lead">A curator submits request R41 to publish collection 42, list 7. The API promises asynchronous completion. Trace one ID through three drawings. For each state change, point to an event, a running process and permission to write the result.</p>
+<figure>
+<figcaption>R41 · the design beside a deployment inventory</figcaption>
+<div class="views">
+<div><h3>01 · Sequence ↓</h3>
+<div class="step"><b>Curator → API</b><br>Submit R41</div>
+<div class="step"><b>API → Store</b><br>Save Approved and a job for R41 together</div>
+<div class="step"><b>API → Curator</b><br>Accepted R41</div>
+<div class="step"><b>Worker → Store</b><br>Claim R41, verify list 7, commit Public</div>
+</div>
+<div><h3>02 · Request state</h3>
+<div class="node">New · R41</div><div class="down">API validates approval</div><div class="node">Approved · R41</div><div class="down">Worker commits list 7</div><div class="node" id="target">Public · R41</div>
+</div>
+<div><h3>03 · Deployment</h3>
+<div class="node">Web host<small>API can write Approved</small></div>
+<div class="down">Stores R41 in</div>
+<div class="node">Database<small>Job queue + requests</small></div>
+<div class="down">Job consumer</div>
+<div class="node" id="worker">No worker deployed</div>
+</div>
+</div>
+<div class="tools" id="deploy" role="group" aria-label="Change job worker">
+<button aria-pressed="true">API only</button><button aria-pressed="false">Read-only worker</button><button aria-pressed="false">Authorised worker</button>
+</div>
+<p class="reply" id="audit" aria-live="polite"></p>
+</figure>
+<p><b>Keep the promised path visible</b> while you challenge the inventory. A missing arrow might be a drawing omission. A deployment with no authorised writer is a design gap. Check the running version, database grants and committed row for R41. A log saying “starting publish” cannot establish that the transaction committed.</p>
+<p>To sketch the views separately, revisit <a href="behaviour-diagrams.html#topic-16">sequence diagrams</a> and <a href="behaviour-diagrams.html#topic-18">state diagrams</a>.</p>
+<details><summary>The worker logs “Published R42, list 7” at noon. Does that close the investigation?</summary><p>No. R42 may be a retry with its own request row. Match collection, version and request identity, or find an explicit link from R41 to the canonical operation. The page could be public while the original request still waits. Check each promise against its own record.</p></details>
+</section>
+</main>
+<footer><div class="wrap"><a href="#start">↑ Drawing dependencies</a><a href="../learning-path.md">Learning path →</a></div></footer>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const write = (id, value) => { el(id).textContent = value; };
+function choice(id, draw) {
+  const buttons = [...el(id).querySelectorAll('button')];
+  let selected = 0;
+  buttons.forEach((button, index) => button.onclick = () => {
+    selected = index;
+    buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === index)));
+    draw(index);
+  });
+  draw(selected);
+  return () => draw(selected);
+}
+choice('stroke', i => {
+  [...el('draft').children].forEach((line, n) => line.hidden = n > i);
+  write('pencil', [
+    'Circle “opens”. A completed scan proves one earlier event. Which actor could still refuse permission?',
+    'Read Gate → Desk aloud. The approval travels back. Our arrow records who needs it.',
+    'Gate depends on two parties. Approval alone cannot supply the file list.',
+    'The last arrow runs forward in time. Verify a completed build and the matching approval before blaming Gate.'
+  ][i]);
+});
+const components = [...el('focus').options].map(o => o.text);
+el('focus').onchange = choice('direction', down => {
+  const n = el('focus').selectedIndex + 1;
+  const names = [];
+  [...el('matrix').rows].forEach((row, r) => [...row.cells].forEach((cell, c) => {
+    const hit = (down ? c : r) === n;
+    cell.classList.toggle('lit', hit);
+    if (hit && cell.hasAttribute('data-needs')) names.push(components[(down ? r : c) - 1]);
+  }));
+  const name = components[n - 1];
+  write('readout', (down ? 'Direct consumers of ' + name : 'Direct prerequisites of ' + name) +
+    ' — ' + (names.join(' and ') || 'none in this plan') + '.');
+});
+choice('rollout', i => {
+  el('grouped').toggleAttribute('hidden', i !== 1);
+  el('unfolded').toggleAttribute('hidden', i === 1);
+  el('cycle').toggleAttribute('hidden', i === 2);
+  el('bridge').toggleAttribute('hidden', i !== 2);
+  write('releaseLabel', [
+    'Gate needs Desk and Manifest. Desk needs Manifest, Manifest needs Import and Import needs Desk and Schema.',
+    'Gate needs the release group containing Desk, Manifest and Import. That group needs Schema.',
+    'Gate needs Desk and Manifest. Desk needs Manifest, Manifest needs Import and Import now only needs Schema v2.'
+  ][i]);
+  write('order', [
+    'Schema can upgrade. Desk → Manifest → Import → Desk still has no first upgrade. Each waits for a neighbour.',
+    'Start with Schema, coordinate the group, then upgrade Gate. Grouping exposes the external order. It does not make the internal switch safe.',
+    'Import now accepts Desk v1. Upgrade Schema, Import, Manifest, Desk, then Gate. Check that every intermediate pair can still exchange data.'
+  ][i]);
+});
+const clock = n => String(n + 8).padStart(2, '0') + ':00';
+const hours = n => n + (n === 1 ? ' hour' : ' hours');
+function chart(id, due, rows) {
+  const chart = el(id);
+  chart.style.setProperty('--due', due * 100 / 7 + '%');
+  chart.innerHTML = '<span>Time</span><div class="scale">' +
+    Array.from({length:8}, (_, i) => '<span>' + clock(i).slice(0, 2) + '</span>').join('') + '</div>';
+  function bar(left, duration, kind, text) {
+    return '<div class="bar ' + kind + '" style="left:' + left * 100 / 7 + '%;width:' + duration * 100 / 7 + '%">' + text + '</div>';
+  }
+  for (const [name, start, length, person] of rows) {
+    chart.innerHTML += '<span>' + name + '</span><div class="track">' +
+      (person && start ? bar(0, start, 'wait', 'wait') : '') +
+      bar(start, length, person ? 'person' : '', person || length + 'h') + '</div>';
+  }
+}
+function plan() {
+  const due = Number(el('due').value), delay = Number(el('delay').value);
+  const start = Math.max(3, delay + 2), end = start + 1, margin = due - end;
+  chart('plan', due, [['Rights',0,3], ['Repairs',delay,2], ['Publish',start,1]]);
+  el('metrics').innerHTML = '<div>Join at<strong>' + clock(start) + '</strong></div><div>Open at<strong>' + clock(end) + '</strong></div><div>Margin<strong>' + margin + ' h</strong></div>';
+  el('timing').classList.toggle('alert', margin < 0);
+  write('timing', 'Rights ends at 11:00. Repairs ends at ' + clock(delay + 2) + '. ' +
+    (delay === 1 ? 'Both arrive together.' : (delay ? 'Repairs' : 'Rights') + ' finishes last.') +
+    ' Publish runs from ' + clock(start) + ' to ' + clock(end) + '. ' +
+    (margin < 0 ? 'Late by ' + hours(-margin) + '.' : margin ? hours(margin) + ' left.' : 'Exactly on time.') +
+    (due === 3 ? ' Even the earliest opening is an hour late.' : ' To meet the deadline, start repairs by ' + clock(due - 3) + '.'));
+}
+el('due').onchange = el('delay').onchange = plan;
+plan();
+choice('staff', i => {
+  const rights = i === 1 ? 2 : 0, repairs = [3,0,0,2][i], start = Math.max(rights + 3, repairs + 2);
+  const who = i < 2 ? 'Jo' : 'Lee';
+  chart('rota', 4, [['Rights',rights,3,'Jo'], ['Repairs',repairs,2,who], ['Publish',start,1]]);
+  write('resource', 'Jo checks from ' + clock(rights) + ' to ' + clock(rights + 3) + '. ' + who +
+    ' repairs from ' + clock(repairs) + ' to ' + clock(repairs + 2) + '. Publish ends at ' + clock(start + 1) + '. ' +
+    ['Jo’s second task waits three hours. Opening slips two hours.',
+     'Only two hours of waiting now, but Rights finishes at 13:00. Opening still slips two hours.',
+     'Two hours recovered. Publication itself remains on the critical path.',
+     'Only one hour recovered. Repairs overlaps the final hour of Rights.'][i]);
+});
+function fault() {
+  const l = el('live').checked, m = el('mirror').checked, n = el('names').checked;
+  const both = n || (l && m);
+  function flag(id, bad, label) {
+    el(id).classList.toggle('bad', bad);
+    el(id).querySelector('small').textContent = label ? (bad ? 'Yes' : 'No') : (bad ? 'Down' : 'Up');
+  }
+  flag('l',l); flag('m',m); flag('n1',n); flag('n2',n);
+  flag('lf',l || n,true); flag('mf',m || n,true); flag('outage',both,true);
+  el('routes').classList.toggle('alert', both);
+  write('routes', n ? 'Both routes fail. N affects both branches.' + (l && m ? ' Restoring N alone still leaves both servers down.' : ' Restoring N would restore at least one route.') :
+    both ? 'Both routes fail because both servers are down. Restoring either server restores access.' :
+    l ? 'The live route fails. The mirror still works. AND is false.' :
+    m ? 'The mirror fails. The live route still works. AND is false.' : 'Both routes work. Neither OR branch is true.');
+}
+for (const id of ['live','mirror','names']) el(id).onchange = fault;
+fault();
+choice('deploy', i => {
+  write('worker', ['No worker deployed','Worker · read only','Worker · claim and publish'][i]);
+  el('worker').classList.toggle('alert', i < 2);
+  write('target', i < 2 ? 'Public · R41 blocked' : 'Public · R41 possible');
+  write('audit', [
+    'R41 stops at Approved. The API saves a job, but there is no process to claim it.',
+    'R41 still stops at Approved. Seeing the job gives no authority to claim it or change the request.',
+    'The worker can perform the transition if scheduled and list 7 is still authorised. Confirm a committed Public row for R41 before announcing success.'
+  ][i]);
+});
+</script>
+</body>
+</html>

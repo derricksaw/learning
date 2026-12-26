@@ -4,17 +4,146 @@ import json
 import shutil
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 BOOK = Path(__file__).resolve().parents[2] / "learning-path.html"
 
 
+def check_progress(new_context, home, catalog):
+    topic = '[data-track="topic:9"]'
+    exercise = '[data-track="exercise:015"]'
+
+    def totals(page, topics, exercises):
+        expect(page.locator("#progress-topics")).to_contain_text(
+            f"{topics} / {len(catalog['topics'])}"
+        )
+        expect(page.locator("#progress-exercises")).to_contain_text(
+            f"{exercises} / {len(catalog['labs'])}"
+        )
+
+    def check_backup(page):
+        totals(page, 1, 0)
+        expect(page.locator(topic)).to_have_value("done")
+        expect(page.locator(exercise)).to_have_value("review")
+
+    with new_context() as context:
+        reader = context.new_page()
+        reader.goto(home)
+        find = reader.locator
+        expect(find(topic)).to_have_value("new")
+        find('[data-num="9"] .go').click()
+        toolbar = find("#topic-progress")
+        expect(toolbar).to_be_visible()
+        expect(toolbar).to_have_value("new")
+        find("#save").click()
+        expect(find("#save")).to_have_attribute("aria-pressed", "true")
+        expect(toolbar).to_have_value("new")
+
+        other = context.new_page()
+        other.goto(home)
+        card = other.locator(topic)
+        expect(card).to_have_value("new")
+        toolbar.select_option("learning")
+        expect(card).to_have_value("learning")
+        reader.reload()
+        expect(toolbar).to_have_value("learning")
+        card.select_option("done")
+        expect(toolbar).to_have_value("done")
+        other.close()
+
+        find("#library").click()
+        find("[data-view=practice]").click()
+        expect(find(exercise)).to_have_value("new")
+        find(exercise).select_option("review")
+        find("[data-view=progress]").click()
+        status = find("#progress-filter")
+        expect(status).to_have_value("all")
+        check_backup(reader)
+        for value, shown, hidden in [("done", topic, exercise), ("review", exercise, topic)]:
+            status.select_option(value)
+            expect(find(shown)).to_be_visible()
+            expect(find(hidden)).to_be_hidden()
+        status.select_option("learning")
+        expect(find("[data-track]:visible")).to_have_count(0)
+        status.select_option("new")
+        # Exercise 015 and topic 15 must never share an entry.
+        expect(find('[data-track="topic:15"]')).to_be_visible()
+        expect(find(topic)).to_be_hidden()
+        expect(find(exercise)).to_be_hidden()
+        status.select_option("all")
+        with reader.expect_download() as download:
+            find("#export-progress").click()
+        backup = download.value.path().read_bytes()
+        document = json.loads(backup)
+        assert {item["key"]: item["status"] for item in document["entries"]} == {
+            "topic:9": "done", "exercise:015": "review",
+        }
+        # A newer valid entry followed by an invalid one must not be partly applied.
+        first, last = document["entries"]
+        first.update(status="learning", changedAt=first["changedAt"] + 1)
+        last["status"] = "invalid"
+        invalid = json.dumps(document).encode()
+
+    # Use the public file controls in a different storage partition.
+    with new_context() as context:
+        restored = context.new_page()
+        restored.goto(home)
+        find = restored.locator
+        find("[data-view=progress]").click()
+        totals(restored, 0, 0)
+        for data, message in [(backup, "Imported"), (invalid, "Could not")]:
+            find("#import-progress").set_input_files(
+                {"name": "progress.json", "mimeType": "application/json", "buffer": data}
+            )
+            expect(find("#backup-result")).to_contain_text(message)
+            check_backup(restored)
+            restored.reload()
+            find("[data-view=progress]").click()
+            check_backup(restored)
+        find(exercise).select_option("done")
+        totals(restored, 1, 1)
+        # An older backup cannot undo a more recent decision, including a reset.
+        find(topic).select_option("new")
+        find("#import-progress").set_input_files(
+            {"name": "progress.json", "mimeType": "application/json", "buffer": backup}
+        )
+        expect(find("#backup-result")).to_contain_text("Imported 0")
+        totals(restored, 0, 1)
+        expect(find(topic)).to_have_value("new")
+        expect(find(exercise)).to_have_value("done")
+
+    with new_context() as context:
+        # Some browsers block local storage for files opened directly from disk.
+        context.add_init_script("""Object.defineProperty(window, 'localStorage', {
+            get() { throw new Error('Unavailable') }
+        })""")
+        page = context.new_page()
+        page.set_viewport_size({"width": 320, "height": 800})
+        page.goto(home)
+        find = page.locator
+        expect(find("#temporary")).to_be_visible()
+        find(topic).select_option("done")
+        find('[data-track="topic:13"]').select_option("learning")
+        expect(find("#resume")).to_contain_text("Continue 13")
+        find("#resume").click()
+        expect(find("#topic-progress")).to_have_value("learning")
+        expect(find("#topic-progress option:checked")).to_contain_text("13")
+        assert find("#toolbar").evaluate("bar => bar.scrollWidth <= innerWidth")
+        find("#library").click()
+        find("#progress-filter").select_option("learning")
+        find("#subject").select_option("system-diagrams-and-visual-expression")
+        find("#subject").select_option("")
+        expect(find("#progress-filter")).to_have_value("learning")
+        expect(find("[data-track]")).to_have_count(1)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        find('[data-route="1"]').click()
+        expect(find("#guide button")).to_contain_text("Continue at 13")
+        find("#guide button").click()
+        expect(find("#trail")).to_contain_text("13 ·")
+
+
 def run(browser):
     errors, network = [], []
-    context = browser.new_context(viewport={"width": 1280, "height": 900})
-    reader = context.new_page()
-    reader.set_default_timeout(12000)
-    reader.on("pageerror", lambda error: errors.append(str(error)))
     home = "https://reader.invalid/"
 
     def serve(route):
@@ -24,11 +153,20 @@ def run(browser):
             network.append(route.request.url)
             route.abort()
 
-    reader.context.route("**/*", serve)
+    def new_context():
+        context = browser.new_context(viewport={"width": 1280, "height": 900})
+        context.set_default_timeout(12000)
+        context.on("page", lambda page: page.on("pageerror", lambda error: errors.append(str(error))))
+        context.route("**/*", serve)
+        return context
+
+    context = new_context()
+    reader = context.new_page()
     reader.goto(home)
     find = reader.locator
     catalog = json.loads(find("#catalog").text_content())
     topics = catalog["topics"]
+    check_progress(new_context, home, catalog)
 
     def arrived(n):
         section = topics[str(n)]["href"].split("#")[1]
@@ -39,6 +177,10 @@ def run(browser):
         assert find("#trail").inner_text().endswith(topics[str(n)]["title"])
 
     assert find("[data-num]").count() == len(topics)
+    if len(catalog["routes"]) > 3:
+        assert find("#routes button:visible").count() == 3
+        find("#more-routes").press("Enter")
+        assert find("#routes button:visible").count() == len(catalog["routes"])
     for i, route in enumerate(catalog["routes"]):
         find("#routes button").nth(i).click()
         assert find("[data-num]").count() == len(route["ids"])
@@ -50,8 +192,17 @@ def run(browser):
         assert find("#later").is_disabled()
         find("#prior").click()
         arrived(route["ids"][-2])
+        find("#later").click()
+        arrived(route["ids"][-1])
         find("#library").click()
+        expect(find("#challenge > p").first).to_be_visible()
+        expect(find("#challenge details p")).to_be_hidden()
+        find("#challenge details summary").press("Enter")
+        expect(find("#challenge details p")).to_have_text(route["reply"])
 
+    if len(catalog["routes"]) > 3:
+        find("#more-routes").click()
+        assert find("#routes button:visible").count() == 3
     find("#reset").click()
     find("#search").fill("path 009")
     assert find("[data-num]").count() == 1
@@ -148,4 +299,4 @@ if __name__ == "__main__":
         chrome = pw.chromium.launch(executable_path=shutil.which("chromium"))
         run(chrome)
         chrome.close()
-    print("Reader routes, bookmarks, filters, history and offline navigation passed.")
+    print("Reader routes, bookmarks, progress, backup, filters, history and offline navigation passed.")
