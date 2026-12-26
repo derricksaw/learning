@@ -375,6 +375,22 @@ The business model and execution mechanisms play different roles. These terms de
 | Decision ownership | Who decides the next cross-step action? | Orchestration/choreography |
 | Execution machinery | Who persists waits, dispatches tasks, and resumes progress? | Your application or a workflow engine |
 
+<a id="topic-73"></a>
+
+### Saga and compensation
+
+A **saga** links local transactions into a longer business operation. Other users can observe intermediate states between commits. Each step needs a forward result, a way to track uncertainty and a response if the remaining goal becomes impossible.
+
+| Local commitment | If cancellation wins before dispatch |
+|---|---|
+| Inventory reserves the keyboard under HOLD-1 | Release only HOLD-1 if it is still held. Record the release once. |
+| The provider collects PAYMENT-1 | Preserve that successful debit. Request REFUND-1 under its own identity. |
+| Shipping prepares a label | Void the unused label if the carrier permits it. |
+
+Now vary one fact. The parcel already left the warehouse. Releasing the reservation as if stock were still on the shelf would overstate what can be sold. Record dispatch, arrange interception or return, and wait for actual receipt and inspection before restoring saleable stock. A refund can itself time out. Keep that obligation visible until confirmed or handed to an accountable reviewer.
+
+Track the saga by order ID and give each step a stable operation ID, current state and evidence. A coordinator can persist the next action explicitly. With distributed reactions, name the subscriber responsible for each obligation and maintain a way to discover stalled cases across participants.
+
 ### Orchestration and choreography
 
 The result has arrived. Someone must now decide whether to fulfill or refund. **Orchestration** puts that cross-step decision in a coordinator. **Choreography** distributes reactions among event subscribers.
@@ -442,6 +458,15 @@ Transition tests check rules; database integration tests check atomicity/concurr
 For each arrow in the diagrams, ask: **what evidence permits it, what commits together, and how does another process resume it after a crash?**
 
 ## Check your understanding
+
+1. The saga refunded a customer, but an attempted carrier cancellation returned “already dispatched”. Is compensation complete?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The financial obligation may be settled while fulfilment remains unresolved. Record the dispatch evidence, assign responsibility for the return or accepted loss, and keep stock unavailable until the warehouse verifies its condition. One successful corrective step cannot certify the others.
+
+   </details>
 
 1. A success webhook arrives after cancellation. Should the handler discard it as an invalid transition?
 

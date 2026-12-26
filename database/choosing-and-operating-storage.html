@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choosing and operating storage · Visual Notes</title>
+<style>
+:root{--ink:#18223b;--muted:#505e79;--blue:#5942ba;--teal:#006f5e;--line:#dce0eb;--mono:ui-monospace,Consolas,"Liberation Mono",monospace;--paper:#f6f8fa;--night:#25213c;--lime:#ffd39c;--lav:#f0edff}
+*{box-sizing:border-box}
+html{scroll-padding-top:18px}
+body{background:var(--paper);color:var(--ink);margin:0;font:17px/1.58 "Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid #867ff8;outline-offset:4px}
+a{color:var(--blue);text-underline-offset:4px}
+h1,h2,h3,p,figure{margin:0}
+p{margin-top:13px;text-wrap:pretty}
+h1,h2{font:400 clamp(36px,4.5vw,56px)/1.06 Georgia,"Times New Roman",serif;letter-spacing:-.043em;text-wrap:balance}
+h1{font-size:clamp(48px,6.5vw,80px)}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em;margin-top:24px}
+h3:first-child{margin-top:0}
+code{font: .9em var(--mono);overflow-wrap:anywhere}
+.wrap{width:min(91%,1130px);margin-inline:auto}
+header{background:var(--night);color:white}
+.bar,.steps,.cols,nav,fieldset{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{justify-content:space-between;padding:21px 0;border-bottom:1px solid #ffffff33}
+.bar b{font-size:20px;letter-spacing:-.04em}
+header a{color:#edf1ff;text-decoration:none;font-size:15px}
+header a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.55fr 1fr;align-items:center;gap:30px;padding:40px 0}
+.hero p{color:#d9dff5;font-size:19px;margin-top:20px;max-width:560px}
+.hero svg{width:100%;max-width:400px;justify-self:end}
+.kicker,.micro,nav span{font:600 12px/1.5 var(--mono);color:var(--blue);letter-spacing:.1em;text-transform:uppercase}
+.hero .kicker,nav span{color:var(--lime)}
+.kicker{margin-bottom:11px}
+nav{gap:10px 34px;border-top:1px solid #ffffff33;padding:17px 0}
+nav span{margin-right:5px}
+section{padding:48px 0;border-bottom:1px solid var(--line)}
+.intro{font-size:19px;max-width:820px;color:#3c4968;margin:14px 0 24px}
+.split{display:grid;grid-template-columns:1.08fr 1fr;align-items:start;gap:clamp(22px,3.6vw,49px)}
+figure{background:white;border:1px solid var(--line);border-radius:17px;padding:19px}
+button,summary{font:inherit;color:inherit;cursor:pointer}
+button{padding:9px 11px;background:#fff;border:1px solid var(--line);border-radius:8px;color:#3e4b6b;font-size:14px;line-height:1.35;font-weight:600}
+button:hover{background:var(--paper);border-color:#8795ee}
+button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
+.steps{gap:6px;margin:10px 0 12px}
+figcaption,.hint,footer,.refs,.tiny{font-size:14px;line-height:1.5;color:var(--muted)}
+figcaption{margin-top:8px}
+.note{border-left:3px solid var(--blue);padding:11px 15px;background:var(--lav);border-radius:0 10px 10px 0;font-size:16px;margin-top:18px}
+.check{border:1px solid #c1ded7;background:#edfaf5;border-radius:12px;padding:16px 20px;margin-top:24px}
+.check .micro{color:var(--teal)}
+.check p{margin-top:6px}
+summary{font-size:15px;font-weight:600;color:var(--teal);margin-top:7px}
+.refs{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:18px}
+.refs a{display:inline-block}
+.cols{align-items:start;display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:24px}
+.cols h3{margin:0}
+footer{padding:30px 0 52px}
+fieldset{border:0;padding:0;margin:0}
+input{accent-color:var(--blue);cursor:pointer}
+input[type=range]{width:100%;margin:3px 0 11px;min-height:25px}
+input[type=checkbox]{vertical-align:middle;width:17px;height:17px;margin:0 7px 0 0}
+label,.switch{display:block;font-size:15px;font-weight:600;cursor:pointer;margin:9px 0}
+.switch{margin-bottom:15px}
+output{font-family:var(--mono);font-weight:bold;color:var(--blue)}
+.hint{margin:14px 0 0;padding:13px 15px;background:#e6f6ef;border:0;border-radius:10px;color:#064d44;font-size:15px;line-height:1.5}
+.hint.danger{background:#ffede3;color:#90371e}
+.hint b{display:block;margin-bottom:3px}
+ul{padding-left:22px}li+li{margin-top:7px}
+@media(max-width:888px){
+ .split,.hero,.cols,.path{grid-template-columns:1fr;gap:21px}
+ .hero{padding:32px 0}.hero svg{display:none}
+ figure{padding:17px}
+ .wrap{width:min(92%,650px)}
+ .intro,.hero p{font-size:17px}
+ section{padding:35px 0}
+}
+@media(max-width:560px){
+ body{font-size:16px}
+ nav{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ .bar b{font-size:17px}
+ .bar a{font-size:14px}
+ figure{padding:13px}
+ .drawing{margin-inline:-7px}
+ .steps button{font-size:13px;padding:9px 8px}
+ .steps{gap:5px}
+ .check{padding:14px}
+ .stated{font-size:14px}
+}
+@media print{.split,.cols,.hero{display:block}figure,.check{break-inside:avoid}button[aria-pressed=false]{display:none}header,header a,.hero p,.kicker,.hero .kicker,nav span{background:white;color:var(--ink)}.hero svg{display:none}}
+.tag{font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--blue)}
+.node{border:1px solid #c9c6dc;background:#faf9ff;border-radius:10px;padding:13px;font-size:15px;color:#453960;min-width:0;overflow-wrap:anywhere}
+.node b{display:block;font-size:16px;color:var(--ink);margin-bottom:4px}
+.node.hot{background:#ffefe4;color:#863108;border-color:#ecad84}
+.node.fine{background:#e5f6ed;color:#04523e;border-color:#96ceb3}
+.node.new{background:#ece8ff;border-color:#a9a0ec}
+.join{padding:5px 12px;color:var(--muted);font-size:14px;text-align:center}
+.join::before{content:'↓';font-size:20px;vertical-align:middle;color:var(--blue);margin-right:9px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tagline{font:500 14px/1.6 var(--mono);margin-top:12px;overflow-wrap:anywhere}
+#fits .node{margin:8px 0}
+.tiles{display:grid;gap:10px}
+.tiles .node{display:grid;grid-template-columns:minmax(96px,33%) 1fr;align-items:center;gap:8px}
+.tiles .node b{margin-bottom:0}
+.gauge{display:flex;align-items:center;gap:13px;margin:16px 0}
+.gauge b{font-family:var(--mono);font-size:14px}
+.gauge div{flex:1;position:relative;background:#f1eff5;overflow:hidden;border-radius:5px;height:12px}
+.gauge i{height:100%;display:block;background:var(--blue)}
+.comment{font-size:14px;font-weight:600;color:#6b6286;margin:12px 0 6px}
+input[type=range]{accent-color:var(--blue)}
+@media(max-width:440px){.node,.tiles .node{padding:10px;font-size:14px}.node b{font-size:14px}.tiles .node{grid-template-columns:90px 1fr}}
+</style></head>
+<body id="top">
+<header><div class="wrap">
+<div class="bar"><b>Visual Notes &nbsp; / &nbsp; Data</b><a href="../learning-path.md">← Learning path</a></div>
+<div class="hero"><div><div class="kicker">Data and consistency &nbsp; / &nbsp; 52–54, 62–63</div>
+<h1>Choosing and operating storage</h1>
+<p>A print shop promises to charge the agreed price, print the approved artwork and remove private files on time. What has to be true long after the customer clicks “Order”?</p></div>
+<svg viewBox="0 0 380 250" role="img" aria-label="Order P42 references a specific artwork version, V7. Its thumbnail and production queue are derived records.">
+<defs><pattern id="stripe" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#772f66" stroke-width="1.7"/></pattern></defs>
+<rect x="30" y="9" width="310" height="224" rx="6" fill="#8e82c7" transform="rotate(4 185 121)"/>
+<rect x="24" y="15" width="310" height="224" rx="6" fill="#fff8ed"/>
+<rect x="40" y="32" width="153" height="190" fill="#ffd39c"/>
+<circle cx="116" cy="106" r="51" fill="#d96855"/>
+<path d="M40 210L193 72V222H40Z" fill="url(#stripe)"/>
+<g font-family="monospace" fill="#453960" font-size="13"><text x="210" y="52">PRINT ORDER</text><text x="210" y="119">ARTWORK V7</text><text x="210" y="142">20 COPIES</text><text x="210" y="202">£24.00</text></g>
+<text x="207" y="94" font-size="42" fill="#25213c" font-family="Georgia,serif">P42</text>
+<path d="M210 168H309" stroke="#a597a0" stroke-dasharray="5 3"/>
+</svg></div>
+<nav aria-label="Chapters"><a href="#topic-52"><span>52</span> Ownership</a><a href="#topic-53"><span>53</span> Selection</a><a href="#topic-54"><span>54</span> Internals</a><a href="#topic-62"><span>62</span> Lifecycle</a><a href="#topic-63"><span>63</span> Schema change</a></nav>
+</div></header>
+<main class="wrap">
+<section id="topic-52">
+<div class="kicker">52 &nbsp; / &nbsp; Data ownership</div>
+<h2>Which record can settle a dispute?</h2>
+<p class="intro">A data owner has authority to accept changes to a fact and settle disputes about it. A copy may be easier to reach, faster to query or newer on the clock. None of those properties grants it authority.</p>
+<div class="split">
+<figure>
+<div class="micro">Follow a correction to P42</div>
+<div class="steps" role="group" aria-label="Choose the evidence on the dashboard">
+<button>Behind</button><button>Edited locally</button><button>Rebuilt</button>
+</div>
+<div class="node fine"><b>Orders · authoritative</b>Revision 8 · 20 prints · £24.00</div>
+<div class="join">Publishes a complete order summary</div>
+<div class="pair"><div class="node" id="board"></div><div class="node"><b>Artwork store</b>Approved file V7<br>Content unchanged</div></div>
+<div id="replica" class="hint" aria-live="polite"></div>
+<figcaption>The print count and artwork are separate facts. File version V7 can remain the right choice across several order revisions.</figcaption>
+</figure>
+<div>
+<h3>Assign one decision at a time</h3>
+<p>Before production starts, Orders accepts a correction from 10 to 20 prints. It stores the new quantity and price together. The production dashboard keeps a <b>projection</b>, a copy built for listing jobs. The artwork store protects immutable bytes. Orders records which version the customer approved.</p>
+<p>A print operator seeing ten copies should check P42 against Orders before acting. Editing the dashboard makes a second writer for the same fact. The next refresh may silently undo the edit. Route the correction through the authority and record who changed it.</p>
+</div></div>
+<h3>Recover a bad copy without losing a good change</h3>
+<p>Compare a common order ID and revision. If the dashboard has revision 7, fetch the latest complete summary and apply it only if it still advances the local version. If two values disagree at revision 8, establish which writer changed the copy. Repair it from the authoritative record using a conditional update against the observed bad value. A newer revision may have arrived during the repair.</p>
+<p class="note">Run the comparison again after the repair. Watch the oldest lagging record and count equal-revision mismatches. A dashboard-only edit can escape a monitor that checks revision numbers alone. Prevent it by restricting write access to the projection builder.</p>
+<div class="check"><div class="micro">Choose an authority</div><p>The orders screen says “Refund pending”, and the payment provider reports a completed refund. Which value wins?</p><details><summary>Show the distinction</summary><p>The payment provider can establish settlement for the matched refund operation. Orders decides whether a refund was authorised and how to update the customer-facing state. Verify amount, currency and operation identity, then reconcile those separate facts. Avoid issuing another refund to make the labels agree.</p></details></div>
+<div class="refs"><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/materialized-view">Derived views and refresh costs</a><a href="../software-design/reliable-asynchronous-operations.md#unknown-outcomes-and-safe-repetition">Resolving uncertain effects</a></div>
+</section>
+<section id="topic-53">
+<div class="kicker">53 &nbsp; / &nbsp; Database selection</div>
+<h2>Start with the operation</h2>
+<p class="intro">A storage model determines how you locate a value, what you can change together and how much work each request may require. Compare real operations against the same requirements before choosing a product.</p>
+<div class="split">
+<figure>
+<div class="micro">Choose the workload</div>
+<div class="steps" role="group" aria-label="Compare storage models for a workload">
+<button>Checkout</button><button>Artwork</button><button>Print queue</button><button>Status</button><button>Dependencies</button></div>
+<p id="need" style="margin:0 0 12px"></p>
+<div id="fits" aria-live="polite"></div>
+<figcaption>Each explanation assumes the basic access model. Specific products may provide transactions, secondary indexes or other features beyond that model.</figcaption>
+</figure>
+<div>
+<h3>Put numbers on a representative week</h3>
+<p>Imagine 2,000 orders, one 40 MB file per order and about 2 KB of structured facts per order. That adds 80 GB of artwork and 4 MB of order facts each week, before copies, thumbnails or indexes. The byte-heavy work and the rule-heavy work have different costs.</p>
+<p>A relational database organises rows under keys and constraints. A document store groups related fields in a record fetched by a key. Object storage holds a named sequence of bytes plus metadata. A key-value store retrieves a value by its exact key. A graph represents entities as nodes and their relationships as edges you can traverse. All can store data. The price of preserving your rules and serving the next query differs.</p>
+<h3>Check the exceptional query</h3>
+<p>If most reads look up the public status of one order by ID, a key-value projection may be worth measuring. If operators frequently trace a recalled ink batch through suppliers, substitutions and reprints, test a graph traversal against a recursive relational query. Compare the busiest nodes and deepest valid chains. A rare investigation may justify a slower query on the primary store.</p>
+<h3>Pay for each extra system</h3>
+<p>A reasonable start here is one relational database for orders and queue queries, plus private object storage for originals. That split introduces a failure boundary. An upload can finish before checkout commits. Keep files private, verify the uploaded version, link it to the order and reclaim abandoned uploads after a safe delay.</p>
+</div></div>
+<p>If a measured queue query becomes expensive, test an index on its filter and order first. A dedicated read store adds rebuilds, lag, access controls and on-call work. Compare it under realistic file sizes, bursts, backup duration and restore deadlines. Test a missing object as well as a fast successful read.</p>
+<div class="check"><div class="micro">Change the constraint</div><p>A small branch has 500 orders per month, tiny images and one operator who can restore a single database. Is the same split justified?</p><details><summary>Show a defensible alternative</summary><p>Storing small binaries alongside the order can simplify atomic writes and a consistent restore. Measure database growth and recovery time with representative images before adding a second system. Revisit the split if downloads, backup size or retention cause measurable trouble.</p></details></div>
+<div class="refs"><a href="https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/data-store-overview">Storage models and workloads</a><a href="../production/file-systems-oss-nas-and-production-file-handling.html">Production file handling</a></div>
+</section>
+<section id="topic-54">
+<div class="kicker">54 &nbsp; / &nbsp; Database internals</div>
+<h2>Why does one row touch several pages?</h2>
+<p class="intro">A database moves blocks of data called pages. An index directs the search to a page containing the requested key. A buffer holds a page in memory for reuse. A recovery log records changes that would otherwise disappear with that memory.</p>
+<div class="split">
+<figure>
+<div class="micro">Trace an indexed read of P42</div>
+<div class="steps" role="group" aria-label="Select pages already in database buffers">
+<button>Cold buffers</button><button>Index warm</button><button>All warm</button></div>
+<div id="pages" aria-live="polite"></div>
+<div class="gauge"><b id="reads"></b><div><i id="readBand"></i></div></div>
+<figcaption>A small two-level B-tree with one matching row. The bar counts misses in three database buffer lookups. A miss may still be satisfied by the operating system’s file cache.</figcaption>
+</figure>
+<div><h3>Follow the address</h3>
+<p>Start at the index root. Its separators choose one child page. The leaf holds the key and a location in the table. The table’s ordinary row storage is called the <b>heap</b> in PostgreSQL. Here the index lacks the price, so the reader visits heap page 92, checks which row version its transaction may see and returns £24.</p>
+<p>Warm the index. The reader still visits the same three pages, but just one needs loading into a database buffer. A fully warm read still costs CPU for comparisons and visibility checks. If an index contains all requested values and visibility is established without a table visit, PostgreSQL can sometimes skip the heap.</p>
+<p><a href="database-design-and-sql-optimization-native.html#indexes">Explore the effect of key order</a> and <a href="database-design-and-sql-optimization-native.html#plans">inspect two captured query plans</a>. This page trace is a model. An actual tree may have more levels, entries and versions to inspect.</p></div>
+</div>
+<h3>Now change the print count</h3>
+<p>Take the same operation back to the moment before the correction. A write modifies the buffered row page. That page is now <b>dirty</b>, meaning its in-memory version differs from the saved page. Write-ahead logging (WAL) requires the corresponding log records to reach durable storage before the changed data page is written there.</p>
+<figure style="margin-top:18px"><div class="micro">Power loss &nbsp; / &nbsp; Select the last completed action</div>
+<div class="steps" role="group" aria-label="Choose where the primary loses power">
+<button>Edit buffer</button><button>Flush commit log</button><button>Reply to caller</button><button>Flush data page</button></div>
+<div id="durable" class="pair"></div>
+<div id="after" class="hint" aria-live="polite"></div>
+<figcaption>One possible order with synchronous local commit and working durable storage. The disk survives the power loss. Only the database buffer is lost in this simplified view. Actual dirty pages may be flushed at other times once WAL permits it.</figcaption></figure>
+<p>Crash recovery can replay a committed update even when the table page on disk is old. The database checks transaction outcomes to decide which changes become visible. A caller who missed the reply must check the operation before repeating it. This local guarantee alone says nothing about surviving loss of the entire storage device.</p>
+<div class="check"><div class="micro">Predict a result</div><p>Two runs touch the same number of buffers. The first shows many reads and the second mostly hits. Did the index become more selective?</p><details><summary>Show reasoning</summary><p>The second run may simply find the same pages in memory. Compare predicates, visited rows, filter removals and the actual plan. A more selective predicate narrows the qualifying rows. Cache residency affects the cost of touching the pages.</p></details></div>
+<div class="refs"><a href="https://www.postgresql.org/docs/17/storage-page-layout.html">PostgreSQL page layout</a><a href="https://www.postgresql.org/docs/17/sql-explain.html">Buffer counters</a><a href="https://www.postgresql.org/docs/17/indexes-index-only-scans.html">Index-only scans</a><a href="https://www.postgresql.org/docs/17/wal-intro.html">Write-ahead logging</a><a href="../java/database-transactions-and-spring-transactional.md#2-acid-from-guarantees-to-production-mechanisms">ACID and transaction recovery</a></div>
+</section>
+<section id="topic-62">
+<div class="kicker">62 &nbsp; / &nbsp; Data lifecycle management</div>
+<h2>What remains when the file disappears?</h2>
+<p class="intro">A lifecycle policy names the purpose, owner and end condition of each copy. Begin with a single identifier and trace where it was copied. Removing the original can still leave a readable preview, an old version or a backup that restores it next week.</p>
+<div class="split">
+<figure>
+<div class="micro">Illustrative policy &nbsp; / &nbsp; Artwork V7</div>
+<label for="age">Days after dispatch &nbsp; <output id="day">10</output></label>
+<input id="age" type="range" min="0" max="60" value="10">
+<label class="switch"><input id="hold" type="checkbox">Preservation hold placed on V7 before dispatch</label>
+<div id="copies" class="tiles"></div>
+<div class="hint" id="retention" aria-live="polite"></div>
+<figcaption>Assume scheduled actions complete exactly on each deadline. The model has one backup captured at dispatch and no later backups. The hold covers the original only. These example dates are policy choices.</figcaption>
+</figure>
+<div>
+<h3>Set a clock for every copy</h3>
+<p>The shop accepts reprints for seven days after dispatch. At day 7 it revokes ordinary access and removes previews. It keeps the restricted original for disputes until day 30. One encrypted backup expires on day 45. An accounting record retains the invoice amount separately from the artwork.</p>
+<p>A <b>preservation hold</b> suspends scheduled destruction of an item for a documented reason. It need not restore customer access. Name who can impose and release it. Check for a hold immediately before irreversible deletion and coordinate racing changes.</p>
+<h3>Test the restore path</h3>
+<p>Move to day 32. A restore of the day-zero backup could resurrect V7. Restore into isolation and apply the current deletion and access records before serving traffic. Keep those records independently available. Check that a request through an old link, a preview endpoint and a version-specific object lookup all obey policy.</p>
+</div></div>
+<p class="note">In a versioned object bucket, deleting the current name can add a delete marker while earlier versions remain. Inventory versions, copies and incomplete uploads. Verify removal against the actual storage policy, record failures and retry them. “Scheduled for deletion” and “verified gone” describe different evidence.</p>
+<div class="check"><div class="micro">Find a missing deadline</div><p>A helpdesk system includes image attachments in emailed incident reports. Does the print shop’s 45-day backup rule cover those copies?</p><details><summary>Show the gap</summary><p>Trace the attachment to mailboxes, archives and forwarded copies. Each may have separate readers and retention controls. Prefer a restricted link where possible. If a recipient must hold the file, record that purpose and its independent deletion obligations.</p></details></div>
+<div class="refs"><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectVersions.html">Deleting versions in Amazon S3</a></div>
+</section>
+<section id="topic-63">
+<div class="kicker">63 &nbsp; / &nbsp; Schema evolution and migration</div>
+<h2>When does rollback stop being safe?</h2>
+<p class="intro">A schema is the contract that writers and readers use to interpret stored values. A rolling release temporarily has several generations of both. Test every combination that can actually coexist, including delayed jobs and rollback versions.</p>
+<div class="split">
+<figure>
+<div class="micro">From pounds only to several currencies</div>
+<div class="steps" role="group" aria-label="Migration phase">
+<button>Expand</button><button>Backfill</button><button>Switch</button><button>New currency</button><button>Contract</button></div>
+<div id="fields" class="tiles"></div>
+<label class="switch"><input id="oldWriter" type="checkbox">Let an old writer change P42 to £25</label>
+<div id="migration" class="hint" aria-live="polite"></div>
+<figcaption>Each selection starts a fresh scenario. The example assumes two decimal places for GBP and EUR. The old application reads and writes only <code>price_pence</code>.</figcaption>
+</figure>
+<div>
+<h3>Expand without changing meaning</h3>
+<p>P42 initially stores 2400 pence. Add nullable <code>amount_minor</code> and <code>currency</code>. During coexistence, one agreed write path must keep both representations consistent. For example, a database trigger can synchronise legacy GBP writes. Test every importer, including one that bypasses the application.</p>
+<h3>Backfill without undoing a purchase</h3>
+<p>A backfill copies old rows into the new shape. A batch reads 2400 and pauses. An older writer changes P42 to 2500. If the batch now writes its stale value unconditionally, the two shapes disagree. Guard the copy against the observed row version and missing target fields, then reread skipped rows. Track conflicts and retry in bounded batches.</p>
+<h3>Switch and watch</h3>
+<p>Compare both representations in the same snapshot. Count missing values, differing amounts and unsupported currencies. Check old reports, delayed workers and the rollback build. Switch readers gradually after mismatches reach zero. Block legacy writers before opening the new currency path.</p>
+</div></div>
+<p>In this design, the first EUR order makes a full rollback to the GBP-only reader unsafe even while the old column exists. It cannot express that order. Pause incompatible writes or isolate them behind a compatible reader. Remove the old field only after all remaining users have migrated and the fallback can handle every stored value.</p>
+<div class="check"><div class="micro">Probe an apparently safe rename</div><p>The API switches from <code>full_name</code> to two required name parts. Can a reversible column rename perform the migration?</p><details><summary>Show why this can lose information</summary><p>A single name can have many parts or just one. Splitting on a space invents structure and joining the parts can lose the original form. Preserve the display name, agree which new fields may be absent and collect additional facts where the feature genuinely needs them. A rollback plan must preserve any newly supplied meaning.</p></details></div>
+<div class="refs"><a href="https://martinfowler.com/bliki/ParallelChange.html">Expand, migrate and contract</a><a href="https://docs.gitlab.com/development/database/avoiding_downtime_in_migrations/">Handling mixed releases</a></div>
+</section>
+<footer><a href="../learning-path.md">← Learning path</a> &nbsp; · &nbsp; All workloads, timings and prices are illustrative. &nbsp; <a href="#top">Back to top ↑</a></footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const node=(title,text,state='')=>'<div class="node '+state+'"><b>'+title+'</b>'+text+'</div>';
+function say(id,title,body,warn=false){
+  $(id).classList.toggle('danger',warn);
+  $(id).innerHTML='<b>'+title+'</b>'+body;
+}
+function choose(id,render,initial=0){
+  const group=$(id).closest('figure'),buttons=Array.from(group.querySelectorAll('button'));
+  let selected=initial;
+  function update(){
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
+    render(selected);
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>{selected=i;update()});
+  group.querySelectorAll('input').forEach(b=>b.oninput=update);
+  update();
+}
+choose('board',i=>{
+  const copies=['Revision 7 · 10 prints · £12.00','Revision 8 · 30 prints · £36.00','Revision 8 · 20 prints · £24.00'];
+  $('board').innerHTML='<b>Production dashboard</b>'+copies[i];
+  $('board').className='node '+(i===2?'fine':'hot');
+  say('replica',...[
+    ['Projection lag','Revision 8 has yet to reach production. Check the authoritative record before releasing this job.',true],
+    ['Matching revisions, different facts','An operator edited the local copy after revision 8 arrived. Check the write audit and rebuild the projection.',true],
+    ['The records agree','A fresh projection shows 20 copies of V7. Preserve an audit of the correction.']
+  ][i]);
+});
+choose('fits',i=>{
+  const requirements=[
+    'Record one order per checkout key and reserve its paper stock together.',
+    'Read the 40 MB approved original by exact file version.',
+    'List the oldest 25 paid jobs still waiting for a specific printer.',
+    'Fetch a small customer-visible status by order ID. A short delay is acceptable.',
+    'Find orders affected by a recalled ink batch, including reprints and substitutions at unknown depth.'
+  ];
+  $('need').textContent=requirements[i];
+  const options=[
+    ['Commit a unique checkout key, order and guarded stock update together.','Check the transaction boundary across the stock and order documents. One document per order leaves shared stock elsewhere.','Independent file writes would need a separate authority to enforce the shared rule.','Creating one key conditionally can deduplicate checkout. Reserving stock at another key also requires an atomic guard across keys.','Joining order and stock nodes is simple. Verify that concurrent transactions cannot oversell the shared stock node.'],
+    ['A binary column can simplify atomic metadata updates. Estimate the effect on backup and restore volume.','Check the maximum document size. Splitting one file into chunks adds assembly and cleanup work.','Fetch an immutable version by key. Check access before releasing the bytes.','An exact key fits, but a 40 MB value may exceed limits or inflate memory and replication cost.','An artwork node can point to the object version. The byte transfer gains little from traversing relationships.'],
+    ['Test a composite index on printer, status, queued time and a tie-breaker. Compare rows visited with rows returned.','An indexed collection can work when the partition key matches the printer. Test the busiest printer.','Object keys do not inherently offer this filter and order. A separate queue index would need maintenance.','Exact-key reads need a separate ordered list per printer, kept consistent as jobs change.','Following a printer’s job edges still leaves filtering and ordering costs on busy printers.'],
+    ['A primary key lookup may already meet the target.','Read by order ID. Avoid fetching a large embedded history for one status.','A status object per order needs a fresh write as state changes.','Use order ID as the key. Expire or update the copy within the allowed delay.','A single status lookup leaves relationship traversal unused.'],
+    ['Follow linked tables recursively and detect cycles. Measure rows visited.','References need repeated reads or a maintained list of descendants.','Files alone have no searchable chain of substitutions.','An adjacency list per key adds round trips as the search expands.','Traverse typed edges with cycle checks. Bound work on heavily connected batches.']
+  ][i];
+  $('fits').innerHTML=['Relational rows','Document collection','Object bucket','Key-value store','Graph store'].map((title,j)=>node(title,options[j],j===[0,2,0,3,4][i]?'fine':'')).join('')+
+    '<div class="comment">Candidate to benchmark · '+['Relational rows','Object bucket','Relational rows','Key-value store','Graph store'][i]+'</div>';
+});
+choose('pages',i=>{
+  const n=[0,2,3][i];
+  const names=['Root page 1','Leaf page 6','Heap page 92'];
+  const content=['Keys from P40 through P59 use page 6.','Key P42 points to table page 92, slot 4.','Slot 4 holds a visible row priced at £24.'];
+  $('pages').innerHTML=names.map((t,j)=>(j?'<div class="join">'+(j===1?'Follow branch':'Fetch row')+'</div>':'')+node(t+' · '+(j<n?'hit':'load'),content[j],j<n?'fine':'new')).join('');
+  $('reads').textContent=(3-n)+' of 3 pages loaded';
+  $('readBand').style.width=((3-n)/3*100)+'%';
+});
+choose('after',i=>{
+  const committed=i>0;
+  $('durable').innerHTML=node('Memory before crash','20 prints · £24.00')+
+    node('Data page on disk',i===3?'20 prints · £24.00':'10 prints · £12.00',i===3?'fine':'')+
+    node('Durable WAL',committed?'Commit present':'No commit record',committed?'fine':'hot')+
+    node('Customer saw',i>1?'Success':'No reply',i>1?'fine':'');
+  say('after',committed?'After recovery · 20 prints':'After recovery · 10 prints',[
+    'The edit has no durable commit. The previous price remains visible.',
+    'The log can restore the new state. From the customer’s perspective the outcome is still unknown.',
+    'The customer saw success. The durable log protects that promise while the data page still carries the previous price.',
+    'The saved data page already contains the update. Recovery recognises changes already reflected there.'
+  ][i],!committed);
+},1);
+choose('retention',()=>{
+  const t=Number($('age').value),hold=$('hold').checked;
+  const live=t<7,original=t<30||hold,backup=t<45;
+  $('day').value=t;
+  $('copies').innerHTML=node('Access',live?'Customer reprints allowed':'Customer reprints closed',live?'fine':'')+
+    node('Previews',live?'Available':'Removed',live?'new':'')+
+    node('Original V7',hold?'Preserved under hold':original?(live?'Online':'Restricted archive'):'Removed',hold?'hot':original?'new':'')+
+    node('Backup',backup?'Recovery copy remains':'Expired',backup?'new':'');
+  say('retention',...(
+    !original&&backup?['Restore risk','The active copy is gone. Replay the deletion record before making restored data available.',true]:
+    !original?['All listed file copies expired','Confirm deletion evidence. Keep only permitted accounting and audit records.']:
+    hold?['Destruction suspended','The hold protects V7. The customer’s reprint deadline stays unchanged.']:
+    live?['Available for reprint','A customer with permission may still request another print.']:
+    ['Restricted use','Only authorised dispute handling may use the original.']
+  ));
+});
+choose('migration',i=>{
+  const old=$('oldWriter').checked,ch=old&&i<3,amount=ch?2500:2400;
+  const wrong=i===1&&old;
+  $('fields').innerHTML=node('Old shape',i===4?'Column removed':'P42 · '+amount+' pence')+
+    node('New shape',i===0?'Fields empty':'P42 · '+(wrong?2400:amount)+' GBP minor units',wrong?'hot':i?'fine':'')+
+    node('EUR order',i>=3?'P43 · 900 EUR minor units':'Disabled',i>=3?'new':'')+
+    node('Old reader',i===4?'Column missing':i>=3?'Cannot read P43':'Can read P42',i>=3?'hot':'fine');
+  const hint=[
+    ['Keep reading the old shape','The current value is still authoritative. Install compatible writers before copying it.'],
+    wrong?['A stale batch wins','The batch wrote its old snapshot after a legacy update. Block the switch, repair P42 and protect the backfill with a version check.',true]:['One row copied','The amounts agree on this row. Turn on the old writer to test a stale batch.'],
+    ['Read the new shape',ch?'A compatibility trigger mirrors the old write in the same transaction. The two amounts still agree.':'The old reader can still represent every order. Check for stragglers before enabling euros.'],
+    ['Full rollback is unsafe','P43 cannot be represented by a GBP-only column. Keep compatible readers for this order.',true],
+    ['Only the new contract remains','The migration assumes old readers, writers and rollback builds have been retired.']
+  ][i];
+  if(old&&i>=3)hint[1]+=' The legacy write is blocked.';
+  say('migration',...hint);
+},1);
+})();
+</script>
+</body>
+</html>

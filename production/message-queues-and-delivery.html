@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Message queues and delivery · The £5 voucher</title>
+<style>
+:root{--ink:#172946;--text:#243751;--quiet:#4e6174;--accent:#096455;--line:#cfd9e4;--paper:#f7f9fb;--blue:#e4f5ee;--soft:#f0f4f8;--green:#105c48;--ok:#dcf1e8;--red:#8d3d1c;--warn:#ffebdf;--mono:ui-monospace,"Liberation Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:1.055rem/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+header,main,footer,.tabs{width:min(970px,100% - 2.4rem);margin-inline:auto}
+a{color:var(--accent);text-underline-offset:.23rem}
+:focus-visible{outline:3px solid #b14e0f;outline-offset:3px}
+p,h1,h2,h3,figure,ol,ul,dl,dd{margin:0}
+h1,h2,h3{color:var(--ink);line-height:1.15;text-wrap:balance;letter-spacing:-.033em}
+h1{font-size:clamp(2.3rem,5.8vw,4.3rem);line-height:1.03;margin:.8rem 0 1.2rem}
+h2{font-size:clamp(1.95rem,4.4vw,2.95rem);margin:.5rem 0 1.1rem}
+h3{font-size:1.22rem;line-height:1.35;letter-spacing:-.012em}
+code,.snippet,.eyebrow{font: .9em/1.5 var(--mono)}
+code{background:var(--soft);padding:.12em .25em;border-radius:.3rem}
+.eyebrow{font-size:.78rem;font-weight:bold;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
+.head,footer{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding:1.15rem 0;font-size:.92rem;border-bottom:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:2.5rem;padding:clamp(2rem,5vw,4rem) 0;align-items:center}
+.hero p,.lead{font-size:1.16rem;line-height:1.58;color:var(--ink)}
+.slip{padding:1.55rem;background:#fff;border:1px solid #c2cfd9;border-top:6px solid var(--accent);box-shadow:4px 5px 0 #dee7ee}
+.slip dl{margin:1rem 0;font-size:.935rem;display:grid;grid-template-columns:auto auto;gap:.54rem .85rem;font-variant-numeric:tabular-nums}
+.slip dt{color:var(--quiet)}
+.slip dd{text-align:right;font-weight:660}
+.slip strong{display:block;color:var(--green);background:var(--ok);padding:.7rem 1rem;font-size:1.09rem;text-align:center}
+nav{background:var(--ink);position:sticky;top:0;z-index:2}
+nav .tabs{display:grid;grid-template-columns:repeat(2,1fr)}
+nav a{text-align:center;color:white;display:block;text-decoration:none;padding:.83rem .6rem;font-weight:590;font-size:.96rem;line-height:1.4;border-bottom:4px solid transparent}
+nav a b{color:#9dbfff;font:.85rem var(--mono);margin-right:.65rem}
+nav a:hover,nav a[aria-current]{background:#253f67;border-color:#a3c8ff}
+nav a:focus-visible{outline-color:#faba83;outline-offset:-3px}
+article{width:min(100%,830px);margin:auto}
+section{padding-block:clamp(2rem,5vw,4.1rem);border-bottom:1px solid var(--line);scroll-margin-top:3.3rem}
+section>p,section>ul,section>ol{max-width:73ch;margin-top:1rem}
+section>h3{margin-top:1.6rem}
+p+p{margin-top:.7rem}
+small,figcaption,.quiet{color:var(--quiet);font-size:.9rem;line-height:1.52}
+figure{background:white;border:1px solid var(--line);padding:clamp(1rem,2.7vw,1.7rem);border-radius:.7rem;margin:1.6rem 0;box-shadow:0 3px 0 #e6ebef}
+figure p{font-size:1rem}
+figure>*+*{margin-top:1.1rem}
+.controls{display:flex;flex-wrap:wrap;gap:.55rem}
+button{min-height:44px;cursor:pointer;color:var(--ink);background:#fff;border:1px solid #9eafc2;border-radius:.43rem;font:610 .93rem/1.35 system-ui,sans-serif;padding:.66rem .9rem}
+button:hover{box-shadow:0 0 0 2px #a8c2ff}
+button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.note,.flag,.ok,.grid>div{padding:1rem 1.12rem;border-radius:.48rem;background:var(--blue);color:#0f584b;font-size:1rem}
+.ok{color:var(--green);background:var(--ok)}
+.flag{color:var(--red);background:var(--warn)}
+.grid>div{background:var(--soft);color:var(--text)}
+.grid>div>b{display:block;margin-bottom:.4rem}
+.trace{display:grid;grid-template-columns:1fr 1.95fr;gap:.3rem .5rem}
+.trace dt,.trace dd{padding:.82rem .95rem;border-radius:.28rem;background:var(--soft);font-size:.97rem}
+.trace dt{font-weight:650;display:flex;align-items:baseline;gap:.6rem;background:var(--blue);color:#0f584b}
+.trace dt span{font:.82rem var(--mono);white-space:nowrap}
+.trace .off{background:#f4f5f6;color:#5d6c7c}
+.trace .stop{color:var(--red);background:var(--warn)}
+.trace .win{color:var(--green);background:var(--ok)}
+.trace dd{margin:0}
+.flow{display:grid;grid-template-columns:1fr .72fr 1fr .72fr 1fr;align-items:center;text-align:center;gap:.6rem}
+.unit{border:1px solid #a8bacd;border-radius:.4rem;background:var(--soft);padding:1rem .6rem;font-size:.96rem}
+.unit b,.unit small{display:block}
+.unit.core{background:var(--blue);border:2px solid var(--accent)}
+.unit small{margin-top:.35rem}
+.edge{font-size:.85rem;font-weight:620;color:var(--accent)}
+.edge span{display:block;font-size:1.5rem;line-height:1}
+.belt{border:1px dashed #758daa;padding:1rem;border-radius:.6rem}
+.belt .flow{grid-template-columns:1fr .83fr 1fr;margin-top:.7rem}
+.bar{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.bar div{background:var(--soft);padding:.8rem;border-radius:.4rem}
+.bar b{display:block;color:var(--accent);font-size:clamp(1.25rem,3vw,2rem);font-variant-numeric:tabular-nums;line-height:1.3}
+label{display:block;font-size:1rem;font-weight:640}
+input[type=range]{width:100%;min-height:28px;accent-color:var(--accent);cursor:pointer;margin:.25rem 0 0}
+output{color:var(--accent)}
+.track{display:flex;min-height:18px;background:var(--ok);border-radius:.25rem;overflow:hidden}
+.track>span{background:var(--accent)}
+.review{border-left:3px solid var(--accent);padding:.1rem 0 .1rem 1.15rem;margin-top:1.75rem}
+.review>p{font-weight:630;line-height:1.54;color:var(--ink);margin:.42rem 0}
+summary{width:fit-content;color:var(--accent);font-size:.97rem;font-weight:650;min-height:44px;padding:.45rem 0;cursor:pointer}
+details p{font-size:1rem}
+table{width:100%;border-collapse:collapse;margin-top:1.3rem;line-height:1.45;font-size:.97rem}
+th,td{padding:.85rem .75rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{background:#e9eef4}
+tr:last-child td,tr:last-child th[scope=row]{border-bottom:none}
+footer{border-top:1px solid var(--line);border-bottom:0}
+@media(max-width:730px){
+ .hero,.grid{grid-template-columns:1fr;gap:1.25rem}
+ .head .eyebrow{letter-spacing:.04em}
+ .tabs{width:100%}
+ nav a{font-size:.85rem;padding:.7rem .3rem}
+ nav a b{display:block;margin:0 0 .2rem}
+ section{scroll-margin-top:4.5rem}
+ .flow{grid-template-columns:1fr!important}
+ .edge span{transform:rotate(90deg)}
+ .unit{padding:.7rem}
+ .unit small{margin-top:.1rem}
+ .bar{grid-template-columns:1fr}
+ .bar div{display:flex;gap:.7rem;align-items:baseline}
+ .trace{grid-template-columns:1fr}
+ .trace dt{padding:.4rem .75rem}
+ .trace dd{margin-bottom:.42rem;padding:.65rem .75rem}
+}
+@media(max-width:510px){
+ body{font-size:1rem}
+ .hero p,.lead{font-size:1.08rem}
+ .head .eyebrow{font-size:.7rem}
+ .tabs a{font-size:.74rem}
+ .slip{padding:1.12rem}
+ th,td{padding:.65rem .4rem;font-size:.9rem}
+}
+@media(max-width:380px){.tabs a{font-size:.698rem}.tabs a b{font-size:.82rem}}
+@media print{nav,.controls,input{display:none}figure,.review,tr{break-inside:avoid}}
+
+.terms{margin-top:1.15rem;display:grid;gap:.85rem}
+.terms div{background:white;border:1px solid var(--line);border-radius:.4rem;padding:.85rem 1rem}
+.terms b{display:block;color:var(--ink)}
+.plot{display:grid;gap:.55rem}
+.tick{display:grid;grid-template-columns:6.6rem minmax(0,1fr) 5.2rem;gap:.5rem;align-items:center;font: .89rem/1.45 var(--mono)}
+.tick span:last-child{text-align:right}
+.tick .rail{background:var(--soft);height:.96rem;display:flex}
+.tick .pulse{width:var(--w);margin-left:var(--left);background:var(--accent);border-radius:.15rem;min-width:2px}
+.tick .problem{background:var(--red)}
+.tick .muted{background:#748393}
+.place{padding:.9rem;border-block:1px dashed var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.place span{background:var(--blue);color:var(--accent);font:bold .86rem/1.45 var(--mono);border-radius:.35rem;padding:.38rem .58rem}
+.measures{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
+.measures div{background:var(--soft);padding:.85rem;border-radius:.5rem}
+.measures b{display:block;color:var(--accent);font-size:clamp(1.15rem,3.2vw,2rem);font-variant-numeric:tabular-nums;line-height:1.2}
+.details{margin-top:.6rem}
+figure .fine{font-size:.92rem;color:var(--quiet)}
+.rank{display:grid;grid-template-columns:minmax(5rem,1fr) 3fr;gap:.65rem;font-size:.94rem;align-items:center}
+.rank .band{display:flex;align-items:end;gap:2px;min-height:4.4rem;border-bottom:1px solid var(--line)}
+.band span{background:var(--accent);flex:1;display:block}
+a.sources{display:block;font-size:.92rem;margin-top:.95rem}
+@media(max-width:540px){
+ .tick{grid-template-columns:5.25rem minmax(0,1fr) 3.75rem;font-size:.76rem;gap:.28rem}
+ .measures{grid-template-columns:1fr}.measures div{display:flex;align-items:baseline;gap:.55rem}
+ table{font-size:.92rem}.edge span{display:inline-block;min-width:1.5rem;margin-left:.2rem}
+}
+</style>
+</head>
+<body id="top">
+<header>
+<div class="head"><a href="../learning-path.md">← Learning path</a><span class="eyebrow">Reliability / 70–71</span></div>
+<div class="hero">
+<div>
+<div class="eyebrow">Campus meal accounts</div>
+<h1>Message queues and delivery</h1>
+<p>A worker stops after handling a meal voucher. The broker delivers it again. Whether a student receives £0, £5 or £10 depends on what the first worker recorded.</p>
+</div>
+<div class="slip"><div class="eyebrow">Credit instruction</div><dl><dt>Voucher</dt><dd>V4</dd><dt>Message</dt><dd>M8</dd><dt>Account</dt><dd>A12</dd></dl><strong>Intended credit · £5 once</strong></div>
+</div>
+</header>
+<nav aria-label="Topics"><div class="tabs"><a href="#topic-70"><b>70</b>Brokers and queues</a><a href="#topic-71"><b>71</b>Delivery guarantees</a></div></nav>
+<main><article>
+<section id="topic-70">
+<div class="eyebrow">70 / Message queues and brokers</div>
+<h2>Who has the work now?</h2>
+<p class="lead">A queue stores work until a consumer can handle it. A broker accepts messages from producers, routes them and tracks delivery according to its configuration. The broker can know where a message went without knowing what the consumer did.</p>
+<p>A campus cafeteria credits a meal account when an authorised voucher is issued. Follow message M8 for voucher V4 worth £5. The example assumes one durable work queue, publisher confirmation of successful routing and storage under the chosen broker policy, manual consumer acknowledgements and requeue after a failed consumer connection.</p>
+<figure>
+<h3>Move a voucher through the queue</h3>
+<label for="stage">Step &nbsp; <output for="stage" id="step">3 of 5</output></label>
+<input type="range" min="1" max="5" value="3" id="stage">
+<div class="measures" aria-live="polite">
+<div><b id="ready"></b><small>Ready in queue</small></div>
+<div><b id="flying"></b><small>Delivered, unacknowledged</small></div>
+<div><b id="credit"></b><small>Committed credit</small></div>
+</div>
+<p id="stageText" class="note"></p>
+<figcaption>One message and one worker. Drag backwards to inspect an earlier snapshot. A producer confirmation and a consumer acknowledgement answer different questions.</figcaption>
+</figure>
+<p>A producer that loses confirmation may publish M8 again. A consumer that loses its connection may receive the same work again. Even when the broker reports zero ready messages, delivered work can remain unfinished. Check unacknowledged deliveries, age of the oldest pending item and committed credits alongside queue depth.</p>
+<p>A work queue assigns each delivery to a competing worker. If both a credit processor and an audit team need every voucher, give them separate subscriptions or queues with appropriate routing and retention. Adding a second worker to the same queue divides work among consumers. For a concrete broker, see <a href="https://www.rabbitmq.com/docs/confirms">RabbitMQ confirms and acknowledgements</a>.</p>
+<figure>
+<h3>Pause all credit workers</h3>
+<p>Admissions continue at 12 vouchers per second. Start empty, with no deliveries in flight, and estimate how long customers wait for the backlog to clear.</p>
+<label for="pause">Pause &nbsp; <output id="paused" for="pause"></output></label>
+<input type="range" id="pause" min="10" max="180" value="60" step="10">
+<label for="speed">Total processing capacity after restart &nbsp; <output for="speed" id="throughput"></output></label>
+<input type="range" id="speed" min="6" max="36" value="18" step="3">
+<div class="plot" id="depth"></div>
+<p id="recovery" class="note" aria-live="polite"></p>
+<figcaption>Bars show waiting vouchers over the first two minutes after restart. The longest bar sets the scale. Constant rates, sufficient storage and no duplicate work are simplifying assumptions.</figcaption>
+</figure>
+<p>At the initial settings, 60 × 12 = 720 vouchers wait. The workers handle 18 per second, but 12 new vouchers arrive each second. The queue shrinks by six per second, taking 120 seconds to clear. That is the time to empty the backlog. An individual voucher’s wait also depends on its position, priority and worker availability.</p>
+<p>Buffering buys time. If processing stays below arrivals, storage fills or older messages expire. Define who may slow admissions, how to notify students and how to recover expired work. A separate queue for repeatedly failing messages can protect healthy deliveries, provided an owner investigates and safely replays them.</p>
+<div class="review"><div class="eyebrow">Reconcile the counters</div>
+<p>A broker reports zero ready messages, 200 unacknowledged deliveries and no credits in the last minute. Should you add more consumers?</p>
+<details><summary>Show answer</summary><p>First look at the 200 deliveries already assigned. The consumers may be blocked on a database connection or holding more prefetched work than they can process. New consumers have no ready work to fetch and could add more contention. Check in-flight age, pool waits and commit progress, then adjust capacity or prefetch limits.</p></details>
+</div>
+</section>
+<section id="topic-71">
+<div class="eyebrow">71 / Delivery guarantees</div>
+<h2>A delivery and a credit are different facts</h2>
+<p class="lead">At-most-once delivery allows a message to be lost. At-least-once delivery can repeat a message while pursuing eventual delivery. A claim about exactly one effect has to name the resource and the operation being protected.</p>
+<p>Start with an empty credit ledger and one V4 voucher. In each history the first worker stops abruptly. Assume recovery succeeds, the message is retained when unacknowledged, the broker sends one replacement delivery if needed, and the producer submits only once.</p>
+<figure>
+<h3>Choose the crash point</h3>
+<div class="controls" id="crash" role="group" aria-label="Failure point">
+<button type="button" aria-pressed="false" data-action="early">Acknowledge before credit</button>
+<button type="button" aria-pressed="false" data-action="none">Crash before either action</button>
+<button type="button" aria-pressed="true" data-action="late">Credit before acknowledgement</button>
+</div>
+<label><input type="checkbox" id="dedup"> Enforce one credit per voucher in the ledger</label>
+<dl class="trace" id="history"></dl>
+<p class="flag" id="balance" aria-live="polite"></p>
+<figcaption>The labels refer to actions completed before the crash. The ledger check uses a unique voucher ID and commits that record with the £5 credit.</figcaption>
+</figure>
+<h3>Place the guarantee where money changes</h3>
+<p>With early acknowledgement, a crash can leave no credit and no message to retry. With late acknowledgement, the first credit can commit before the broker learns the job is complete. Redelivery can then produce £10. A durable rule of one credit per voucher lets the later worker recognise V4 and acknowledge without crediting it again.</p>
+<p>For a local transactional ledger, insert a unique business identity and update the account together. Verify that an existing V4 belongs to the same account, amount and currency. Route a conflict to review. A fresh message ID for the same V4 must still encounter the business guard. Deleting the guard while old vouchers can be replayed reopens the duplicate risk.</p>
+<p>If the consumer calls an external payment provider, the local transaction cannot cover that provider’s private state. Preserve the same operation identity with the provider and resolve ambiguous calls before issuing another. A broker’s transactional guarantee has a defined scope. Check which effects it covers. <a href="../software-design/reliable-asynchronous-operations.md#topic-72">Follow a repeated outbox publication through a receiving inbox</a>.</p>
+<div class="review"><div class="eyebrow">Move the crash</div>
+<p>A worker commits a “seen M8” marker, then stops before crediting. The broker redelivers M8. Why can a perfect duplicate check make this failure worse?</p>
+<details><summary>Show answer</summary><p>The second worker may skip the only delivery still capable of posting the credit. A bare marker proves receipt alone. Commit the credit and deduplication record together, or store a recoverable pending job with enough detail and a durable worker responsible for finishing it. Test by stopping the process at each boundary.</p></details>
+</div>
+</section>
+</article></main>
+<footer><a href="../learning-path.md">← Learning path</a><a href="#top">↑ Back to the case</a></footer>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const tabs=[...document.querySelectorAll('nav a')];
+function current(){
+  let active=tabs[0];
+  for(const t of tabs) if(el(t.hash.slice(1)).getBoundingClientRect().top<Math.min(innerHeight*.35,210))active=t;
+  tabs.forEach(tab=>tab===active?tab.setAttribute('aria-current','location'):tab.removeAttribute('aria-current'));
+}
+current();
+addEventListener('scroll',current,{passive:true});
+addEventListener('resize',current);
+function pick(id,action){
+  const buttons=[...el(id).querySelectorAll('button')];
+  function choose(b){
+    buttons.forEach(item=>item.setAttribute('aria-pressed',String(b===item)));
+    action(b.dataset.action);
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>choose(b)));
+  choose(buttons.find(item=>item.getAttribute('aria-pressed')==='true')||buttons[0]);
+ return ()=>action(el(id).querySelector('[aria-pressed=true]').dataset.action);
+}
+const descriptions=[
+  [0,0,'£0','The producer sends M8. With no broker confirmation yet, the producer cannot tell whether storage succeeded.'],
+  [1,0,'£0','The producer receives confirmation for the routed message. The queue can retain M8 while the consumer is offline.'],
+  [0,1,'£0','A consumer receives M8. It owns a delivery but has yet to commit a credit.'],
+  [0,1,'£5','The account transaction commits. M8 is still unacknowledged and may be delivered again.'],
+  [0,0,'£5','The broker records the acknowledgement. It can retire this delivery under the assumed policy.']
+];
+function stage(){
+ const n=Number(el('stage').value);
+ el('step').value=n+' of 5';
+ ['ready','flying','credit','stageText'].forEach((id,i)=>el(id).textContent=descriptions[n-1][i]);
+}
+el('stage').addEventListener('input',stage);stage();
+function workload(){
+ const stop=Number(el('pause').value),rate=Number(el('speed').value),waiting=12*stop,drain=rate-12;
+ el('paused').value=stop+' s';el('throughput').value=rate+' / s';
+ const timeline=[0,30,60,90,120].map(t=>[t,Math.max(0,waiting-drain*t)]);
+ const max=Math.max(...timeline.map(row=>row[1]));
+ el('depth').innerHTML=timeline.map(([t,n])=>'<div class="tick"><span>+'+t+' s</span><span class="rail">'+(n?'<span class="pulse" style="--w:'+100*n/max+'%;--left:0"></span>':'')+'</span><span>'+n+'</span></div>').join('');
+ el('recovery').textContent=waiting+' vouchers waiting at restart. '+(drain>0?'At '+drain+' fewer per second, clearing them takes about '+Number((waiting/drain).toFixed(1))+' seconds.':drain===0?'Capacity matches new work exactly. The backlog stays constant.':'New work outruns capacity. The queue grows by '+(-drain)+' per second.');
+}
+['pause','speed'].forEach(id=>el(id).addEventListener('input',workload));workload();
+const redraw=pick('crash',key=>{
+ const guarded=el('dedup').checked;
+ const early=key==='early',late=key==='late';
+ const rows=[
+  ['First worker',early?'Acknowledges M8 immediately and stops before crediting.':late?'Posts £5 and stops before acknowledging M8.':'Stops before either a credit or an acknowledgement.'],
+  ['Broker',early?'Retires M8. No new delivery occurs.':'Detects the lost consumer connection and requeues M8.'],
+  ['Recovery',early?'There is no delivery for a replacement worker.':late&&guarded?'Finds V4 already credited for the same amount and account. Acknowledges M8.':'Posts £5 and acknowledges M8.']
+ ];
+ el('history').innerHTML=rows.map(([name,text])=>'<dt>'+name+'</dt><dd>'+text+'</dd>').join('');
+ const amount=early?0:late&&!guarded?10:5;
+ el('balance').className=amount===5?'ok':'flag';
+ el('balance').textContent='Final credit £'+amount+'. '+(early?'The voucher was lost. Uniqueness cannot cause a missing operation to run.':amount===10?'One original message produced two financial effects.':'The ledger contains one credit after two deliveries.');
+});
+el('dedup').addEventListener('change',redraw);
+</script>
+</body>
+</html>

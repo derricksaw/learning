@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From an alert to an incident review · Production engineering</title>
+<style>
+:root{--blue:#913c1e;--ink:#202039;--light:#ffc698;--sub:#445571;--line:#d9dfec;--bg:#f5f7fc;--green:#09624b;--bad:#a13419;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-padding-top:15px}body,h1,h2,h3,h4,p,figure,blockquote{margin:0}
+body{font:17px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{width:min(1120px,92%);margin:auto}header{background:var(--ink);color:#fff}
+.top,nav,.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{justify-content:space-between;padding:21px 0;border-bottom:1px solid #ffffff30}
+.top a{font-weight:650;color:white;text-decoration:none}.top a:hover{color:var(--light)}.top span,.id,figcaption,.tag{font:600 12px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+.top span{color:#deff9f}h1,h2{font:400 clamp(42px,6vw,78px)/1.04 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+h2{font-size:clamp(34px,4vw,52px);margin:7px 0 22px}h3{line-height:1.2;letter-spacing:-.025em;font-size:23px;margin:23px 0 10px}
+h4{font-size:18px;margin:0 0 8px}p+p,p+ul,p+ol{margin-top:13px}p{max-width:74ch}
+a{color:var(--blue);text-underline-offset:3px}header em{color:var(--light)}
+.hero{padding:46px 0 36px}.hero p{font-size:clamp(17px,1.8vw,20px);color:#e0e5fa;margin-top:19px;max-width:67ch}
+nav{padding:0 0 30px;gap:8px}nav a{color:#fff;text-decoration:none;border-radius:50px;font-size:14px;border:1px solid #ffffff50;padding:8px 13px}nav a:hover{background:#ffffff18}nav b{color:var(--light);font:14px var(--mono)}
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+.id,.tag{color:var(--blue)}.lead{color:var(--sub);font-size:18px;margin:0 0 22px}
+.panel,figure,.grid>div,.three>div{background:#fff;border:1px solid var(--line);border-radius:17px;padding:clamp(16px,2.4vw,30px);min-width:0}
+.panel,figure,.pair,.grid,.three,.callout,.scroll{margin:24px 0}
+.pair,.grid,.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.pair{align-items:center;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,36px)}
+.pair>*{margin:0;min-width:0}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.three p,.grid p,.panel p{font-size:16px}
+:is(.panel,.grid>div,.three>div,.pair>div)>h3:first-child{margin-top:0}
+:is(.panel,.grid>div,.three>div,.pair>div)>:last-child{margin-bottom:0}
+figcaption,.small{font:14px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none;margin:12px 0 0;color:var(--sub)}
+figure svg,svg.viz{display:block;width:100%;height:auto;max-height:590px}
+svg text{font-family:Arial,sans-serif}svg .key{font-weight:bold}
+strong,b{font-weight:680}ol,ul{padding-left:1.4em}li+li{margin-top:9px}
+.callout{padding:18px 21px;border-left:4px solid var(--blue);border-radius:0 11px 11px 0;background:color-mix(in srgb,var(--blue) 7%,white)}
+.callout p{margin:5px 0 0}.callout.good{border-color:var(--green);background:#e3f5ed}.callout.bad{border-color:var(--bad);background:#fff0e6}
+label{font-weight:600;font-size:16px}button,select,input{font:inherit;color:inherit;accent-color:var(--blue)}
+input[type=range]{display:block;width:100%;margin:13px 0}
+button,select{border-radius:10px;background:#fff;border:1px solid #bcc6df;cursor:pointer;padding:10px 14px;font-size:15px;font-weight:600;max-width:100%}
+button[aria-pressed=true],button:hover{background:var(--blue);color:white;border-color:var(--blue)}
+:focus-visible{outline:3px solid #3869ec;outline-offset:4px}
+details{margin:15px 0 0;border:1px solid var(--line);padding:15px 19px;background:#fff;border-radius:13px}summary{font-weight:650;cursor:pointer;color:var(--blue)}details[open] summary{margin-bottom:12px}details p{font-size:16px}
+.scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:white}table{font-size:16px;border-collapse:collapse;width:100%;text-align:left}td,th{padding:13px 15px;vertical-align:top}th{background:var(--ink);color:white}tr+tr td{border-top:1px solid var(--line)}
+code,pre{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}pre{padding:18px;background:var(--ink);color:#f2f5ff;border-radius:12px;white-space:pre-wrap}
+footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
+@media(max-width:840px){.pair,.three{grid-template-columns:minmax(0,1fr)}.pair figure,.pair svg{max-width:580px;margin:auto}.hero{padding:35px 0 25px}.three{gap:12px}}
+@media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}body{font-size:16px}.grid{gap:13px}section{padding:32px 0}.top{padding:14px 0}nav a{font-size:13px;padding:7px 10px}td,th{padding:9px;font-size:14px}.lead{font-size:17px}button{font-size:14px;padding:9px 10px}.tools{gap:7px}.panel,figure{padding:14px}details{padding:13px}.callout{padding:15px}}
+@media print{header,.top a,.hero p,header em,nav a,nav b,.top span{color:var(--ink);background:white}figure,.panel,details{break-inside:avoid}section{padding:20px 0}}
+
+.tools{margin-top:12px}.bars{display:flex;gap:5px;height:167px}.bars div{flex:1;position:relative;background:#f1f4fa;display:flex;align-items:end}.bars i{display:block;width:100%;background:var(--blue);border-radius:5px 5px 0 0}.bars span{position:absolute;inset:auto 0 3px;text-align:center;font:600 14px var(--mono);background:#ffffffed}
+.numbers{background:var(--ink);color:white;padding:22px;border-radius:12px;display:grid;gap:6px}.numbers span{font-size:14px;color:var(--light)}.numbers b{font-size:21px}.meter{height:14px;background:#ecf0fb;border-radius:10px;overflow:hidden}.meter i{display:block;height:100%}
+.chain{display:flex;gap:10px;align-items:center;margin:25px 0}.chain div{border:1px solid var(--line);padding:17px;font-size:15px;flex:1;align-self:stretch;background:#fff;border-radius:13px}.chain b{color:var(--blue)}.chain p{margin-top:8px}
+@media(max-width:800px){.chain{flex-direction:column}.chain span{transform:rotate(90deg)}.bars{gap:2px}.panel figure{margin:18px -10px;padding:7px}.bars span{font-size:12px}}
+
+</style></head>
+<body id="top">
+<header><div class="wrap">
+<div class="top"><a href="../learning-path.md">← Learning path</a><span>Production engineering</span></div>
+<div class="hero"><div><h1>The alert and<br><em>the evidence</em></h1><p>A label service accepts every request. Parcels are still piling up. Learn which signal deserves a page and how to turn a plausible story into a test.</p></div></div>
+<nav aria-label="In this note"><a href="#topic-94"><b>94</b> Alerts</a><a href="#topic-95"><b>95</b> Budgets</a><a href="#topic-96"><b>96</b> Investigation</a><a href="#topic-97"><b>97</b> Incident analysis</a></nav>
+</div></header>
+<main class="wrap">
+<section id="topic-94"><div class="id">94 · Monitoring and alerting</div>
+<h2>Would you wake someone up?</h2>
+<p class="lead">A parcel service promises a printable label within 30 seconds. Its API accepts every request. A worker can still fail after acceptance, so an HTTP success counter misses a broken promise.</p>
+<p><strong>Monitoring</strong> collects measurements to answer questions about behaviour. An <strong>alert</strong> asks a specific person or system to act. Work backwards from the harm. A depot cannot dispatch parcels when confirmed labels fail to appear. The dispatch on-call engineer can pause a bad release, restore worker capacity or route the depot to an alternate printer.</p>
+<div class="panel">
+<div class="tag">Illustrative alert replay · each column is five minutes</div>
+<div id="periods" class="tools"><button>Short spike</button><button>Still failing</button><button>Recovered</button><button>Little traffic</button><button>Signal missing</button></div>
+<figure><div id="bars" class="bars" aria-hidden="true"></div><figcaption id="sample"></figcaption></figure>
+<div class="pair"><div><h3 id="title"></h3><p id="why" aria-live="polite"></p></div><div class="numbers" id="rates"></div></div>
+<p class="small">Count eligible jobs by submission time only after their 30-second deadline and the agreed reporting delay. Each normal bucket has 1,000 jobs. Bar height represents failure rate up to 8%. A question mark indicates missing data.</p>
+</div>
+<h3>Build the decision in layers</h3>
+<p>Count each shipment once, including jobs that never created a file. Divide bad jobs by all eligible jobs over the same interval. In the rehearsal, page when <strong>both</strong> the hour and latest five minutes are at least 1% bad, with at least 100 observations in the short window and full reporting. The long view filters brief spikes. The short view tests whether action is still timely. An hour of five-minute buckets is twelve equal time slices. Aggregate counts before dividing when their volumes differ.</p>
+<p>This example rule delays detection of a sudden total outage. Pair it with an independently measured, urgent stop signal for widespread dispatch failure. A low-volume depot may need a synthetic label check or a queue-age limit. Treat telemetry loss as its own condition. A missing denominator cannot tell you that the service is healthy.</p>
+<div class="callout"><b>What the page should carry</b><p>Label completion has fallen below the dispatch objective. Name the affected depots, measured windows and sample counts. Link the worker dashboard and the release record. Give the dispatch responder the safe first action and the condition for escalating to the carrier team.</p></div>
+<details><summary>CPU is at 95% but accepted labels remain timely. Should dispatch get a page?</summary><p>CPU helps explain a bottleneck. Look for imminent exhaustion and whether a responder can prevent harm in time. With stable completion and no urgent exhaustion risk, trend it for capacity work. A rising backlog that will miss a departure cutoff could justify earlier action.</p></details>
+</section>
+<section id="topic-95"><div class="id">95 · SLI, SLO and SLA</div>
+<h2>Measure the promise before setting the alarm</h2>
+<div class="three"><div><div class="tag">SLI · indicator</div><h3>What happened?</h3><p>For each eligible shipment, did the correct authorised label become printable within 30 seconds? The fraction of good events is the observed indicator.</p></div>
+<div><div class="tag">SLO · objective</div><h3>What do we aim for?</h3><p>Our internal target is 99.9% over a rolling 30 days. A small allowed fraction of bad events gives the team a way to reason about reliability work.</p></div>
+<div><div class="tag">SLA · agreement</div><h3>What did we commit to?</h3><p>A customer agreement might offer credits below 99.5% in a calendar month with defined exclusions. Check the signed terms and their own measurement window.</p></div></div>
+<div class="pair">
+<div><p>A 99.9% request-based objective allows one bad result per thousand eligible events. At 2,400,000 events over the last 30 days that is 2,400 bad events. Calling this an <strong>error budget</strong> makes the cost of one incident measurable. It resets gradually as events roll out of the window.</p><p>The short-window <strong>burn rate</strong> divides the observed bad fraction by the permitted bad fraction. At 1% bad against a 0.1% allowance, the rate is 10×. At steady volume, that pace would consume a fresh 30-day budget in about three days. A traffic surge can spend an event budget much faster.</p></div>
+<figure>
+<label for="target">30-day objective</label> <select id="target"><option value="500">99.5%</option><option value="100" selected>99.9%</option><option value="10">99.99%</option></select>
+<p><label for="fails">Bad shipments &nbsp; <output id="bad"></output></label></p><input type="range" min="0" max="12500" step="10" id="fails" value="1800">
+<div class="meter"><i id="spent"></i></div><h3 id="remain"></h3><p id="math" role="status"></p>
+<figcaption>The bar fills at 100% spent. Numbers continue past the limit. This is an event budget, so it cannot be converted into an exact number of downtime minutes without traffic information.</figcaption></figure>
+</div>
+<p>A release policy might require a reliability review before another risky change when the budget is spent. Decide the response with product and operations before the incident. Never count privacy violations as acceptable misses in a latency budget.</p>
+<details><summary>Depot A failed once in ten jobs, depot B once in 990. Is the global failure rate about 5%?</summary><p>The global rate is 2 divided by 1,000, or 0.2%. A simple mean of depot rates gives tiny depots the same weight as large ones. Check the per-depot figures too. A good global number can conceal serious impact at a small location.</p></details>
+</section>
+<section id="topic-96"><div class="id">96 · Production troubleshooting</div>
+<h2>What would distinguish two causes?</h2>
+<p class="lead">At 10:08 two depots report missing labels. An engineer suspects a carrier outage. Another points to this morning’s deployment. Inspect the evidence in order, pausing to make a prediction.</p>
+<div class="panel"><div id="probes" class="tools"><button>10:08 · Scope</button><button>10:10 · Compare</button><button>10:12 · Timing</button><button>10:16 · Intervention</button></div>
+<div class="pair"><div><div class="tag">Observed · synthetic case</div><pre id="facts"></pre></div><div aria-live="polite"><h3 id="hypothesis"></h3><p id="probe"></p></div></div><p id="caution" class="callout"></p></div>
+<p>Start with impact, then choose a comparison group that differs in as few ways as possible. If only one worker build is affected, separate a build change from a difference in traffic mix or placement. Prefer read-only evidence first. Use <a href="production-request-lifecycle.md#investigation-workflow">request traces, pool metrics and logs</a> for the same cohort and time. Record observations and hypotheses separately.</p>
+<p>When the cost of waiting exceeds the risk of a reversible mitigation, restore service while preserving enough evidence for investigation. Before moving jobs, verify that old workers accept the current payload and that replay cannot purchase duplicate labels. Drain existing work under observation. Measure new job latency and the age of the oldest outstanding item independently.</p>
+<details><summary>Failures stop immediately after a rollback. Can the incident be closed?</summary><p>New failures may have stopped while a backlog remains. Confirm previously accepted jobs have results, no duplicate effects occurred and depots can print again. The rollback supports a release-related hypothesis. A configuration reset or coincident recovery can still explain the improvement.</p></details>
+</section>
+<section id="topic-97"><div class="id">97 · Root cause analysis</div>
+<h2>Why did 43 seconds last a day?</h2>
+<p>GitHub reported that on 21 October 2018 a network interruption during maintenance lasted <strong>43 seconds</strong>. Service remained degraded for <strong>24 hours and 11 minutes</strong>. Some information was stale or inconsistent. This case uses the engineering team’s <a href="https://github.blog/news-insights/company-news/oct21-post-incident-analysis/">published incident analysis</a>. The earlier parcel examples are fictional.</p>
+<div class="chain"><div><b>Trigger</b><p>Network maintenance breaks connectivity between sites.</p></div><span>→</span><div><b>Propagation</b><p>Database leadership changes. Writes and replication histories need reconciliation.</p></div><span>→</span><div><b>Containment</b><p>GitHub pauses webhooks and Pages builds to protect data.</p></div><span>→</span><div><b>Recovery</b><p>Restore, rebuild replication, catch up and work through queues.</p></div></div>
+<p>Restored connectivity allowed machines to talk again. It could not decide which writes each site had already accepted. Promoting an older copy without reconciling those histories could discard valid changes. Recovery time depended on transfer capacity, replication lag and queued work. An explanation that stops at the failed link cannot account for the duration.</p>
+<h3>Convert the causal story into an experiment</h3>
+<p>The actions below are proposed teaching examples. They illustrate how to test a defence without claiming that GitHub used this exact procedure.</p>
+<div class="scroll"><table><thead><tr><th>Contributing condition</th><th>Proposed owner and action</th><th>Evidence of improvement</th></tr></thead><tbody>
+<tr><td>Automatic promotion can change writer location.</td><td>Database team rehearses a partition with tagged writes in an isolated environment.</td><td>Show the allowed writer at each phase and account for every acknowledged write.</td></tr>
+<tr><td>Restoration throughput limits recovery.</td><td>Storage team restores a representative backup over the actual recovery path.</td><td>Measure transfer, replay and validation separately against the agreed recovery target.</td></tr>
+<tr><td>A backlog survives a healthy database.</td><td>Delivery team rehearses controlled queue draining.</td><td>Oldest age falls without creating duplicates or saturating receivers.</td></tr></tbody></table></div>
+<details><summary>What would “replace faulty equipment” leave unresolved?</summary><p>A different partition could trigger the same failover decisions. Hardware work may reduce one trigger. Exercise the system response to loss of connectivity as well. Verify durable writes and time to useful recovery. These checks target both the chance and the consequences of recurrence.</p></details>
+</section>
+</main>
+<footer class="wrap"><p>Further reading · <a href="https://sre.google/sre-book/service-level-objectives/">Google SRE on service objectives</a> · <a href="https://sre.google/workbook/alerting-on-slos/">Alerting on SLOs</a> · <a href="https://github.blog/news-insights/company-news/oct21-post-incident-analysis/">GitHub’s incident report</a></p><p><a href="#top">Back to top ↑</a> &nbsp; · &nbsp; <a href="../learning-path.md">All 150 topics</a></p></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function tabs(id,show,start=0){
+ const keys=Array.from($(id).querySelectorAll('button'));
+ const set=i=>{keys.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));show(i)};
+ keys.forEach((b,i)=>b.addEventListener('click',()=>set(i)));set(start);
+}
+const cases=[
+ [[0,0,0,0,0,0,0,0,0,0,0,50],1000,'Short window only','50 of the latest 1,000 jobs missed. Investigate the spike. The hour remains below this rule’s threshold.'],
+ [[0,0,0,0,0,0,0,0,0,50,50,50],1000,'Page dispatch on-call','The hour and short window both breach the threshold. Confirm which depots are affected and take the documented action.'],
+ [[0,0,0,0,0,0,0,0,50,50,50,0],1000,'Recent service recovered','Keep investigating the affected shipments. The short window no longer justifies a new page from this rule.'],
+ [[0,0,0,0,0,0,0,0,0,0,1,1],10,'Too few recent observations','Both rates exceed 1%, but the latest bucket has only ten observations. Check the individual depot and use independent evidence. The minimum sample guard suppresses this page.'],
+ [[0,0,0,0,0,0,0,0,0,50,50,null],1000,'Coverage is unknown','A missing interval is not a zero. Check the reporting pipeline and an independent synthetic label. Escalate loss of visibility according to its own policy.']
+];
+tabs('periods',i=>{
+ const [v,n,t,why]=cases[i],miss=v.includes(null),total=v.reduce((a,b)=>a+b,0);
+ $('bars').innerHTML=v.map((k,j)=>'<div><i style="height:'+Math.min(100,k/n*1250)+'%"></i><span>'+(k===null?'?':k)+'</span></div>').join('');
+ $('title').textContent=t;$('why').textContent=why;
+ $('sample').textContent='Oldest → newest. Labels show missed jobs per '+n.toLocaleString('en-GB')+' in each bucket. The display caps bar heights at 8%.';
+ const pct=(k,n)=>k+' / '+n.toLocaleString('en-GB')+' · '+(100*k/n).toFixed(2)+'%';
+ $('rates').innerHTML='<span>Hour</span><b>'+(miss?'Incomplete':pct(total,n*12))+'</b><span>Last five minutes</span><b>'+(miss?'Missing':pct(v.at(-1),n))+'</b>';
+},1);
+function update(){
+ const n=+$('fails').value,qty=24*Number($('target').value);
+ $('bad').textContent=n;$('spent').style.width=Math.min(100,100*n/qty)+'%';
+ $('spent').style.background=n>qty?'#ae4227':'#09624b';
+ $('remain').textContent=n>qty?(n-qty)+' over budget':(qty-n)+' misses left';
+ $('math').textContent=n+' of '+qty+' allowed events consumed · '+(100*n/qty).toFixed(1)+'%. Observed success '+(100-n/24000).toFixed(4)+'%.';
+}
+$('target').onchange=$('fails').oninput=update;update();
+const facts=[
+ ['10:00 · worker update starts\n10:04 · late labels rise\n10:08 · 2 depots report\nHTTP acceptance unchanged','Where is the first divergence?','Check the last completed step for delayed jobs. Compare affected depots with unaffected depots using the same carrier.','A release and a symptom close together establish an order, not causality.'],
+ ['Same depot, service and interval\nOld build · 2 late / 950\nNew build · 46 late / 910\nCarrier accepts both versions','Does the build change the path?','Compare jobs of similar size on both builds. Look for the first timing gap before or after the carrier call.','The builds might still see different shipment sizes or hosts. An overall carrier average can conceal one broken route.'],
+ ['Matched example, new build\nQueue wait       38.0 s\nCarrier call      0.4 s\nFile write        0.2 s\nActive workers    2 / 2\nPrevious limit    16','Capacity became the leading cause','The delayed job spent most of its time waiting to start. Check active configuration, throughput and worker errors before changing the limit.','One trace alone cannot describe the whole fleet. Confirm the same pattern in queue age and throughput.'],
+ ['Restore prior limit on one pool\nOldest job   62 s → 18 s\nMatched pool 60 s → 68 s\nCarrier errors remain stable','A reversible test adds evidence','The restored pool improves while a comparable pool continues to fall behind. Expand only if carrier quotas and downstream health permit.','A controlled live intervention needs an owner, a bounded scope and a stop condition. Verify the configuration change separately in a replay.']
+];
+tabs('probes',i=>{[$('facts').textContent,$('hypothesis').textContent,$('probe').textContent,$('caution').textContent]=facts[i]});
+
+</script>
+</body></html>

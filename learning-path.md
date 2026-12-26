@@ -87,77 +87,77 @@ Use `/learn path 09` for a lesson or `/learn-deep path 09` for the NotebookLM ve
 
 | ID | Topic | Description |
 |---|---|---|
-| 51 | Data modelling | Translate business facts into a logical model, then choose a physical representation. Test update anomalies and historical queries. |
-| 52 | Data ownership | Decide which system can settle conflicting values. Define who may write, who holds a copy and how discrepancies are corrected. |
-| 53 | Database selection | Compare relational, document, key-value and graph stores against the same access patterns, constraints and operational costs. |
-| 54 | Database internals | Trace a lookup through pages, buffers and a [B-tree index](database/database-design-and-sql-optimization-native.html). Follow a write through persistence and recovery. |
-| 55 | Data access patterns | Design queries and indexes around real filters, joins and ordering. Compare [execution plans](database/database-design-and-sql-optimization.html) as the data distribution changes. |
-| 56 | Transactions and ACID | Trace a commit, rollback and crash. Distinguish the [database guarantees](java/database-transactions-and-spring-transactional.md) from the business rules the application must enforce. |
-| 57 | Isolation and concurrency anomalies | Interleave two transactions to reproduce lost updates, dirty reads and write skew. Check which behaviours the chosen database permits. |
-| 58 | Locking and concurrency control | Compare conditional updates, version checks and locks under contention. Describe what the losing writer should do. |
-| 59 | Consistency models | Express what a reader may observe after a write. Distinguish read-your-writes, eventual consistency and linearizability with timelines. |
-| 60 | Replication and partitioning | Draw copies and partitions separately. Predict the impact of lag, a hot key, node loss and rebalancing. |
-| 61 | Distributed transactions | Compare atomic commitment with workflows that expose intermediate states. Identify where compensation can restore a business outcome. |
-| 62 | Data lifecycle management | Follow a record through retention, archival and deletion, including replicas, derived copies and restoration from backups. |
-| 63 | Schema evolution and migration | Expand a schema, migrate existing rows, verify readers and retire the old shape. Locate the last safe rollback point. |
+| 51 | [Data modelling](database/database-design-and-sql-optimization-native.html#schema) | Translate business facts into a logical model, then choose a physical representation. Test update anomalies and historical queries. |
+| 52 | [Data ownership](database/choosing-and-operating-storage.html#topic-52) | Decide which system can settle conflicting values. Define who may write, who holds a copy and how discrepancies are corrected. |
+| 53 | [Database selection](database/choosing-and-operating-storage.html#topic-53) | Compare relational, document, key-value and graph stores against the same access patterns, constraints and operational costs. |
+| 54 | [Database internals](database/choosing-and-operating-storage.html#topic-54) | Trace a lookup through pages, buffers and a [B-tree index](database/database-design-and-sql-optimization-native.html). Follow a write through persistence and recovery. |
+| 55 | [Data access patterns](database/database-design-and-sql-optimization-native.html#indexes) | Design queries and indexes around real filters, joins and ordering. Compare [execution plans](database/database-design-and-sql-optimization.html) as the data distribution changes. |
+| 56 | [Transactions and ACID](java/database-transactions-and-spring-transactional.md#2-acid-from-guarantees-to-production-mechanisms) | Trace a commit, rollback and crash. Distinguish the [database guarantees](java/database-transactions-and-spring-transactional.md) from the business rules the application must enforce. |
+| 57 | [Isolation and concurrency anomalies](database/consistency-and-recovery.html#topic-57) | Interleave two transactions to reproduce lost updates, dirty reads and write skew. Check which behaviours the chosen database permits. |
+| 58 | [Locking and concurrency control](database/consistency-and-recovery.html#topic-58) | Compare conditional updates, version checks and locks under contention. Describe what the losing writer should do. |
+| 59 | [Consistency models](database/consistency-and-recovery.html#topic-59) | Express what a reader may observe after a write. Distinguish read-your-writes, eventual consistency and linearizability with timelines. |
+| 60 | [Replication and partitioning](database/consistency-and-recovery.html#topic-60) | Draw copies and partitions separately. Predict the impact of lag, a hot key, node loss and rebalancing. |
+| 61 | [Distributed transactions](database/consistency-and-recovery.html#topic-61) | Compare atomic commitment with workflows that expose intermediate states. Identify where compensation can restore a business outcome. |
+| 62 | [Data lifecycle management](database/choosing-and-operating-storage.html#topic-62) | Follow a record through retention, archival and deletion, including replicas, derived copies and restoration from backups. |
+| 63 | [Schema evolution and migration](database/choosing-and-operating-storage.html#topic-63) | Expand a schema, migrate existing rows, verify readers and retire the old shape. Locate the last safe rollback point. |
 
 ## Distributed systems and reliability
 
 | ID | Topic | Description |
 |---|---|---|
-| 64 | Networking fundamentals | Follow DNS resolution, connection establishment and an HTTP exchange. Distinguish connection failures from slow responses. |
-| 65 | Request lifecycle | Trace a [request across process boundaries](production/production-request-lifecycle.md). Reconcile browser time, server time, pool waits and overlapping downstream calls. |
-| 66 | Synchronous vs asynchronous communication | Decide which result a caller needs immediately, where work can wait and how completion becomes visible. |
-| 67 | Partial failures | Compare a request that never arrived with one that committed and lost its reply. Determine what the caller can prove. |
-| 68 | Idempotency | Give a [business operation a stable identity](software-design/reliable-asynchronous-operations.md). Handle simultaneous retries, conflicting inputs and expired records. |
-| 69 | Retry strategies | Allocate a timeout and attempt budget across layers. Calculate retry amplification and compare backoff with and without jitter. |
-| 70 | Message queues and brokers | Trace publication, buffering, delivery and acknowledgement. Pause a consumer and estimate how long recovery takes. |
-| 71 | Delivery guarantees | Crash a consumer on either side of an effect and its acknowledgement. Separate delivery guarantees from guarantees about business effects. |
-| 72 | Transactional outbox and inbox | Couple intent to a database commit. Trace duplicate publication and show where a receiving transaction can suppress a repeat. |
-| 73 | Saga and compensation | Model a multi-step operation with local commits. Decide what can be undone, what needs correction and who tracks progress. |
-| 74 | Distributed coordination | Explore leases, leader election and [stale owners](software-design/distributed-concurrency.md). Show why a resource may need to reject an old writer after takeover. |
-| 75 | Time and ordering | Compare wall clocks, sequence numbers and causal order. Reconstruct what can be known from conflicting timestamps. |
-| 76 | Circuit breakers and bulkheads | Limit the damage caused by a slow dependency. Compare stopping calls with isolating capacity and test recovery. |
-| 77 | Graceful degradation | Identify what users can still do when a dependency fails. Decide which results can be stale and which operations must stop. |
-| 78 | Failure recovery and reconciliation | Find incomplete work, compare independent records and design a repeatable repair with an audit trail. |
-| 79 | Disaster recovery | Translate tolerable downtime and data loss into recovery targets. Validate the plan by restoring data and checking application behaviour. |
+| 64 | [Networking fundamentals](production/network-requests-and-retries.html#topic-64) | Follow DNS resolution, connection establishment and an HTTP exchange. Distinguish connection failures from slow responses. |
+| 65 | [Request lifecycle](production/production-request-lifecycle.md#topic-65) | Trace a [request across process boundaries](production/production-request-lifecycle.md). Reconcile browser time, server time, pool waits and overlapping downstream calls. |
+| 66 | [Synchronous vs asynchronous communication](production/network-requests-and-retries.html#topic-66) | Decide which result a caller needs immediately, where work can wait and how completion becomes visible. |
+| 67 | [Partial failures](software-design/reliable-asynchronous-operations.md#topic-67) | Compare a request that never arrived with one that committed and lost its reply. Determine what the caller can prove. |
+| 68 | [Idempotency](software-design/reliable-asynchronous-operations.md#topic-68) | Give a [business operation a stable identity](software-design/reliable-asynchronous-operations.md). Handle simultaneous retries, conflicting inputs and expired records. |
+| 69 | [Retry strategies](production/network-requests-and-retries.html#topic-69) | Allocate a timeout and attempt budget across layers. Calculate retry amplification and compare backoff with and without jitter. |
+| 70 | [Message queues and brokers](production/message-queues-and-delivery.html#topic-70) | Trace publication, buffering, delivery and acknowledgement. Pause a consumer and estimate how long recovery takes. |
+| 71 | [Delivery guarantees](production/message-queues-and-delivery.html#topic-71) | Crash a consumer on either side of an effect and its acknowledgement. Separate delivery guarantees from guarantees about business effects. |
+| 72 | [Transactional outbox and inbox](software-design/reliable-asynchronous-operations.md#topic-72) | Couple intent to a database commit. Trace duplicate publication and show where a receiving transaction can suppress a repeat. |
+| 73 | [Saga and compensation](software-design/state-machines-and-business-workflows.md#topic-73) | Model a multi-step operation with local commits. Decide what can be undone, what needs correction and who tracks progress. |
+| 74 | [Distributed coordination](software-design/distributed-concurrency.md#topic-74) | Explore leases, leader election and [stale owners](software-design/distributed-concurrency.md). Show why a resource may need to reject an old writer after takeover. |
+| 75 | [Time and ordering](production/operating-through-failures.html#topic-75) | Compare wall clocks, sequence numbers and causal order. Reconstruct what can be known from conflicting timestamps. |
+| 76 | [Circuit breakers and bulkheads](production/operating-through-failures.html#topic-76) | Limit the damage caused by a slow dependency. Compare stopping calls with isolating capacity and test recovery. |
+| 77 | [Graceful degradation](production/operating-through-failures.html#topic-77) | Identify what users can still do when a dependency fails. Decide which results can be stale and which operations must stop. |
+| 78 | [Failure recovery and reconciliation](software-design/reliable-asynchronous-operations.md#topic-78) | Find incomplete work, compare independent records and design a repeatable repair with an audit trail. |
+| 79 | [Disaster recovery](production/operating-through-failures.html#topic-79) | Translate tolerable downtime and data loss into recovery targets. Validate the plan by restoring data and checking application behaviour. |
 
 ## Performance and scalability
 
 | ID | Topic | Description |
 |---|---|---|
-| 80 | Capacity estimation | Estimate requests, bytes, storage growth and concurrent work. State units and assumptions, then compare peak demand with the daily average. |
-| 81 | Latency and throughput | Relate response times, completions and concurrent requests. Explain why a good average can hide a painful tail. |
-| 82 | Queueing theory | Apply Little's Law over a stable interval with one consistent boundary. Explore how variability and saturation affect waiting time. |
-| 83 | Bottleneck analysis | Identify the resource limiting throughput. Predict where the limit will move after one specific optimisation. |
-| 84 | Resource management | Trace competition for CPU, memory, disk, connections and [worker threads](java/concurrency-and-thread-pool-design.md). Find which resource a blocked task still holds. |
-| 85 | Vertical and horizontal scaling | Compare a larger machine with more instances. Check which work can run in parallel and which shared dependency limits growth. |
-| 86 | Load balancing | Route traffic using health, load and affinity. Account for slow instances and long-lived connections when traffic is uneven. |
-| 87 | Caching strategies | Connect locality and hit rate to cost. Follow [eviction](leetcode/146-lru-cache.md), a stale fill and an outage to choose freshness and fallback policies. |
-| 88 | Rate limiting and backpressure | Compare rejecting, delaying and slowing incoming work. Decide how to protect shared capacity and signal overload to callers. |
-| 89 | Batch and stream processing | Compare bounded inputs with continuous events. Work through late arrivals, checkpoints, reprocessing and freshness requirements. |
-| 90 | Performance investigation | Form competing explanations for a slow endpoint. Use traces, profiles and query plans to choose the next measurement. |
-| 91 | Load and stress testing | Reproduce realistic traffic, skew and bursts. Define a baseline, a stop condition and the evidence that shows recovery. |
-| 92 | Infrastructure cost modelling | Estimate cost per successful operation, including idle resources, storage, transfer and retries. Find the workload where the cheaper design changes. |
+| 80 | [Capacity estimation](production/performance-and-capacity.html#topic-80) | Estimate requests, bytes, storage growth and concurrent work. State units and assumptions, then compare peak demand with the daily average. |
+| 81 | [Latency and throughput](production/performance-and-capacity.html#topic-81) | Relate response times, completions and concurrent requests. Explain why a good average can hide a painful tail. |
+| 82 | [Queueing theory](production/performance-and-capacity.html#topic-82) | Apply Little's Law over a stable interval with one consistent boundary. Explore how variability and saturation affect waiting time. |
+| 83 | [Bottleneck analysis](production/performance-and-capacity.html#topic-83) | Identify the resource limiting throughput. Predict where the limit will move after one specific optimisation. |
+| 84 | [Resource management](production/performance-and-capacity.html#topic-84) | Trace competition for CPU, memory, disk, connections and [worker threads](java/concurrency-and-thread-pool-design.md). Find which resource a blocked task still holds. |
+| 85 | [Vertical and horizontal scaling](production/performance-and-capacity.html#topic-85) | Compare a larger machine with more instances. Check which work can run in parallel and which shared dependency limits growth. |
+| 86 | [Load balancing](production/performance-and-capacity.html#topic-86) | Route traffic using health, load and affinity. Account for slow instances and long-lived connections when traffic is uneven. |
+| 87 | [Caching strategies](production/performance-in-practice.html#topic-87) | Connect locality and hit rate to cost. Follow [eviction](leetcode/146-lru-cache.md), a stale fill and an outage to choose freshness and fallback policies. |
+| 88 | [Rate limiting and backpressure](production/performance-in-practice.html#topic-88) | Compare rejecting, delaying and slowing incoming work. Decide how to protect shared capacity and signal overload to callers. |
+| 89 | [Batch and stream processing](production/performance-in-practice.html#topic-89) | Compare bounded inputs with continuous events. Work through late arrivals, checkpoints, reprocessing and freshness requirements. |
+| 90 | [Performance investigation](production/performance-in-practice.html#topic-90) | Form competing explanations for a slow endpoint. Use traces, profiles and query plans to choose the next measurement. |
+| 91 | [Load and stress testing](production/performance-in-practice.html#topic-91) | Reproduce realistic traffic, skew and bursts. Define a baseline, a stop condition and the evidence that shows recovery. |
+| 92 | [Infrastructure cost modelling](production/performance-in-practice.html#topic-92) | Estimate cost per successful operation, including idle resources, storage, transfer and retries. Find the workload where the cheaper design changes. |
 
 ## Production engineering and operational design
 
 | ID | Topic | Description |
 |---|---|---|
 | 93 | [Observability](production/production-request-lifecycle.md#logs-metrics-and-traces) | Connect [logs, metrics and traces](production/production-request-lifecycle.md) to a user action. Identify what missing spans and sampling prevent you from concluding. |
-| 94 | Monitoring and alerting | Turn a user-visible failure into an actionable signal. Set a window and threshold, identify an owner and check for false alarms. |
-| 95 | SLI, SLO and SLA | Distinguish the measured indicator, internal objective and external agreement. Calculate an error budget for one user journey. |
-| 96 | Production troubleshooting | Build a timeline from incomplete evidence. Separate observations from hypotheses and choose a low-risk way to narrow the cause. |
-| 97 | Root cause analysis | Reconstruct a documented incident. Separate the trigger from conditions that amplified it and propose a verifiable prevention measure. |
-| 98 | Deployment strategies | Walk through rolling, blue-green and canary releases. Track traffic, mixed versions and shared state when a release goes wrong. |
-| 99 | Backward compatibility | Test old and new clients against changed fields, defaults, status values and error semantics. Identify a change that parses but alters behaviour. |
-| 100 | Versioning and change control | Coordinate API, schema and configuration changes across independent releases. Define the evidence needed to advance or reverse each stage. |
-| 101 | Feature flags and progressive delivery | Separate deployment from exposure. Choose cohorts, monitor outcomes and plan removal of the flag and obsolete code. |
-| 102 | Rollback and recovery planning | Distinguish reversing a binary from repairing changed data or external effects. Determine when a forward fix is safer. |
-| 103 | Security architecture | Draw trust boundaries, identify callers and place authorisation checks at the resources they protect. Limit privileges across services. |
-| 104 | Data protection and privacy | Follow sensitive data through collection, logs, exports, retention and deletion. Minimise exposure and document who can access each copy. |
-| 105 | Testing strategy | Match a failure risk to the smallest test that can reveal it. Compare unit, integration, contract and end-to-end coverage. |
-| 106 | Operational readiness | Review a release with the person who will support it. Verify detection, safe intervention, recovery and ownership under realistic constraints. |
+| 94 | [Monitoring and alerting](production/alerts-and-incidents.html#topic-94) | Turn a user-visible failure into an actionable signal. Set a window and threshold, identify an owner and check for false alarms. |
+| 95 | [SLI, SLO and SLA](production/alerts-and-incidents.html#topic-95) | Distinguish the measured indicator, internal objective and external agreement. Calculate an error budget for one user journey. |
+| 96 | [Production troubleshooting](production/alerts-and-incidents.html#topic-96) | Build a timeline from incomplete evidence. Separate observations from hypotheses and choose a low-risk way to narrow the cause. |
+| 97 | [Root cause analysis](production/alerts-and-incidents.html#topic-97) | Reconstruct a documented incident. Separate the trigger from conditions that amplified it and propose a verifiable prevention measure. |
+| 98 | [Deployment strategies](production/release-safety.html#topic-98) | Walk through rolling, blue-green and canary releases. Track traffic, mixed versions and shared state when a release goes wrong. |
+| 99 | [Backward compatibility](production/release-safety.html#topic-99) | Test old and new clients against changed fields, defaults, status values and error semantics. Identify a change that parses but alters behaviour. |
+| 100 | [Versioning and change control](production/release-safety.html#topic-100) | Coordinate API, schema and configuration changes across independent releases. Define the evidence needed to advance or reverse each stage. |
+| 101 | [Feature flags and progressive delivery](production/release-safety.html#topic-101) | Separate deployment from exposure. Choose cohorts, monitor outcomes and plan removal of the flag and obsolete code. |
+| 102 | [Rollback and recovery planning](production/release-safety.html#topic-102) | Distinguish reversing a binary from repairing changed data or external effects. Determine when a forward fix is safer. |
+| 103 | [Security architecture](production/operational-readiness.html#topic-103) | Draw trust boundaries, identify callers and place authorisation checks at the resources they protect. Limit privileges across services. |
+| 104 | [Data protection and privacy](production/operational-readiness.html#topic-104) | Follow sensitive data through collection, logs, exports, retention and deletion. Minimise exposure and document who can access each copy. |
+| 105 | [Testing strategy](production/operational-readiness.html#topic-105) | Match a failure risk to the smallest test that can reveal it. Compare unit, integration, contract and end-to-end coverage. |
+| 106 | [Operational readiness](production/operational-readiness.html#topic-106) | Review a release with the person who will support it. Verify detection, safe intervention, recovery and ownership under realistic constraints. |
 
 ## Engineering judgement and decision-making
 

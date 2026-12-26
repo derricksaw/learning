@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When a city opens the map · Performance in practice</title>
+<style>
+:root{--ink:#182c3a;--ink2:#526273;--paper:#f6f5f9;--line:#ced9d8;--accent:#5946ae;--light:#ece8ff;--gold:#a84423;--green:#007356;--code:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:.2em}a:hover{text-decoration-thickness:2px}
+a,code{overflow-wrap:anywhere}
+button,input{font:inherit;cursor:pointer;accent-color:var(--accent)}
+:focus-visible{outline:3px solid #b94d12;outline-offset:3px}
+header,nav,main,footer{max-width:980px;margin:auto;padding:0 5%}
+header,nav,main,footer{width:min(100%,980px);padding-inline:clamp(16px,4vw,44px)}
+header{padding-block:32px 16px}
+h1,h2,h3,p,ul{margin:0 0 1rem}
+h1,h2,h3{line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(2.6rem,7vw,4.9rem);max-width:17ch;margin-top:1.3rem}
+h1 em{color:var(--accent);font-weight:650}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);max-width:28ch}
+h3{font-size:1.23rem;letter-spacing:-.02em;line-height:1.35}
+p,ul,details{max-width:74ch}
+header p{font-size:1.13rem;max-width:64ch}
+nav,.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav a,button{background:white;color:var(--ink);border:1px solid #adbdc4;border-radius:7px;padding:9px 13px;font-weight:620;font-size:.91rem;text-decoration:none;line-height:1.4;min-height:42px}
+nav a:hover,button:hover{border-color:var(--accent);color:var(--accent)}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+section{border-top:1px solid var(--line);margin-top:44px;padding-top:32px}
+.tag,header>a,footer>a{font:650 .84rem/1.4 var(--code);text-transform:uppercase;letter-spacing:.045em;color:var(--accent);display:block;margin-bottom:12px}
+figure{margin:24px 0;padding:clamp(14px,3vw,28px);background:#fff;border-radius:14px;border:1px solid var(--line);box-shadow:0 5px 16px #16314906}
+figcaption{font-weight:680;margin-bottom:14px;font-size:1.1rem;line-height:1.35}
+label{font-size:.94rem;font-weight:570;display:flex;align-items:center;gap:.5em;min-height:42px}
+label.range{align-items:stretch;flex-direction:column;gap:0}
+input[type=range]{width:100%;margin:5px 0;height:26px}
+input[type=checkbox]{width:20px;height:20px;flex:none}
+output,.number{font-family:var(--code);font-weight:650;font-variant-numeric:tabular-nums}
+.panel,.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,174px),1fr));gap:10px;margin-block:15px}
+.panel>div,.box{padding:14px;background:#eef4f7;border-radius:8px;line-height:1.45;font-size:.92rem;overflow-wrap:anywhere}
+.panel b,.box b{display:block;font-size:1.18rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+small,.muted,figure p{font-size:.93rem;color:var(--ink2);line-height:1.55}
+figure p{margin-top:1em;margin-bottom:0}
+.track{height:18px;display:flex;position:relative;background:#edf0ef;border-radius:4px;overflow:hidden}
+.track i,.fill{background:var(--accent);display:block;height:100%}
+.track i.wait,.wait{background:repeating-linear-gradient(-45deg,#eb9671 0 4px,#fdc09e 4px 7px)}
+.track i.good,.good{background:var(--green)}
+.track i.hot,.hot{background:var(--gold)}
+.bar{display:grid;gap:12px;grid-template-columns:120px 1fr 95px;font-size:.91rem;margin:12px 0;align-items:center}
+.bar strong{text-align:right;font-variant-numeric:tabular-nums}
+.prompt{margin-top:1.25rem;padding:12px 16px;border-left:3px solid var(--green);background:#e5f2ed;border-radius:0 8px 8px 0}
+.prompt p{margin:0 0 .4em}
+summary{font-weight:670;cursor:pointer;color:#005d48;min-height:32px}
+details p{margin-top:.6em!important}
+footer{padding-block:32px 54px}
+code{font-size:.93em;font-family:var(--code)}
+@media(max-width:570px){
+body{font-size:16px}
+.bar{grid-template-columns:1fr auto;row-gap:3px}
+.bar .track{grid-area:2/1/3/3}
+.panel{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel>div{padding:9px;font-size:.84rem}
+.panel b{font-size:1rem}
+}
+@media print{section,figure{break-inside:avoid}body{background:white}nav{display:none}}
+
+.tiles,.steps{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(min(100%,74px),1fr));margin-top:16px}
+.tiles div,.steps div{padding:10px 4px;text-align:center;background:var(--light);border-radius:7px;font:600 14px/1.45 var(--code)}
+.tiles div.hit{background:#dbf3e7;color:#07553e}
+.tiles b,.steps b{font-size:1.1rem;display:block}
+.tiles small{display:block;font-size:.84rem}
+.steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr))}
+.steps div{font:500 .9rem/1.5 system-ui,sans-serif}
+.steps .late{background:#ffe5d7}
+.notice{padding:.8rem 1rem;border-left:4px solid var(--accent);background:#f2effc;margin-top:1em;font-size:.95rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.5;background:#20283b;color:#fcfcff;padding:14px;border-radius:6px}
+.blanks{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:14px 0}
+.blanks div{border-radius:5px;background:var(--accent);text-align:center;font:600 .9rem/2.3 var(--code);color:white}
+.blanks .delay{background:#c9ddff;color:var(--ink)}
+.blanks .drop{background:var(--gold)}
+.blanks .upstream{background:#edf0ef;color:var(--ink)}
+.model{margin-top:16px}
+.model .bar{grid-template-columns:125px 1fr 130px}
+.charge{background:#b294e6!important}
+.storage{background:#526273!important}
+.network{background:var(--green)!important}
+@media(max-width:650px){.model .bar{grid-template-columns:1fr auto}.model .track{grid-area:2/1/3/3}}
+</style>
+</head>
+<body>
+<header>
+<a href="../learning-path.md">← Learning path · 87–92</a>
+<h1>When a city <em>opens the map</em></h1>
+<p>A storm approaches. Thousands of phones ask for the same weather map. The service draws small image tiles, records views and publishes traffic counts. Where can it reuse work? What must it still do for each request?</p>
+<p class="muted">These are independent experiments on a fictional service. The traces, prices and test results are examples. No requests go to a real system.</p>
+</header>
+<nav aria-label="Jump to a decision">
+<a href="#topic-87">87 Cache</a><a href="#topic-88">88 Overload</a><a href="#topic-89">89 Processing</a><a href="#topic-90">90 Investigation</a><a href="#topic-91">91 Load tests</a><a href="#topic-92">92 Cost</a>
+</nav>
+<main>
+<section id="topic-87">
+<div class="tag">87 / Caching strategies</div>
+<h2>Which work can we reuse?</h2>
+<p>A cache stores a result so that later requests can reuse it. Here the application checks the cache first. On a miss it renders a tile, stores it and returns it. This is <strong>cache-aside</strong>. Include everything that changes the result in the key, such as coordinates, zoom, weather layer and forecast revision. Keep private results isolated by the relevant access boundary.</p>
+<figure>
+<figcaption>Follow eight reads through an empty cache</figcaption>
+<div class="controls" id="patterns"><button>Repeated area</button><button>Scanning the map</button></div>
+<label><input id="larger" type="checkbox">Increase capacity from two tiles to three</label>
+<div id="cache" aria-live="polite"></div>
+<p>Read left to right. The first line names the requested tile. The last line shows the cache after that request, most recently used first. A miss evicts the least recently used tile when space runs out.</p>
+</figure>
+<p><strong>Locality</strong> describes how soon a result will be useful again. A hit saves a 50 ms render in this example. Every request still incurs a 2 ms cache lookup. With hit fraction <code>h</code>, mean time is <code>2 + (1 − h) × 50</code> ms, ignoring writes and queueing. A hit rate below 4% actually increases the mean. See the <a href="../leetcode/146-lru-cache.md#reference-solution">LRU implementation</a> for the mechanics.</p>
+<figure>
+<figcaption>The stale fill race</figcaption>
+<div class="controls" id="fillChoices"><button>Reusable key A</button><button>Key by revision</button></div>
+<div id="stale" aria-live="polite"></div>
+</figure>
+<p>Deleting an entry cannot cancel a read that already fetched the old value. Versioned keys work when readers obtain a trustworthy current revision. A stale revision pointer can still serve old data. Expiration bounds a cached entry’s lifetime from insertion, so a value may already be too old when inserted.</p>
+<p>At 1,000 reads/s and 95% hits, the renderer normally sees 50/s. A cache outage raises attempted renders twentyfold. Coalesce simultaneous requests for the same tile, cap origin work and consider a time-stamped older base map. For an expired emergency warning, mark the layer unavailable or direct users to an authoritative source. Agree on a freshness limit separately for each layer.</p>
+<div class="prompt"><p>One key receives 200 reads/s. A cold render takes 0.5 s. Would doubling cache capacity protect the renderer when that key expires?</p><details><summary>Trace the first half-second</summary><p>Roughly 100 reads can miss before the first result arrives. Extra slots cannot fill the key sooner. Share an in-progress render with bounded waiters or refresh it before expiry. If coordination is local, each replica may still launch one render.</p></details></div>
+</section>
+<section id="topic-88">
+<div class="tag">88 / Rate limiting and backpressure</div>
+<h2>Who waits when demand exceeds supply?</h2>
+<p>A rate limiter sets a budget for starts over time. A bounded queue lets some callers wait. Backpressure allows a consumer to tell a cooperative producer when it can send more work. The right choice depends on who can safely hold the extra work and how long it stays useful.</p>
+<figure>
+<figcaption>Sixteen tiles requested together, four render slots</figcaption>
+<div class="controls" id="admission"><button>Reject excess</button><button>Queue eight</button><button>Pull on demand</button></div>
+<label class="range"><span>Inspect after <output id="seconds" for="tick"></output></span><input id="tick" type="range" min="0" max="4" value="0"></label>
+<div id="pressure" aria-live="polite"></div>
+<p>Each render takes exactly one second. The service handles completions before starting the next group. A cooperative client retains unsent requests and sends only when the server grants fresh capacity. Rejected work stays rejected here.</p>
+</figure>
+<p>A <strong>token bucket</strong> permits short bursts while limiting a longer-run rate. Start with four tokens, spend one per accepted request and replenish four per second up to a maximum of four. After an idle minute only four are immediately available. If service time triples, four starts/s can occupy twelve slots. Use an in-flight limit as well.</p>
+<p>Apply per-client budgets for fairness and an overall capacity limit. For HTTP, 429 can explain a client quota and include <code>Retry-After</code>. A temporary service-wide overload can warrant 503. Retrying immediately can amplify either problem. Honour the delay and the caller’s deadline. Drop unsent tiles if the user has already panned away.</p>
+<div class="prompt"><p>A camera sends live frames and cannot slow down. Only the newest frame matters. Would a deeper queue provide backpressure?</p><details><summary>Choose a policy</summary><p>No signal can make this camera slow down. A growing queue makes the display stale. Keep a bounded latest-frame buffer, replace superseded frames and expose a drop counter. An archival stream with a completeness requirement would need a different source or durable capacity.</p></details></div>
+</section>
+<section id="topic-89">
+<div class="tag">89 / Batch and stream processing</div>
+<h2>When is a minute over?</h2>
+<p>A batch job works on a bounded input, such as a snapshot of yesterday’s view records. A stream processor keeps accepting events and periodically publishes results. Both must define which events belong in a count and what happens when new evidence arrives.</p>
+<p>Count unique views that happened from 12:00 inclusive to 12:01 exclusive. <strong>Event time</strong> is when the view happened. The server observes a separate arrival time. A <strong>watermark</strong> estimates how far event time has progressed. A disconnected phone can still send older data later.</p>
+<figure>
+<figcaption>Move the processing clock</figcaption>
+<label class="range"><span>Step <output for="clock" id="clockText"></output> of 5</span><input id="clock" type="range" min="1" max="5" value="3"></label>
+<label><input type="checkbox" id="correct" checked>Allow corrections until the watermark reaches 12:03</label>
+<div id="windowLog" aria-live="polite"></div>
+<p>The stream publishes when its watermark reaches 12:01. A batch recomputes from a deduplicated snapshot at step 5. A dash means no result has been published yet.</p>
+</figure>
+<p>Watermarks and correction rules trade promptness against state size and completeness. Retain enough raw input to rebuild windows when a device reconnects after the cutoff. Batch is attractive for a final daily report. A live traffic panel can show an early estimate and revision time.</p>
+<p><strong>Crash test.</strong> A checkpoint records input positions and the corresponding counting state together. If a worker publishes a count of 2 and crashes before checkpointing, recovery can replay the event that changed 1 to 2. An external “add one” could produce 3. Publish an absolute count keyed by window with a monotonic revision, so repeated writes have the same effect and delayed older writes cannot overwrite newer ones.</p>
+<div class="prompt"><p>A parsing bug mislocated events for two days. Does restarting the stream from its latest checkpoint fix the published totals?</p><details><summary>Plan the repair</summary><p>The checkpoint already contains incorrect state, and the affected records may be behind it. Reprocess the retained inputs with the corrected code into a separate revision, reconcile totals, and replace the affected windows. Coordinate the handoff so live updates are included once.</p></details></div>
+</section>
+<section id="topic-90">
+<div class="tag">90 / Performance investigation</div>
+<h2>Did the database get slower?</h2>
+<p>Tile requests rose from 180 ms to 900 ms at the 95th percentile. Traffic was flat. One group suspects an expensive geographic query, another suspects the connection pool, and a third points to new labels drawn on the image.</p>
+<p>Compare compatible samples first. Use the same region, zoom level, result size, cache status and success definition before and after the change. Choose slow and typical requests from each group. These are individual traces with sequential phases, so their durations add up within each request.</p>
+<figure>
+<figcaption>Three possible incidents with the same 900 ms symptom</figcaption>
+<div class="controls" id="cases"><button>North</button><button>East</button><button>West</button></div>
+<div id="traces" aria-live="polite"></div>
+<p>Which evidence could rule out your first explanation?</p>
+<div class="controls" id="probes"><button>Trace only</button><button>Pool metrics</button><button>Query plan</button><button>CPU samples</button></div>
+<div id="evidence" aria-live="polite"></div>
+</figure>
+<p>A <strong>trace</strong> locates elapsed time on the path to the response. Overlapping calls in a real trace cannot simply be added. A <strong>CPU profile</strong> samples running code. Its widest frame can dominate a small amount of CPU time during a long off-CPU wait. A <strong>query plan</strong> shows how the database finds rows. Compare estimated and actual rows, repeated loops and block reads for representative parameters.</p>
+<p>For a suspected plan regression, compare with the previous plan and data distribution. An estimate far below reality can make repeated lookups look cheap. Verify refreshed statistics or a revised access path on a safe copy, then replay the original mix and check both latency and write cost. PostgreSQL <code>EXPLAIN ANALYZE</code> executes the statement and adds instrumentation overhead.</p>
+<p>For a pool wait, trace existing holders before raising the limit. An upstream service could be holding connections during image rendering. For a rendering slowdown, compare CPU time per equivalent tile and verify that the proposed simplification preserves legibility. See the <a href="production-request-lifecycle.md#investigation-workflow">request investigation workflow</a>.</p>
+<div class="prompt"><p>Every query takes 4 ms in the database, yet a client span labelled “database” takes 500 ms. Is an index the first change?</p><details><summary>Separate the clocks</summary><p>Check what the span measures. It might include pool acquisition, DNS, retries, multiple statements, network transfer or decoding. Split those intervals and match database activity to the same request. A faster individual plan might save very little.</p></details></div>
+</section>
+<section id="topic-91">
+<div class="tag">91 / Load and stress testing</div>
+<h2>Can the test reveal a growing queue?</h2>
+<p>A load test checks expected traffic against a target. A stress test deliberately goes beyond it to find a limit and see how the system fails and recovers. In both, specify the mix and the rate you intend to <strong>offer</strong>. Completions alone cannot tell you how hard the generator tried.</p>
+<figure>
+<figcaption>A replay after the system reaches steady load</figcaption>
+<div class="controls" id="traffic"><button>Steady</button><button>Three-second burst</button><button>Cold area burst</button></div>
+<label><input type="checkbox" id="closed">Use 100 clients that wait for a response before sending again</label>
+<div id="loadtest" aria-live="polite"></div>
+<p>Each row represents one second. A fluid model serves up to 100 requests/s, or 70/s while a cold neighborhood needs extra renders. In closed mode each client permits at most one outstanding request and starts at most once per second. A waiting client skips its next start. Bars share a scale of 300 queued requests.</p>
+</figure>
+<p>In an <strong>open</strong> model arrivals are scheduled independently of completions. In a <strong>closed</strong> model a fixed user population waits for responses. Closed arrivals naturally slow as latency rises. This represents some real users well, but can hide the pressure of an externally scheduled surge. Record scheduled, started, skipped, completed and failed work. Check that the generator itself has capacity.</p>
+<p><strong>Write the experiment before the run.</strong> Use an isolated environment and representative data. Warm it at 60/s for ten minutes. Record p95, failures, queue age and resource use. Preserve the observed hot-key skew, payload sizes and connection reuse. Replay the burst, then change one variable at a time. Include a separate cold-cache pass.</p>
+<p>Example guardrails for a longer stress run might stop new starts if failures exceed 2% for 30 seconds or queue age exceeds five seconds. Return to baseline load when safe. Require the queue to drain, all work to reconcile and latency and errors to remain near baseline for five minutes. If the test ends when traffic falls, you have missed the recovery.</p>
+<div class="prompt"><p>A test reports p95 of 200 ms at a target 5,000 starts/s. Generator logs show 3,200 starts/s and 1,800 skipped. Has the service passed?</p><details><summary>Judge the evidence</summary><p>The latency describes only requests actually issued. Establish whether the generator was CPU-limited or waiting for virtual users, increase its independent capacity and repeat. Report the achieved rate and skipped work alongside the latency result.</p></details></div>
+</section>
+<section id="topic-92">
+<div class="tag">92 / Infrastructure cost modelling</div>
+<h2>What does a successful tile cost?</h2>
+<p>Compare costs for the same useful outcome and reliability target. A logical request may take several paid attempts. A reserved fleet costs money even when idle. A metered option can be cheaper at low volume despite a higher price per attempt.</p>
+<figure>
+<figcaption>Estimate a month of successful tile delivery</figcaption>
+<div class="cols">
+<label class="range"><span>Successes · <output id="volumeText" for="volume"></output> million</span><input type="range" id="volume" min="1" max="50" value="12"></label>
+<label class="range"><span>Extra attempts · <output id="extraText" for="extra"></output> per 100 successes</span><input type="range" id="extra" min="0" max="100" step="5" value="20"></label>
+</div>
+<div id="cost" class="model" aria-live="polite"></div>
+<p>Illustrative dollars per month. Each design stores 500 GB at $0.02/GB-month. Delivering a 100 kB tile costs $0.05/GB, or $5 per million successes. Failed attempts in this model incur compute charges only.</p>
+</figure>
+<p>The reserved fleet costs $240 per month plus $2 per million attempts. The metered design has no idle charge and costs $14 per million attempts. The difference of $12 per million attempts covers the fixed $240 at <strong>20 million attempts</strong>. At 1.2 attempts per success, that means about 16.67 million successes. Shared storage and transfer cancel from this comparison, while still raising the actual bill.</p>
+<p>Divide the entire bill by successful operations, including the cost of failures in the numerator. For a real decision, test whether the fleet can handle the peak, account for additional capacity steps, and price support, redundancy and transfer between regions. Recalculate under different retry and cache hit rates for each design.</p>
+<div class="prompt"><p>The metered provider includes transfer in its price. With no retries, where is the new break-even point?</p><details><summary>Update the comparison</summary><p>In millions of successes, the reserved option now pays $7 per million including transfer. Metered pays $14. Both still pay $10 storage. The monthly gap is covered at 240 ÷ 7 ≈ 34.29 million successful requests, subject to the fleet meeting the target at that volume.</p></details></div>
+</section>
+</main>
+<footer>
+<p class="muted">Further reading includes <a href="https://aws.amazon.com/builders-library/caching-challenges-and-strategies/">AWS on caching challenges</a>, <a href="https://datatracker.ietf.org/doc/html/rfc6585#section-4">HTTP 429</a>, <a href="https://www.reactive-streams.org/">Reactive Streams demand</a>, <a href="https://beam.apache.org/documentation/programming-guide/#watermarks-and-late-data">Beam watermarks</a> and <a href="https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/fault-tolerance/checkpointing/">Flink checkpoints</a>.</p>
+<p class="muted">For diagnostics and measurement, see <a href="https://www.postgresql.org/docs/current/using-explain.html">PostgreSQL query plans</a>, <a href="https://www.brendangregg.com/FlameGraphs/cpuflamegraphs.html">CPU flame graphs</a>, <a href="https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/">k6 workload models</a> and <a href="https://www.finops.org/framework/capabilities/unit-economics/">FinOps unit economics</a>.</p>
+<a href="../learning-path.md#performance-and-scalability">← Performance and scalability</a>
+</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const write=(id,html)=>$(id).innerHTML=html;
+const fmt=(x,n=2)=>x.toLocaleString('en-US',{maximumFractionDigits:n});
+const panels=items=>'<div class="panel">'+items.map(([label,value])=>'<div>'+label+'<b>'+value+'</b></div>').join('')+'</div>';
+const bar=(label,ratio,value,style='')=>'<div class="bar"><span>'+label+'</span><div class="track" aria-hidden="true"><i class="'+style+'" style="width:'+Math.min(100,100*ratio)+'%"></i></div><strong>'+value+'</strong></div>';
+function choices(id,f){
+  const buttons=Array.from($(id).querySelectorAll('button'));
+  function choose(i){
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    f(i);
+  }
+  buttons.forEach((b,i)=>b.addEventListener('click',()=>choose(i)));
+  choose(0);
+}
+function watch(ids,f){
+  for(const id of ids)$(id).addEventListener('input',f);
+  f();
+}
+let pattern=0;
+function cache(){
+  const keys=pattern?'ABCABCAB':'ABABACAC',limit=$('larger').checked?3:2;
+  let stack=[],hits=0;
+  const tiles=Array.from(keys,key=>{
+    const hit=stack.includes(key);
+    hits+=Number(hit);
+    stack=[key,...stack.filter(x=>x!==key)].slice(0,limit);
+    return '<div class="'+(hit?'hit':'')+'"><b>'+key+'</b>'+(hit?'hit':'miss')+'<small>'+stack.join(' ')+'</small></div>';
+  });
+  write('cache','<div class="tiles">'+tiles.join('')+'</div>'+panels([['Hits',hits+' of 8'],['Hit rate',fmt(hits/8*100)+'%'],['Renders',8-hits],['Mean time',fmt(2+(8-hits)/8*50)+' ms']]));
+}
+choices('patterns',i=>{pattern=i;cache()});
+$('larger').addEventListener('input',cache);
+choices('fillChoices',versioned=>{
+  const key=versioned?'A/v1':'A';
+  write('stale','<ol><li>Reader misses '+key+' and fetches version 1.</li><li>Publisher commits version 2 and invalidates '+key+'.</li><li>The delayed reader stores version 1 under '+key+'.</li></ol><div class="notice">'+(versioned?'The next reader knows version 2 is current. It asks for A/v2, misses and fetches version 2. The old fill cannot occupy that key.':'The next reader asks for A and gets version 1, even though invalidation already happened.')+'</div>');
+});
+let policy=0;
+function admission(){
+  const t=+$('tick').value;
+  $('seconds').value=t+' s';
+  const accepted=[4,12,16][policy],done=Math.min(t*4,accepted),running=Math.min(4,accepted-done);
+  const pending=accepted-done-running;
+  const tiles=Array.from({length:16},(_,i)=>{
+    const [title,cls]=i<done?['✓','']:i<done+running?['R','']:i>=accepted?['×','drop']:policy===1?['Q','delay']:['U','upstream'];
+    return '<div class="'+cls+'">'+title+'</div>';
+  });
+  write('pressure','<div class="blanks" aria-hidden="true">'+tiles.join('')+'</div><p>✓ Done '+done+' · R Rendering '+running+' · Q Queued '+(policy===1?pending:0)+' · U Unsent '+(policy===2?pending:0)+' · × Rejected '+(16-accepted)+'</p><p>'+['The caller immediately learns which twelve tiles were refused.','The last accepted tile completes at three seconds. A two-second deadline would expire before it finishes.','Only four requests are in the service at a time. The last four tiles stay at the client until the fourth group is requested.'][policy]+'</p>');
+}
+choices('admission',i=>{policy=i;admission()});
+$('tick').addEventListener('input',admission);
+watch(['clock','correct'],()=>{
+  const t=+$('clock').value,correct=$('correct').checked;
+  $('clockText').value=t;
+  const events=[['12:00:25','View A','at 12:00:20'],['12:01:06','View B','at 12:01:02'],['12:01:20','Watermark','12:01:00'],['12:02:10','View C','at 12:00:40'],['12:04:10','Watermark','12:03:00']];
+  const boxes=events.slice(0,t).map(([at,what,when],i)=>'<div class="'+(i===3?'late':'')+'">'+at+'<b>'+what+'</b>'+when+'</div>');
+  const count=t<3?'—':t>=4&&correct?2:1;
+  write('windowLog','<p>Arrival time above each event, event time below.</p><div class="steps">'+boxes.join('')+'</div>'+
+    panels([['Stream count',count],['Batch count',t===5?'2':'—']])+
+    '<p>'+['A belongs to the minute. Its count stays internal for now.','B belongs to the next minute, even though the first result has yet to appear.','The watermark triggers the first result. Only A has arrived for this minute.',correct?'C arrives late. The open correction period allows the count to change to 2.':'C arrives after the first publication. The stream discards it for this window.',correct?'The correction period has ended. The snapshot agrees with the revised count.':'The snapshot includes C. Its result reveals the cost of discarding late views.'][t-1]+'</p>');
+});
+let incident=0,probe=0;
+function investigate(){
+  const values=[10,90,60,20],labels=['Pool wait','SQL call','Draw labels','Send response'];
+  const trace=values.map((base,i)=>bar(labels[i],(base+(i===incident?720:0))/900,base+(i===incident?720:0)+' ms',i===incident?'hot':''));
+  write('traces','<p>Baseline · 10 ms pool wait, 90 ms SQL, 60 ms drawing, 20 ms to send.</p>'+trace.join(''));
+  const clues=[
+    'The highlighted phase grew by 720 ms. Choose an independent observation to explain that difference.',
+    incident===0?'All 24 connections are checked out. Holder spans extend across a slow font download. Test releasing checkouts before external I/O, then watch pool wait and total request time together.':'Median occupancy is 11 of 24. This request obtained a connection in 10 ms, matching the baseline. A larger pool has little room to help here.',
+    incident===1?'<pre>Nested Loop    actual 795 ms\n  Outer rows   estimated 5, actual 800\n  Inner lookup actual 0.95 ms, loops 800</pre>Each lookup looks cheap. At 800 executions the inner node accounts for about 760 ms. Check selectivity and statistics for these coordinates before changing the index.':'The same plan reads 40 matching rows in one pass. Server time is 80 ms, in line with the 90 ms SQL span after allowing for the client round trip.',
+    incident===2?'This render consumed 740 ms of CPU time. In matched profiles, label collision checks rose from 8% to 82% of CPU samples. Compare candidate label counts and test a spatial lookup against the old output.':'CPU time is still about 50 ms per render. Label drawing accounts for most of it, as before. This profile cannot explain hundreds of milliseconds of waiting.'
+  ];
+  write('evidence','<div class="notice">'+clues[probe]+'</div>');
+}
+choices('cases',i=>{incident=i;investigate()});
+choices('probes',i=>{probe=i;investigate()});
+let mix=0;
+function loadtest(){
+  let queue=0,skipped=0,sent=0,done=0,max=0;
+  const rows=Array.from({length:9},(_,i)=>{
+    const spike=mix&&i>=1&&i<=3;
+    const wanted=spike?160:60, capacity=spike&&mix===2?70:100;
+    const arrivals=$('closed').checked?Math.min(wanted,100-queue):wanted;
+    const complete=Math.min(arrivals+queue,capacity);
+    queue+=arrivals-complete;
+    sent+=arrivals;skipped+=wanted-arrivals;done+=complete;max=Math.max(max,queue);
+    return bar((i+1)+'s · '+arrivals+' in',queue/300,queue+' queued',queue>0?'hot':'');
+  });
+  write('loadtest',rows.join('')+panels([['Started',sent],['Skipped',skipped],['Completed',done],['Peak queue',max]])+
+    '<p>'+(queue?queue+' requests remain after the last second. At 60 arrivals/s and 100 completions/s, allow '+Math.ceil(queue/40)+' more full seconds to clear the queue.':skipped?'The queue has drained, but some planned arrivals never reached the service.':'No backlog remains at the end of this run.')+'</p>');
+}
+choices('traffic',i=>{mix=i;loadtest()});
+$('closed').addEventListener('input',loadtest);
+watch(['volume','extra'],()=>{
+  const n=+$('volume').value,x=+$('extra').value,attempts=n*(1+x/100),cutoff=20/(1+x/100);
+  $('volumeText').value=n;
+  $('extraText').value=x;
+  const plans=[[240,2*attempts,10,5*n],[0,14*attempts,10,5*n]];
+  const totals=plans.map(row=>row.reduce((a,b)=>a+b,0));
+  const rows=plans.map((row,i)=>'<div class="bar"><span>'+(i?'Metered':'Reserved')+'</span><div class="track" aria-hidden="true">'+row.map((cost,k)=>'<i class="'+['','charge','storage','network'][k]+'" style="width:'+cost/Math.max(...totals)*100+'%"></i>').join('')+'</div><strong>$'+fmt(totals[i])+'/month</strong></div>'+
+    '<small>Idle $'+fmt(row[0])+' · Attempts $'+fmt(row[1])+' · Storage $10 · Transfer $'+fmt(row[3])+'</small>');
+  write('cost',rows.join('')+panels([['Paid attempts',fmt(attempts)+' M'],['Reserved per 1,000','$'+fmt(totals[0]/(n*1000),4)],['Metered per 1,000','$'+fmt(totals[1]/(n*1000),4)]])+
+    '<p><strong>'+(Math.abs(totals[0]-totals[1])<1e-6?'The two designs tie.':(totals[0]<totals[1]?'Reserved':'Metered')+' saves $'+fmt(Math.abs(totals[0]-totals[1]))+' this month.')+'</strong> Break-even occurs at '+fmt(cutoff)+' million successes. Bars use the larger bill as their common scale.</p>');
+});
+</script>
+</body>
+</html>

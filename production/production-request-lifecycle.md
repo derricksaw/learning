@@ -2,6 +2,8 @@
 
 A request can be slow even when the Java business logic runs quickly. Understand the full path and the measurement boundaries before choosing what to optimize.
 
+<a id="topic-65"></a>
+
 ## Request lifecycle
 
 ```mermaid
@@ -73,6 +75,24 @@ flowchart LR
 ```
 
 In this illustrative parallel version, elapsed time is `70 + max(800, 200) + 30 = 900 ms`, assuming no extra scheduling overhead. It is not `1,100 ms`. Optimizing the 200 ms check alone cannot shorten the 800 ms branch.
+
+### Account for a connection pool wait
+
+A connection pool lends a bounded set of database connections to callers. An application can spend most of a database operation waiting for a connection before the database receives any SQL. Give acquisition and query execution different timers.
+
+For a second illustrative request, line up all intervals on the same elapsed timeline. Each row sits within the preceding scope or runs alongside a sibling.
+
+| Operation | Start → finish | Elapsed |
+|---|---|---|
+| Click to rendered result | 0 → 900 ms | 900 ms |
+| Browser HTTP request | 40 → 840 ms | 800 ms |
+| Server handling | 100 → 800 ms | 700 ms |
+| Pool wait, then SQL | 130 → 530 → 600 ms | 400 + 70 ms |
+| Independent address check | 130 → 760 ms | 630 ms |
+
+The server spends 30 ms preparing work, waits 630 ms for both branches and spends 40 ms finishing the response. The browser also spends 100 ms outside its HTTP request and 100 ms inside HTTP but outside the measured server interval. Check the clocks and instrumentation boundaries before attributing that remainder to any particular hop.
+
+**Prediction.** Removing all 400 ms of pool waiting on this request leaves the address check as the longest branch. Keeping everything else fixed, the screen still takes 900 ms. A shorter pool wait may still help other requests, so inspect the distribution of waits and identify which branches delayed those requests.
 
 ## Operation timing and instrumentation
 
@@ -367,6 +387,8 @@ Make requests to an endpoint that accesses a database or downstream service. Ope
 
 </details>
 
+<a id="topic-93"></a>
+
 ## Logs, metrics, and traces
 
 | Signal | Question | Example |
@@ -378,6 +400,14 @@ Make requests to an endpoint that accesses a database or downstream service. Ope
 **Traces are useful independently of logs.** The timeline above already points toward the shipping call. Connected downstream spans could narrow the delay further. Span attributes, status, and events can provide additional context.
 
 Logs can add details such as “provider timed out; retrying,” but are not required to calculate span duration. A trace ID in a log helps you find the corresponding trace. Neither signal automatically proves the root cause, and a sparse trace may only identify a broad area to investigate.
+
+### What sampling hides
+
+**Observability** is the ability to infer what happened inside a system from the evidence it emits. Imagine 10,000 order lookups in a ten-minute window. A counter recorded before trace sampling shows 20 timeouts, a rate of 0.2%. A customer reports one delayed lookup. Use the request ID and time window to find an authorised log entry naming the shipping attempt. Follow its trace ID if a trace was retained.
+
+Suppose every trace is independently kept with probability 1%, regardless of outcome. The chance of keeping none of the 20 timeout traces is `0.99^20 ≈ 82%`. Finding only successful traces is quite plausible. Missing spans may also reflect incomplete instrumentation or broken propagation. Investigate the sampling rule and delivery errors before concluding the shipping call never ran.
+
+Now suppose the system retains every timeout but just 1% of successes. Finding roughly 20 timeout traces and 100 successful ones would make about one in six retained traces a timeout. The actual rate is still one in 500. Use unsampled counters for incidence and individual traces for mechanisms. Keep per-request IDs in traces or appropriate logs, away from metric labels that would create a separate series for every request. [OpenTelemetry sampling concepts](https://opentelemetry.io/docs/concepts/sampling/)
 
 ## A trace in a real application
 
@@ -493,6 +523,15 @@ Tracing is a **cross-cutting concern**: it adds observation around many operatio
 
 ## Check your understanding
 
+1. In the 900 ms browser example, suppose the address check drops from 630 ms to 200 ms. How much time does the user save?
+
+   <details>
+   <summary>Show answer</summary>
+
+   The pool wait and SQL now take longer than the address check. The parallel interval drops from 630 to 470 ms, a saving of 160 ms. With all other intervals unchanged the result appears after 740 ms. The critical path changed, so further optimisation of the address check alone cannot help this request.
+
+   </details>
+
 1. A 900 ms request contains an 800 ms call and a parallel 200 ms check. Is its duration 1,000 ms?
 
    <details>
@@ -501,6 +540,15 @@ Tracing is a **cross-cutting concern**: it adds observation around many operatio
    No. Parallel durations overlap and parent timers already include children. Identify the critical path and any surrounding work instead of summing all span durations.
 
    In the parallel example, both branches start after 70 ms of setup and database work. The 200 ms branch finishes first, but the request still waits for the 800 ms shipping call. Adding 30 ms of serialization gives 70 + max(800, 200) + 30 = 900 ms. Reducing the shorter branch alone does not shorten this critical path.
+
+   </details>
+
+1. A dashboard counts 20 timeouts but the trace search finds none. How could you distinguish sampling from a broken exporter?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Match service, time window, route and error definition first. Check the sampling configuration and collector counts for accepted, dropped and failed exports. Trace a known synthetic request with an agreed sampling decision through each stage. If retained traces disappear after collection, investigate the export path. If only the sampled-out attempts are missing, the absence is consistent with the sampling policy.
 
    </details>
 

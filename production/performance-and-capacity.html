@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How many photos can we process? · Performance and capacity</title>
+<style>
+:root{--ink:#182c3a;--ink2:#526273;--paper:#f4f6f4;--line:#ced9d8;--accent:#005fac;--light:#dcecff;--gold:#a84423;--green:#007356;--code:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:.2em}a:hover{text-decoration-thickness:2px}
+a,code{overflow-wrap:anywhere}
+button,input{font:inherit;cursor:pointer;accent-color:var(--accent)}
+:focus-visible{outline:3px solid #b94d12;outline-offset:3px}
+header,nav,main,footer{max-width:980px;margin:auto;padding:0 5%}
+header,nav,main,footer{width:min(100%,980px);padding-inline:clamp(16px,4vw,44px)}
+header{padding-block:32px 16px}
+h1,h2,h3,p,ul{margin:0 0 1rem}
+h1,h2,h3{line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(2.6rem,7vw,4.9rem);max-width:17ch;margin-top:1.3rem}
+h1 em{color:var(--accent);font-weight:650}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);max-width:28ch}
+h3{font-size:1.23rem;letter-spacing:-.02em;line-height:1.35}
+p,ul,details{max-width:74ch}
+header p{font-size:1.13rem;max-width:64ch}
+nav,.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav a,button{background:white;color:var(--ink);border:1px solid #adbdc4;border-radius:7px;padding:9px 13px;font-weight:620;font-size:.91rem;text-decoration:none;line-height:1.4;min-height:42px}
+nav a:hover,button:hover{border-color:var(--accent);color:var(--accent)}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+section{border-top:1px solid var(--line);margin-top:44px;padding-top:32px}
+.tag,header>a,footer>a{font:650 .84rem/1.4 var(--code);text-transform:uppercase;letter-spacing:.045em;color:var(--accent);display:block;margin-bottom:12px}
+figure{margin:24px 0;padding:clamp(14px,3vw,28px);background:#fff;border-radius:14px;border:1px solid var(--line);box-shadow:0 5px 16px #16314906}
+figcaption{font-weight:680;margin-bottom:14px;font-size:1.1rem;line-height:1.35}
+label{font-size:.94rem;font-weight:570;display:flex;align-items:center;gap:.5em;min-height:42px}
+label.range{align-items:stretch;flex-direction:column;gap:0}
+input[type=range]{width:100%;margin:5px 0;height:26px}
+input[type=checkbox]{width:20px;height:20px;flex:none}
+output,.number{font-family:var(--code);font-weight:650;font-variant-numeric:tabular-nums}
+.panel,.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,174px),1fr));gap:10px;margin-block:15px}
+.panel>div,.box{padding:14px;background:#eef4f7;border-radius:8px;line-height:1.45;font-size:.92rem;overflow-wrap:anywhere}
+.panel b,.box b{display:block;font-size:1.18rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+small,.muted,figure p{font-size:.93rem;color:var(--ink2);line-height:1.55}
+figure p{margin-top:1em;margin-bottom:0}
+.track{height:18px;display:flex;position:relative;background:#edf0ef;border-radius:4px;overflow:hidden}
+.track i,.fill{background:var(--accent);display:block;height:100%}
+.track i.wait,.wait{background:repeating-linear-gradient(-45deg,#eb9671 0 4px,#fdc09e 4px 7px)}
+.track i.good,.good{background:var(--green)}
+.track i.hot,.hot{background:var(--gold)}
+.bar{display:grid;gap:12px;grid-template-columns:120px 1fr 95px;font-size:.91rem;margin:12px 0;align-items:center}
+.bar strong{text-align:right;font-variant-numeric:tabular-nums}
+.prompt{margin-top:1.25rem;padding:12px 16px;border-left:3px solid var(--green);background:#e5f2ed;border-radius:0 8px 8px 0}
+.prompt p{margin:0 0 .4em}
+summary{font-weight:670;cursor:pointer;color:#005d48;min-height:32px}
+details p{margin-top:.6em!important}
+footer{padding-block:32px 54px}
+code{font-size:.93em;font-family:var(--code)}
+@media(max-width:570px){
+body{font-size:16px}
+.bar{grid-template-columns:1fr auto;row-gap:3px}
+.bar .track{grid-area:2/1/3/3}
+.panel{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel>div{padding:9px;font-size:.84rem}
+.panel b{font-size:1rem}
+}
+@media print{section,figure{break-inside:avoid}body{background:white}nav{display:none}}
+
+.photos{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:1rem 0}
+.photos span{height:19px;background:var(--accent);border-radius:2px}
+.photos span.slow{background:var(--gold)}
+.axis,.timeline{display:grid;grid-template-columns:50px 1fr 70px;gap:8px;margin:10px 0;font:600 .9rem/1.4 var(--code);align-items:center}
+.axis{color:var(--ink2);font-size:.8rem}
+.axis div{display:flex;justify-content:space-between}
+.timeline .track{height:24px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.87rem}
+.legend i{display:inline-block;height:12px;width:18px;vertical-align:middle;margin-right:4px}
+.hold{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:.6rem 0}
+.hold span{color:white;background:var(--accent);font:650 .9rem/2.4 var(--code);text-align:center;border-radius:5px}
+.hold .taken{background:var(--gold)}
+.hold .idle{background:#e3ecea;color:#366459}
+@media(max-width:520px){.hold{grid-template-columns:repeat(6,1fr)}.axis,.timeline{grid-template-columns:27px 1fr 46px;font-size:.8rem}}
+</style>
+</head>
+<body>
+<header>
+<a href="../learning-path.md">← Learning path · 80–86</a>
+<h1>How many photos can we <em>process?</em></h1>
+<p>After a race, thousands of runners want to see their finish photos. Cameras upload originals. Workers make previews. A database tells the gallery which previews are ready.</p>
+<p class="muted">Follow a photo from arrival to completion. All workloads and timings are illustrative. Each model holds some constraints fixed so you can change one and see its effect.</p>
+</header>
+<nav aria-label="Jump to a model">
+<a href="#topic-80">80 Demand</a><a href="#topic-81">81 Latency</a><a href="#topic-82">82 Queues</a><a href="#topic-83">83 Limits</a><a href="#topic-84">84 Resources</a><a href="#topic-85">85 Scaling</a><a href="#topic-86">86 Routing</a>
+</nav>
+<main>
+<section id="topic-80">
+<div class="tag">80 / Capacity estimation</div>
+<h2>One upload per second sounds easy</h2>
+<p>A daily total sizes retained data. To size the work that must happen immediately, find <strong>how concentrated the arrivals are</strong>. With 86,400 photos per day, the average is 1 photo/s. Just 3,000 photos in the busiest minute takes that minute to 50/s. Even this average could hide a rush in the final second.</p>
+<figure>
+<figcaption>Change the busiest minute while keeping the daily total fixed</figcaption>
+<div class="cols">
+<label class="range"><span>Minute total · <output id="peakText" for="peak"></output> photos</span><input id="peak" type="range" min="60" max="6000" step="60" value="3000"></label>
+<label class="range"><span>Keep each photo for <output id="daysText" for="days"></output> days</span><input id="days" type="range" min="1" max="60" value="30"></label>
+</div>
+<div id="demand" aria-live="polite"></div>
+<p>Each photo needs one 4 MB upload, one stored 0.2 MB preview and four preview reads spread through the day. Use decimal MB and GB. The two rate bars share a scale of 100 uploads/s.</p>
+</figure>
+<p><strong>Check each unit.</strong> At 50 uploads/s, incoming payload alone is 200 MB/s, or 1.6 Gbit/s. If uploading takes 0.4 s on average and that rate holds, roughly 20 uploads are in progress. The four reads bring the daily request count to 432,000, but their peak may occur later when a notification goes out.</p>
+<p>Storage grows by 86,400 × 4.2 MB = 362.88 GB per day until expiry catches up. Budget separately for replicas, metadata, delayed deletion and retries. Compare a real histogram of per-second arrivals and bytes with this estimate before buying capacity. Large photos may arrive in the same burst.</p>
+<div class="prompt"><p>The organiser doubles retention and halves preview size. Does storage stay flat?</p><details><summary>Work it out</summary><p>Each original still costs 4 MB. Two days at 4.1 MB per photo take about 1.95 times the space of one day at 4.2 MB. Shrinking previews has more impact on preview delivery traffic.</p></details></div>
+</section>
+<section id="topic-81">
+<div class="tag">81 / Latency and throughput</div>
+<h2>Same finish rate, different experience</h2>
+<p><strong>Latency</strong> is the elapsed time for one request across a stated boundary. <strong>Throughput</strong> counts completions per unit time. <strong>Concurrency</strong> counts requests inside the boundary at an instant. A pool can finish requests every 100 ms while each one occupies a slot for 200 ms because work overlaps.</p>
+<figure>
+<figcaption>100 successful preview reads over a repeating 10-second interval</figcaption>
+<div class="controls" id="tailChoices"><button>Uniform service</button><button>Slow reads</button><button>One extreme delay</button></div>
+<div id="tail" aria-live="polite"></div>
+<p>Each tile is one read, sorted from shortest to longest. Rust marks a read above a 500 ms deadline. Here the reads may run to completion even after the target is missed.</p>
+</figure>
+<p>Each distribution contains 20 seconds of total request time for 100 reads. Across these repeating intervals, that is an average of two in flight. It tells you little about the busiest moment or the chance a runner sees a stalled photo.</p>
+<p>For 100 observations, the nearest-rank p95 is the 95th sorted value. Compare it with a deadline and count misses directly. Record failures and timeouts too. Dropping slow failures from the sample can improve the reported latency during an outage. See <a href="production-request-lifecycle.md#latency-measurement-boundaries">where to start the clock</a>.</p>
+<div class="prompt"><p>A gallery needs all eight previews to render. Each independently misses its deadline 5% of the time. How often is the gallery late if they start together?</p><details><summary>Estimate the penalty</summary><p>All eight must succeed. The miss probability is 1 − 0.95⁸, about 34%. Shared network stalls violate independence, so measure the full gallery experience as well.</p></details></div>
+</section>
+<section id="topic-82">
+<div class="tag">82 / Queueing theory</div>
+<h2>Where did the waiting come from?</h2>
+<p>Follow a single worker serving photos in arrival order. A photo starts when both it and the worker are ready. Its wait equals that start time minus arrival time. The worker does eight seconds of work in every twelve-second cycle below, even when the waits change.</p>
+<figure>
+<figcaption>Four photos arrive in each cycle</figcaption>
+<div id="queueChoices" class="controls"><button>Even spacing</button><button>One burst</button><button>Slow first job</button></div>
+<div id="queue" aria-live="polite"></div>
+<div class="legend"><span><i class="wait"></i>Waiting</span><span><i class="fill"></i>In service</span></div>
+</figure>
+<p><strong>Little’s Law</strong> relates long-run averages in a stable system. Average number inside = flow rate × average time inside, written <code>L = λ W</code>. Each job contributes one occupied place for its entire stay. Add those job-seconds and divide by elapsed seconds to get the time-average population.</p>
+<p>For one burst, waits are 0, 2, 4 and 6 s. The queue alone averages 12 job-seconds ÷ 12 seconds = 1 waiting job. Include service and the same four jobs spend 20 job-seconds inside, averaging 1.67 jobs. Mixing a queue length with end-to-end time would break this calculation.</p>
+<p>Here the worker can serve 0.5 jobs/s at full use. With arrivals at 0.6/s for a minute, at least six more jobs enter than can finish, starting empty. With sustained overload and no rejection, the backlog keeps growing. Even just below capacity, variable arrivals can leave little spare time to drain a burst. Little’s Law alone cannot predict that wait from utilisation.</p>
+<div class="prompt"><p>A thumbnail service completes 40/s in steady operation. Requests spend 250 ms inside, including 75 ms waiting for a worker. How many wait, and how many are in service?</p><details><summary>Compare the boundaries</summary><p>On average 40 × 0.075 = 3 wait and 40 × 0.175 = 7 receive service. Ten requests in the service does not imply ten occupied workers. The split assumes each request visits the worker once and all exits are counted.</p></details></div>
+</section>
+<section id="topic-83">
+<div class="tag">83 / Bottleneck analysis</div>
+<h2>Which upgrade changes output?</h2>
+<p>Once a photo arrives, workers read its original, encode a preview and publish the result. Different photos can occupy different stages at the same time. For each resource, divide the available amount per second by the amount consumed per photo. <strong>The smallest ceiling bounds sustained throughput.</strong></p>
+<figure>
+<figcaption>Can the workers sustain 50 photos/s?</figcaption>
+<label><input type="checkbox" id="io">Raise shared storage bandwidth from 100 to 300 MB/s</label>
+<label><input type="checkbox" id="encoder">Halve encoding demand from 100 to 50 CPU-ms/photo</label>
+<div id="ceilings" aria-live="polite"></div>
+<p>Bars compare ceilings on a common scale of 80 photos/s. The database allows six checkouts for this workload, held for 100 ms each. The model assumes enough workers, steady demand and no other traffic.</p>
+</figure>
+<p>Four cores supply four CPU-seconds per second. At 0.1 CPU-seconds per photo they can encode 40/s. Storage must handle 4.2 MB per photo, counting the read and write. Initially 100 ÷ 4.2 ≈ 23.81/s limits the entire path. A faster encoder alone may reduce latency on a quiet day while leaving that ceiling unchanged.</p>
+<p>Verify the proposed bottleneck by stepping up offered work. Look for a plateau in completions, saturated bandwidth and a growing queue for that resource. Increase only its capacity and repeat. If rates stay flat, inspect contention, per-operation limits or an unmeasured dependency. Leave room below any measured ceiling for fluctuations and failures.</p>
+<div class="prompt"><p>A database change doubles the number of checkouts per photo, each still taking 100 ms. What limits output after both upgrades?</p><details><summary>Recalculate demand</summary><p>Each photo now consumes 0.2 connection-seconds. Six connections permit at most 30 photos/s, below both 80/s CPU and 71.43/s storage. A second checkout can change the bottleneck even when each query is equally fast.</p></details></div>
+</section>
+<section id="topic-84">
+<div class="tag">84 / Resource management</div>
+<h2>A blocked job still has a footprint</h2>
+<p>Consider a synchronous implementation with 12 worker threads and six database connections. Each active job reserves an 8 MiB image buffer before it attempts any I/O. The storage device stalls while reading images. CPU usage drops, yet requests for unrelated work start waiting.</p>
+<figure>
+<figcaption>Inspect one instant during the storage stall</figcaption>
+<div class="controls" id="holdChoices"><button>Check out first</button><button>Read before checkout</button><button>Limit reads first</button></div>
+<div id="held" aria-live="polite"></div>
+<p>Each square is a worker. S waits on storage, D waits on the database pool and a dash means free. The last policy keeps waiting jobs as small references outside the worker pool.</p>
+</figure>
+<p>Draw the interval from acquisition to release for every resource. A blocked thread consumes a worker slot and may keep memory, locks or a transaction alive even while using almost no CPU. Compare pool wait time, buffer residency, disk queue depth and device latency with thread samples taken at the same time.</p>
+<p>Reading before checkout works here because the input object has an immutable version. Revalidate that version when publishing. For a shared fleet, apply limits across all processes and bound the waiting line by count, bytes and age. Give cancellation a path to release resources. See the <a href="../java/concurrency-and-thread-pool-design.md#3-size-for-work-and-dependencies">worker pool example</a>.</p>
+<div class="prompt"><p>A change allows 5,000 blocked tasks instead of 12 while keeping an 8 MiB buffer per task. Does the cheaper task representation remove the need for admission control?</p><details><summary>Count what survives a wait</summary><p>The buffers alone could consume 40,000 MiB, about 39 GiB. Limit bytes or active images before allocating buffers. A task limit also needs to account for unusually large images.</p></details></div>
+</section>
+<section id="topic-85">
+<div class="tag">85 / Vertical and horizontal scaling</div>
+<h2>More cores or more machines?</h2>
+<p>Scaling <strong>up</strong> gives one machine more resources. Scaling <strong>out</strong> spreads work across machines. Independent photos can use separate cores. One serial decoder still uses only one core per photo. Splitting its work would require a different algorithm.</p>
+<figure>
+<figcaption>Compare 16 cores against a 4-core starting point</figcaption>
+<label class="range"><span>Shared store · <output for="bandwidth" id="bandText"></output> MB/s</span><input type="range" id="bandwidth" min="84" max="840" step="42" value="420"></label>
+<label><input type="checkbox" id="lost">Lose one host in each design</label>
+<div id="scale" aria-live="polite"></div>
+<p>Each core supports 10 photos/s and each photo costs 4.2 MB of store traffic. This isolates compute and storage by assuming sufficient database and network capacity. Bars show ceilings against 160/s.</p>
+</figure>
+<p>When both designs have 16 healthy cores and the store caps output at 100/s, adding more compute buys no throughput. A larger host may fit a large shared working set and simplify coordination. Several hosts let you replace a machine while others continue, if requests can be redirected and capacity remains.</p>
+<p>Before multiplying instances, locate local state, divide work by a key that spreads demand, and total the connections each instance will open. Four processes each configured for 40 checkouts can exceed a database budget of 100. A shared disk or failure zone can still take the entire fleet down.</p>
+<div class="prompt"><p>A service needs 110 photos/s even after losing one of four hosts. Each host has four cores. Is the 420 MB/s store sufficient?</p><details><summary>Check both ceilings</summary><p>Three hosts have a compute ceiling of 120/s. The store allows only 100/s. Sustaining 110/s needs at least 462 MB/s before adding headroom or considering other traffic. Test latency with a host missing before accepting the design.</p></details></div>
+</section>
+<section id="topic-86">
+<div class="tag">86 / Load balancing</div>
+<h2>Equal counts can produce unequal waits</h2>
+<p>First decide which backends can safely accept new work. Then choose how to divide that work. Round robin rotates through eligible hosts. Least outstanding chooses a host with the fewest unfinished requests. Affinity keeps related requests together to reuse local state.</p>
+<figure>
+<figcaption>Route 12 new requests, one every 50 ms</figcaption>
+<div class="controls" id="routeChoices"><button>Round robin</button><button>Least outstanding</button><button>Session affinity</button></div>
+<label><input type="checkbox" id="drain">Stop sending new work to B from 250 ms onward</label>
+<div id="routes" aria-live="polite"></div>
+<p>Each host serves one request at a time. A and C need 100 ms each. B needs 400 ms. Bars show when each host finishes its last request, measured from the first arrival. Ties rotate through eligible hosts. Work already assigned to B stays there.</p>
+</figure>
+<p>Here one busy session owns the first eight requests and maps to B. A health check that always returns quickly could leave a slow worker eligible. Observe queue age and latency by host, avoid rapid removal and reinstatement, and check how much spare capacity survives before draining a host.</p>
+<p>The unit of routing matters. A balancer that picks a host when a TCP connection opens may pin thousands of messages to one host. New routing weights affect new connections. Long-lived connections need a drain or reconnect plan. A request-aware proxy can make finer decisions where the protocol allows, at the cost of extra processing and state.</p>
+<div class="prompt"><p>A team switches to least connections. Counts are equal, yet one backend receives ten times the work. What would you measure next?</p><details><summary>Test the routing assumption</summary><p>Measure active streams, bytes and service time per connection. One multiplexed client could dominate. If so, route by requests or streams when possible, spread client connections, or isolate the heavy sender. Extra idle connections would make the count less meaningful.</p></details></div>
+</section>
+</main>
+<footer>
+<p class="muted">Further reading includes <a href="https://pubsonline.informs.org/doi/10.1287/opre.9.3.383">Little’s proof of the queueing formula</a>, Google SRE on <a href="https://sre.google/sre-book/monitoring-distributed-systems/">monitoring distributed systems</a> and <a href="https://sre.google/sre-book/load-balancing-datacenter/">load balancing in the datacenter</a>, and <a href="https://docs.nginx.com/nginx/admin-guide/load-balancer/http-load-balancer/">NGINX routing methods</a>.</p>
+<a href="../learning-path.md#performance-and-scalability">← Performance and scalability</a>
+</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const write=(id,html)=>$(id).innerHTML=html;
+const fmt=(x,n=2)=>x.toLocaleString('en-US',{maximumFractionDigits:n});
+const panels=items=>'<div class="panel">'+items.map(([label,value])=>'<div>'+label+'<b>'+value+'</b></div>').join('')+'</div>';
+const bar=(label,ratio,value,style='')=>'<div class="bar"><span>'+label+'</span><div class="track" aria-hidden="true"><i class="'+style+'" style="width:'+Math.min(100,100*ratio)+'%"></i></div><strong>'+value+'</strong></div>';
+function choices(id,f){
+  const buttons=Array.from($(id).querySelectorAll('button'));
+  function choose(i){
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    f(i);
+  }
+  buttons.forEach((b,i)=>b.addEventListener('click',()=>choose(i)));
+  choose(0);
+}
+function watch(ids,f){
+  for(const id of ids)$(id).addEventListener('input',f);
+  f();
+}
+watch(['peak','days'],()=>{
+  const n=+$('peak').value, days=+$('days').value, rate=n/60;
+  $('peakText').value=fmt(n);
+  $('daysText').value=days;
+  write('demand',bar('Daily average',.01,'1/s')+bar('Busy minute',rate/100,rate+'/s')+
+    panels([['Peak ingress',fmt(rate*4)+' MB/s'],['Uploads in flight','≈ '+fmt(rate*.4)],['Read payload/day','69.12 GB'],['Stored at expiry',fmt(days*362.88)+' GB']]));
+});
+choices('tailChoices',mode=>{
+  const slow=[0,10,1][mode], normal=[200,100,180][mode], delay=[200,1100,2180][mode];
+  const values=Array.from({length:100},(_,i)=>i>=100-slow?delay:normal);
+  write('tail','<div class="photos" aria-hidden="true">'+values.map(v=>'<span class="'+(v>500?'slow':'')+'"></span>').join('')+'</div>'+
+    '<p>'+(100-slow)+' × '+normal+' ms'+(slow?' and '+slow+' × '+fmt(delay)+' ms':'')+'</p>'+
+    panels([['Completed','10/s'],['Mean','200 ms'],['p95',fmt(values[94])+' ms'],['Above 500 ms',slow+'%']]));
+});
+choices('queueChoices',mode=>{
+  let finish=0, waiting=0;
+  const rows=[0,1,2,3].map(i=>{
+    const arrival=mode===1?0:i*3;
+    const service=mode===2?[5,1,1,1][i]:2;
+    const start=Math.max(arrival,finish),wait=start-arrival;
+    waiting+=wait;
+    finish=start+service;
+    return '<div class="timeline"><span>'+String.fromCharCode(65+i)+'</span><div class="track" role="img" aria-label="Arrives at '+arrival+' seconds, works from '+start+' to '+finish+' seconds"><i class="wait" style="margin-left:'+arrival/12*100+'%;width:'+wait/12*100+'%"></i><i style="width:'+service/12*100+'%"></i></div><span>'+wait+' s</span></div>';
+  });
+  write('queue','<div class="axis"><span>Job</span><div><span>0 s</span><span>6 s</span><span>12 s</span></div><span>Wait</span></div>'+rows.join('')+
+    panels([['Mean wait',fmt(waiting/4)+' s'],['Mean stay',fmt((waiting+8)/4)+' s'],['Avg waiting',fmt(waiting/12)],['Avg inside',fmt((waiting+8)/12)]]));
+});
+watch(['io','encoder'],()=>{
+  const caps=[$('io').checked?300/4.2:100/4.2,$('encoder').checked?80:40,60], labels=['Storage','CPU','Connections'];
+  const cap=Math.min(...caps);
+  write('ceilings',caps.map((c,i)=>bar(labels[i],c/80,fmt(c)+'/s',c===cap?'hot':'')).join('')+
+    '<p><strong>'+labels[caps.indexOf(cap)]+' set'+(cap===60?'':'s')+' the limit.</strong> '+(cap>50?'50/s fits the simplified model. Validate headroom under bursty traffic.':'At 50/s, backlog grows by at least '+fmt(50-cap)+' photos/s if everything is accepted.')+'</p>');
+});
+choices('holdChoices',mode=>{
+  const active=[12,12,4][mode],io=[6,12,4][mode],db=mode===0?6:0;
+  write('held','<div class="hold" aria-hidden="true">'+Array.from({length:12},(_,i)=>i>=active?'<span class="idle">–</span>':i>=io?'<span class="taken">D</span>':'<span>S</span>').join('')+'</div>'+
+    panels([['Waiting on disk',io],['Waiting on pool',active-io],['Buffers held',active*8+' MiB'],['Free connections',6-db]])+
+    '<p>'+['Six readers hold the entire connection pool while waiting on storage. The other six workers have allocated buffers and wait for a checkout.','All connections are free but all workers are blocked. Even a tiny status request could be stuck behind the reads.','Eight workers and all six connections remain available to other work. The eight queued images still need an expiry policy.'][mode]+'</p>');
+});
+watch(['bandwidth','lost'],()=>{
+  const width=+$('bandwidth').value,limit=width/4.2, lost=$('lost').checked;
+  $('bandText').value=width;
+  const bars=[['1 × 4 cores',lost?0:40],['1 × 16 cores',lost?0:160],['4 × 4 cores',lost?120:160]];
+  write('scale',bars.map(([label,v])=>bar(label,Math.min(v,limit)/160,fmt(Math.min(v,limit))+'/s',v>limit?'hot':'')).join('')+
+    '<p>Store limit <strong>'+fmt(limit)+'/s</strong>. '+(lost?'Three small hosts survive, offering up to 120/s before the storage limit.':'Both 16-core designs can use at most '+fmt(Math.min(160,limit))+' photos/s of this shared store.')+'</p>');
+});
+let routeMode=0;
+function route(){
+  const names=['A','B','C'], finish=[[],[],[]], sequence=[];
+  let cursor=0, maxWait=0;
+  for(let i=0;i<12;i++){
+    const at=i*50, pool=at>=250&&$('drain').checked?[0,2]:[0,1,2];
+    let options=pool;
+    if(routeMode===1){
+      const loads=finish.map(arr=>arr.filter(t=>t>at).length);
+      const min=Math.min(...pool.map(x=>loads[x]));
+      options=pool.filter(x=>loads[x]===min);
+    }
+    const sticky=i<8?1:i%2===0?0:2;
+    const host=routeMode===2?(pool.includes(sticky)?sticky:0):[cursor,(cursor+1)%3,(cursor+2)%3].find(x=>options.includes(x));
+    sequence.push(names[host]);
+    cursor=(host+1)%3;
+    const done=finish[host],start=Math.max(at,done.at(-1)||0);
+    maxWait=Math.max(maxWait,start-at);
+    done.push(start+(host===1?400:100));
+  }
+  const last=finish.map(a=>a.at(-1)||0);
+  write('routes','<p>In arrival order · <strong class="number">'+sequence.join(' ')+'</strong></p>'+
+    finish.map((jobs,i)=>bar(names[i]+' · '+jobs.length+' jobs',last[i]/3200,fmt(last[i])+' ms',i===1?'hot':'')).join('')+
+    '<p>Longest queue wait <strong>'+fmt(maxWait)+' ms</strong> · Last completion <strong>'+fmt(Math.max(...last))+' ms</strong>. Scale ends at 3,200 ms.</p>');
+}
+choices('routeChoices',i=>{routeMode=i;route()});
+$('drain').addEventListener('input',route);
+</script>
+</body>
+</html>

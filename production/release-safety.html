@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Change control and safe releases · Production engineering</title>
+<style>
+:root{--blue:#3452ae;--ink:#122b46;--light:#a5dfef;--sub:#445571;--line:#d9dfec;--bg:#f5f7fc;--green:#09624b;--bad:#a13419;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-padding-top:15px}body,h1,h2,h3,h4,p,figure,blockquote{margin:0}
+body{font:17px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{width:min(1120px,92%);margin:auto}header{background:var(--ink);color:#fff}
+.top,nav,.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{justify-content:space-between;padding:21px 0;border-bottom:1px solid #ffffff30}
+.top a{font-weight:650;color:white;text-decoration:none}.top a:hover{color:var(--light)}.top span,.id,figcaption,.tag{font:600 12px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+.top span{color:#deff9f}h1,h2{font:400 clamp(42px,6vw,78px)/1.04 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+h2{font-size:clamp(34px,4vw,52px);margin:7px 0 22px}h3{line-height:1.2;letter-spacing:-.025em;font-size:23px;margin:23px 0 10px}
+h4{font-size:18px;margin:0 0 8px}p+p,p+ul,p+ol{margin-top:13px}p{max-width:74ch}
+a{color:var(--blue);text-underline-offset:3px}header em{color:var(--light)}
+.hero{padding:46px 0 36px}.hero p{font-size:clamp(17px,1.8vw,20px);color:#e0e5fa;margin-top:19px;max-width:67ch}
+nav{padding:0 0 30px;gap:8px}nav a{color:#fff;text-decoration:none;border-radius:50px;font-size:14px;border:1px solid #ffffff50;padding:8px 13px}nav a:hover{background:#ffffff18}nav b{color:var(--light);font:14px var(--mono)}
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+.id,.tag{color:var(--blue)}.lead{color:var(--sub);font-size:18px;margin:0 0 22px}
+.panel,figure,.grid>div,.three>div{background:#fff;border:1px solid var(--line);border-radius:17px;padding:clamp(16px,2.4vw,30px);min-width:0}
+.panel,figure,.pair,.grid,.three,.callout,.scroll{margin:24px 0}
+.pair,.grid,.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.pair{align-items:center;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,36px)}
+.pair>*{margin:0;min-width:0}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.three p,.grid p,.panel p{font-size:16px}
+:is(.panel,.grid>div,.three>div,.pair>div)>h3:first-child{margin-top:0}
+:is(.panel,.grid>div,.three>div,.pair>div)>:last-child{margin-bottom:0}
+figcaption,.small{font:14px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none;margin:12px 0 0;color:var(--sub)}
+figure svg,svg.viz{display:block;width:100%;height:auto;max-height:590px}
+svg text{font-family:Arial,sans-serif}svg .key{font-weight:bold}
+strong,b{font-weight:680}ol,ul{padding-left:1.4em}li+li{margin-top:9px}
+.callout{padding:18px 21px;border-left:4px solid var(--blue);border-radius:0 11px 11px 0;background:color-mix(in srgb,var(--blue) 7%,white)}
+.callout p{margin:5px 0 0}.callout.good{border-color:var(--green);background:#e3f5ed}.callout.bad{border-color:var(--bad);background:#fff0e6}
+label{font-weight:600;font-size:16px}button,select,input{font:inherit;color:inherit;accent-color:var(--blue)}
+input[type=range]{display:block;width:100%;margin:13px 0}
+button,select{border-radius:10px;background:#fff;border:1px solid #bcc6df;cursor:pointer;padding:10px 14px;font-size:15px;font-weight:600;max-width:100%}
+button[aria-pressed=true],button:hover{background:var(--blue);color:white;border-color:var(--blue)}
+:focus-visible{outline:3px solid #3869ec;outline-offset:4px}
+details{margin:15px 0 0;border:1px solid var(--line);padding:15px 19px;background:#fff;border-radius:13px}summary{font-weight:650;cursor:pointer;color:var(--blue)}details[open] summary{margin-bottom:12px}details p{font-size:16px}
+.scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:white}table{font-size:16px;border-collapse:collapse;width:100%;text-align:left}td,th{padding:13px 15px;vertical-align:top}th{background:var(--ink);color:white}tr+tr td{border-top:1px solid var(--line)}
+code,pre{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}pre{padding:18px;background:var(--ink);color:#f2f5ff;border-radius:12px;white-space:pre-wrap}
+footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
+@media(max-width:840px){.pair,.three{grid-template-columns:minmax(0,1fr)}.pair figure,.pair svg{max-width:580px;margin:auto}.hero{padding:35px 0 25px}.three{gap:12px}}
+@media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}body{font-size:16px}.grid{gap:13px}section{padding:32px 0}.top{padding:14px 0}nav a{font-size:13px;padding:7px 10px}td,th{padding:9px;font-size:14px}.lead{font-size:17px}button{font-size:14px;padding:9px 10px}.tools{gap:7px}.panel,figure{padding:14px}details{padding:13px}.callout{padding:15px}}
+@media print{header,.top a,.hero p,header em,nav a,nav b,.top span{color:var(--ink);background:white}figure,.panel,details{break-inside:avoid}section{padding:20px 0}}
+.lane{display:flex;justify-content:space-between;margin:15px 0 6px;gap:8px;font-size:15px}.pool,#accounts{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;min-height:24px}.pool i,#accounts i{display:grid;place-items:center;min-height:23px;background:#d6e0fa;border-radius:4px}.pool i{background:#627094}#new i,#accounts .in{background:var(--blue);color:#fff}.db{background:var(--ink);color:white;text-align:center;padding:14px;border-radius:10px;margin-top:18px}#accounts{margin:17px 0;font:600 13px var(--mono)}#accounts i:nth-child(4){outline:2px solid #c87529}.tools{gap:8px}pre{font-size:15px}
+</style></head>
+<body id="top">
+<header><div class="wrap">
+<div class="top"><a href="../learning-path.md">← Learning path</a><span>Production engineering</span></div>
+<div class="hero"><div><h1>The release<br><em>you can reverse</em></h1><p>A rail refund enters review. Old ticket machines still see “sold”. Trace the change across machines, messages and money already sent.</p></div></div>
+<nav aria-label="In this note"><a href="#topic-98"><b>98</b> Deploy</a><a href="#topic-99"><b>99</b> Compatibility</a><a href="#topic-100"><b>100</b> Versioning</a><a href="#topic-101"><b>101</b> Flags</a><a href="#topic-102"><b>102</b> Recovery</a></nav>
+</div></header>
+<main class="wrap">
+<section id="topic-98">
+<div class="id">98 · Deployment strategies</div>
+<h2>New code, old traffic</h2>
+<p class="lead">A fictional rail operator wants to show whether a refund is still under review. Older ticket machines accept only “sold” or “refunded”. The release changes the API, data and worker behaviour. Switching a router can reverse just one of those changes.</p>
+<div class="panel">
+<div id="types" class="tools"><button>Rolling</button><button>Blue–green</button><button>Canary</button></div>
+<div class="pair">
+<figure><div class="tools"><label for="step">Deployment stage</label><select id="step"><option>Start</option><option selected>Early</option><option>Later</option><option>Switched</option></select></div>
+<div class="lane"><b>Old pool</b><strong id="oldN"></strong></div><div id="old" class="pool"></div>
+<div class="lane"><b>New pool</b><strong id="newN"></strong></div><div id="new" class="pool"></div>
+<div class="db">↓ &nbsp; Shared refund store &nbsp; ↓</div>
+<figcaption>Each block represents a ready instance. Percentages show intended request shares. Both versions can use the same data while they coexist.</figcaption>
+</figure>
+<div aria-live="polite"><h3 id="rollTitle"></h3><p id="rollBody"></p><div id="risk" class="callout"></div></div></div>
+</div>
+<p><strong>Deployment</strong> places a build on machines. <strong>Release</strong> exposes its behaviour to users. A canary exposes a small group to a change, measures the result and limits the initial impact. It can use an independent pool, or a feature flag within a rolling deployment. The controls above isolate the differences with simplified routing and no in-flight connections.</p>
+<p>Before taking an old instance out, stop new traffic and let outstanding requests finish within a deadline. Background jobs and long-lived connections may keep the old code alive. Count these explicitly when deciding if two versions still coexist. If a worker leases a refund and then disappears, the replacement must resolve the previous outcome before repeating an external payout.</p>
+<details><summary>Does routing 1% of requests to one of ten instances happen automatically?</summary><p>With uniform routing to ten equally capable instances, one instance would expect about 10%. Use a separate weighted route or a stable cohort for a 1% experiment. Check actual traffic. A few high-volume accounts can dominate the request count.</p></details>
+</section>
+<section id="topic-99">
+<div class="id">99 · Backward compatibility</div>
+<h2>A message can parse and still be wrong</h2>
+<p>Backward compatibility means an existing consumer can keep fulfilling its contract when a provider changes. Consider a ticket machine that allows a new refund if the status is “sold”. A refund in review must never be submitted to the payout provider again.</p>
+<div class="panel">
+<div class="tools" id="wire"><button>New enum</button><button>Old status only</button><button>Separate review field</button></div>
+<div class="pair">
+<div><div class="tag">Proposed response · review in progress</div><pre id="wireText"></pre><p id="reader" role="status"></p></div>
+<div><h3 id="compat"></h3><p id="verdict"></p></div></div></div>
+<p>Use an explicit contract for each supported client. An old machine that ignores new fields may still show the button. For this example, leave the original ticket state intact and make a repeated submission return the existing pending request through a response the old machine already understands. Enforce that decision at the server. If the old machine treats this result as a completed refund, pause rollout to those clients until a compatible path exists.</p>
+<div class="scroll"><table><thead><tr><th>Consumer</th><th>Old provider</th><th>New provider</th></tr></thead><tbody>
+<tr><td>Old machine</td><td>Capture real payload and actions as a baseline.</td><td>Replay a pending refund. Test parsing, visible wording, button action and server deduplication.</td></tr>
+<tr><td>New app</td><td>Missing field means status unknown. Use legacy lookup or disable the new action.</td><td>Show review pending, final approval and a recoverable error distinctly.</td></tr>
+</tbody></table></div>
+<p>Run the same matrix for requests and delayed messages. Check required fields, absent versus null values, units, defaults, new enum values and retryable error meanings. A type checker cannot detect that a server started interpreting minutes as seconds.</p>
+<details><summary>Is a new optional field safe if every old client ignores it?</summary><p>Only if ignoring the field preserves the old behaviour and guarantees. A new field that changes whether an action is allowed needs server enforcement and a safe old-client experience. Verify both with recorded fixtures stripped of personal data.</p></details>
+</section>
+<section id="topic-100">
+<div class="id">100 · Versioning and change control</div>
+<h2>Build a bridge between releases</h2>
+<p>Version the boundary that changes. API consumers, stored rows, worker messages and flag configuration may each have different lifetimes. A single build label cannot tell you which combinations are safe. Start with the oldest reader that could still appear, including a replayed message or a restored backup.</p>
+<div class="panel">
+<div id="stages" class="tools"><button>1 · Expand</button><button>2 · Protect</button><button>3 · Populate</button><button>4 · Release</button><button>5 · Retire</button></div>
+<div class="pair"><div><div class="tag" id="owner"></div><h3 id="stageName"></h3><p id="stageBody"></p></div><div aria-live="polite"><div class="callout good"><strong>Advance when</strong><p id="go"></p></div><div class="callout bad"><strong>Stop or recover</strong><p id="stop"></p></div></div></div>
+</div>
+<h3>Follow ticket T7 across the change</h3>
+<p>Initially T7 is sold, with no known review. During migration, “unknown” is distinct from “no pending refund”. A live request creates review F2 at revision 9. A backfill read revision 8 before that request. A blind update could erase F2. Use a conditional write against the old revision and expected missing value, then re-read on conflict. The backfill needs a checkpoint, a bounded rate and a count of unresolved conflicts.</p>
+<p>The release record should join the schema revision, compatible application versions, flag state, owner, observations and next decision. For changes that cannot preserve the old API meaning, run a versioned contract beside it, measure remaining usage and agree when the old contract can retire. A date alone cannot prove all consumers moved.</p>
+<details><summary>The last old API instance went away yesterday. Can the old message decoder go too?</summary><p>Check the maximum retention and replay window, delayed jobs, dead-letter queues, offline producers and restoration procedures. If old events can still arrive, keep a decoder or use a tested migration path for those records before removing it.</p></details>
+</section>
+<section id="topic-101">
+<div class="id">101 · Feature flags and progressive delivery</div>
+<h2>Who gets the new behaviour?</h2>
+<p>A flag supplies a runtime choice. Define it at the point of behaviour. In this example, the flag admits <em>new</em> reviews. An existing F2 always follows the stored workflow version, even if the flag turns off. Authorisation and duplicate prevention remain active on both paths.</p>
+<div class="pair">
+<figure>
+<div class="tag">Synthetic cohort · 100 accounts</div>
+<div id="accounts" aria-hidden="true"></div>
+<label for="expose">Enabled accounts <output id="pct"></output></label>
+<input id="expose" type="range" min="0" max="100" step="1" value="5">
+<p id="mix" role="status"></p>
+<figcaption>Accounts appear in a stable assigned order. Square 4 represents a busy operator sending 501 requests. Every other account sends one. Highlighted squares receive the feature.</figcaption>
+</figure>
+<div><h3>Control the right unit</h3>
+<p>Use a consistent account assignment when members of a team must see the same workflow. Randomising every request can change screens mid-session. A stable assignment also gives a comparison group, though cohort differences still matter.</p>
+<p>Try moving from 3% to 4%. The number of exposed accounts changes by one. The share of requests rises dramatically. Track traffic, high-value effects and error rates by cohort alongside the global numbers. Check a full business cycle before graduating a feature used mainly at month end.</p></div>
+</div>
+<p>Set the safe behaviour for missing configuration and stale clients. Test both flag states, a transition during work and an unavailable flag service. Give the flag an owner and a removal condition. Once every supported caller has migrated and old jobs have drained, delete obsolete branches and their configuration in a reviewed change.</p>
+<details><summary>The canary has no errors after ten requests. Can you expand to everyone?</summary><p>Ten requests tell you little about uncommon errors or workflows they did not exercise. Compare representative cases, request shares and downstream effects. Require enough exposure to observe the harm you are guarding against, with a stop signal for severe events even at low volume.</p></details>
+</section>
+<section id="topic-102">
+<div class="id">102 · Rollback and recovery planning</div>
+<h2>What has already escaped the process?</h2>
+<p>A rollback installs an earlier program or configuration. Recovery restores acceptable service and reconciles effects already produced. Work from a specific failure point and inspect the state left behind.</p>
+<div class="panel">
+<div id="cuts" class="tools"><button>Before new writes</button><button>F2 stored</button><button>Provider outcome unknown</button><button>Old field removed</button></div>
+<div class="pair"><div><div class="tag">Incident snapshot</div><pre id="snap"></pre></div>
+<div aria-live="polite"><h3 id="recHead"></h3><p id="action"></p><div class="callout" id="verify"></div></div></div>
+</div>
+<h3>Reduce the decision to evidence</h3>
+<p>For a suspected duplicate payout, pause new disbursements before touching the history. Record affected operation IDs and current deployment versions. Have the finance owner compare authorised amounts and settlement records. Preserve uncertain outcomes for investigation. Replaying a batch from an earlier backup can repeat an external effect that the backup cannot see.</p>
+<p>Define recovery in business terms. Every affected ticket has a known status or an assigned case owner, paid amounts reconcile and users can get a correct answer. Continue watching for delayed provider replies after normal traffic resumes.</p>
+<details><summary>The flag is off and the dashboard is green. Why keep the bridge build deployed?</summary><p>Existing F2 reviews may still be in progress. Old binaries can misinterpret them or start another payout. Keep the build that understands both states until the pending population and replay risk are accounted for, or migrate them with an audited repair.</p></details>
+</section>
+</main>
+<footer class="wrap"><p>Sources · <a href="https://sre.google/workbook/canarying-releases/">Canarying releases</a> · <a href="https://martinfowler.com/bliki/BlueGreenDeployment.html">Blue–green deployment</a> · <a href="https://martinfowler.com/bliki/ParallelChange.html">Parallel change</a> · <a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Kubernetes rolling deployments</a></p><p><a href="#top">Back to top ↑</a> &nbsp; · &nbsp; <a href="../learning-path.md">All 150 topics</a></p></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function tabs(id,show,start=0){
+ const keys=Array.from($(id).querySelectorAll('button'));
+ const set=i=>{keys.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));show(i)};
+ keys.forEach((b,i)=>b.addEventListener('click',()=>set(i)));set(start);
+}
+const policies=[
+ ['Replace in batches','Keep enough healthy instances serving while a few drain. Each batch replaces capacity. The example assumes ten ready instances after each step.','Mixed versions can handle successive requests for the same ticket. Test both readers and both writers.'],
+ ['Switch between two pools','Prepare and warm a full second pool. Switch the route only after it is ready. Keep the original pool ready briefly for a traffic reversal.','Double capacity is expensive. Even the idle pool can run scheduled work unless you deliberately fence it off.'],
+ ['Weight the traffic','Send a small measured share to the candidate. Compare errors, latency and refund correctness against the old pool before increasing exposure.','A low global failure rate can hide a severe regression confined to the new group. Check sample sizes and account mix.']
+];
+let scheme=0;
+function draw(){
+ const stage=$('step').selectedIndex;
+ const [a,b,n]=[[[10,0,0],[8,2,20],[4,6,60],[0,10,100]],[[10,0,0],[10,5,0],[10,10,0],[10,10,100]],[[10,0,0],[10,1,1],[10,3,10],[10,10,100]]][scheme][stage];
+ $('old').innerHTML='<i></i>'.repeat(a);$('new').innerHTML='<i></i>'.repeat(b);
+ $('oldN').textContent=a+' ready · '+(100-n)+'%';$('newN').textContent=b+' ready · '+n+'%';
+ [$('rollTitle').textContent,$('rollBody').textContent,$('risk').textContent]=policies[scheme];
+}
+tabs('types',i=>{scheme=i;draw()});$('step').onchange=draw;
+const responses=[
+ ['{"ticket":"T7",\n "status":"in_review"}','The old decoder rejects unfamiliar status values.','Syntax passed. Decoding failed.','A strict enum maps the status to no valid value. Replay the payload against the oldest supported machine. Introduce a versioned response if a safe mapping is impossible.'],
+ ['{"ticket":"T7",\n "status":"sold"}','The machine enables another refund.','The old meaning changed','The old payload parses but hides a pending operation. Prevent a second submission from initiating another payout. A compatible way to retrieve the pending reference is also needed.'],
+ ['{"ticket":"T7",\n "status":"sold",\n "refundReview":"pending"}','New apps can show review pending. The old machine ignores the extra field.','Two versions need one guarantee','Keep the status semantics stable and guard the action on the server. Verify that every supported machine can interpret the response received after a repeated submission.']
+];
+tabs('wire',i=>{[$('wireText').textContent,$('reader').textContent,$('compat').textContent,$('verdict').textContent]=responses[i]});
+const steps=[
+ ['Storage owner','Add compatible storage','Add nullable review state and a revision. Keep existing reads and writes valid. Test schema lock behaviour on representative data.','The current release passes reads, writes and restore checks against the expanded schema.','Cancel expansion if lock waits interfere with live traffic. Leave unused additions in place when harmless.'],
+ ['Application owner','Deploy a bridge build','Upgrade every writer to respect a pending review. Deploy readers that tolerate both shapes. Leave the feature disabled.','Worker versions, scheduled tasks and old client fixtures all pass, including replayed jobs.','Keep writes in the old format until every path protects the new rule.'],
+ ['Migration owner','Fill history cautiously','Derive known review states from authoritative records in bounded batches. Compare the old and new view on matched tickets.','Counts and sampled states reconcile. Conflicts have owners and unknowns cannot trigger payouts.','Pause at a checkpoint if lag rises or values differ. Resume after investigating the disputed rows.'],
+ ['Release owner','Admit a small cohort','Enable new reviews for a stable group. Measure actual exposure, duplicate attempts and pending age.','Representative journeys succeed. No duplicate payouts or unexplained state changes appear.','Disable new admissions and keep pending reviews on compatible code.'],
+ ['Service owner','Retire obsolete paths','Remove the old representation only after retiring dependent consumers. Preserve evidence required for audit and recovery.','Old traffic, replay sources and scheduled work are accounted for. Recovery from a prior backup has been rehearsed.','Delay destructive cleanup if an unknown writer remains. After removal, use compatible repair code.']
+];
+tabs('stages',i=>{[$('owner').textContent,$('stageName').textContent,$('stageBody').textContent,$('go').textContent,$('stop').textContent]=steps[i]});
+function show(){
+ const n=+$('expose').value,requests=n+(n>=4?500:0);
+ $('accounts').innerHTML=Array.from({length:100},(_,i)=>'<i class="'+(i<n?'in':'')+'">'+(i===3?'4':'')+'</i>').join('');
+ $('pct').textContent=n+'%';$('mix').textContent=requests+' / 600 requests exposed · '+(100*requests/600).toFixed(1)+'%.';
+}
+$('expose').oninput=show;show();
+const snaps=[
+ ['Storage expanded\nNo new records\nOld readers compatible','Revert the program','If verified old paths still accept the expanded schema, redirect traffic to the previous build. Leave harmless additions installed.','Replay an old client flow, inspect the active writer list and confirm the error rate recovers.'],
+ ['Review F2 pending\nNo payout submitted\nLegacy build unaware','Stop new admissions','Return to the bridge build. Preserve the pending row and let compatible workers settle or explicitly cancel it under policy.','Check that F2 remains discoverable and a second request cannot start another review.'],
+ ['Review F2 in progress\nPayout request sent\nProvider reply lost','Reconcile before retry','Quarantine the uncertain operation. Look up the provider reference or reconcile settlement data. Preserve the original identity. Escalate if the provider cannot establish the outcome.','Verify one authorised external effect and matching internal records. Do not mark a timeout as a failed payout.'],
+ ['Legacy column removed\nOld binary requires it\nNew records already written','Move forward safely','Old code cannot run against this schema. Deploy a tested compatible fix or rebuild the missing representation from verified sources before any switch.','Test new and historical tickets. Check that reconstruction preserves values written since the migration.']
+];
+tabs('cuts',i=>{[$('snap').textContent,$('recHead').textContent,$('action').textContent,$('verify').textContent]=snaps[i]});
+
+</script>
+</body></html>

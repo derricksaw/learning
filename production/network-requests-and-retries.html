@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network requests and retries · From DNS to a deadline</title>
+<style>
+:root{--ink:#172946;--text:#243751;--quiet:#4e6174;--accent:#5f418f;--line:#cfd9e4;--paper:#f7f9fb;--blue:#f2edfb;--soft:#f0f4f8;--green:#105c48;--ok:#dcf1e8;--red:#8d3d1c;--warn:#ffebdf;--mono:ui-monospace,"Liberation Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:1.055rem/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+header,main,footer,.tabs{width:min(970px,100% - 2.4rem);margin-inline:auto}
+a{color:var(--accent);text-underline-offset:.23rem}
+:focus-visible{outline:3px solid #b14e0f;outline-offset:3px}
+p,h1,h2,h3,figure,ol,ul,dl,dd{margin:0}
+h1,h2,h3{color:var(--ink);line-height:1.15;text-wrap:balance;letter-spacing:-.033em}
+h1{font-size:clamp(2.3rem,5.8vw,4.3rem);line-height:1.03;margin:.8rem 0 1.2rem}
+h2{font-size:clamp(1.95rem,4.4vw,2.95rem);margin:.5rem 0 1.1rem}
+h3{font-size:1.22rem;line-height:1.35;letter-spacing:-.012em}
+code,.snippet,.eyebrow{font: .9em/1.5 var(--mono)}
+code{background:var(--soft);padding:.12em .25em;border-radius:.3rem}
+.eyebrow{font-size:.78rem;font-weight:bold;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
+.head,footer{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding:1.15rem 0;font-size:.92rem;border-bottom:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:2.5rem;padding:clamp(2rem,5vw,4rem) 0;align-items:center}
+.hero p,.lead{font-size:1.16rem;line-height:1.58;color:var(--ink)}
+.slip{padding:1.55rem;background:#fff;border:1px solid #c2cfd9;border-top:6px solid var(--accent);box-shadow:4px 5px 0 #dee7ee}
+.slip dl{margin:1rem 0;font-size:.935rem;display:grid;grid-template-columns:auto auto;gap:.54rem .85rem;font-variant-numeric:tabular-nums}
+.slip dt{color:var(--quiet)}
+.slip dd{text-align:right;font-weight:660}
+.slip strong{display:block;color:var(--green);background:var(--ok);padding:.7rem 1rem;font-size:1.09rem;text-align:center}
+nav{background:var(--ink);position:sticky;top:0;z-index:2}
+nav .tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+nav a{text-align:center;color:white;display:block;text-decoration:none;padding:.83rem .6rem;font-weight:590;font-size:.96rem;line-height:1.4;border-bottom:4px solid transparent}
+nav a b{color:#9dbfff;font:.85rem var(--mono);margin-right:.65rem}
+nav a:hover,nav a[aria-current]{background:#253f67;border-color:#a3c8ff}
+nav a:focus-visible{outline-color:#faba83;outline-offset:-3px}
+article{width:min(100%,830px);margin:auto}
+section{padding-block:clamp(2rem,5vw,4.1rem);border-bottom:1px solid var(--line);scroll-margin-top:3.3rem}
+section>p,section>ul,section>ol{max-width:73ch;margin-top:1rem}
+section>h3{margin-top:1.6rem}
+p+p{margin-top:.7rem}
+small,figcaption,.quiet{color:var(--quiet);font-size:.9rem;line-height:1.52}
+figure{background:white;border:1px solid var(--line);padding:clamp(1rem,2.7vw,1.7rem);border-radius:.7rem;margin:1.6rem 0;box-shadow:0 3px 0 #e6ebef}
+figure p{font-size:1rem}
+figure>*+*{margin-top:1.1rem}
+.controls{display:flex;flex-wrap:wrap;gap:.55rem}
+button{min-height:44px;cursor:pointer;color:var(--ink);background:#fff;border:1px solid #9eafc2;border-radius:.43rem;font:610 .93rem/1.35 system-ui,sans-serif;padding:.66rem .9rem}
+button:hover{box-shadow:0 0 0 2px #a8c2ff}
+button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.note,.flag,.ok,.grid>div{padding:1rem 1.12rem;border-radius:.48rem;background:var(--blue);color:#432874;font-size:1rem}
+.ok{color:var(--green);background:var(--ok)}
+.flag{color:var(--red);background:var(--warn)}
+.grid>div{background:var(--soft);color:var(--text)}
+.grid>div>b{display:block;margin-bottom:.4rem}
+.trace{display:grid;grid-template-columns:1fr 1.95fr;gap:.3rem .5rem}
+.trace dt,.trace dd{padding:.82rem .95rem;border-radius:.28rem;background:var(--soft);font-size:.97rem}
+.trace dt{font-weight:650;display:flex;align-items:baseline;gap:.6rem;background:var(--blue);color:#432874}
+.trace dt span{font:.82rem var(--mono);white-space:nowrap}
+.trace .off{background:#f4f5f6;color:#5d6c7c}
+.trace .stop{color:var(--red);background:var(--warn)}
+.trace .win{color:var(--green);background:var(--ok)}
+.trace dd{margin:0}
+.flow{display:grid;grid-template-columns:1fr .72fr 1fr .72fr 1fr;align-items:center;text-align:center;gap:.6rem}
+.unit{border:1px solid #a8bacd;border-radius:.4rem;background:var(--soft);padding:1rem .6rem;font-size:.96rem}
+.unit b,.unit small{display:block}
+.unit.core{background:var(--blue);border:2px solid var(--accent)}
+.unit small{margin-top:.35rem}
+.edge{font-size:.85rem;font-weight:620;color:var(--accent)}
+.edge span{display:block;font-size:1.5rem;line-height:1}
+.belt{border:1px dashed #758daa;padding:1rem;border-radius:.6rem}
+.belt .flow{grid-template-columns:1fr .83fr 1fr;margin-top:.7rem}
+.bar{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.bar div{background:var(--soft);padding:.8rem;border-radius:.4rem}
+.bar b{display:block;color:var(--accent);font-size:clamp(1.25rem,3vw,2rem);font-variant-numeric:tabular-nums;line-height:1.3}
+label{display:block;font-size:1rem;font-weight:640}
+input[type=range]{width:100%;min-height:28px;accent-color:var(--accent);cursor:pointer;margin:.25rem 0 0}
+output{color:var(--accent)}
+.track{display:flex;min-height:18px;background:var(--ok);border-radius:.25rem;overflow:hidden}
+.track>span{background:var(--accent)}
+.review{border-left:3px solid var(--accent);padding:.1rem 0 .1rem 1.15rem;margin-top:1.75rem}
+.review>p{font-weight:630;line-height:1.54;color:var(--ink);margin:.42rem 0}
+summary{width:fit-content;color:var(--accent);font-size:.97rem;font-weight:650;min-height:44px;padding:.45rem 0;cursor:pointer}
+details p{font-size:1rem}
+table{width:100%;border-collapse:collapse;margin-top:1.3rem;line-height:1.45;font-size:.97rem}
+th,td{padding:.85rem .75rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{background:#e9eef4}
+tr:last-child td,tr:last-child th[scope=row]{border-bottom:none}
+footer{border-top:1px solid var(--line);border-bottom:0}
+@media(max-width:730px){
+ .hero,.grid{grid-template-columns:1fr;gap:1.25rem}
+ .head .eyebrow{letter-spacing:.04em}
+ .tabs{width:100%}
+ nav a{font-size:.85rem;padding:.7rem .3rem}
+ nav a b{display:block;margin:0 0 .2rem}
+ section{scroll-margin-top:4.5rem}
+ .flow{grid-template-columns:1fr!important}
+ .edge span{transform:rotate(90deg)}
+ .unit{padding:.7rem}
+ .unit small{margin-top:.1rem}
+ .bar{grid-template-columns:1fr}
+ .bar div{display:flex;gap:.7rem;align-items:baseline}
+ .trace{grid-template-columns:1fr}
+ .trace dt{padding:.4rem .75rem}
+ .trace dd{margin-bottom:.42rem;padding:.65rem .75rem}
+}
+@media(max-width:510px){
+ body{font-size:1rem}
+ .hero p,.lead{font-size:1.08rem}
+ .head .eyebrow{font-size:.7rem}
+ .tabs a{font-size:.74rem}
+ .slip{padding:1.12rem}
+ th,td{padding:.65rem .4rem;font-size:.9rem}
+}
+@media(max-width:380px){.tabs a{font-size:.698rem}.tabs a b{font-size:.82rem}}
+@media print{nav,.controls,input{display:none}figure,.review,tr{break-inside:avoid}}
+
+.terms{margin-top:1.15rem;display:grid;gap:.85rem}
+.terms div{background:white;border:1px solid var(--line);border-radius:.4rem;padding:.85rem 1rem}
+.terms b{display:block;color:var(--ink)}
+.plot{display:grid;gap:.55rem}
+.tick{display:grid;grid-template-columns:6.6rem minmax(0,1fr) 5.2rem;gap:.5rem;align-items:center;font: .89rem/1.45 var(--mono)}
+.tick span:last-child{text-align:right}
+.tick .rail{background:var(--soft);height:.96rem;display:flex}
+.tick .pulse{width:var(--w);margin-left:var(--left);background:var(--accent);border-radius:.15rem;min-width:2px}
+.tick .problem{background:var(--red)}
+.tick .muted{background:#748393}
+.place{padding:.9rem;border-block:1px dashed var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.place span{background:var(--blue);color:var(--accent);font:bold .86rem/1.45 var(--mono);border-radius:.35rem;padding:.38rem .58rem}
+.measures{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
+.measures div{background:var(--soft);padding:.85rem;border-radius:.5rem}
+.measures b{display:block;color:var(--accent);font-size:clamp(1.15rem,3.2vw,2rem);font-variant-numeric:tabular-nums;line-height:1.2}
+.details{margin-top:.6rem}
+figure .fine{font-size:.92rem;color:var(--quiet)}
+.rank{display:grid;grid-template-columns:minmax(5rem,1fr) 3fr;gap:.65rem;font-size:.94rem;align-items:center}
+.rank .band{display:flex;align-items:end;gap:2px;min-height:4.4rem;border-bottom:1px solid var(--line)}
+.band span{background:var(--accent);flex:1;display:block}
+a.sources{display:block;font-size:.92rem;margin-top:.95rem}
+@media(max-width:540px){
+ .tick{grid-template-columns:5.25rem minmax(0,1fr) 3.75rem;font-size:.76rem;gap:.28rem}
+ .measures{grid-template-columns:1fr}.measures div{display:flex;align-items:baseline;gap:.55rem}
+ table{font-size:.92rem}.edge span{display:inline-block;min-width:1.5rem;margin-left:.2rem}
+}
+</style>
+</head>
+<body id="top">
+<header>
+<div class="head"><a href="../learning-path.md">← Learning path</a><span class="eyebrow">Reliability / 64 · 66 · 69</span></div>
+<div class="hero">
+<div>
+<div class="eyebrow">The transcript portal</div>
+<h1>Network requests and retries</h1>
+<p>A student clicks once. The browser may contact several machines, wait for a result or ask again. Follow each attempt and decide what the student actually knows.</p>
+</div>
+<div class="slip"><div class="eyebrow">Status lookup · T18</div><dl><dt>Caller deadline</dt><dd>1,000 ms</dd><dt>Response reserve</dt><dd>100 ms</dd><dt>Attempt cap</dt><dd>250 ms</dd></dl><strong>900 ms for downstream work</strong></div>
+</div>
+</header>
+<nav aria-label="Topics"><div class="tabs"><a href="#topic-64"><b>64</b>Network</a><a href="#topic-66"><b>66</b>Waiting</a><a href="#topic-69"><b>69</b>Retries</a></div></nav>
+<main><article>
+<section id="topic-64">
+<div class="eyebrow">64 / Networking fundamentals</div>
+<h2>How far did the request get?</h2>
+<p class="lead">A college portal needs an address, a connection and an agreed way to speak to the transcript service. A single “request failed” message can hide a different problem at each step.</p>
+<p>Follow one new HTTPS connection using HTTP/1.1, TCP and TLS. The client asks a DNS resolver for an address for <code>records.example</code>. On a cache miss the resolver can follow referrals from the DNS root through the relevant domain servers to an authoritative answer. The client chooses an address and tries to reach the server on port 443.</p>
+<figure>
+<h3>Read the network timeline</h3>
+<p>The student opens the transcript status page. Change what happens during this read. The bars share a fixed 1,000 ms scale.</p>
+<div id="network" class="controls" role="group" aria-label="Request history">
+<button type="button" aria-pressed="true" data-action="fresh">New connection</button>
+<button type="button" aria-pressed="false" data-action="warm">Reuse connection</button>
+<button type="button" aria-pressed="false" data-action="dns">DNS error</button>
+<button type="button" aria-pressed="false" data-action="connect">Connect timeout</button>
+<button type="button" aria-pressed="false" data-action="slow">Delayed response</button>
+</div>
+<div id="timeline" class="plot" aria-label="Elapsed time by stage"></div>
+<p class="note" id="diagnosis" aria-live="polite"></p>
+<figcaption>Illustrative elapsed times in milliseconds. “First byte” spans the end of request transmission through the first byte of the response. The model follows one connection and excludes proxy retries, redirects, parallel address attempts and early data.</figcaption>
+</figure>
+<div class="terms">
+<div><b>Connect to an endpoint</b>TCP peers exchange SYN, SYN-ACK and ACK to establish a connection. A refusal and a timeout are different evidence. A refusal may come from the host or an intermediary. A timeout means the client stopped waiting without completing the connection.</div>
+<div><b>Authenticate the peer</b>During a typical TLS handshake the client verifies the server certificate chain and expected service identity and establishes keys. A certificate error can stop this attempt before the HTTP request is sent. An authenticated endpoint might be a gateway in front of the transcript service.</div>
+<div><b>Exchange HTTP messages</b>For an authorised <code>GET /transcripts/T18</code> the service returns a status, headers and a body. A fast first byte can still be followed by a slow transfer. A complete 503 response is evidence of an HTTP-speaking responder, even if the application itself was unreachable.</div>
+</div>
+<p>If connection establishment times out on the only attempt, that connection carried no HTTP request here. If the client sent a request and then timed out waiting for a reply, it cannot tell whether the application ran. Correlate the client waterfall with gateway and service records. <a href="production-request-lifecycle.md#topic-65">Reconcile those nested timings</a>.</p>
+<p>Browsers may reuse a connection and avoid a fresh DNS lookup or handshake. HTTP/3 uses QUIC, so a TCP timeline would be the wrong model. See <a href="https://www.rfc-editor.org/rfc/rfc1034">DNS concepts</a>, <a href="https://www.rfc-editor.org/rfc/rfc9293">TCP</a>, <a href="https://www.rfc-editor.org/rfc/rfc8446">TLS 1.3</a> and <a href="https://www.rfc-editor.org/rfc/rfc9114">HTTP/3</a>.</p>
+<div class="review"><div class="eyebrow">Read the evidence</div>
+<p>The first byte takes 900 ms, but the application records 35 ms. Is the network responsible for 865 ms?</p>
+<details><summary>Show answer</summary><p>The gap includes whatever lies outside that particular application timer. A proxy might queue the request or try another instance. Check the boundary of the first-byte measurement, match the same attempt at each hop and inspect gateway queue and upstream timings. Only then attribute a portion to transport.</p></details>
+</div>
+</section>
+
+<section id="topic-66">
+<div class="eyebrow">66 / Synchronous vs asynchronous communication</div>
+<h2>What does the caller need before leaving?</h2>
+<p class="lead">In a synchronous interaction the caller waits for the result it needs. With an asynchronous operation, the caller can proceed after acceptance while another step finishes later. Decide exactly which result makes it safe to proceed.</p>
+<p>A transcript request must pass access checks before the portal acknowledges it. Rendering a signed document can take 12 seconds. A student may close the browser while that work continues. A clerk printing a certificate at the counter needs the finished file to complete the handover.</p>
+<figure>
+<h3>Move the waiting point</h3>
+<div class="controls" id="wait" role="group" aria-label="Transcript contract">
+<button type="button" aria-pressed="true" data-action="inline">Return the finished file</button>
+<button type="button" aria-pressed="false" data-action="accepted">Return a job reference</button>
+<button type="button" aria-pressed="false" data-action="failed">Worker stops after acceptance</button>
+</div>
+<dl class="trace" id="path"></dl>
+<p class="note" id="promise" aria-live="polite"></p>
+<figcaption>Illustrative event times start at the click. In this design the portal has a five-second response deadline. Both designs can use HTTP.</figcaption>
+</figure>
+<h3>Make accepted work discoverable</h3>
+<p>The portal commits a job with a stable identity, authorised owner, requested revision and pending state. It responds with <code>202 Accepted</code>, job T18 and a status location. That durable commit is a promise of this portal. The <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3">HTTP status by itself</a> makes no promise that generation will finish.</p>
+<p>A worker claims T18, generates the requested revision and records a verified file reference before marking it ready. A restarted worker can resume abandoned work. An authorised status page reports pending, ready or failed, with a recovery action for failure. The download checks ownership again. A notification can invite the student back, but the status record remains available if the message is lost.</p>
+<p>For a status read that usually takes 100 ms, waiting synchronously keeps the interaction simple. For a 12-second render under a five-second deadline, durable acceptance shifts waiting to the job record. It adds retention, cancellation, expiry and monitoring duties. A nonblocking HTTP library may free a thread while the caller still waits for the final result.</p>
+<div class="review"><div class="eyebrow">Change the audience</div>
+<p>The registrar must verify eligibility before a student can enter a ceremony. Can an accepted verification job authorise entry?</p>
+<details><summary>Show answer</summary><p>No. Starting a check establishes no eligibility result. Complete the check in advance and verify its freshness at the gate, or wait for a decision and offer a supervised exception procedure if permitted. A pending status alone cannot satisfy the admission rule.</p></details>
+</div>
+</section>
+
+<section id="topic-69">
+<div class="eyebrow">69 / Retry strategies</div>
+<h2>Share one deadline across attempts</h2>
+<p class="lead">A retry spends time and capacity to get another chance at a result. It makes sense when the failure may be temporary, repetition is safe and the caller can still use the answer.</p>
+<p>The portal has 1,000 ms for a status read. It reserves 100 ms to finish the response. Each downstream attempt is capped at 250 ms including connection setup. One possible schedule gives the first retry up to 50 ms of backoff and the second up to 100 ms.</p>
+<figure>
+<h3>How many calls can one click trigger?</h3>
+<label for="attempts">Maximum attempts per retrying layer, including the first &nbsp; <output id="attemptCount" for="attempts">3</output></label>
+<input type="range" min="1" max="4" value="3" id="attempts">
+<div class="controls" id="layer" role="group" aria-label="Retry ownership">
+<button type="button" aria-pressed="true" data-action="3">Client, gateway and service</button>
+<button type="button" aria-pressed="false" data-action="1">Service only</button>
+</div>
+<div class="measures" aria-live="polite"><div><b id="calls"></b><small>Downstream call ceiling</small></div><div><b id="budget"></b><small>One layer at full caps</small></div><div><b id="fits"></b><small>Fits 900 ms of work</small></div></div>
+<p id="limitText" class="note"></p>
+<figcaption>The call ceiling assumes every parent attempt can trigger the full child policy. Fast failures can approach it. The time calculation describes one retrying layer alone, with maximum waits of 50, 100 and 200 ms between attempts.</figcaption>
+</figure>
+<p>Three full attempts and two full waits consume 750 + 50 + 100 = 900 ms. That leaves no margin inside the work budget for scheduling or other overhead. Propagate remaining time to each hop. Before sleeping or starting another attempt, subtract elapsed time and reserve enough for the response. Shorten the attempt or stop if too little remains. Avoid giving every layer a fresh second.</p>
+<figure>
+<h3>Twenty clients see the same failure</h3>
+<div class="controls" id="jitter" role="group" aria-label="How retry delays are chosen">
+<button type="button" aria-pressed="true" data-action="fixed">All wait 100 ms</button>
+<button type="button" aria-pressed="false" data-action="spread">Spread over 0–100 ms</button>
+</div>
+<div class="rank"><span>Retry count</span><div id="bins" class="band" role="img"></div></div>
+<p class="fine">Ten consecutive 10 ms windows from left to right. The final window includes 100 ms. A full-height bar is 20 retries.</p>
+<p id="burst" class="tip" aria-live="polite"></p>
+<figcaption>One fixed illustrative sample. Full jitter chooses a random delay between zero and the current backoff cap. A real random draw can still cluster.</figcaption>
+</figure>
+<p>Backoff spaces repeated attempts from one caller. Jitter reduces synchronisation across callers. Neither reduces the chosen maximum number of attempts. Respect provider retry hints where applicable. If a suggested wait exceeds the caller’s budget, defer or end the interaction. Repeating a status read differs from starting another paid transcript request. For a write with a lost reply, <a href="../software-design/reliable-asynchronous-operations.md#topic-68">verify its operation identity and replay contract</a>.</p>
+<p class="quiet">Further reading includes <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS on timeouts and jitter</a> and <a href="https://sre.google/sre-book/addressing-cascading-failures/">Google SRE on retry amplification</a>.</p>
+<div class="review"><div class="eyebrow">Manage a shrinking budget</div>
+<p>There are 230 ms left including the 100 ms response reserve. The provider asks you to wait at least 150 ms before retrying. Should a spare attempt be used?</p>
+<details><summary>Show answer</summary><p>Only 130 ms remain for all downstream work. Even the requested wait would exceed it. Return a clear pending or temporarily unavailable result within the deadline. A future status read can respect the retry hint. An available attempt count gives no additional time.</p></details>
+</div>
+</section>
+</article></main>
+<footer><a href="../learning-path.md">← Learning path</a><a href="#top">↑ Back to the case</a></footer>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const tabs=[...document.querySelectorAll('nav a')];
+function current(){
+  let active=tabs[0];
+  for(const t of tabs) if(el(t.hash.slice(1)).getBoundingClientRect().top<Math.min(innerHeight*.35,210))active=t;
+  tabs.forEach(tab=>tab===active?tab.setAttribute('aria-current','location'):tab.removeAttribute('aria-current'));
+}
+current();
+addEventListener('scroll',current,{passive:true});
+addEventListener('resize',current);
+function pick(id,action){
+  const buttons=[...el(id).querySelectorAll('button')];
+  function choose(b){
+    buttons.forEach(item=>item.setAttribute('aria-pressed',String(b===item)));
+    action(b.dataset.action);
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>choose(b)));
+  choose(buttons[0]);
+ return ()=>action(el(id).querySelector('[aria-pressed=true]').dataset.action);
+}
+pick('network',key=>{
+  const cases={
+    fresh:[[35,70,75,10,125,35],'350 ms. The connection and security handshake account for 145 ms before any HTTP bytes are sent.'],
+    warm:[[0,0,0,10,125,35],'170 ms. The client reused a suitable connection, so it avoided 180 ms of setup in this example.'],
+    dns:[[80,null,null,null,null,null],'Name resolution failed after 80 ms. No endpoint was chosen. Check the resolver outcome and name before examining application handlers.'],
+    connect:[[35,600,null,null,null,null],'635 ms elapsed. An address was available, but connection setup timed out. This attempt sent no HTTP request.'],
+    slow:[[35,70,75,10,750,35],'975 ms. The client established a secure connection quickly relative to the 750 ms wait for a first byte. Inspect server and gateway timing to separate processing from transport.']
+  };
+  const [durations,text]=cases[key];
+  let elapsed=0;
+  el('timeline').innerHTML=durations.map((d,i)=>{
+    const left=elapsed;
+    elapsed+=d||0;
+    const blocked=(key==='dns'&&i===0)||(key==='connect'&&i===1)||(key==='slow'&&i===4);
+    const bar=d?'<span class="pulse '+(blocked?'problem':'')+'" style="--left:'+left/10+'%;--w:'+d/10+'%"></span>':'';
+    return '<div class="tick"><span>'+['DNS','TCP','TLS','Send','First byte','Body'][i]+'</span><span class="rail">'+bar+'</span><span>'+(d===null?'—':d===0?'reuse':d+' ms')+'</span></div>';
+  }).join('');
+  el('diagnosis').textContent=text;
+});
+pick('wait',key=>{
+  const async=key!=='inline',crash=key==='failed';
+  const rows=[
+    ['0 s','Student submits a request. The portal verifies access.'],
+    ['0.2 s',async?'Commit T18 as pending and return a status link. The browser can close.':'Start rendering while the original request waits.'],
+    ['5 s',async?(crash?'A worker has stopped. T18 remains pending and discoverable.':'The status page still shows pending.'):'The portal deadline expires. The caller has no file or confirmed outcome.'],
+    ['12.2 s',async?(crash?'Recovery finds T18 and assigns a new worker. Completion is delayed.':'The worker records a verified file. The student can retrieve it.'):'Rendering finishes if the server kept working. The original reply can no longer reach the caller.']
+  ];
+  el('path').innerHTML=rows.map(([t,line])=>'<dt>'+t+'</dt><dd>'+line+'</dd>').join('');
+  el('promise').textContent=async?(crash?'Monitor pending age and provide a recovery route. A job ID alone cannot restart work.':'The fast answer is acceptance. The file becomes available later.'):'A five-second deadline cannot cover a twelve-second render. A longer wait also ties up resources and leaves interruptions possible.';
+});
+const updateAttempts=pick('layer',v=>{
+  const n=Number(el('attempts').value),layers=Number(v),calls=n**layers,ms=n*250+[0,0,50,150,350][n];
+  el('attemptCount').value=n;
+  el('calls').textContent=calls;
+  el('budget').textContent=ms+' ms';
+  el('fits').textContent=ms<=900?'Yes':'No';
+  el('limitText').textContent=(layers===3?n+' × '+n+' × '+n+' = '+calls+' downstream calls at most.':'A single owner can issue up to '+calls+' downstream calls.')+' '+(ms>900?'The configured attempts cannot all run at their caps.':ms===900?'Full caps leave no scheduling margin.':'The remaining work budget is '+(900-ms)+' ms at one layer’s full caps.');
+});
+el('attempts').addEventListener('input',updateAttempts);
+pick('jitter',key=>{
+  const samples=key==='fixed'?Array(20).fill(100):[3,8,12,13,15,29,30,35,38,40,49,51,57,62,68,71,76,88,92,97];
+  const bins=Array(10).fill(0);
+  samples.forEach(t=>bins[Math.min(9,Math.floor(t/10))]++);
+  el('bins').innerHTML=bins.map(n=>'<span style="height:'+n*3.5+'px"></span>').join('');
+  el('bins').setAttribute('aria-label','Retry counts in consecutive windows. '+bins.join(', '));
+  el('burst').textContent='The busiest 10 ms window contains '+Math.max(...bins)+' of 20 retries. '+(key==='fixed'?'Waiting together recreates the burst.':'The same total work arrives over a wider interval.');
+});
+</script>
+</body>
+</html>

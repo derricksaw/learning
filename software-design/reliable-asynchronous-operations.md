@@ -175,6 +175,8 @@ Provider contracts limit safe replay. Stripe API v1 may replay saved errors and 
 
 Retry temporary errors with bounded attempts/time and capped backoff plus jitter. Persist `nextAttemptAt`; avoid stacked retries at multiple layers. Invalid input needs correction. **Exhausting retries leaves an operational problem, not proof that payment failed.** [AWS retry guidance](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)
 
+<a id="topic-68"></a>
+
 ## Operation identities and worker generations
 
 Use each identity for the boundary it protects. A single field called `version` is easy to misinterpret when it mixes business revisions, payment identity, and execution ownership.
@@ -187,6 +189,16 @@ Use each identity for the boundary it protects. A single field called `version` 
 | Worker claim generation | One ownership period only | A superseded worker committing local task completion |
 
 Two distinct event IDs can report the same payment success. Event deduplication therefore does not replace business-effect deduplication by operation. Never apply a late PAYMENT-1 result as PAYMENT-2's result; retain genuine external evidence for reconciliation even when it cannot advance the current operation.
+
+### Two submissions at the same instant
+
+An operation is **idempotent** when repeating it has the same intended effect as performing it once. Callers can see different responses while only one collection is created. The following local contract protects a single merchant’s payment submissions.
+
+1. The mobile client and a recovery worker both submit the same RM100 request under key K7. Each is authorised for merchant M and operation type Collect.
+2. A database uniqueness rule on merchant, operation type and key arbitrates concurrent inserts. The winning transaction records K7, the canonical business fields including order, currency and amount, PAYMENT-1 and the pending work. No worker sends money before that commit.
+3. On a key conflict, wait within a deadline for the competing transaction to finish, then read the committed record under authorisation. An identical request gets PAYMENT-1 and its known status. A different amount under K7 is a conflict. If the answer is still unavailable, return a pending or retryable outcome under the same key.
+
+Losing a client key must not grant permission to collect twice. Also guard the business decision that permits a new payment for ORDER-1. If a short-lived replay record has expired, reconcile against the durable operation and provider evidence. The provider may already have forgotten its own key. A fresh send is unsafe while the earlier collection remains unresolved.
 
 ### A stale worker after takeover
 
@@ -356,7 +368,11 @@ When rescheduling, preserve the original operation identity, elapsed recovery ti
 
 A retryable response does not authorize every later retry. Recheck the current result, business eligibility, provider replay guarantees, and remaining budget before every send. If an attempt becomes unknown, follow the unknown-outcome rules rather than continuing the old retry decision.
 
+<a id="topic-67"></a>
+
 ### The boundary no local marker can remove
+
+In a **partial failure** one participant can finish even though another cannot observe its result. Compare a request lost before reaching the provider with a committed charge whose reply disappears. In both histories the caller sees a timeout. A trace showing “send started” narrows the investigation but cannot prove either result.
 
 Consider two histories:
 
@@ -409,6 +425,8 @@ On the publishing side, reliably save outgoing events with business results and 
 If no query, safe replay, event recovery, or authoritative records exist, automatic resolution may be impossible. An order can still expire or be cancelled under business policy while its payment remains unknown. Continue accepting late evidence: if success is later confirmed for a cancelled order, start the appropriate compensation. Closing an alert or automatic task must not disable that result path.
 
 
+<a id="topic-72"></a>
+
 ## Recover durable work after a crash
 
 A database rollback cannot undo a completed external charge. The refund is **compensation**: a new business operation with its own uncertain outcomes.
@@ -444,6 +462,31 @@ Different event IDs can describe the same payment success, so deduplicate busine
 
 Workers claim work atomically. Leases permit takeover after a crash; claim generations/version checks reject stale local completions. External calls still need idempotency. For unresolved cases, manual review uses guarded operations and records actor, reason, and evidence rather than directly editing status.
 
+### Follow a repeated publication
+
+Suppose the refund transaction creates event E9. The relay publishes E9, the broker accepts it and the relay stops before marking the outbox record sent. The next relay publishes E9 again. Both deliveries can be valid under the transport contract.
+
+At a receiving ledger, a **single transaction** can insert the unique pair `(ledger, E9)` and post the refund credit. A conflict on that exact pair means a committed copy already owns the effect. If the first transaction failed before commit, both changes rolled back and a later delivery can try again. Acknowledge after this transaction. A crash between commit and acknowledgement then causes a harmless repeat.
+
+The earlier diagram uses a two-stage inbox instead. Its first commit stores recoverable pending work, so acknowledging at that point transfers responsibility to the inbox scanner. It would lose work to store only a “seen” flag, acknowledge and then attempt the credit. Both designs need retention long enough for redeliveries and a separate business guard if two event IDs describe one refund. An independent bank API still needs its own operation identity.
+
+<a id="topic-78"></a>
+
+## Failure recovery and reconciliation
+
+**Recovery** restarts incomplete work. **Reconciliation** compares independent records of what happened. A clean local queue can coexist with missing external results, so include both local operations and provider records in the comparison.
+
+Take a settlement report with an agreed cutoff and a known delay for late entries. Match by merchant and provider operation reference. Check currency, amount and status as well as identity. Keep unmatched rows from both sides.
+
+| Local record | Provider evidence | Safe next step |
+|---|---|---|
+| PAYMENT-1 pending, RM100 | Settled RM100 under the same reference | Feed verified success through the normal result handler. If the order was cancelled, recover the refund obligation. |
+| REFUND-1 pending | No row yet in the report | Check the reporting window and in-flight requests. Escalate overdue uncertainty before resending money. |
+| Missing locally | A settled RM75 debit | Preserve the external reference. Investigate ownership and possible missing local history. |
+| RM100 recorded | RM110 under the same reference | Quarantine the mismatch for authorised review. Never silently overwrite either amount. |
+
+Save the report ID, cutoff, matched reference, observed local version, evidence, actor, reason and proposed correction. Before applying a repair, reread the current state and guard against a concurrent callback. Use a stable identity for the correction and enforce the underlying one-refund rule. Run the same input twice in a rehearsal. The second run should explain the previous decision and create no additional financial effect. Monitor unresolved count and age by owner.
+
 ## Verify recovery behavior
 
 | Inject this failure | Required property |
@@ -459,6 +502,33 @@ Workers claim work atomically. Leases permit takeover after a crash; claim gener
 Monitor unresolved age, due-task delay, retry counts, dead letters, and manual-review backlog. Failure injection should cover the gap before a call and the gap after external execution but before saving its result. Business transition and cancellation-race checks remain in the [workflow note](state-machines-and-business-workflows.md#verify-the-design-with-the-same-example).
 
 ## Check your understanding
+
+1. Two clients send the same key and amount, but one uses a different currency. Should it receive the first result?
+
+   <details>
+   <summary>Show answer</summary>
+
+   No. Currency changes the authorised business input. Reject the conflict without starting a second collection or exposing another party’s record. Check that the currency comparison occurs after looking up the winning committed binding even under concurrent requests.
+
+   </details>
+
+1. A subscriber stores a message ID, acknowledges it, and crashes before applying the change. When is this safe?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Only if a committed record contains enough information and a durable mechanism to resume the effect, or the change was already committed with the ID. A bare processed marker can suppress the only delivery that would have done the work.
+
+   </details>
+
+1. A manual repair and a delayed callback both confirm the same payment on a cancelled order. Which result should a second reconciliation run produce?
+
+   <details>
+   <summary>Show answer</summary>
+
+   It should find the existing payment evidence and the same refund obligation. Both writers must use the same guarded transition and business identity. A later run can add evidence to the audit trail and follow up on an unfinished refund without creating a second one.
+
+   </details>
 
 1. The payment request timed out and all retries are exhausted. Can the order safely start PAYMENT-2?
 

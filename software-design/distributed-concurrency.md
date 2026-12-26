@@ -161,7 +161,13 @@ This single-Redis lease is **best-effort duplicate-work suppression**. A long pa
 Practise the separation in [005 — Create an invoice once and coordinate rendering](../practice/order-service/requirements/005-invoice-idempotency-and-redis-lease.md). The three gaps are durable invoice insertion, expiring lease acquisition, and atomic owner-checked release. The renderer, database publication guard, and API lifecycle are supplied.
 
 
+<a id="topic-74"></a>
+
 ## Failures make ownership different from a local lock
+
+**Leader election** chooses which participant should coordinate a task, such as publishing a daily catalogue. A candidate can acquire a lease through a coordination service and renew it while healthy. A replacement must win the election through the same authority. Missing a heartbeat is a reason to check ownership, since a network partition can make two healthy processes unable to see one another.
+
+Give each elected leader a strictly increasing term. Before a new leader publishes, register its term with the protected store. Registration must reject any term below the value already recorded, even if an earlier leader’s request arrives late. Every publication must atomically check the current term and write the data. Protect ordering within one term separately if the leader can have several outstanding writes. A lease improves recovery after failure, while the store enforces which writer it accepts. [etcd election API](https://etcd.io/docs/v3.5/dev-guide/api_concurrency_reference_v3/#service-election)
 
 A remote operation may be slow, a worker may pause, or a connection may break after a write commits. Unlike a local method return, a timeout does not tell the caller whether the remote operation happened.
 
@@ -182,6 +188,15 @@ These failure-handling details already have worked examples in [worker generatio
 If an instance cannot reach the authority that protects a strict shared rule, it should not approve the operation using its private snapshot. Returning unavailable or deferring work preserves the rule at an availability cost. A cached inventory value can help display a screen; the save still needs a guarded authoritative write.
 
 ## Review the boundary and the failure path
+
+1. Leader B has won term 5, but the catalogue still records term 4. Can a delayed publication from leader A in term 4 succeed?
+
+   <details>
+   <summary>Show answer</summary>
+
+   Yes, if the store checks only the term registered there. An election elsewhere cannot update that check by itself. Make the handover point explicit. Register term 5 before B relies on exclusive authority, and have B reread any state that could have changed during handover. If the rule requires instantaneous revocation at election, the election and protected write need a shared atomic authority or an equivalent protocol.
+
+   </details>
 
 For exercise 004, review the saved SQL and trace two writes with the same expected version. Exactly one can change the row; the other must leave it unchanged. Then trace a sale between reading the screen and saving the correction. The sale's version advance must invalidate the correction.
 

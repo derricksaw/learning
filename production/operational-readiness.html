@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security and release readiness · Production engineering</title>
+<style>
+:root{--blue:#136557;--ink:#143449;--light:#a3edd4;--sub:#445571;--line:#d9dfec;--bg:#f5f7fc;--green:#09624b;--bad:#a13419;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-padding-top:15px}body,h1,h2,h3,h4,p,figure,blockquote{margin:0}
+body{font:17px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{width:min(1120px,92%);margin:auto}header{background:var(--ink);color:#fff}
+.top,nav,.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{justify-content:space-between;padding:21px 0;border-bottom:1px solid #ffffff30}
+.top a{font-weight:650;color:white;text-decoration:none}.top a:hover{color:var(--light)}.top span,.id,figcaption,.tag{font:600 12px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+.top span{color:#deff9f}h1,h2{font:400 clamp(42px,6vw,78px)/1.04 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+h2{font-size:clamp(34px,4vw,52px);margin:7px 0 22px}h3{line-height:1.2;letter-spacing:-.025em;font-size:23px;margin:23px 0 10px}
+h4{font-size:18px;margin:0 0 8px}p+p,p+ul,p+ol{margin-top:13px}p{max-width:74ch}
+a{color:var(--blue);text-underline-offset:3px}header em{color:var(--light)}
+.hero{padding:46px 0 36px}.hero p{font-size:clamp(17px,1.8vw,20px);color:#e0e5fa;margin-top:19px;max-width:67ch}
+nav{padding:0 0 30px;gap:8px}nav a{color:#fff;text-decoration:none;border-radius:50px;font-size:14px;border:1px solid #ffffff50;padding:8px 13px}nav a:hover{background:#ffffff18}nav b{color:var(--light);font:14px var(--mono)}
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+.id,.tag{color:var(--blue)}.lead{color:var(--sub);font-size:18px;margin:0 0 22px}
+.panel,figure,.grid>div,.three>div{background:#fff;border:1px solid var(--line);border-radius:17px;padding:clamp(16px,2.4vw,30px);min-width:0}
+.panel,figure,.pair,.grid,.three,.callout,.scroll{margin:24px 0}
+.pair,.grid,.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.pair{align-items:center;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,36px)}
+.pair>*{margin:0;min-width:0}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.three p,.grid p,.panel p{font-size:16px}
+:is(.panel,.grid>div,.three>div,.pair>div)>h3:first-child{margin-top:0}
+:is(.panel,.grid>div,.three>div,.pair>div)>:last-child{margin-bottom:0}
+figcaption,.small{font:14px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none;margin:12px 0 0;color:var(--sub)}
+figure svg,svg.viz{display:block;width:100%;height:auto;max-height:590px}
+svg text{font-family:Arial,sans-serif}svg .key{font-weight:bold}
+strong,b{font-weight:680}ol,ul{padding-left:1.4em}li+li{margin-top:9px}
+.callout{padding:18px 21px;border-left:4px solid var(--blue);border-radius:0 11px 11px 0;background:color-mix(in srgb,var(--blue) 7%,white)}
+.callout p{margin:5px 0 0}.callout.good{border-color:var(--green);background:#e3f5ed}.callout.bad{border-color:var(--bad);background:#fff0e6}
+label{font-weight:600;font-size:16px}button,select,input{font:inherit;color:inherit;accent-color:var(--blue)}
+input[type=range]{display:block;width:100%;margin:13px 0}
+button,select{border-radius:10px;background:#fff;border:1px solid #bcc6df;cursor:pointer;padding:10px 14px;font-size:15px;font-weight:600;max-width:100%}
+button[aria-pressed=true],button:hover{background:var(--blue);color:white;border-color:var(--blue)}
+:focus-visible{outline:3px solid #3869ec;outline-offset:4px}
+details{margin:15px 0 0;border:1px solid var(--line);padding:15px 19px;background:#fff;border-radius:13px}summary{font-weight:650;cursor:pointer;color:var(--blue)}details[open] summary{margin-bottom:12px}details p{font-size:16px}
+.scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:white}table{font-size:16px;border-collapse:collapse;width:100%;text-align:left}td,th{padding:13px 15px;vertical-align:top}th{background:var(--ink);color:white}tr+tr td{border-top:1px solid var(--line)}
+code,pre{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}pre{padding:18px;background:var(--ink);color:#f2f5ff;border-radius:12px;white-space:pre-wrap}
+footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
+@media(max-width:840px){.pair,.three{grid-template-columns:minmax(0,1fr)}.pair figure,.pair svg{max-width:580px;margin:auto}.hero{padding:35px 0 25px}.three{gap:12px}}
+@media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}body{font-size:16px}.grid{gap:13px}section{padding:32px 0}.top{padding:14px 0}nav a{font-size:13px;padding:7px 10px}td,th{padding:9px;font-size:14px}.lead{font-size:17px}button{font-size:14px;padding:9px 10px}.tools{gap:7px}.panel,figure{padding:14px}details{padding:13px}.callout{padding:15px}}
+@media print{header,.top a,.hero p,header em,nav a,nav b,.top span{color:var(--ink);background:white}figure,.panel,details{break-inside:avoid}section{padding:20px 0}}
+#gates label{display:flex;gap:13px;align-items:flex-start;margin:14px 0}#gates input{width:19px;height:19px;flex-shrink:0}.tools{margin-top:8px}
+</style></head>
+<body id="top">
+<header><div class="wrap">
+<div class="top"><a href="../learning-path.md">← Learning path</a><span>Production engineering</span></div>
+<div class="hero"><div><h1>Who may open<br><em>this payslip?</em></h1><p>Follow a private document from its creator to the employee who needs it. Decide what to trust, which tests reveal a mistake and when an operator can safely reopen access.</p></div></div>
+<nav aria-label="In this note"><a href="#topic-103"><b>103</b> Trust</a><a href="#topic-104"><b>104</b> Privacy</a><a href="#topic-105"><b>105</b> Testing</a><a href="#topic-106"><b>106</b> Readiness</a></nav>
+</div></header>
+<main class="wrap">
+<section id="topic-103">
+<div class="id">103 · Security architecture</div>
+<h2>A valid login answers only one question</h2>
+<p class="lead">A payroll administrator wants to publish payslips to an employee portal. The most important line in the drawing sits between an authenticated person and a particular document.</p>
+<div class="pair">
+<figure><svg viewBox="0 0 420 434" role="img" aria-label="The browser requests a payslip at a portal API. The API checks policy using the document index and reads the allowed object through its service identity.">
+<defs><marker id="arrow" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#345473"/></marker></defs>
+<g stroke="#98abc2" stroke-width="1.5"><rect x="74" y="12" width="272" height="61" rx="11" fill="#fff"/><rect x="4" y="125" width="412" height="301" rx="18" stroke-dasharray="6 5" fill="#f1f5fc"/><rect x="73" y="161" width="274" height="70" rx="10" fill="#123b54"/><rect x="15" y="337" width="182" height="69" rx="9" fill="#fff"/><rect x="223" y="337" width="182" height="69" rx="9" fill="#d8f6e7"/></g>
+<g fill="#14314f" font-size="16" text-anchor="middle">
+<text x="210" y="37" font-size="18" font-weight="bold">Employee browser</text><text x="210" y="58">Requests document P8</text>
+<text x="310" y="103">1 · Requests file</text>
+<text x="104" y="147" font-size="14">Payroll service boundary</text>
+<text x="210" y="190" fill="white" font-size="19" font-weight="bold">Portal API</text><text x="210" y="214" fill="white">Enforces document access</text>
+<text x="106" y="365" font-size="18" font-weight="bold">Document index</text><text x="106" y="387">Owner and tenant</text>
+<text x="314" y="365" font-size="18" font-weight="bold">Private store</text><text x="314" y="387">Payslip contents</text>
+</g>
+<g fill="none" stroke="#345473" stroke-width="2.3" marker-end="url(#arrow)"><path d="M210 73V157"/><path d="M106 231V333"/><path id="objectPath" d="M314 231V333"/></g>
+<g fill="#f1f5fc"><rect x="12" y="262" width="188" height="34"/><rect x="216" y="262" width="196" height="34"/></g>
+<g fill="#14314f" font-weight="bold" font-size="16" text-anchor="middle"><text x="106" y="284">2 · Checks rights</text><text id="object" x="314" y="284">3 · Reads object</text></g></svg>
+<figcaption>Arrows show initiated calls. The browser supplies a document reference. The protected service resolves the object location.</figcaption></figure>
+<div><div class="tools" id="subjects"><button>Owner</button><button>Colleague</button><button>Different tenant</button><button>Policy down</button></div>
+<div class="callout" id="decision" role="status"></div>
+<p><strong>Authentication</strong> establishes identity. <strong>Authorisation</strong> decides whether that identity may perform this action on this resource now. The document index binds P8 to employee E9 in tenant A. The policy in this example allows only that owner to read it.</p>
+<p>Obtain identity and tenant from trusted session context. Look up the document within the permitted scope and check access at the API for every request. A hidden button gives no guarantee to another client.</p></div>
+</div>
+<h3>Give each process the smallest useful permission</h3>
+<p>A publisher needs to create protected objects. The portal needs to read assigned objects. A notification worker needs a delivery address and a reference. None of these roles needs all three capabilities by default. Separate service identities limit the damage a faulty process can cause. Audit policy decisions and correlate them with storage reads using a request ID.</p>
+<p>For direct downloads, a short-lived signed link is itself a capability. Recheck permission before issuing it, scope it to one object and avoid writing it to logs. If immediate revocation is required, a previously issued link may be unacceptable. Consider a mediated read with an active check. The drawing shows the mediated option.</p>
+<details><summary>Can a user who was authorised yesterday reuse the same document reference after leaving the company?</summary><p>A reference identifies the object. Evaluate today’s rights, including session invalidation and current employment policy. A still-valid signed link has its own lifetime. Test the actual delivery path and document the maximum exposure while rights propagate.</p></details>
+</section>
+
+<section id="topic-104">
+<div class="id">104 · Data protection and privacy</div>
+<h2>Follow one number into every copy</h2>
+<p>A payroll calculation needs a gross amount. An email delivery worker rarely does. Data minimisation starts by asking which decision a recipient must make. Encryption protects data against some forms of disclosure, but a process allowed to decrypt the entire record can still use unnecessary fields.</p>
+<div class="panel">
+<div class="tools" id="data"><button>Gross amount</button><button>Delivery address</button><button>Signed link</button></div>
+<div class="scroll"><table><thead><tr><th>Location</th><th>Minimum information</th><th>Reason</th></tr></thead><tbody id="copies"></tbody></table></div>
+<p id="privacy" class="callout" aria-live="polite"></p></div>
+<h3>Retention needs an end state</h3>
+<p>Give each copy a purpose, owner, access group and removal trigger. The approved payroll retention schedule, jurisdiction and any active preservation obligations determine what can be removed. An export created for support may have a much shorter lifetime than the underlying payroll record. Inventory temporary downloads, error reports and copies held by providers.</p>
+<p>Deletion from a primary database may leave historical backups intact until expiry. Protect them, restrict restoration and apply pending removals before returning restored data to service. If the main record must be retained while a notification address should be removed, store them separately. Validate the procedure with a synthetic employee through a full restore.</p>
+<details><summary>A diagnostic log contains a document ID and no employee name. Is it anonymous?</summary><p>Anyone able to join the ID to the payroll index may still identify an employee. Assess the available linkages, limit access and retention and collect the identifier only when it supports a defined investigation. A pseudonymous identifier can still be sensitive.</p></details>
+</section>
+
+<section id="topic-105">
+<div class="id">105 · Testing strategy</div>
+<h2>Which defect would this test miss?</h2>
+<p class="lead">Choose the cheapest test that can observe the failure you fear. Running the entire browser flow for a rounding rule makes diagnosis expensive. Testing only a policy function misses a controller that never calls it.</p>
+<div class="panel"><div id="fault" class="tools"><button>Rounding error</button><button>Tenant filter</button><button>Schema change</button><button>Expired session</button></div>
+<div class="pair"><div><div class="tag">Smallest useful boundary here</div><h3 id="level"></h3><p id="setup"></p></div>
+<div aria-live="polite"><b>What to assert</b><p id="assertion"></p><div class="callout" id="miss"></div></div></div></div>
+<p>A test double supplies controlled behaviour at a boundary. It makes a timeout reproducible and can prove a caller reacts to it correctly. It cannot establish how the real provider interprets a changed field. Exercise the shared contract against the provider and reserve full-system journeys for risks that cross those seams.</p>
+<h3>Prove the test has a reason to exist</h3>
+<p>Use synthetic records and an isolated environment. Make one fixture intentionally violate the rule and confirm the relevant test fails for that reason. Restore the good fixture and check that it passes. A test that would stay green with a missing permission check gives little evidence about isolation.</p>
+<details><summary>An end-to-end test sees an error page for a forbidden payslip. Has it proved confidentiality?</summary><p>Inspect whether any private bytes were returned before the UI displayed that page. Verify status, body and unintended storage effects at the API boundary. Separately check that a valid owner can read the correct document. An unavailable service could otherwise pass a denial-only test.</p></details>
+</section>
+
+<section id="topic-106">
+<div class="id">106 · Operational readiness</div>
+<h2>The last check belongs to the responder</h2>
+<p>Imagine a restricted pilot of the payroll portal. Salary day is tomorrow. The release owner has one operator available overnight. Work through the evidence below before proposing a wider rollout. The decisions reflect this example’s release policy.</p>
+<div class="panel">
+<div id="gates">
+<label><input type="checkbox" checked> Tenant isolation and ownership tests pass using two synthetic organisations.</label>
+<label><input type="checkbox" checked> On-call can detect missing or incorrect documents before employees report them.</label>
+<label><input type="checkbox"> The responder can suspend new publications without exposing private files.</label>
+<label><input type="checkbox"> A restore rehearsal reconciles document ownership and any pending removals.</label>
+<label><input type="checkbox" checked> A named person accepts the shift and can reach the payroll data owner.</label>
+</div>
+<div class="callout" id="ready" role="status"></div></div>
+<p>Test a handoff. Give the on-call engineer a simulated mismatch between an employee and a file. The first action should contain disclosure, such as suspending affected downloads. Preserve restricted audit evidence, engage the designated response team and establish scope. Reissue or restore only verified documents. Recheck authorisation, compare expected and delivered records and monitor fresh access attempts.</p>
+<p>When the only defect is slow publication, a different action may be appropriate. Keep previously verified files available, pause new work if necessary and communicate a delivery delay. A broad shutdown has a cost. The runbook must distinguish slow access from unsafe access and give a stop condition for each recovery step.</p>
+<details><summary>The incident guide says “restore from backup”. What evidence is still missing?</summary><p>Specify who can authorise recovery, which snapshot to use, how to isolate it, what later changes must be replayed and which access checks precede reopening. Record the measured time and any lost work from a rehearsal. A backup’s existence alone gives none of these guarantees.</p></details>
+</section>
+</main>
+<footer class="wrap"><p>Guides · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP authorisation</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP logging</a> · <a href="https://martinfowler.com/articles/practical-test-pyramid.html">The practical test pyramid</a>. Policies and data in this case are illustrative.</p><p><a href="#top">Back to top ↑</a> &nbsp; · &nbsp; <a href="../learning-path.md">All 150 topics</a></p></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function tabs(id,show,start=0){
+ const keys=Array.from($(id).querySelectorAll('button'));
+ const set=i=>{keys.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));show(i)};
+ keys.forEach((b,i)=>b.addEventListener('click',()=>set(i)));set(start);
+}
+const decisions=[
+ ['Permit','E9 is active in tenant A and owns P8. Read only the authorised object.'],
+ ['Deny','E4 belongs to A but has no right to E9’s payslip. Tenant membership alone is insufficient.'],
+ ['Deny','P8 falls outside the current organisation. Follow the agreed refusal behaviour without exposing another tenant’s details.'],
+ ['Access unavailable','The API cannot establish authority. Return a temporary failure without retrieving the document. Alert the policy service owner.']
+];
+tabs('subjects',i=>{
+ $('objectPath').style.display=i?'none':'';$('object').textContent=i?'3 · No read':'3 · Reads object';
+ $('decision').textContent=decisions[i].join(' · ');$('decision').className='callout '+(i?'bad':'good');
+});
+const rows=[
+ [['Payroll calculation','Amount and currency','Calculate the employee’s pay.'],['Private document','Rendered amount','Let the permitted reader verify it.'],['Notification','Document reference only','The delivery service needs no salary data.'],['Operational logs','Outcome and request ID','Avoid copying the financial payload.']],
+ [['Employee directory','Verified current address','Provide the approved destination.'],['Delivery worker','Address during delivery','Route the notification.'],['Retry record','Employee reference','Resolve the authorised current address before retrying.'],['Delivery metrics','Aggregated outcome','Per-address labels are unnecessary.']],
+ [['Issuing service','One short-lived capability','Limit access to the intended file.'],['Employee browser','Temporary link','Avoid durable storage and unnecessary forwarding.'],['Proxy logs','Redacted target','Prevent retention of a usable capability.'],['Support record','Request ID','Investigate without copying the live link.']]
+];
+tabs('data',i=>{
+ $('copies').innerHTML=rows[i].map(r=>'<tr>'+r.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('');
+ $('privacy').textContent=['A payroll field can escape through an exception payload even when the normal log is clean. Test failure paths too.','A retry after an address change needs an explicit policy. This example follows the currently verified destination.','This alternative replaces the mediated download. An exposed link can outlive a session, so choose its lifetime deliberately.'][i];
+});
+const tests=[
+ ['Unit test','Run the pure rounding rule with declared precision and midpoint policy. Include both positive and negative amounts.','With half-away-from-zero rounding to two places, exact 1.005 becomes 1.01 and −1.005 becomes −1.01. Use decimal inputs.','This cannot prove that the database preserves the chosen precision.'],
+ ['Integration test','Use the real API authorisation layer and a test database. Create one local document ID in each of two tenants.','Only the permitted tenant’s bytes reach the reader. A forbidden request never fetches content from the store.','A repository mock that already filters tenants can conceal a missing predicate.'],
+ ['Contract test','Run representative consumer expectations against the provider for missing, explicit null and renamed net amount fields.','Supported consumers interpret amount and currency consistently. Reject a changed unit even when the value still parses.','An agreed schema alone cannot prove that the browser renders an amount correctly.'],
+ ['End-to-end test','Sign in with a test identity, visit the document list, expire the session and request a fresh document from the browser.','The app requires a new permitted session and exposes no private response. After sign-in, the original owner can still read the correct document.','A browser journey samples a handful of combinations. Cover the detailed access matrix at lower levels too.']
+];
+tabs('fault',i=>{[$('level').textContent,$('setup').textContent,$('assertion').textContent,$('miss').textContent]=tests[i]});
+function review(){
+ const a=Array.from($('gates').querySelectorAll('input')).map(x=>x.checked);
+ const actions=['Hold exposure. Fix document isolation and verify the affected scope.','Keep the pilot bounded. Establish a signal for missing and incorrect documents.','Rehearse a safe stop with the actual on-call role.','Rehearse restoration and reconcile ownership and removals.','Assign response and escalation ownership before release.'];
+ $('ready').textContent=a.every(Boolean)?'Evidence supports a limited expansion. Continue monitoring and retain a stop decision.':actions.filter((_,i)=>!a[i]).join(' ');
+}
+$('gates').onchange=review;review();
+
+</script>
+</body></html>
