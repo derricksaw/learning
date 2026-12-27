@@ -130,6 +130,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <div class="result" id="scope" role="status"></div>
 <figcaption>Each approval counts only once. In a real audit match the current revision, the batch and the authorised person before counting it.</figcaption>
 </figure>
+<p><b>Negate the claim before you search.</b> To disprove “every invoice has approval”, bring one invoice with no signature. To disprove “one person approved everything”, show a gap for each person. In the split batch, Ana missed 42 and Bo missed 41. Those gaps are on different invoices. Asking for one completely unsigned invoice would make you miss a genuine failure of the second rule.</p>
 <p>For a nonempty batch, two invoices and two people are the smallest counterexample. With a single invoice, whoever approves it covers the whole batch. With just one available person, every approval must come from them. For an empty submission, decide separately whether the workflow accepts empty batches.</p>
 <div class="answer"><div class="tag">Try another case</div><p>A deployment requires every environment to have a maintainer on duty. Does it follow that one person can deploy across the entire fleet?</p><details><summary>Show answer</summary><p>No. Minh could cover staging and Rai could cover production. To promise a single operator, intersect the sets of on-duty maintainers for all environments and check that someone in the intersection also has deployment permission.</p></details></div>
 </section>
@@ -155,6 +156,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 </svg></div></div><div class="result" id="windowCall" role="status"></div>
 <figcaption>Count whole days here. At a real cutoff, specify whether local calendar dates or elapsed hours govern, which clock supplies receipt time and what happens at the exact boundary.</figcaption>
 </figure>
+<p>Sketch two routes into the same decision. The first reads <b>day ≤ 14</b>. The second reads <b>day 15–28 AND documented delay AND non-voucher</b>. Connect the routes with <b>OR</b>. Read the exception back to the policy owner with one purchase on either side of the cutoff. Changing just the day stops a difference in customer type from explaining the outcome.</p>
 <p>An easy mistake is to put “and no voucher” after the entire eligibility check. Day 14 with a voucher catches that error. Day 15 with a delayed voucher catches the opposite error. Day 29 with a delayed non-voucher tests the outer cap.</p>
 <div class="answer"><div class="tag">Try another case</div><p>A service includes two exports a month. Teachers get a third unless they are on a trial. A teacher on a trial has used one export. Can they run another?</p><details><summary>Show answer</summary><p>Yes. The trial exclusion applies to the extra export. They still have their second ordinary export. A trial-wide prohibition would need a separate rule.</p></details></div>
 </section>
@@ -190,6 +192,21 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <div><div class="tag">Reason through the links</div><ol id="trace" class="ladder"></ol><div class="small">Solid green links are assigned. Dashed blue links are options. Crossed labels are absences. Bo’s own case is excluded throughout.</div></div>
 </div><div class="result" id="propagate" role="status"></div>
 </figure>
+<h3>Undo a bad choice without starting over</h3>
+<p>Suppose only Di is out and someone has pencilled in Bo for Region and Cy for Tax. Value has nobody left. Leave the training rules alone and start at the stranded case. Who could take it, and where would their current job go?</p>
+<details><summary>Follow the chain until you reach a free person</summary>
+<svg class="study-plot" viewBox="0 0 340 178" role="img" aria-label="First Region moves from Bo to Ana. Then Tax moves from Cy to Bo. Finally Cy takes the open Value case.">
+<g fill="#153a50" font-size="15" text-anchor="middle">
+<text x="133" y="20">Region</text><text x="213" y="20">Tax</text><text x="293" y="20">Value</text>
+<path d="M4 30H334M4 66H334M4 102H334M4 138H334" stroke="#b6c5d0"/>
+<path d="M95 68h76v32H95ZM175 104h76v32h-76ZM255 140h76v32h-76Z" fill="#c8efdf"/>
+<g text-anchor="start"><text x="5" y="54">Draft</text><text x="5" y="90">1 · Free Bo</text><text x="5" y="126">2 · Free Cy</text><text x="5" y="162">3 · Fill gap</text></g>
+<text x="133" y="54">Bo</text><text x="213" y="54">Cy</text><text x="293" y="54">—</text>
+<text x="133" y="90" font-weight="750">Ana</text><text x="213" y="90">Cy</text><text x="293" y="90">—</text>
+<text x="133" y="126">Ana</text><text x="213" y="126" font-weight="750">Bo</text><text x="293" y="126">—</text>
+<text x="133" y="162">Ana</text><text x="213" y="162">Bo</text><text x="293" y="162" font-weight="750">Cy</text>
+</g></svg>
+<p>Search from Value through Cy’s Tax assignment, then through Bo’s Region assignment to Ana, who has a free slot. Make the changes in reverse order so nobody is double-booked. This works while the assignments are provisional. If Bo has already used the morning slot on Region, moving the label to Ana cannot recover that time.</p></details>
 <p>When everyone is available, no case is initially forced. That alone proves little. Try a candidate and check that the remaining cases still fit. With both absences, each individual case still has someone, but Tax and Value compete for a single slot. Counting reviewers for the whole department would hide that bottleneck.</p>
 <div class="answer"><div class="tag">Try another case</div><p>Three reviews need a specialist. Each can use either Kim or Ravi. Each specialist has one slot. Nothing has a single candidate. Can all three reviews finish?</p><details><summary>Show answer</summary><p>No. Take the three cases together. They reach only two distinct slots. This shortage proves impossibility even before any individual choice is forced. A greedy assignment can hide this until its final step.</p></details></div>
 </section>
@@ -211,6 +228,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <div id="slots"></div><div class="result" id="core" role="status"></div><div class="controls"><button id="allRules">Restore all six</button></div></div></div>
 <figcaption>Training and independence stay fixed. Unchecking a deadline removes that case from this morning. Without Cy’s cap, Cy can complete two short reviews sequentially. Any actual policy change still needs approval.</figcaption></figure>
 <p>A conflict is <b>minimal</b> if removing any one of its conditions makes that set feasible. Restoring the dropped Region case cannot help solve a shortage. This is why, for these constraints, testing single removals suffices. Other minimal conflicts in a larger schedule can have different sizes. Fixing one may reveal another.</p>
+<p>Keep the fixed assumptions on your sketch. Here they include the training list, the authorship of Value and Ana’s availability. Calling the five selected conditions a minimal conflict means <em>given those assumptions</em>. If Ana also qualified for Tax and Region were dropped, Ana and Cy could now cover Tax and Value. Removing a condition from the diagram and changing its background are different experiments.</p>
 <div class="answer"><div class="tag">Try another case</div><p>A change requires a database reviewer and a different release reviewer. Inez alone is qualified for either role. The build is green. Which fact can leave the conflict?</p><details><summary>Show answer</summary><p>The green build. With the two role requirements, the separation rule and only Inez available, no pair exists. Drop either role, permit one person to fill both, or add another qualified reviewer and a pair of assignments becomes possible. These tests identify causes without authorising a waiver.</p></details></div>
 </section>
 <section id="topic-171"><div class="tag">171 / Restoring feasibility</div>
@@ -237,6 +255,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <figcaption>All borrowed reviewers are independent. Costs and availability are illustrative. Every tab starts from the original two absences.</figcaption>
 </figure>
 <p>Write a constructive proof by naming a qualified person, a free interval and a deadline for each case. If noon is fixed and the cap is mandatory, the specialist is the only workable offer shown. Confirm their availability and reserve the slot before promising delivery. Two schedulers can otherwise spend the same capacity.</p>
+<details><summary>The cap can be waived, but the two cases now need one ten-minute briefing for everyone reviewing them before work starts. How much room is left in Cy’s 50 minutes? When would you pay for Ena?</summary><p>One briefing plus two reviews uses 10 + 20 + 20 = 50 minutes. With the waiver and a prompt start, Cy can finish at noon with no margin. If a hard noon deadline also needs five minutes for verification, the solo plan fails. With Ena available, both attend the same briefing, review in parallel and finish verification after 35 minutes. Pay only with budget approval and confirmed availability. If the deadline can move, compare the fee with waiting for Di.</p></details>
 <div class="answer"><div class="tag">Carry the method to another team</div><p>Two teams need the only test rig by noon. The tests each take 40 minutes and the rig has 60 minutes left. Would adding a tester solve it?</p><details><summary>Show answer</summary><p>No. The scarce resource is rig time. A second compatible rig, a verified reduction of at least 20 minutes of total rig use, or an agreed extension can close the gap. Include setup and verification time before promising a schedule.</p></details></div>
 </section>
 </main>

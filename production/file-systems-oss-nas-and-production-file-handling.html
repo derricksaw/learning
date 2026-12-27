@@ -804,63 +804,93 @@
 
     .sketch{display:block;width:100%;max-width:600px;height:auto;margin:1.15rem auto;font:14px system-ui,sans-serif;stroke-linecap:round;stroke-linejoin:round}
 @media(min-width:590px){.sketch{font-size:15px}}
-</style>
+
+    /* The first case doubles as a short route through the reference. */
+    .page-grid { --ink:#193348; --sea:#146556; --paper:#f0f5f4; overflow:visible; grid-template-columns:minmax(0,1fr); gap:2rem; }
+    .opening {background:var(--ink);color:white;border-radius:14px;padding:clamp(1rem,3vw,2.3rem);display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:clamp(1rem,4vw,3rem)}
+    .opening h1,.page-grid .section-title {font:normal clamp(2.15rem,4vw,3.6rem)/1.07 Georgia,serif;letter-spacing:-.035em;margin:.55rem 0 1rem;color:inherit}
+    .opening p {color:#e5edf3;line-height:1.55;margin:.5rem 0}
+    .opening .question {font-size:1.17rem;font-weight:550;color:white}
+    .opening small {font:600 .8rem var(--font-label);color:#abe7d5;letter-spacing:.06em;text-transform:uppercase}
+    .opening figure {margin:0;color:var(--ink);background:#fff;border-radius:9px;padding:1.1rem}
+    .opening figcaption {line-height:1.45;font-size:.97rem;margin-top:.5rem;min-height:4.4em}
+    .opening h3,.checkpoint h3 {font:600 1.18rem/1.3 system-ui,sans-serif;letter-spacing:normal;margin:0;color:var(--ink)}
+    .opening svg {width:min(100%,390px);display:block;margin:.4rem auto;height:auto;font:600 16px system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+    .switches,.trail {display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.75rem}
+    .switches button,.trail a {min-height:44px;border:1px solid #a2b8b5;padding:.5rem .72rem;font:600 .92rem/1.2 system-ui,sans-serif;border-radius:6px;color:var(--ink);background:white;cursor:pointer}
+    .switches button[aria-pressed=true] {background:var(--sea);color:white;border-color:var(--sea)}
+    .switches button:hover {box-shadow:inset 0 0 0 2px var(--sea)}
+    .trail a {display:flex;align-items:center;color:white;border-color:#81b6b4;text-decoration:none;background:transparent}
+    .trail a:hover {background:#31605f}
+    .trail a:focus-visible {outline-color:#ffe593}
+    .page-grid .jump-nav,.page-grid .toc-strip {display:flex;flex-wrap:wrap;margin:0;padding:0;gap:.45rem;border:0}
+    .jump-nav .jump-link,.toc-strip .toc-jump {font:600 .94rem/1.35 system-ui,sans-serif;text-transform:none;letter-spacing:normal;text-decoration:none;background:var(--paper);border:1px solid #ccd9dc;color:var(--ink);border-radius:7px;flex:1 1 9rem;padding:.5rem .8rem}
+    .page-grid>section {border-top:2px solid var(--ink);padding-top:1.5rem;margin-top:1rem;}
+    .page-grid .section-title {font-size:clamp(1.85rem,3.6vw,2.7rem);color:var(--ink);max-width:36ch}
+    .section-head p,.standfirst {max-width:78ch;line-height:1.63;font-size:1.04rem}
+    .layer,.layer-white,.figure-card {border-radius:10px}
+    .page-grid .layer {background:var(--paper)}
+    .page-grid .layer-nested,.page-grid .layer .layer {background:white}
+    .page-grid .sub-title,.page-grid .subhead {font:600 1.32rem/1.27 Georgia,serif;color:var(--ink)}
+    .page-grid .muted,.page-grid .stat-caption {font-size:.97rem;line-height:1.56;color:#3e505c}
+    .page-grid .tag {height:auto;min-height:24px;white-space:normal}
+    .page-grid .carbon-select {width:100%;max-width:100%;text-overflow:ellipsis}
+    .page-grid .seg-btn {border:1px solid #b4c7c7;color:var(--ink);border-radius:5px;background:white}
+    .page-grid .seg-btn.is-active {color:white;background:var(--sea)}
+    .page-grid :is(.layer,.figure-card,.layer-white,.aside-box) p {max-width:78ch}
+    .page-grid details {margin:.8rem 0}
+    .page-grid summary {font-weight:650;cursor:pointer;line-height:1.4;padding:.6rem 0;color:var(--sea)}
+    .checkpoint {color:var(--ink);border-left:4px solid var(--sea);padding:.3rem 1rem;margin:1rem 0}
+    .checkpoint p {max-width:74ch;margin:.5rem 0}
+    .checkpoint a,.back {color:var(--sea);font-weight:600;text-underline-offset:3px}
+    .back {display:inline-block;margin-top:1rem;width:fit-content}
+    .page-grid :is(.table-wrap,.diagram-box,.diagram-stage,.chart-scroll,pre) {max-width:100%;overflow:auto}
+    .page-grid :target {scroll-margin-top:1.5rem}
+    @media(max-width:810px){
+      .opening {grid-template-columns:1fr}
+      .page-grid {padding:12px;gap:1.15rem}
+      .opening figure {padding:.8rem}
+      .opening .question {font-size:1.05rem}
+      .page-grid .jump-link,.toc-strip .toc-jump {flex-basis:41%;font-size:.88rem}
+      .page-grid .layer,.page-grid .layer-white,.page-grid .layer-nested,.page-grid .figure-card,.page-grid .aside-box {padding:12px}
+      .page-grid .diagram-box,.page-grid .diagram-stage {padding:4px}
+      .page-grid .diagram-box::before,.page-grid .diagram-stage::before {content:"Scroll sideways to follow the drawing →";display:block;font-size:.86rem;color:var(--sea);padding:.25rem}
+      .page-grid .seg-btn,.page-grid .btn-tab {white-space:normal;padding:.55rem .75rem;line-height:1.35}
+      .page-grid .table-wrap th,.page-grid .table-wrap td {padding:.5rem .65rem}
+      .page-grid .table-wrap {box-shadow:inset -6px 0 6px -6px #345}
+      .page-grid .table-wrap td:not(:first-child){min-width:8rem}
+      .page-grid .plan-node-head {flex-wrap:wrap}
+      .page-grid .carbon-select {font-size:1rem}
+    }
+
+  </style>
 </head>
 <body>
   <main class="page-grid">
 
-    <!-- HERO HEADER -->
-    <header class="hero-header">
-      <div class="hero-meta-row">
-        <span class="label">Systems Architecture &amp; Security Field Guide</span>
-        <span class="tag">Grounded in Kernel VFS, Cloud Storage &amp; OWASP</span>
+    <header class="opening" id="first-case">
+      <div>
+        <small>Storage • One file, two readers</small>
+        <h1>File systems, NAS &amp; object storage</h1>
+        <p class="question">Mina opens a report. A worker replaces it while she reads. Will she finish with the new totals?</p>
+        <p>On a local filesystem, the name used to open a file and the handle used to read it can lead to different answers. Compare two alternatives from the Open state. Rename file B over A, or edit A in place. Assume a plain read after the write, with no user-space buffering.</p>
+        <nav class="trail" aria-label="Follow this case"><a href="#sec-1">Compare writes</a><a href="#approval">Check a handoff</a><a href="#sec-6">Recover an upload</a></nav>
       </div>
-      <h1 class="display-title">File Systems, NAS, OSS &amp; <strong>Production File Handling</strong></h1>
-      <p class="lede">
-        Selecting the wrong storage primitive creates metadata bottlenecks, broken POSIX expectations, or app-server memory exhaustion. Explore how local block filesystems, network file shares, and object stores diverge—and how production systems move, validate, and secure user files at scale.
-      </p>
-
-      <div class="key-tiles">
-        <div class="key-tile key-tile--lead">
-          <span class="label">S3 Object Durability</span>
-          <div class="key-value">11 9s</div>
-          <span class="muted">99.999999999% designed durability across flat bucket + key space</span>
-        </div>
-        <div class="key-tile">
-          <span class="label">Multipart Threshold</span>
-          <div class="key-value">&ge; 100 MB</div>
-          <span class="muted">Recommended object size for parallel 5 MB–5 GB part uploads</span>
-        </div>
-        <div class="key-tile">
-          <span class="label">Magic-Byte Probe</span>
-          <div class="key-value">512 B</div>
-          <span class="muted">Header slice inspected in worker without buffering full file</span>
-        </div>
-        <div class="key-tile">
-          <span class="label">Presigned URL Window</span>
-          <div class="key-value">300 s</div>
-          <span class="muted">Short-lived direct client-to-bucket credential TTL</span>
-        </div>
-      </div>
+      <figure>
+        <h3>Which file holds the next byte?</h3>
+        <div class="switches" role="group" aria-label="Which file holds the next byte?"><button type="button" aria-pressed="true">Open</button><button type="button" aria-pressed="false">Rename over it</button><button type="button" aria-pressed="false">Edit in place</button></div>
+        <svg id="case-board" viewBox="0 0 336 186" role="img" aria-label="Which file holds the next byte?"></svg>
+        <figcaption aria-live="polite" id="case-reading"></figcaption>
+      </figure>
     </header>
+    <nav class="jump-nav" aria-label="All chapters"><a class="jump-link" href="#sec-1">01 · Storage choices</a><a class="jump-link" href="#sec-2">02 · Paths & links</a><a class="jump-link" href="#sec-3">03 · Upload pipeline</a><a class="jump-link" href="#sec-4">04 · File security</a><a class="jump-link" href="#sec-5">05 · Java & S3</a><a class="jump-link" href="#sec-6">06 · Recovery & review</a></nav>
 
-    <!-- QUICK JUMP NAV -->
-    <nav aria-label="Section index" class="jump-nav">
-      <a class="jump-link" href="#sec-1">01 / Storage Comparison</a>
-      <a class="jump-link" href="#sec-2">02 / Layer Internals</a>
-      <a class="jump-link" href="#sec-3">03 / Production Pipeline</a>
-      <a class="jump-link" href="#sec-4">04 / OWASP Security</a>
-      <a class="jump-link" href="#sec-5">05 / Java Examples</a>
-      <a class="jump-link" href="#sec-6">06 / Failure Modes &amp; Quiz</a>
-    </nav>
-
-    <!-- SECTION 1: STORAGE MODEL COMPARISON -->
     <section id="sec-1" class="doc-section">
       <div class="section-head">
         <span class="label">01 / Intuition &amp; Workload Fit</span>
-        <h2 class="section-title">Start from the <strong>access pattern</strong>, not the protocol URL</h2>
+        <h2 class="section-title">What must a write change?</h2>
         <p>
-          Local POSIX block filesystems, shared NAS shares, and object stores solve fundamentally different concurrency and mutability problems. Choose based on whether workloads need in-place byte edits and POSIX locks, shared multi-host trees, or HTTP-addressed immutable blobs.
+          A <strong>filesystem</strong> maps names to files and can expose reads and writes at a byte offset. A local filesystem manages blocks on a device. Network-attached storage (NAS) puts a file server behind that interface. An object storage service (OSS) accepts a key and a value. Compare the smallest operation each client can ask for.
         </p>
       </div>
 
@@ -872,6 +902,14 @@
         <p id="byteCaption">Replace the selected byte with X. A tinted cell represents one byte sent in the write. A local or mounted file can expose an offset write. A standard S3 PutObject replaces the whole value under the key. These are application operations. Physical writes can be larger and a new object can also be assembled from copied parts.</p>
       </div>
 
+      <div class="checkpoint">
+        <h3>Two editors, two different bytes</h3>
+        <p>Both clients read ABCDEFGH. Mina changes A to X. Jo changes H to Y. Both send whole replacements based on the original. Jo writes last. What survives?</p>
+        <details><summary>Check the final value</summary>
+          <p>The latest value is ABCDEFGY. Jo sent the old A back. Version history can preserve Mina’s earlier result, but it cannot merge the edits. Have each client send the original entity tag in <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html">If-Match</a>. After Mina’s change, Jo’s stale condition fails. Re-read and reconcile before retrying.</p>
+          <p>With two successful, disjoint offset writes to the same file and no replacement, the result is XBCDEFGY. If both editors instead update a shared length field, that overlap needs coordination again.</p>
+        </details>
+      </div>
       <!-- Comparison Filter Controls -->
       <div class="layer">
         <div class="hero-meta-row" style="margin-bottom: var(--space-md);">
@@ -910,30 +948,30 @@
               <tr data-cat="semantics">
                 <td><strong>Mutability &amp; Locks</strong></td>
                 <td>Random read/write, in-place byte edits, POSIX locks, atomic rename, hard links</td>
-                <td>Full POSIX/SMB semantics; close-to-open consistency (NFS) or strong locking (SMB)</td>
-                <td>Immutable blobs; whole-object replacement only; no native file locking or atomic rename</td>
+                <td>Verify cache, rename and lock behaviour for the protocol, server and mount options. NFS clients commonly revalidate on open.</td>
+                <td>A standard S3 PUT replaces the value. A general purpose bucket has no POSIX file locks or directory rename.</td>
               </tr>
               <tr data-cat="perf">
                 <td><strong>Latency &amp; Throughput</strong></td>
-                <td class="mono-cell">Few microseconds / Tens of Gbps</td>
-                <td class="mono-cell">Milliseconds / Hundreds of Gbps (tracks filer)</td>
-                <td class="mono-cell">Tens of milliseconds / Hundreds of Gbps (scale-out HTTP)</td>
+                <td class="mono-cell">Measure sync write latency and queue depth on this device.</td>
+                <td class="mono-cell">Count network round trips for each open and metadata lookup.</td>
+                <td class="mono-cell">Measure time to first byte and bandwidth across concurrent requests.</td>
               </tr>
               <tr data-cat="perf">
                 <td><strong>Concurrency &amp; Sharing</strong></td>
-                <td>Single ECS/EC2 instance at a time (RWO)</td>
-                <td>Thousands of VMs / multi-pod concurrent random read-write</td>
-                <td>Millions of HTTP clients; concurrency managed via Versioning &amp; ETags</td>
+                <td>Ordinary local filesystems assume one host manages the volume.</td>
+                <td>Many hosts can share the tree. Agree on a locking or replacement protocol.</td>
+                <td>Use conditional writes to reject stale updates. Version IDs identify stored revisions.</td>
               </tr>
               <tr data-cat="cloud">
                 <td><strong>Durability &amp; Resilience</strong></td>
-                <td>Volume-scoped; snapshots required for cross-AZ durability</td>
-                <td>Filer-dependent; Regional EFS replicates across multi-AZ mount targets</td>
-                <td>99.999999999% (11 9s) designed durability, geo-redundancy, Object Lock (WORM)</td>
+                <td>Depends on the device. Test backup restore and loss of the host.</td>
+                <td>Regional EFS stores data across zones. Mount targets provide network access.</td>
+                <td>Check storage class, redundancy and retention separately. A durable delete can still lose a report.</td>
               </tr>
               <tr data-cat="cloud">
                 <td><strong>Kubernetes Positioning</strong></td>
-                <td><code class="inline-code">ReadWriteOnce</code> (EBS / local PV) for single-pod databases</td>
+                <td><code class="inline-code">ReadWriteOnce</code> permits a single writer node. Multiple pods on that node may share the mount.</td>
                 <td><code class="inline-code">ReadWriteMany</code> via <code class="inline-code">csi-driver-nfs</code> (<code class="inline-code">nfs.csi.k8s.io</code>)</td>
                 <td>No native volume type; consume via AWS SDK / S3 API (avoid <code class="inline-code">s3fs-fuse</code> shim)</td>
               </tr>
@@ -951,32 +989,32 @@
             <div class="control-group">
               <label class="control-label" for="dec-mutability">1. Write &amp; Update Behavior</label>
               <select id="dec-mutability" class="carbon-select" onchange="updateDecision()">
-                <option value="inplace">In-place byte updates, appends, or database pages</option>
-                <option value="shared_edit">Collaborative edits, shared scratch, or builds/code trees</option>
-                <option value="worm">Write-once, read-many (media, user uploads, backups, artifacts)</option>
+                <option value="inplace">Change bytes in place</option>
+                <option value="shared_edit">Edit a shared directory tree</option>
+                <option value="worm">Publish complete objects</option>
               </select>
             </div>
             <div class="control-group">
               <label class="control-label" for="dec-sharing">2. Host / Pod Sharing Scope</label>
               <select id="dec-sharing" class="carbon-select" onchange="updateDecision()">
                 <option value="single">Single host or single Kubernetes pod</option>
-                <option value="multi">Multiple pods / nodes / VMs concurrently</option>
-                <option value="internet">Internet-scale web clients &amp; data pipelines</option>
+                <option value="multi">Several hosts</option>
+                <option value="internet">Internet clients</option>
               </select>
             </div>
             <div class="control-group">
               <label class="control-label" for="dec-latency">3. Latency &amp; Locking Requirement</label>
               <select id="dec-latency" class="carbon-select" onchange="updateDecision()">
-                <option value="micro">Microsecond random IOPS + local POSIX</option>
-                <option value="ms_lock">Millisecond LAN + mandatory file locking / atomic rename</option>
-                <option value="http">HTTP latency acceptable; prioritize durability &amp; cost</option>
+                <option value="micro">Local latency and file operations</option>
+                <option value="ms_lock">Shared locks and rename</option>
+                <option value="http">HTTP latency acceptable</option>
               </select>
             </div>
           </div>
         </div>
 
-        <div class="layer" id="decision-output" style="border-bottom: var(--indicator);">
-          <span class="label">Recommended Primitive</span>
+        <div class="layer" id="decision-output" aria-live="polite" style="border-bottom: var(--indicator);">
+          <span class="label">Candidate and required test</span>
           <div class="key-value" id="dec-title" style="font-size: 1.5rem; font-weight: 600; font-family: var(--font-headline);">Local POSIX / Block (EBS)</div>
           <p id="dec-summary" style="margin-top: var(--space-sm);"></p>
           <div class="strip" id="dec-k8s-note"></div>
@@ -988,8 +1026,7 @@
         <span class="label">Architectural Boundary — Hybrid File Gateways &amp; FUSE</span>
         <h3 class="sub-title" style="margin-top: var(--space-xs);">What works and what breaks when putting NFS/SMB in front of Object Storage</h3>
         <p>
-          Hybrid architectures often pair <strong>AWS DataSync</strong> (bulk transfer up to 10 Gbps, preserving POSIX UID/GID/timestamps as S3 object metadata) with an on-premises <strong>File Gateway</strong> (VMware ESXi, Hyper-V, KVM, or hardware appliance with up to 64 TB local cache and TLS encryption to S3). Because files and objects behave differently, gateway and FUSE layers fit specific access patterns only.
-        </p>
+          A gateway can accept ordinary file operations and upload changes later. Ask which copy an acknowledgement covers. Unplug the network after the local write succeeds. Can a remote object client already read Mina’s new report? Test the gateway’s flush and refresh behaviour before promising a handoff.</p>
         <div class="grid-2" style="margin-top: var(--space-md);">
           <div class="strip strip--positive">
             <span class="label" style="color: var(--tertiary);">What Works Well</span>
@@ -1009,6 +1046,7 @@
           </div>
         </div>
       </div>
+      <a class="back" href="#first-case">↑ Return to the opening case</a>
     </section>
 
     <!-- SECTION 2: HOW EACH STORAGE LAYER WORKS -->
@@ -1017,14 +1055,14 @@
         <span class="label">02 / Layer Internals</span>
         <h2 class="section-title">How <strong>VFS, NAS, and OSS</strong> resolve a file under the hood</h2>
         <p>
-          Inspect the internal kernel structures of POSIX filesystems, the multi-AZ mount architecture of network shares, and the flat key-prefix mechanics of object storage.
+          Trace <code>open("report.txt")</code> from Mina’s example. The directory lookup resolves a name to a file identity (inode). Linux gives this open its own file description and a descriptor number in Mina’s process. A later read uses that descriptor. The panels below name the structures involved. A fresh pathname lookup can reach a different inode.
         </p>
       </div>
 
       <!-- 2A: Linux VFS Explorer -->
       <div class="layer">
         <span class="label">2A / Local POSIX &amp; Linux Virtual File System (VFS)</span>
-        <h3 class="sub-title" style="margin-top: var(--space-xs);">Interactive Kernel Stack: Syscall to Disk Blocks</h3>
+        <h3 class="sub-title" style="margin-top: var(--space-xs);">Where does the name stop mattering?</h3>
 
         <div class="grid-asymmetric" style="margin-top: var(--space-md);">
           <div class="vfs-stack" role="list" aria-label="Linux VFS layers">
@@ -1124,28 +1162,29 @@
         <!-- 2C: OSS / S3 Explorer -->
         <div class="layer">
           <span class="label">2C / Object Storage (OSS / Amazon S3)</span>
-          <h3 class="sub-title" style="margin-top: var(--space-xs);">Flat Key Namespace vs. Virtual Folder Illusion</h3>
+          <h3 class="sub-title" style="margin-top: var(--space-xs);">How a prefix looks like a folder</h3>
           <div class="seg-group" role="group" aria-label="OSS namespace view" style="margin-bottom: var(--space-md);">
             <button type="button" class="seg-btn is-active" onclick="setOssView('flat', this)">Actual Flat Key Space</button>
             <button type="button" class="seg-btn" onclick="setOssView('tree', this)">Console Prefix Illusion</button>
           </div>
           <div class="layer-white" id="oss-namespace-box" style="margin-bottom: var(--space-md);"></div>
           <ul class="ruled-list">
-            <li><strong>Zero native directories:</strong> Renaming a folder means copying and deleting every object sharing that prefix.</li>
-            <li><strong>High-concurrency keys:</strong> Use generated UUID keys (e.g., <code class="inline-code">quarantine/{userId}/{uuid}</code>) to prevent hotspots and eliminate filename collisions.</li>
+            <li>In a general purpose S3 bucket, moving a prefix involves separate copy and delete requests. A reader can see a partial move.</li>
+            <li>Generate a separate key such as <code>quarantine/{userId}/{uuid}</code> for each upload. This makes name collisions unlikely. A client with write permission can still reuse that key.</li>
             <li><strong>Lifecycle &amp; Immutability:</strong> Pair S3 Versioning + Object Lock (WORM) with Lifecycle rules to tier cold objects and abort incomplete multipart uploads.</li>
           </ul>
         </div>
       </div>
+      <a class="back" href="#first-case">↑ Return to the opening case</a>
     </section>
 
     <!-- SECTION 3: PRODUCTION FILE HANDLING ARCHITECTURE -->
     <section id="sec-3" class="doc-section">
       <div class="section-head">
         <span class="label">03 / Production Architecture</span>
-        <h2 class="section-title">Decouple the <strong>control plane</strong> from the <strong>data plane</strong></h2>
+        <h2 class="section-title">Who authorizes the upload and who moves the bytes?</h2>
         <p>
-          Funneling large user uploads through application servers exhausts memory, connections, and CPU. Production systems authorize uploads in the API control plane, offload raw byte transfers directly to OSS via short-lived presigned URLs, and validate asynchronously.
+          Trace a 200 MB video. Who grants permission, which machines carry all 200 MB and who approves the result? Issuing permission belongs to the <strong>control plane</strong>. Transferring bytes belongs to the <strong>data plane</strong>. A signed URL lets the API grant permission while storage receives the file directly. A different policy might require every byte to pass through a controlled gateway.
         </p>
       </div>
 
@@ -1154,11 +1193,11 @@
         <div class="hero-meta-row" style="margin-bottom: var(--space-md);">
           <div>
             <span class="label">3A / Data Plane Topology</span>
-            <h3 class="sub-title" style="margin: var(--space-xs) 0 0;">Anti-Pattern vs. Presigned Direct-to-OSS Pipeline</h3>
+            <h3 class="sub-title" style="margin: var(--space-xs) 0 0;">Where should the bytes travel?</h3>
           </div>
           <div class="seg-group" role="group" aria-label="Architecture mode toggle">
-            <button type="button" class="seg-btn" onclick="setArchMode('before', this)">Before: App-Server Proxy (Anti-Pattern)</button>
-            <button type="button" class="seg-btn is-active" onclick="setArchMode('after', this)">After: Control / Data Plane Split</button>
+            <button type="button" class="seg-btn" onclick="setArchMode('before', this)">Buffered proxy</button>
+            <button type="button" class="seg-btn is-active" onclick="setArchMode('after', this)">Direct upload</button>
           </div>
         </div>
         <div class="grid-asymmetric">
@@ -1171,8 +1210,8 @@
       <div class="layer">
         <div class="hero-meta-row" style="margin-bottom: var(--space-md);">
           <div>
-            <span class="label">3B / Large Objects (&ge; 100 MB)</span>
-            <h3 class="sub-title" style="margin: var(--space-xs) 0 0;">Interactive 3-Phase Multipart Upload Walkthrough</h3>
+            <span class="label">3B / Retry cost · a 448 MB example</span>
+            <h3 class="sub-title" style="margin: var(--space-xs) 0 0;">How much data crosses the network twice?</h3>
           </div>
           <div class="seg-group" role="group" aria-label="Multipart phases">
             <button type="button" class="seg-btn is-active" onclick="selectMultipartPhase(1, this)">1. Initiate</button>
@@ -1194,13 +1233,13 @@
 
           <div class="layer-white">
             <div class="hero-meta-row" style="margin-bottom: var(--space-sm);">
-              <span class="label">Part Transmission State (5 MB–5 GB / Part)</span>
-              <span class="mono-cell" id="mp-status-readout">4/4 parts verified · CRC64NVME</span>
+              <span class="label">Part receipts for one upload ID</span>
+              <span class="mono-cell" id="mp-status-readout">4/4 parts received</span>
             </div>
             <svg class="sketch" id="partMap" role="img" aria-label="The widths represent 128, 128, 128 and 64 MB. A failed third part leaves a gap before the smaller final part."></svg>
             <div class="parts-grid" id="mp-parts-grid"></div>
             <div class="strip strip--warning" style="margin-top: var(--space-md);">
-              <strong>Mandatory S3 Lifecycle Rule:</strong> Initiated multipart uploads do not expire on their own. Always attach an <code class="inline-code">AbortIncompleteMultipartUpload</code> lifecycle rule (e.g., 1–7 days) to purge abandoned part bytes and eliminate silent ghost storage bills.
+              <strong>Who cleans up?</strong> S3 charges for uploaded parts until completion or abort. Abort abandoned uploads and use an <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html">S3 lifecycle rule</a> as a fallback. Allow enough time for the slowest legitimate upload to resume.
             </div>
           </div>
         </div>
@@ -1211,7 +1250,7 @@
         <span class="label">3C / Metadata &amp; Lifecycle State Machine</span>
         <h3 class="sub-title" style="margin-top: var(--space-xs);">Separate raw bytes in OSS from state in your relational DB</h3>
         <p>
-          Never rely on object listings as your source of truth. Persist a DB row keyed by UUID before issuing a presigned URL, drive transitions via storage events and worker results, and serve approved static assets through a CDN or ID-mapped handler.
+          The database records ownership and approval. Storage holds the bytes. Record the owner and key before issuing a URL. A storage event can trigger a check, but an object listing alone cannot tell you which version passed inspection.
         </p>
 
         <div class="state-flow" role="group" aria-label="File lifecycle states" style="margin-bottom: var(--space-md);">
@@ -1236,7 +1275,8 @@
                 <tr><td><strong>object_key</strong></td><td class="mono-cell">quarantine/{userId}/{uuid}</td></tr>
                 <tr><td><strong>original_filename</strong></td><td class="mono-cell">sanitized_display_name.pdf</td></tr>
                 <tr><td><strong>owner_id</strong></td><td class="mono-cell">authenticated session principal</td></tr>
-                <tr><td><strong>checksum_crc64</strong></td><td class="mono-cell">CRC64NVME / SHA-256 digest</td></tr>
+                <tr><td><strong>source_version</strong></td><td class="mono-cell">S3 version ID bound to this scan</td></tr>
+                <tr><td><strong>checksum_crc64</strong></td><td class="mono-cell">CRC64NVME value</td></tr>
                 <tr><td><strong>mime_detected</strong></td><td class="mono-cell">inspected from magic bytes</td></tr>
                 <tr><td><strong>status</strong></td><td class="mono-cell" id="schema-status-cell">PENDING</td></tr>
               </tbody>
@@ -1244,16 +1284,42 @@
             </div>
           </div>
         </div>
+        <div class="layer-white" style="margin-top:var(--space-md)">
+          <h3 class="sub-title" id="approval" style="margin-top:0">Which bytes did the worker approve?</h3>
+          <p>Assume versioning is enabled. A client can reuse the same <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html">presigned PUT URL</a> before it expires. Follow key K through two uploads. At the final step the worker copies K without specifying a version.</p>
+          <svg role="img" aria-label="At 10:00 the client writes K version 1. At 10:01 a worker inspects version 1. At 10:02 the client writes version 2 under K. At 10:03 the worker requests K by key alone." viewBox="0 0 330 198" style="display:block;width:min(100%,450px);margin:auto;font:16px system-ui,sans-serif;fill:#172f46">
+            <path d="M78 20V173" stroke="#4b6273" stroke-width="2"/>
+            <g text-anchor="middle"><text x="35" y="27">10:00</text><text x="35" y="77">10:01</text><text x="35" y="127">10:02</text><text x="35" y="177">10:03</text></g>
+            <g fill="#0043ce"><circle cx="78" cy="21" r="5"/><circle cx="78" cy="71" r="5"/></g>
+            <rect x="73" y="116" width="10" height="10" fill="#a2191f"/>
+            <circle cx="78" cy="171" r="5" fill="#fff" stroke="#4b6273" stroke-width="2"/>
+            <rect x="95" y="4" width="226" height="34" rx="4" fill="#dbe8ff"/>
+            <rect x="95" y="54" width="226" height="34" rx="4" fill="#dbe8ff"/>
+            <rect x="95" y="104" width="226" height="34" rx="4" fill="#fff1f1"/>
+            <rect x="95" y="154" width="226" height="34" rx="4" fill="#f4f4f4"/>
+            <text x="104" y="27">Client writes K · v1</text>
+            <text x="104" y="77">Worker checks K · v1</text>
+            <text x="104" y="127">Client writes K · v2</text>
+            <text x="104" y="177">Worker copies K · ?</text>
+          </svg>
+          <p>Which version would readers receive? Change one part of the handoff so a scan can authorize only the bytes it inspected.</p>
+          <details><summary style="cursor:pointer;font-weight:600">Trace the copy</summary>
+            <p>A request for the current object selects <strong>v2</strong>. Only v1 was scanned. The UUID isolated this upload from other uploads, but both writes used the same key. A shorter URL lifetime still permits this sequence inside the window.</p>
+            <p>Bind the scan to (bucket, key, version ID). <a href="https://docs.aws.amazon.com/AmazonS3/latest/API/API_CopyObject.html">Copy that exact version</a> to a private destination the client cannot replace. Publish its immutable reference only if the database still expects v1. If the ticket has moved to v2, leave v2 private for a new scan. Without versioning, first stage an immutable private copy and inspect that copy.</p>
+            <p>Repeat the second PUT just before promotion. Verify the published object matches the scanned one or that publication is blocked. Then try <a href="#sec-6">recovery with one record missing</a>.</p>
+          </details>
+        </div>
       </div>
+      <a class="back" href="#first-case">↑ Return to the opening case</a>
     </section>
 
     <!-- SECTION 4: DEFENSE-IN-DEPTH FILE SECURITY -->
     <section id="sec-4" class="doc-section">
       <div class="section-head">
         <span class="label">04 / Defense-in-Depth Security</span>
-        <h2 class="section-title">OWASP Production <strong>File Security Checklist</strong></h2>
+        <h2 class="section-title">What can an uploader still control?</h2>
         <p>
-          No single validation technique stops malicious uploads. Check all nine OWASP and cloud-upload defenses. When you open this file offline, reloading clears the check marks.
+          A valid signed request establishes permission for an operation. The client still chooses the bytes. Try a file whose name ends in <code>.jpg</code>, whose header looks like an image and whose decoded size exceeds the worker’s memory limit. Identify the check that ends each risk. The checklist combines OWASP guidance with cloud-specific controls.
         </p>
       </div>
 
@@ -1273,15 +1339,16 @@
         <svg class="sketch" id="checkMap" role="img" aria-label="Four groups of checks limit who can start an upload, where it lands, how it is inspected and how it is served."></svg>
         <div class="checklist-list" id="owasp-checklist" style="margin-top: var(--space-lg);"></div>
       </div>
+      <a class="back" href="#first-case">↑ Return to the opening case</a>
     </section>
 
     <!-- SECTION 5: JAVA-FIRST PRODUCTION EXAMPLES -->
     <section id="sec-5" class="doc-section">
       <div class="section-head">
         <span class="label">05 / Java Production Patterns</span>
-        <h2 class="section-title">Idiomatic <strong>AWS SDK v2 &amp; Spring-Style</strong> implementations</h2>
+        <h2 class="section-title">Translate the checks into Java and AWS SDK v2</h2>
         <p>
-          Reference patterns showing how to keep file bytes off JVM threads, orchestrate multipart transfers, and verify magic bytes with a 512-byte range read.
+          These illustrative Java fragments were not executed for this lesson. The service must verify the caller owns the stored key and upload ID before each operation. A 512-byte range read suggests a type. Approval requires validation of the full object.
         </p>
       </div>
 
@@ -1307,15 +1374,16 @@
           </div>
         </div>
       </div>
+      <a class="back" href="#first-case">↑ Return to the opening case</a>
     </section>
 
     <!-- SECTION 6: FAILURE MODES, FLASHCARDS & QUIZ -->
     <section id="sec-6" class="doc-section">
       <div class="section-head">
         <span class="label">06 / Operations &amp; Self-Check</span>
-        <h2 class="section-title">Production <strong>failure modes, flashcards &amp; scenario quiz</strong></h2>
+        <h2 class="section-title">Can a worker safely resume after a crash?</h2>
         <p>
-          Review real incident patterns from distributed file systems and direct-upload pipelines, drill core concepts, and test your architecture instincts.
+          The API recorded an upload ticket, the client sent the last byte and the worker stopped before recording its verdict. Reconstruct what is safe to do from the records still available. The scenarios below are illustrations.
         </p>
       </div>
 
@@ -1378,14 +1446,14 @@
           <div id="quiz-container" style="display: grid; gap: var(--space-md);"></div>
         </div>
       </div>
+      <a class="back" href="#first-case">↑ Return to the opening case</a>
     </section>
 
     <!-- SOURCES FOOTER -->
     <footer style="border-top: var(--rule); padding-top: var(--space-lg);">
-      <span class="label">Sources &amp; Grounding</span>
+      <span class="label">Further reading</span>
       <p class="muted" style="margin-top: var(--space-xs); max-width: 90ch;">
-        Compiled and synthesized from the OWASP File Upload Cheat Sheet, Amazon S3 User Guide (Presigned URLs &amp; Multipart Upload), Amazon EFS User Guide, AWS Storage Blog (Hybrid-Cloud Architecture with AWS DataSync &amp; File Gateway), Linux Kernel Virtual File System (VFS) Documentation, Scality &amp; Visuality Systems Object/NAS/SMB Architectural Guides, Alibaba Cloud Storage Comparison, DEV Community S3 Quarantine &amp; Kubernetes S3 vs. NFS Guides, and IJIRSET Direct Cloud File Upload Security Study.
-      </p>
+        Check the <a href="https://docs.kernel.org/filesystems/vfs.html">Linux VFS structures</a>, <a href="https://man7.org/linux/man-pages/man2/rename.2.html">rename semantics</a>, <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html">S3 multipart lifecycle</a>, <a href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes">Kubernetes access modes</a> and <a href="https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html">OWASP upload controls</a>. Durability targets and mount guarantees depend on the selected service and configuration.</p>
     </footer>
 
   </main>
@@ -1393,6 +1461,37 @@
   <api-shim></api-shim>
 
   <script>
+    (() => {
+      const board = document.getElementById('case-board');
+      const choices = document.querySelectorAll('.switches button');
+      const text = (x,y,label,color='#193348') =>
+        `<text x="${x}" y="${y}" fill="${color}">${label}</text>`;
+      const box = (x,y,w,h,fill='#edf3f5',stroke='none') =>
+        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="${stroke}"/>`;
+      function compare(mode) {
+        choices.forEach((b,i)=>b.setAttribute('aria-pressed',i===mode));
+
+        const rename=mode===1, edit=mode===2;
+        const amount=edit?'$90':'$40';
+        const drawing=box(2,6,151,58)+box(183,6,151,58)+
+          text(77,30,'Mina’s handle')+text(77,51,'fd 7')+text(258,30,'Fresh open')+text(258,51,'report.txt')+
+          `<path d="M77 64V121m-5 -8 5 8 5 -8 M258 64V84H${rename?258:99}V121m-5 -8 5 8 5 -8" fill="none" stroke="#146556" stroke-width="2.5"/>`+
+          box(2,125,151,58,'#d8f4ed')+box(183,125,151,58,rename?'#ffe8c3':'#edf3f5')+
+          text(77,149,'File A')+text(77,171,amount)+text(258,149,'File B')+text(258,171,'$90');
+        const description=`Handle 7 reads A at ${amount}. Opening report.txt now reads ${rename?'B at $90':'A at '+amount}.${rename?'':' B is a separate draft.'}`;
+        const result=[
+          'Both readers reach file A. Draft B is ready. Predict what happens if the worker atomically renames B over report.txt on this filesystem.',
+          'Mina keeps A and reads $40. New opens reach B and read $90. Even when its last name disappears, A survives while the handle stays open.',
+          'Start again from Open. The worker writes $90 into A before Mina reads that field. Both readers reach A. An open handle preserves identity but gives no snapshot of the contents.'
+        ][mode];
+        board.innerHTML = drawing;
+        board.setAttribute('aria-label', description);
+        document.getElementById('case-reading').textContent = result;
+      }
+      choices.forEach((b,i)=>b.addEventListener('click',()=>compare(i)));
+      compare(0);
+    })();
+
     // Coordinates use the available width so labels stay readable on a narrow screen.
     const diagrams=new Map();
     function sketch(id,height,draw){
@@ -1460,13 +1559,13 @@
       },
       2: {
         tag: `Phase 2 / Parallel UploadPart`,
-        title: `Independent Chunks (5 MB–5 GB) + ETags`,
-        desc: `The client uploads contiguous parts independently in any order across parallel connections, maximizing bandwidth. Each part returns an ETag and carries a checksum (CRC-64/NVME by default in updated AWS SDKs). If part 3 fails on a spotty network, only part 3 is retransmitted.`
+        title: `Independent parts and ETags`,
+        desc: `Choose part numbers in file order. S3 allows 5 MiB to 5 GiB per part, with no minimum for the last part. Keep the ETag from each successful upload. If part 3 fails, how many bytes must cross the network again? Try the drop and retry buttons.`
       },
       3: {
         tag: `Phase 3 / CompleteMultipartUpload or Abort`,
         title: `Assemble Object &amp; Verify Full Checksum`,
-        desc: `Sending CompleteMultipartUpload with the ordered (PartNumber, ETag) list tells S3 to assemble the object and verify the composite CRC-64/NVME checksum. If the client cancels or times out, call AbortMultipartUpload so uncompleted parts do not linger indefinitely.`
+        desc: `Send the ordered part numbers and ETags. With <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity-upload.html">CRC64NVME</a>, S3 computes a full-object checksum. Supplying the expected full checksum lets S3 compare it. If completion times out, check the final object and upload state before acting. Abort an abandoned upload that is still incomplete.`
       }
     };
 
@@ -1504,7 +1603,7 @@
         id: `chk_ext`,
         title: `Validate Extensions via Strict Allow-List (Post-Decode)`,
         badge: `Input Validation`,
-        detail: `Decode filenames first, then allow only business-critical extensions. Reject double extensions (.jpg.php), null bytes (.php%00.jpg), case tricks (.pHp), alternate interpreter suffixes (.phtml, .php5, .jspx, .aspx), NTFS colons (shell.php::$DATA), and Windows 8.3 short-name aliases.`
+        detail: `Decode once according to the input contract. Reject ambiguous names, path separators and unsupported extensions. Use the validated name for display only.`
       },
       {
         id: `chk_magic`,
@@ -1528,25 +1627,25 @@
         id: `chk_av_cdr`,
         title: `Run Antivirus (ClamAV), Image Re-Encoding &amp; CDR`,
         badge: `Content Hygiene`,
-        detail: `Scan quarantined uploads with ClamAV/sandbox. Decode and re-encode images with metadata stripped (-strip) in an updated sandboxed processor; validate Office docs (e.g., Apache POI) and apply CDR to PDF/DOCX.`
+        detail: `Isolate the scanner. Bound image dimensions and decoded memory before allocation. Re-encode accepted images and strip metadata. Apply content disarm and reconstruction (CDR) where appropriate. A scanner timeout leaves the file private.`
       },
       {
         id: `chk_zip`,
         title: `Defend Against Zip Bombs, XML Bombs &amp; Zip Slip`,
         badge: `Decompression Safety`,
-        detail: `Avoid ZIP uploads when possible. When extraction is required, enforce size limits AFTER decompression, bound entry counts, and canonicalize destination paths (safe ZipInputStream handling).`
+        detail: `Avoid extraction unless needed. Limit cumulative output bytes, nesting, entry count and processing time during decompression. Use a private working directory. Reject links and paths that can escape it.`
       },
       {
         id: `chk_iam`,
         title: `Scope IAM Least-Privilege, Short-TTL Presigned URLs &amp; CORS`,
         badge: `Cloud Guardrails`,
-        detail: `Never expose long-lived storage keys. Issue short-lived (e.g., 300s) presigned URLs scoped to a specific bucket, UUID key, and content-length-range, backed by strict bucket CORS and CloudWatch/EventBridge monitoring.`
+        detail: `Treat a signed URL as a bearer credential. Scope the method, key and lifetime. For a size range, use a POST policy with content-length-range. Verify the stored size before approval. CORS governs browser access and cannot enforce ownership.`
       },
       {
         id: `chk_headers`,
         title: `Serve Downloads with Defensive Headers &amp; Origin Isolation`,
         badge: `Download Safety`,
-        detail: `Map public downloads through an internal ID handler (someid -> file.ext) or isolated cookie-less domain with Content-Disposition: attachment and X-Content-Type-Options: nosniff to neutralize stored XSS from SVG/HTML.`
+        detail: `Authorize each download against the stored owner and approved revision. Use an isolated origin without application cookies, set the response type and prefer Content-Disposition: attachment with X-Content-Type-Options: nosniff.`
       }
     ];
 
@@ -1556,7 +1655,7 @@
         code: `public UploadTicket createUploadTicket(String userId, String rawFilename, long sizeBytes) {
     String ext = validateAllowedExtension(rawFilename); // strict allow-list after decode
     if (sizeBytes < 1 || sizeBytes > 10_485_760L) {
-        throw new IllegalArgumentException("File exceeds 10 MB limit");
+        throw new IllegalArgumentException("File size must be between 1 byte and 10 MiB");
     }
 
     String fileId = UUID.randomUUID().toString();
@@ -1565,7 +1664,8 @@
     // 1. Record PENDING state in relational DB before issuing URL
     fileMetadataRepo.save(FileRecord.pending(fileId, userId, objectKey, sanitize(rawFilename), sizeBytes));
 
-    // 2. Scope PutObjectRequest to exact bucket, key, and content length
+    // 2. Scope the PUT to the bucket and key. Check whether Content-Length
+    //    is signed and always verify the stored size before accepting it.
     PutObjectRequest putReq = PutObjectRequest.builder()
             .bucket(quarantineBucket)
             .key(objectKey)
@@ -1581,9 +1681,9 @@
     return new UploadTicket(fileId, objectKey, presigned.url().toString(), 300);
 }`,
         notes: [
-          { title: `UUID Quarantine Key`, body: `Generates a server-side UUID path under quarantine/{userId}/ so user input never controls the stored key or overwrites existing files.` },
+          { title: `UUID Quarantine Key`, body: `A server-generated UUID isolates upload tickets. Repeated PUTs using that ticket can still target the same key.` },
           { title: `DB-First PENDING Record`, body: `Persists ownership, sanitized display name, and PENDING status in the relational database before the client touches S3.` },
-          { title: `5-Minute Presigned Scope`, body: `Short-TTL signature constrains the client to one bucket, one key, and a bounded byte length without exposing AWS credentials.` }
+          { title: `5-Minute Presigned Scope`, body: `Check which headers were signed and send their exact values. Supplying contentLength to a builder alone does not establish a size policy. Verify actual bytes in quarantine.` }
         ]
       },
       multipart: {
@@ -1594,6 +1694,7 @@
             .bucket(quarantineBucket)
             .key(key)
             .checksumAlgorithm(ChecksumAlgorithm.CRC64NVME));
+    fileMetadataRepo.bindUpload(userId, key, created.uploadId());
     return created.uploadId();
 }
 
@@ -1602,7 +1703,7 @@ public URL presignPart(String key, String uploadId, int partNumber) {
             .bucket(quarantineBucket)
             .key(key)
             .uploadId(uploadId)
-            .partNumber(partNumber) // 1..10000; each part 5 MB - 5 GB (except last)
+            .partNumber(partNumber) // 1..10000; each part 5 MiB - 5 GiB (last may be smaller)
             .build();
 
     return s3Presigner.presignUploadPart(b -> b
@@ -1622,18 +1723,19 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
             .multipartUpload(m -> m.parts(parts))); // ordered partNumber + ETag list
 }`,
         notes: [
-          { title: `CRC64NVME Integrity`, body: `Enables AWS-recommended CRC-64/NVME checksum verification across parts and on the assembled object.` },
-          { title: `Presigned Part URLs`, body: `Clients upload 5 MB–5 GB chunks directly to S3 in parallel; failed parts retry independently via their partNumber.` },
+          { title: `CRC64NVME Integrity`, body: `Requests a full-object CRC64NVME checksum. This fragment supplies no independently computed checksum to compare.` },
+          { title: `Presigned Part URLs`, body: `Retry a failed part under its original part number and upload ID. Use its latest returned ETag on completion.` },
           { title: `Explicit Abort + Lifecycle Backup`, body: `Aborts explicitly on client failure, paired with an S3 Lifecycle rule to purge abandoned multipart uploads automatically.` }
         ]
       },
       magic: {
         filename: `StreamingMagicByteInspector.java`,
-        code: `public String detectSafeMimeFromS3Header(String bucket, String key) throws IOException {
+        code: `public String detectCandidateMime(String bucket, String key, String versionId) throws IOException {
     // Fetch ONLY the first 512 bytes - never buffer a multi-GB object in JVM heap
     GetObjectRequest rangeReq = GetObjectRequest.builder()
             .bucket(bucket)
             .key(key)
+            .versionId(versionId)
             .range("bytes=0-511")
             .build();
 
@@ -1654,9 +1756,9 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
     throw new SecurityException("Magic-byte mismatch for quarantined object: " + key);
 }`,
         notes: [
-          { title: `Constant 512-Byte Footprint`, body: `HTTP Range request bytes=0-511 bounds JVM memory allocation to 512 bytes regardless of whether the file is 10 KB or 5 GB.` },
+          { title: `Bounded sample`, body: `A range read returns at most 512 bytes of payload here. The SDK, buffers and Java objects require additional memory.` },
           { title: `Header Signature Verification`, body: `Inspects actual binary magic numbers (PNG, JPEG, PDF) instead of trusting client-provided Content-Type or filename suffixes.` },
-          { title: `Quarantine Rejection`, body: `Throws immediately on mismatch so the worker transitions the DB record to QUARANTINED and never promotes the file.` }
+          { title: `Quarantine Rejection`, body: `The caller must persist rejection if detection fails or the candidate type violates policy. A matching header alone cannot establish safety.` }
         ]
       }
     };
@@ -1664,17 +1766,17 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
     const FAILURE_MODES = [
       {
         id: `fm_1`,
-        title: `Orphaned Multipart Ghost Costs`,
+        title: `Storage charges after clients disconnect`,
         symptom: `Cloud storage bill grows steadily despite stable active object counts.`,
-        cause: `Initiated S3 multipart uploads have no automatic expiry. Crashed clients or closed browser tabs leave 5 MB–5 GB uploaded parts lingering indefinitely.`,
-        fix: `Call AbortMultipartUpload on client cancel/timeout AND attach an S3 Lifecycle rule (AbortIncompleteMultipartUpload after 1–7 days) to every upload bucket.`
+        cause: `Initiated S3 multipart uploads have no automatic expiry. Crashed clients or closed browser tabs leave billable uploaded parts lingering indefinitely.`,
+        fix: `Abort cancelled transfers. After an ambiguous timeout, check whether completion succeeded. Configure lifecycle cleanup for abandoned transfers, allowing for legitimate resumptions.`
       },
       {
         id: `fm_2`,
         title: `JVM OOM from Buffered Proxy Uploads`,
         symptom: `API pods crash with OutOfMemoryError and thread starvation during traffic spikes (e.g., 2,000 concurrent video uploads).`,
-        cause: `Multipart uploads routed through the application server buffer bytes in heap and pin HTTP worker threads for the entire transfer duration.`,
-        fix: `Split control plane from data plane: issue 300s presigned PUT/POST URLs directly to S3 and inspect only the first 512 bytes via ranged reads in an async worker.`
+        cause: `In this implementation a blocking handler buffers each entire file on heap. Inspect allocation profiles and worker utilization. Streaming proxies have a different memory profile.`,
+        fix: `If policy allows, authorize a direct transfer to quarantine. Otherwise stream with bounded buffers and limit concurrent uploads. Inspect the pinned revision asynchronously.`
       },
       {
         id: `fm_3`,
@@ -1695,15 +1797,15 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
         title: `DB-vs-OSS Dual-Write Drift`,
         symptom: `Database lists files that return 404 in S3, or orphaned files sit in buckets with no owner record.`,
         cause: `Client crashes after uploading to S3 before notifying API, or API writes DB row without a lifecycle state machine and reconciliation.`,
-        fix: `Insert DB row as PENDING first, trigger SCANNING/AVAILABLE from S3 storage events, and run a periodic reaper to clean stale PENDING records and unreferenced quarantine keys.`
+        fix: `Record PENDING before authorizing upload. Treat storage events as prompts to inspect a particular revision. Publish only after successful checks and reconcile abandoned rows and objects under a retention policy.`
       }
     ];
 
     const FLASHCARDS = [
       {
         id: `fc_1`,
-        prompt: `Why does renaming a "folder" in S3 or OSS take much longer than renaming a directory on NAS or ext4?`,
-        answer: `Object storage has a flat bucket + key namespace with no real directories; folders are simulated prefixes. Renaming one requires copying and deleting every object beneath that prefix, whereas POSIX/NAS updates a directory entry pointer.`
+        prompt: `A report directory contains 10,000 objects in a general purpose S3 bucket. Can every reader observe the move to a new prefix as one rename?`,
+        answer: `No. A move requires separate copies and deletes. During the move both prefixes can contain some of the objects. If readers require one cutover, publish an immutable revision and switch one manifest reference after verifying it. Readers must resolve that reference consistently.`
       },
       {
         id: `fc_2`,
@@ -1712,8 +1814,8 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
       },
       {
         id: `fc_3`,
-        prompt: `How does a File Gateway (AWS Storage Gateway) bridge on-premises SMB/NFS clients to Amazon S3?`,
-        answer: `It exposes SMB/NFS shares backed by up to 64 TB of local cache, acknowledges client writes immediately from cache, uploads objects asynchronously to S3 over TLS, and syncs reads via a "duration since last access" timer (e.g., 30 min) or RefreshCache API.`
+        prompt: `The gateway acknowledged Mina’s replacement. An S3 reader sees the old report. What evidence do you need?`,
+        answer: `Check whether the gateway has uploaded its local changes and whether the reader requested the intended key and version. Acknowledgement of a cached file write can precede the object PUT. A read through another gateway can also use cached data.`
       },
       {
         id: `fc_4`,
@@ -1727,18 +1829,18 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
       },
       {
         id: `fc_6`,
-        prompt: `Which filename-validation bypass tricks does the OWASP File Upload Cheat Sheet warn against?`,
-        answer: `Double extensions (.jpg.php), null-byte injection (.php%00.jpg), case manipulation (.pHp), alternate interpreter extensions (.phtml, .php5, .jspx, .aspx), NTFS Alternate Data Streams (colon : like shell.php::$DATA), and Windows 8.3 short-name aliases.`
+        prompt: `A customer names a photo after a file that already exists. Which name should storage use?`,
+        answer: `Generate a new storage identifier for this upload. Validate the original name for safe display, decode consistently, and allow only approved extensions. The original name carries no authority over the target directory or key.`
       },
       {
         id: `fc_7`,
-        prompt: `Why should an upload worker read bytes=0-511 instead of streaming the entire object into memory to check file type?`,
-        answer: `Reading only the first 512 bytes bounds memory footprint per worker and lets you verify binary magic-byte signatures against the expected file type without risking JVM heap exhaustion.`
+        prompt: `The first 512 bytes match the expected image signature. Can the worker publish the upload?`,
+        answer: `A bounded prefix read can rule out obvious mismatches. It cannot establish that the rest decodes safely. Enforce memory, dimensions, time and size limits during full inspection and approve only the inspected revision.`
       },
       {
         id: `fc_8`,
-        prompt: `What three HTTP/delivery controls neutralize stored XSS in user-uploaded files?`,
-        answer: `Serve files via an ID-mapped handler on an isolated cookie-less domain (or outside webroot) with Content-Disposition: attachment and X-Content-Type-Options: nosniff.`
+        prompt: `A download is private. Why might the application still isolate it on a different origin?`,
+        answer: `An authorized reader can still open active content. Isolate untrusted downloads from application cookies and privileges, authorize access to each file, use an appropriate content type and prefer attachment delivery with nosniff. No single header makes arbitrary content safe.`
       }
     ];
 
@@ -1749,11 +1851,11 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
         options: [
           `Mount an S3 bucket into every pod using s3fs-fuse`,
           `Use a single EBS volume mounted ReadWriteOnce across all 40 pods`,
-          `Use NFS / Amazon EFS via csi-driver-nfs (ReadWriteMany)`,
+          `Use a shared NFS filesystem configured for ReadWriteMany`,
           `Store notebooks inside a relational database BLOB column without caching`
         ],
         correct: 2,
-        explanation: `NFS/EFS via csi-driver-nfs provides ReadWriteMany multi-node POSIX access. EBS is ReadWriteOnce (single node), and s3fs-fuse lacks multi-client POSIX locking and atomic renames.`
+        explanation: `A network filesystem supports a shared tree across hosts. Test the required lock semantics and recovery with the chosen server, mount and driver. ReadWriteOnce limits a volume to a writer node, and a general purpose object interface lacks POSIX locks.`
       },
       {
         id: `q2`,
@@ -1769,7 +1871,7 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
       },
       {
         id: `q3`,
-        question: `During peak load, 2,500 users upload 200 MB videos simultaneously through a Spring Boot API endpoint, causing JVM OutOfMemoryErrors. What is the standard production fix?`,
+        question: `During peak load, 2,500 users upload 200 MB videos simultaneously through a Spring Boot API endpoint, causing JVM OutOfMemoryErrors. Which change removes the file transfer from the API?`,
         options: [
           `Increase JVM heap to 64 GB and keep buffering multipart uploads in Tomcat`,
           `Issue short-lived presigned URLs (or presigned multipart URLs) so clients upload directly to a private S3 quarantine bucket`,
@@ -1777,7 +1879,7 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
           `Disable TLS on the upload endpoint to save CPU cycles`
         ],
         correct: 1,
-        explanation: `Moving the data plane off the API server with presigned URLs lets clients transfer bytes directly to S3 while the API handles only auth, metadata, and short-TTL URL signing.`
+        explanation: `Buffering one copy of every file would require 2,500 × 200 MB = 500 GB before overhead. Direct upload removes those bytes from the API. A gateway required by policy could stream with bounded buffers and limit concurrency.`
       },
       {
         id: `q4`,
@@ -1796,24 +1898,24 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
         question: `Users upload 1.5 GB archives via S3 Multipart Upload, and roughly 8% of mobile clients drop offline mid-upload without sending AbortMultipartUpload. What happens unless configured otherwise?`,
         options: [
           `S3 automatically deletes incomplete multipart parts after 24 hours`,
-          `Incomplete parts stay billed indefinitely until an S3 Lifecycle rule aborts incomplete multipart uploads`,
+          `S3 keeps billing for parts until the upload completes or is aborted manually or by lifecycle policy`,
           `The AWS SDK automatically rolls back all parts on the server`,
           `Parts merge into a corrupted 0-byte object`
         ],
         correct: 1,
-        explanation: `Initiated multipart uploads have no automatic expiry. Production buckets must configure an S3 Lifecycle rule (AbortIncompleteMultipartUpload) to purge orphaned parts.`
+        explanation: `Initiated multipart uploads have no automatic expiry. An AbortIncompleteMultipartUpload lifecycle rule can reclaim abandoned parts even when the client disappears.`
       },
       {
         id: `q6`,
-        question: `On Windows/NTFS, an upload filter checks filename.endsWith(".jpg") before writing to disk. How can an attacker still create an executable .php or .asp file according to OWASP?`,
+        question: `A scan of version 4 succeeds just after the owner replaces the pending upload with version 5. Which operation protects the new upload?`,
         options: [
-          `By sending an NTFS Alternate Data Stream filename like shell.php::$DATA or shell.asp:.jpg`,
-          `By increasing the TCP MTU size`,
-          `By enabling S3 Object Lock WORM mode`,
-          `By requesting bytes=0-511 via HTTP Range`
+          `Make approval conditional on the pending revision still being version 4. Scan version 5 separately.`,
+          `Copy the latest value by key because the scan used that same key.`,
+          `Approve version 5 if its length equals the length of version 4.`,
+          `Expire the upload URL and promote the current object.`
         ],
         correct: 0,
-        explanation: `On Windows NTFS, a colon (:) acts as an Alternate Data Stream separator so the file created on disk carries the extension before the colon. Reject filenames containing colons and generate UUID filenames server-side.`
+        explanation: `A scan provides evidence for one version. An atomic conditional update prevents a delayed result from approving a later upload. Even a pinned copy of version 4 should remain private if the pending ticket now refers to version 5.`
       }
     ];
 
@@ -1852,6 +1954,7 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
     function updateByte(){
       const position=Number(document.getElementById('byteIndex').value);
       document.getElementById('offset').value=position;
+      document.getElementById('byteWrite').setAttribute('aria-label',`At offset ${position} replace ${'ABCDEFGH'[position]} with X. File write sends one byte. PUT sends all eight.`);
       sketch('byteWrite',232,({w,text,box,ink,line,teal,mint})=>{
         const pitch=(w-14)/8;
         return ['Before','File write · 1 byte','Object PUT · 8 bytes'].map((label,j)=>{
@@ -1898,18 +2001,32 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
       const s = sha.value;
       const l = lat.value;
 
-      if (m === `inplace` && s === `single` && l === `micro`) {
-        titleEl.textContent = `Local POSIX / Block Storage (ext4 or XFS on EBS)`;
-        sumEl.textContent = `Best for OLTP/NoSQL databases and single-instance I/O-intensive workloads needing microsecond random read/write, in-place byte updates, and full POSIX semantics.`;
-        k8sEl.innerHTML = `<strong>Kubernetes Fit:</strong> Bind a <code class="inline-code">ReadWriteOnce</code> block PV (EBS / local NVMe). Do not put databases over NFS or S3 FUSE.`;
-      } else if (m === `worm` || s === `internet` || (m !== `inplace` && l === `http`)) {
-        titleEl.textContent = `Object Storage / OSS (Amazon S3 or S3-Compatible)`;
-        sumEl.textContent = `Best for immutable user uploads, media, backups, artifacts, and data lakes. Delivers 11 9s durability, flat bucket + key scale-out, and zero app-server proxying via presigned URLs.`;
-        k8sEl.innerHTML = `<strong>Kubernetes Fit:</strong> Access via AWS SDK / S3 REST API with credentials in Secrets (or IAM roles). Avoid mounting via <code class="inline-code">s3fs-fuse</code> for mutable workloads.`;
+      const internet = s === 'internet', locks = l === 'ms_lock';
+      const set = (title, summary, test) => {
+        titleEl.textContent=title;
+        sumEl.textContent=summary;
+        k8sEl.textContent=test;
+      };
+      if (internet && (m !== 'worm' || l !== 'http')) {
+        set('Separate editing from publication',
+          'A direct object upload cannot supply shared file locks, local latency or offset writes. Put editing behind a service that can enforce the required file operations. Publish completed revisions for remote readers.',
+          'Try two concurrent edits. Reject a stale revision or serialize the writers. Then verify that a reader can only fetch a completed version.');
+      } else if (s === 'multi' && l === 'micro') {
+        set('Resolve the latency constraint',
+          'A shared file server adds a network path. Measure the required operation across hosts before assuming local latency.',
+          'If edits can be isolated by owner, keep each working copy local and publish a completed result. Otherwise test a shared backend under contention.');
+      } else if (locks || m === 'shared_edit' || (m === 'inplace' && s === 'multi')) {
+        set(s==='single'?'A local filesystem may suffice':'Test a network file share',
+          'Use a filesystem for edits and rename. On several hosts, test the actual network protocol and mount settings. Every writer must participate if locking is advisory.',
+          'Keep one reader open during replacement. Test a new open on another client and recovery after a writer crashes. A ReadWriteMany claim alone cannot answer either question.');
+      } else if (m === 'worm' && l === 'http') {
+        set('Private object storage',
+          'Readers fetch a complete revision by key. Use a unique key or pin the version when publishing. Direct uploads avoid a second trip through the API.',
+          'Repeat the upload before the signed URL expires. Can the second write change which bytes a reader receives?');
       } else {
-        titleEl.textContent = `Shared NAS (NFSv4 / Amazon EFS / SMB 3.x)`;
-        sumEl.textContent = `Best when multiple hosts or pods need a shared directory tree, concurrent random reads/writes, mandatory locking (SMB) or close-to-open consistency (NFS), and instant directory renames.`;
-        k8sEl.innerHTML = `<strong>Kubernetes Fit:</strong> Deploy <code class="inline-code">csi-driver-nfs</code> (<code class="inline-code">nfs.csi.k8s.io</code>) with <code class="inline-code">ReadWriteMany</code> PVCs (e.g., Jupyter homes, shared model checkpoints, CMS uploads).`;
+        set('Local filesystem on a block device',
+          'One host can manage mutable working files. Confirm the device meets the latency target under concurrent load and synchronous writes.',
+          'Restart on another node. Check whether the volume follows the workload and how to restore it if the device is lost.');
       }
     }
 
@@ -2047,9 +2164,9 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
 
       if (mode === `before`) {
         svgBox.innerHTML = `
-          <svg viewBox="0 0 560 220" role="img" aria-label="Anti-pattern architecture routing all uploads through application server">
+          <svg viewBox="0 0 560 220" role="img" aria-label="Example of a saturated application server that buffers full uploads in memory">
             <rect x="14" y="70" width="120" height="72" fill="var(--surface-container)" stroke="var(--outline)" />
-            <text x="26" y="96" font-family="IBM Plex Sans" font-size="13" font-weight="600" fill="var(--on-surface)">2,000+ Clients</text>
+            <text x="26" y="96" font-family="IBM Plex Sans" font-size="13" font-weight="600" fill="var(--on-surface)">2,000 clients</text>
             <text x="26" y="116" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">Multi-MB / GB</text>
             <text x="26" y="130" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">concurrent POSTs</text>
 
@@ -2068,11 +2185,11 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
             <text x="444" y="118" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">Bucket</text>
           </svg>`;
         detailBox.innerHTML = `
-          <span class="label" style="color: var(--error);">Before — Anti-Pattern</span>
-          <h3 class="sub-title" style="margin-top: var(--space-xs);">App Server as Data Middleman</h3>
+          <span class="label" style="color: var(--error);">Buffered proxy</span>
+          <h3 class="sub-title" style="margin-top: var(--space-xs);">The API carries the file twice</h3>
           <ul class="ruled-list">
-            <li><strong>RAM &amp; Thread Exhaustion:</strong> Every active upload pins a server connection and buffers file bytes in memory, crashing the JVM at 2,000+ concurrent uploads.</li>
-            <li><strong>Wasted Bandwidth:</strong> Bytes traverse the network twice—Client &rarr; API Server &rarr; Object Store.</li>
+            <li><strong>Full buffering.</strong> Holding 2,000 complete 200 MB files at once would take 400 GB for payloads alone. Streaming with bounded buffers avoids that allocation. Inspect peak resident memory, open connections and any temporary files under load.</li>
+            <li><strong>Two transfers.</strong> The API receives 200 MB and sends 200 MB. Budget for both directions. A gateway can check each chunk before forwarding it. If policy requires approval of the entire file before any bytes reach the destination, hold it in a bounded buffer or approved temporary storage, inspect it, then transfer it. Set a size limit and clean up interrupted uploads.</li>
           </ul>`;
       } else {
         svgBox.innerHTML = `
@@ -2082,7 +2199,7 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
             <text x="22" y="59" font-family="IBM Plex Mono" font-size="10" fill="var(--on-surface-variant)">Auth Session</text>
 
             <line x1="127" y1="47" x2="195" y2="47" stroke="var(--primary)" stroke-width="2" />
-            <text x="135" y="37" font-family="IBM Plex Mono" font-size="9" fill="var(--primary)">1. Request URL</text>
+            <text x="135" y="37" font-family="IBM Plex Mono" font-size="9" fill="var(--primary)">1. Ask API</text>
 
             <rect x="195" y="14" width="175" height="66" fill="var(--primary-container)" stroke="var(--primary)" />
             <text x="206" y="36" font-family="IBM Plex Sans" font-size="12" font-weight="600" fill="var(--on-primary-container)">API Control Plane</text>
@@ -2091,7 +2208,7 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
 
             <line x1="70" y1="76" x2="70" y2="148" stroke="var(--tertiary)" stroke-width="2.5" />
             <line x1="70" y1="148" x2="195" y2="148" stroke="var(--tertiary)" stroke-width="2.5" />
-            <text x="78" y="138" font-family="IBM Plex Mono" font-size="9" fill="var(--tertiary)">2. Direct PUT/POST Bytes</text>
+            <text x="78" y="138" font-family="IBM Plex Mono" font-size="9" fill="var(--tertiary)">2. Upload bytes</text>
 
             <rect x="195" y="114" width="175" height="66" fill="var(--warning-container)" stroke="var(--warning)" />
             <text x="206" y="136" font-family="IBM Plex Sans" font-size="12" font-weight="600" fill="var(--on-surface)">Private S3 Quarantine</text>
@@ -2105,14 +2222,14 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
             <text x="430" y="166" font-family="IBM Plex Mono" font-size="9" fill="var(--tertiary)">&rarr; Approved Bucket</text>
 
             <rect x="195" y="196" width="353" height="36" fill="var(--tertiary-container)" stroke="var(--tertiary)" />
-            <text x="208" y="218" font-family="IBM Plex Mono" font-size="10" fill="var(--tertiary)">DB Status: AVAILABLE · Served via CDN / Cookie-less Handler</text>
+            <text x="208" y="218" font-family="IBM Plex Mono" font-size="10" fill="var(--tertiary)">AVAILABLE · Authorized downloads only</text>
           </svg>`;
         detailBox.innerHTML = `
-          <span class="label" style="color: var(--tertiary);">After — Standard Production Pattern</span>
+          <span class="label" style="color: var(--tertiary);">Direct upload</span>
           <h3 class="sub-title" style="margin-top: var(--space-xs);">Control Plane / Data Plane Split</h3>
           <ul class="ruled-list">
-            <li><strong>Control Plane (API):</strong> Authenticates user, validates extension/size bounds, writes DB <code class="inline-code">PENDING</code> row, and signs a 300s presigned PUT/POST URL.</li>
-            <li><strong>Data Plane (Direct to S3):</strong> Client streams bytes straight into a private quarantine bucket; storage events trigger an async worker (512B magic-byte check + ClamAV) before promotion.</li>
+            <li><strong>Control Plane (API):</strong> Checks the user and declared size, writes a <code class="inline-code">PENDING</code> row, and signs a 300s presigned PUT/POST URL.</li>
+            <li><strong>Data Plane (Direct to S3):</strong> Client streams bytes straight into a private quarantine bucket; a worker verifies the actual size, type and content of that version before promotion. The API avoids moving the video, but approval and cleanup still need owners.</li>
           </ul>`;
       }
     }
@@ -2123,6 +2240,10 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
       if (!grid || !readout) return;
 
       let okCount = 0;
+      const failed=mpParts[2].status!=='ok';
+      document.getElementById('partMap').setAttribute('aria-label',failed
+        ? 'Parts 1, 2 and 4 are present. Retry only part 3, which is 128 MB.'
+        : 'All four parts present in order. The 448 MB upload contains three 128 MB parts and one 64 MB part.');
       sketch('partMap',119,({w,mid,text,box,ink,gray,teal,mint,red,peach})=>{
         const unit=(w-8)/7;
         return text(mid,19,'448 MB · assembled order',ink)+mpParts.map((part,k)=>{
@@ -2143,8 +2264,8 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
       }).join(``);
 
       readout.textContent = okCount === mpParts.length
-        ? `${okCount}/4 parts verified · Ready for CompleteMultipartUpload`
-        : `${okCount}/4 parts verified · Part 3 interrupted (parts 1, 2, 4 intact)`;
+        ? `${okCount}/4 parts received · Ready for CompleteMultipartUpload`
+        : `${okCount}/4 parts received · Part 3 interrupted (parts 1, 2, 4 intact)`;
     }
 
     function selectMultipartPhase(phaseNum, btn) {
@@ -2337,6 +2458,8 @@ public void completeOrAbort(String key, String uploadId, List<CompletedPart> par
     function inspectUpload(){
       const owner=document.getElementById('uploadOwner').checked;
       const object=document.getElementById('objectSaved').checked;
+      document.getElementById('dualWrite').setAttribute('aria-label',
+        (owner?'Pending database row. ':'No database row. ')+(object?'Private object exists.':'No private object.'));
       sketch('dualWrite',152,({mid,text,path,ink,gray,teal,mint,red})=>{
         const left=mid*.5,right=mid*1.5;
         const disk=path(`M${left-35} 50V89a35 11 0 0 0 70 0V50`,ink,1.8,owner?mint:'white')+

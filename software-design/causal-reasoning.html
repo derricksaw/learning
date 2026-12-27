@@ -237,6 +237,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <div class="tools" id="compareMix" role="group" aria-label="Target population"><button>Observed traffic</button><button>Small only</button><button>Half of each size</button></div>
 <div id="mixAnswer" role="status" hidden></div>
 </figure>
+<details><summary>“Half and half isn’t our launch. Four out of five requests will be large.” Rebuild the estimate for that audience. What would stop you giving a number?</summary><p>With both sizes observed on both versions, give each version the same 20 small and 80 large calls. Old gives 0.2 × 100 + 0.8 × 200 = 180 ms. New gives 0.2 × 90 + 0.8 × 180 = 162 ms. The adjusted difference is −18 ms. The original old mean of 120 ms answers a different question about a mostly small population.</p><p>Remove large customers on old. Now 80% of the target mix lacks an observed comparison. You can still report the small-account gap. Any number for the full launch needs another source or an explicit assumption.</p></details>
 <p>Size is a <strong>confounder</strong> in this proposed mechanism. Compare versions within size groups, then give each group the same weight on both versions. Choose weights that describe the users you care about. If one combination is absent, weighting cannot create it. Restrict the claim or collect comparable observations.</p>
 <p>This adjustment addresses one path. If early adopters also had faster networks, the size comparison remains open to that explanation. Check how upgrades were assigned before treating the gap as causal.</p>
 <details><summary>Only premium accounts have a new search tool. Can matching by account age isolate its effect for premium accounts?</summary><p>Age matching leaves no unexposed premium accounts. If premium support or hardware also affects search time, the estimate combines those differences with the tool. Find a premium rollout with genuine overlap or randomise timing among eligible accounts.</p></details>
@@ -268,6 +269,22 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 </figure>
 <p>For the <strong>total effect</strong>, let the new engine change the queue. For a <strong>controlled direct effect</strong>, specify a common wait and intervene to set it in both versions. That can help isolate the processing cost.</p>
 <p>Filtering a log to 70 ms waits is a different operation. On the new engine it might select unusually heavy traffic. If traffic also slows processing, the filtered comparison mixes processing changes with traffic. A controlled test requires a way to set the wait, or additional causal assumptions.</p>
+<div class="study-pair">
+<svg class="study-plot" viewBox="0 0 342 158" role="img" aria-label="In a separate example, both version and load affect queue wait. Load also affects processing time. The selection rule is a wait of exactly 70 milliseconds.">
+<g fill="#16364c" text-anchor="middle" font-size="15">
+<rect x="5" y="5" width="136" height="38" rx="8" fill="#e0ebfc"/><text x="73" y="30">Version</text>
+<rect x="201" y="5" width="136" height="38" rx="8" fill="#e0ebfc"/><text x="269" y="30">Load</text>
+<g fill="none" stroke="#456589" stroke-width="2">
+<path d="M73 43V100m-5 -7l5 7 5 -7M269 43V100m-5 -7l5 7 5 -7M227 43L117 100l4 -9m-4 9 10 2"/>
+</g>
+<rect x="5" y="104" width="136" height="39" rx="8" fill="#fbe8d3" stroke="#a13f18" stroke-dasharray="4 3"/><text x="73" y="129">Wait = 70 ms</text>
+<rect x="201" y="104" width="136" height="39" rx="8" fill="#dcf2eb"/><text x="269" y="129">Processing</text>
+</g></svg>
+<div><h3>Draw the missing cause of a wait</h3>
+<p>Try a separate example with equal traffic mixes. Under light load, waits are 70 ms on old and 40 on new. Under heavy load, add 30 to both. Processing takes 50 ms under light load and 80 under heavy load on either version. Every arrow in the sketch means “can affect”.</p>
+<p>Filter to 70 ms waits. Which version seems to process more slowly? How much did the code actually add to processing?</p>
+<details><summary>Trace the two surviving requests</summary><p>Old survives only under light load, with 50 ms processing. New survives only under heavy load, with 80 ms. The apparent 30 ms penalty is entirely due to load. Compare within either original load group and the processing difference is zero. The wait is a <strong>collider</strong> here because two arrows meet there. Selecting on it can link version and load even if they were independent to begin with.</p></details></div>
+</div>
 <details><summary>A reminder increases attendance because people prepare earlier. Should the main comparison match on preparation after the reminder?</summary><p>If the question is the overall benefit of sending reminders, let preparation change. Matching afterwards can remove the mechanism you are studying. Baseline habits recorded before assignment could be useful for a different reason if they influenced who received reminders and who attended.</p></details>
 </section>
 
@@ -315,8 +332,9 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <figcaption>The dashed projection is a hypothetical path. Switch the earlier weeks. The last two weeks and the arithmetic stay fixed.</figcaption>
 </figure>
 <p>This is <strong>difference in differences</strong>. Subtracting each site’s earlier level removes a stable gap. Subtracting West’s change removes a common shift measured in milliseconds. The key assumption is parallel trends <em>without</em> the upgrade. The two sites can start at different levels.</p>
+<p><b>Move the supposed release back a week.</b> Cover week 4. Compute East’s change from week 2 to 3 and subtract West’s change over the same period. No site had upgraded. With similar trends the contrast is zero. In the second history it is −30 − (−10) = −20 ms. A method that appears to find the entire effect before launch needs a better comparison.</p>
 <p>Earlier parallel moves make the story more plausible. They cannot exclude an East-only capacity increase in week 4, an early response to the planned rollout, or a change in which jobs are recorded. Two sites and four weeks illustrate the calculation. They offer little basis for a precise uncertainty estimate.</p>
-<details><summary>West also gets a new cache in week 4. What happens to the estimate if that saves West another 8 ms?</summary><p>West now falls 18 ms instead of 10. East still falls 30. The difference is −12 ms instead of −20 ms. The comparison wrongly credits East with a larger improvement it would have had without the upgrade. Find a site without the cache change or separately justify how to remove that effect.</p></details>
+<details><summary>West also gets a new cache in week 4. What happens to the estimate if that saves West another 8 ms?</summary><p>West now falls 18 ms instead of 10. East still falls 30. The difference is −12 ms instead of −20 ms. The extra cache benefit makes the projected East wait 142 ms instead of 150 ms, understating the gain attributed to the engine by 8 ms. Find a site without the cache change or separately justify how to remove that effect.</p></details>
 </section>
 
 <section id="topic-196">
@@ -434,6 +452,7 @@ const jobs=[[120,130,140,300,350],[120,130,140,500,650]];
 let limit;
 function showJobs(complete){
   $('jobAnswer').hidden=!complete;
+  $('cutoffChart').setAttribute('aria-label','New engine with cancellation at '+limit+' ms and target at 400 ms. '+jobs[1].map((t,j)=>'ABCDE'[j]+(t>limit?' cancelled':' completed in '+t+' ms')).join('. ')+'.');
   $('jobsLine').innerHTML=jobs[1].map((t,j)=>{
     const x=40+.32*Math.min(t,limit),y=45+j*31, timedOut=t>limit;
     const tone=timedOut?'#a63d1b':'#235986';

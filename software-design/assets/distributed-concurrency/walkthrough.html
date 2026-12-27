@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concurrency across application instances</title>
+<style>
+body.standalone{margin:0 auto;padding:0 4% 8rem;max-width:920px}
+.lease-studio{--ink:#172e45;--sea:#096657;--rust:#9c3e24;--line:#cddbdc;--sand:#fff2e6;color:var(--ink);font:17px/1.62 system-ui,sans-serif;margin:2.8rem 0 4rem;overflow-wrap:anywhere}
+.lease-studio *{box-sizing:border-box}
+.lease-studio .standalone-title{display:none}
+body.standalone .lease-studio .standalone-title{display:block;margin:0 0 2rem;background:var(--ink);color:white;padding:1.1rem 1.4rem;font:600 15px/1.5 system-ui,sans-serif;letter-spacing:.055em}
+.lease-studio h2,.lease-studio h3{color:var(--ink);font:normal clamp(32px,5vw,45px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:0 0 .5em}
+.lease-studio h3{font-size:clamp(25px,3vw,31px);margin-top:1.3em}
+.lease-studio p{margin:.75em 0;max-width:74ch}
+.lease-studio h2+p{font-size:1.12em;line-height:1.5}
+.lease-studio figure{margin:1.45rem 0;text-align:left;padding:clamp(12px,2.8vw,26px);border:1px solid var(--line);border-top:4px solid var(--sea);border-radius:6px;background:#f5f9f8}
+.lease-studio figcaption{font:600 16px/1.5 system-ui,sans-serif;margin-bottom:.85rem;color:#203e50}
+.lease-studio .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;align-items:center}
+.lease-studio .pair>*{min-width:0}
+.lease-studio svg{width:100%;max-width:395px;height:auto;display:block;margin:auto;font:600 14px system-ui,sans-serif;fill:var(--ink);text-anchor:middle;overflow:visible}
+.lease-studio .line{fill:none;stroke:#859ba5;stroke-width:1.6}
+.lease-studio .track{stroke:#b8c9d0;stroke-dasharray:3 4;fill:none}
+.lease-studio .row{fill:white;stroke:var(--line)}
+.lease-studio .win{fill:#d9eee6;stroke:#388377}
+.lease-studio .wait{fill:var(--sand);stroke:#c67c59}
+.lease-studio .warn{fill:var(--rust)}
+.lease-studio .good{fill:var(--sea)}
+.lease-studio .small{font-size:12px;letter-spacing:.025em}
+.lease-studio .buttons{display:flex;flex-wrap:wrap;gap:7px;margin:.9em 0}
+.lease-studio button{font:600 14px/1.3 system-ui,sans-serif;min-height:43px;padding:.55rem .8rem;border:1px solid #819ba4;color:var(--ink);background:white;cursor:pointer;border-radius:6px;white-space:normal}
+.lease-studio button:hover{border-color:var(--sea);background:#e4f3ee}
+.lease-studio button[aria-pressed=true],.lease-studio button.go{color:white;border-color:var(--sea);background:var(--sea)}
+.lease-studio button.reset{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:.25em}
+.lease-studio :focus-visible{outline:3px solid #9d4326;outline-offset:3px}
+.lease-studio [aria-live]{background:white;border-left:.22rem solid var(--sea);font-size:16px;padding:.75em .95em;margin:1em 0 0;max-width:none}
+.lease-studio .pair p{font-size:16px}
+.lease-studio .test{margin:2rem 0 0;padding:1.2rem 0 .5rem;border-top:1px solid var(--line)}
+.lease-studio .test h3{margin:0}
+.lease-studio details{border:0;padding:0;background:transparent;margin:1em 0}
+.lease-studio summary{color:var(--sea);cursor:pointer;font:650 1rem/1.5 system-ui,sans-serif}
+.lease-studio input[type=range]{width:100%;accent-color:var(--sea);margin:1em 0;min-height:24px}
+.lease-studio [hidden]{display:none!important}
+@media(max-width:730px){.lease-studio .pair{grid-template-columns:1fr;gap:.5em}.lease-studio{font-size:16px}.lease-studio figcaption{font-size:15px}.lease-studio .pair p{margin:.5em 0}.lease-studio button{padding:.55rem .66rem}}
+</style>
+</head>
+<body class="standalone">
+<section data-lesson="74" class="lease-studio">
+<h1 class="standalone-title">Concurrency across application instances</h1>
+<h2>74 · Distributed coordination</h2>
+<p>Catalogue publisher A sends a price update, then loses contact. Publisher B wins the election. A’s old request is still in the network. Can the catalogue store tell it came from a former leader?</p>
+<h3>Two authorities, two moments</h3>
+<p>A <strong>lease</strong> gives one publisher a limited period of ownership. It renews through a shared coordinator. Silence alone cannot elect B because a network partition can hide a healthy A. Here the coordinator waits for expiry and awards B a strictly higher election term.</p>
+<figure id="lease-clock">
+<figcaption>Advance the clock through takeover. At each instant predict whether the store will accept a delayed write tagged 4. Test the write, then move again.</figcaption>
+<div class="pair">
+<svg viewBox="0 0 316 275" role="img" aria-label="At second 2, A holds term 4. Store records term 4. Delayed write not yet tested.">
+<g class="small"><text x="43" y="19">0 s</text><text x="119" y="19">4 s</text><text x="157" y="19">6 s</text><text x="233" y="19">10 s</text><text x="300" y="19">14 s</text></g>
+<path d="M43 28H309M43 23v10m76 -10v10m38 -10v10m76 -10v10m76 -10v10" class="line"/>
+<text x="8" y="57" class="small" text-anchor="start">Coordinator · lease</text>
+<rect x="43" y="68" width="76" height="36" fill="#dae5f4"/><rect x="119" y="68" width="38" height="36" fill="#f7e2d6"/><rect x="157" y="68" width="152" height="36" fill="#d9eee6"/>
+<text x="81" y="91">A · 4</text><text x="138" y="91" class="small">gap</text><text x="233" y="91">B · 5</text>
+<text x="8" y="137" class="small" text-anchor="start">Store · registered term</text>
+<rect x="43" y="147" width="190" height="36" fill="#dae5f4"/><rect x="233" y="147" width="76" height="36" fill="#d9eee6"/>
+<text x="138" y="170">Term 4</text><text x="271" y="170">5</text>
+<path d="M157 103V116H233V146l-5 -7m5 7l5 -7" class="line"/>
+<text x="271" y="133" class="small">register</text>
+<g data-hand=""><path d="M0 29V40M0 64V77M0 96V112M0 142V155M0 176V192" stroke="#9c3e24" stroke-width="2" stroke-dasharray="4 3"/><path d="M-5 29H5L0 37Z" fill="#9c3e24"/></g>
+<rect data-verdict="" x="7" y="204" width="302" height="64" rx="7" class="row"/>
+<text x="158" y="228" data-at="">2 s · A holds 4 · store 4</text>
+<text x="158" y="251" data-write="">A’s write · untested</text>
+</svg>
+<div>
+<label for="lease-seconds">Delayed arrival at <strong data-second="">2 s</strong></label>
+<input id="lease-seconds" type="range" min="2" max="13" step="1" value="2">
+<div class="buttons">
+<button type="button" data-time="4">4 s · Expiry</button>
+<button type="button" data-time="6">6 s · Election</button>
+<button type="button" data-time="10">10 s · Registration</button>
+<button type="button" class="go" data-time="test">Test A’s write</button>
+<button type="button" class="reset" data-time="reset">Reset</button></div>
+<p aria-live="polite">A sends at 2 s. The store checks the registered term and writes in one atomic action. Which comparison will it make?</p>
+</div></div>
+</figure>
+<p>Each test replays one request against the snapshot at the cursor, just after any marked event. The store uses only its registered term in this example. Registration at 10 s is the handover for writes. The election at 6 s cannot change a separate database by itself.</p>
+<p>This protocol is called <strong>fencing</strong>. Register a newer term before relying on exclusive access. Reject a delayed registration that would move the term backwards. Check the term and publish atomically on every write path. B must reread anything that could have changed before registration.</p>
+<p>If the business requires revocation at the instant of election, this gap is unacceptable. Put authority and the protected decision in one atomic transaction, or use a protocol with equivalent guarantees. Defer writes if that authority is unavailable.</p>
+<h3>Can the right leader write the wrong price?</h3>
+<p>Freeze the store at term 5 and full catalogue revision 9. A revision orders complete snapshots across leaders. A term orders owners. Try to break a store that tests just one of the two numbers.</p>
+<figure id="lease-gates">
+<figcaption>Pick a request. Predict which check should stop it before revealing the decision. Each test starts from the same stored snapshot.</figcaption>
+<div class="pair">
+<svg role="img" aria-label="Request from B in term 5 offers revision 8. Store has term 5, revision 9." viewBox="0 0 316 238">
+<rect class="row" x="2" y="2" width="312" height="53" rx="6"/>
+<text x="158" y="23" class="small">INCOMING SNAPSHOT</text><text x="158" y="44" data-packet="">B · term 5 · revision 8</text>
+<path class="line" d="M158 55V66H76V85l-5 -7m5 7l5 -7M158 66H240V85l-5 -7m5 7l5 -7"/>
+<rect x="3" y="86" width="146" height="59" class="row" data-term=""/>
+<rect x="167" y="86" width="146" height="59" class="row" data-rev=""/>
+<text x="76" y="109" class="small">AUTHORITY</text><text x="240" y="109" class="small">FRESHNESS</text>
+<text x="76" y="132" data-a="">Term = 5?</text><text x="240" y="132" data-b="">Revision &gt; 9?</text>
+<path class="line" d="M76 145V162H240V145M158 162v19l-5 -7m5 7l5 -7"/>
+<rect class="row" x="3" y="183" width="310" height="50" rx="6"/>
+<text x="158" y="204" class="small">STORE · BOTH MUST PASS</text><text x="158" y="223" data-saved="">Term 5 · revision 9</text>
+</svg>
+<div><div class="buttons">
+<button type="button" data-sample="0" aria-pressed="true">B · revision 8</button>
+<button type="button" data-sample="1" aria-pressed="false">A · revision 10</button>
+<button type="button" data-sample="2" aria-pressed="false">B · revision 10</button>
+<button type="button" class="go" data-sample="check">Apply both checks</button>
+<button type="button" class="reset" data-sample="reset">Reset</button></div>
+<p aria-live="polite">B owns term 5. Revision 8 arrived late. Would a term check alone protect revision 9?</p></div></div>
+</figure>
+<div class="test"><h3>Change one property of the data</h3>
+<p>Now B sends only price changes since the previous revision. Revision 11 arrives while the store holds 9. Should the same two checks admit it?</p>
+<details><summary>Trace the missing predecessor</summary><p>Both tests pass, yet revision 10 may contain the only update for a particular item. Applying 11 alone would leave that item stale. Require the expected predecessor in the same write and fetch the missing change, or rebuild from a complete trusted snapshot. A full snapshot at 11 could safely replace 9 under the original assumptions.</p></details></div>
+</section>
+<script>
+(() => {
+"use strict";
+const lease = document.getElementById("lease-clock");
+if (lease) {
+  const slider = lease.querySelector("input");
+  const live = lease.querySelector("[aria-live]");
+  const intro = live.textContent;
+  function display(tested) {
+    const t = Number(slider.value);
+    const owner = t < 4 ? "A holds 4" : t < 6 ? "No owner" : "B holds 5";
+    const term = t < 10 ? 4 : 5;
+    const accepted = term === 4;
+    const time = t + " s · " + owner + " · store " + term;
+    const verdict = "A’s write · " + (!tested ? "untested" : accepted ? "4 = 4 · accepted" : "4 ≠ 5 · rejected");
+    slider.setAttribute("aria-valuetext", t + " seconds");
+    lease.querySelector("[data-second]").textContent = t + " s";
+    lease.querySelector("[data-hand]").setAttribute("transform", "translate(" + (43+19*t) + " 0)");
+    lease.querySelector("[data-at]").textContent = time;
+    lease.querySelector("[data-write]").textContent = verdict;
+    lease.querySelector("[data-verdict]").setAttribute("class", tested ? (accepted && t >= 4 ? "wait" : "win") : "row");
+    lease.querySelector("svg").setAttribute("aria-label", time + ". " + verdict);
+    if (!tested) live.textContent = t === 2 ? intro : time + ". Predict the result at the store, then test A’s delayed write.";
+    else live.textContent = t < 4 ? "A still has the lease. The store compares 4 with 4 and publishes." :
+      t < 6 ? "The lease expired. The store still records 4, so it accepts the delayed request even in the gap without a leader." :
+      accepted ? "B won the election but the store still has 4. A can publish during this handover gap. Advance to registration and repeat." :
+      "The store has registered 5. Its atomic comparison rejects A’s term 4 request, even if A never learned about the election.";
+  }
+  lease.querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
+    const action = button.dataset.time;
+    if (action !== "test") slider.value = action === "reset" ? 2 : action;
+    display(action === "test");
+  }));
+  slider.addEventListener("input", () => display(false));
+  display(false);
+}
+const gates = document.getElementById("lease-gates");
+if (gates) {
+  let selected = 0;
+  const samples = [
+    ["B", 5, 8, "B owns term 5. Revision 8 arrived late. Would a term check alone protect revision 9?", "The term matches, but accepting 8 would replace newer prices. Revision 9 stays."],
+    ["A", 4, 10, "The old leader offers a newer snapshot. Is freshness enough?", "A has lost authority. Leave 9 in place and ask B to retrieve 10 from the source."],
+    ["B", 5, 10, "The current leader has fetched revision 10. Which conditions must hold together?", "The registered leader supplies a newer complete snapshot. Publish 10 in the same atomic write that checks both conditions."]
+  ];
+  gates.querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
+    const action = button.dataset.sample;
+    const show = action === "check";
+    if (!show) selected = action === "reset" ? 0 : Number(action);
+    const [who, term, rev, prompt, answer] = samples[selected];
+    const packet = who + " · term " + term + " · revision " + rev;
+    const authorised = term === 5, fresh = rev > 9;
+    const saved = "Term 5 · revision " + (show && authorised && fresh ? rev : 9);
+    gates.querySelectorAll("[aria-pressed]").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.sample) === selected));
+    gates.querySelector("[data-packet]").textContent = packet;
+    gates.querySelector("[data-term]").setAttribute("class", show ? (authorised ? "win" : "wait") : "row");
+    gates.querySelector("[data-rev]").setAttribute("class", show ? (fresh ? "win" : "wait") : "row");
+    gates.querySelector("[data-a]").textContent = show ? (authorised ? "5 = 5 · pass" : "4 ≠ 5 · stop") : "Term = 5?";
+    gates.querySelector("[data-b]").textContent = show ? (fresh ? "10 > 9 · pass" : "8 < 9 · stop") : "Revision > 9?";
+    gates.querySelector("[data-saved]").textContent = saved;
+    gates.querySelector("[aria-live]").textContent = show ? answer : prompt;
+    gates.querySelector("svg").setAttribute("aria-label", packet + ". Store " + saved + ". " + (show ? answer : prompt));
+  }));
+}
+})();
+</script>
+</body>
+</html>

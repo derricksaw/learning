@@ -81,7 +81,7 @@ output{color:var(--blue);float:right}
 <section id="topic-26">
 <div class="id">26 · Requirement analysis</div>
 <h2>“Can we cache the claim screen?”</h2>
-<p class="lead">It is the last day to submit expenses. Employees say the page hangs. Finance sees two submissions for one receipt. An engineer has already proposed a cache. What is the problem you are being asked to solve?</p>
+<p class="lead">It is the last day to submit expenses. Employees say the page hangs. Finance sees two rows for one receipt. An engineer has already proposed a cache. What is the problem you are being asked to solve?</p>
 <div class="order-lab" data-topic="26"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/018-cancellation-contract.md" target="_blank" rel="noopener noreferrer">018 · Specify a cancellation cutoff →</a></div>
 <div class="panel"><div class="tools" id="quotes"><button>Employee</button><button>Finance</button><button>Engineer</button></div>
 <div class="study-drawing">
@@ -119,8 +119,22 @@ output{color:var(--blue);float:right}
 <p class="study-point"><b>Whose evidence do you have?</b>Compare what each person can observe. A second receipt on screen does not tell you how many claims were committed.</p></div>
 <div class="pair"><blockquote id="quote"></blockquote><div aria-live="polite"><b id="quoteTag"></b><p id="meaning"></p></div></div></div>
 <p>A <strong>requirement</strong> says what outcome matters and under which conditions. A proposed design is one way to achieve it. Ask what someone was trying to accomplish, what they observed and how they would recognise success. The answers here separate two outcomes. Employees want to know whether the claim exists. Finance needs one canonical submission.</p>
-<div class="callout"><b>Rewritten problem</b><p>When an employee loses the submission response, they must be able to recover a definitive claim reference without creating a second claim for the same receipt.</p></div>
+<div class="callout"><b>Rewritten problem</b><p>After a lost reply, the employee must be able to find the original claim if it was accepted, or safely finish submitting if it was never accepted and is still eligible. Either way, Finance must find at most one claim for that employee and verified receipt.</p></div>
 <p>Separate evidence from speculation. Correlate one receipt with request attempts, committed claim IDs and the result shown in the browser. Two requests could be a harmless retry. Two display rows could come from a join. Two committed IDs call for a write-side investigation. A faster read may be useful after you establish which path failed.</p>
+<h3>What would a cache actually fix?</h3>
+<p>Try finishing this sentence before you sketch a cache. “I would invest in a faster read if …” Now inspect a synthetic export from Finance. It lists one line per cost allocation.</p>
+<svg role="img" aria-label="The same claim C42 appears on two lines for receipt R5, with £30 charged to lab and £18 to travel." style="display:block;width:100%;max-width:430px;height:auto;margin:1em auto" viewBox="0 0 340 136">
+<rect x="0" y="0" width="340" height="136" rx="12" fill="#f4f7fb"/>
+<text x="14" y="26" style="font: 600 14px system-ui,sans-serif;fill:#435675;text-anchor:start">Receipt</text>
+<text x="105" y="26" style="font: 600 14px system-ui,sans-serif;fill:#435675;text-anchor:start">Claim</text>
+<text x="187" y="26" style="font: 600 14px system-ui,sans-serif;fill:#435675;text-anchor:start">Team</text>
+<text x="321" y="26" style="font: 600 14px system-ui,sans-serif;fill:#435675;text-anchor:end">Split</text>
+<rect x="8" y="39" width="324" height="36" rx="6" fill="#fff"/><text x="20" y="63" style="font: 600 15px system-ui,sans-serif;fill:#192e46;text-anchor:start">R5</text><text x="105" y="63" style="font: 700 15px system-ui,sans-serif;fill:#314e95;text-anchor:start">C42</text><text x="187" y="63" style="font: 500 15px system-ui,sans-serif;fill:#192e46;text-anchor:start">Lab</text><text x="319" y="63" style="font: 600 16px system-ui,sans-serif;fill:#192e46;text-anchor:end">£30</text>
+<rect x="8" y="84" width="324" height="36" rx="6" fill="#fff"/><text x="20" y="108" style="font: 600 15px system-ui,sans-serif;fill:#192e46;text-anchor:start">R5</text><text x="105" y="108" style="font: 700 15px system-ui,sans-serif;fill:#314e95;text-anchor:start">C42</text><text x="187" y="108" style="font: 500 15px system-ui,sans-serif;fill:#192e46;text-anchor:start">Travel</text><text x="319" y="108" style="font: 600 16px system-ui,sans-serif;fill:#192e46;text-anchor:end">£18</text>
+</svg><details><summary>Does the export justify caching the claim list?</summary>
+<p>These lines account for £48 on one reference. They give no evidence about page speed. Group by claim ID to investigate splits, then look for <em>distinct</em> committed claim IDs for the same employee and receipt. A report could omit a claim.</p>
+<p>If the authoritative record is correct and repeated reads dominate the delay, test a cache against the <a href="#topic-28">first-click target</a>. If a stale “no claim” encourages resubmission, bypass the cache on recovery. If the store has two claims, start with <a href="#topic-32">the writer rule</a>.</p>
+</details>
 <details><summary>Support says all duplicate reports came from the mobile app. Can we scope the fix to mobile?</summary><p>First check how many web users submit claims and whether their duplicates are detected. Reproduce the loss of a reply through each client. A mobile double-tap guard can reduce repeated work. If both clients reach a shared writer, that writer still has to protect the rule.</p></details>
 </section>
 
@@ -382,7 +396,7 @@ output{color:var(--blue);float:right}
 <div class="scroll"><table><thead><tr><th>Rule</th><th>Verified?</th><th>Amount</th><th>Outcome</th></tr></thead><tbody id="rules"></tbody></table></div>
 <div class="tools"><label for="valid"><input id="valid" type="checkbox" checked> Verified</label><select id="money" aria-label="Claim amount"><option value="9999">£99.99</option><option selected value="10000">£100.00</option><option value="10001">£100.01</option></select></div>
 <p id="hits" role="status" class="callout"></p></div>
-<p>Check coverage and uniqueness separately. Every allowed input needs a matching row, and no input should match two rows. The word “any” deliberately combines outcomes for unverified evidence. A first-match implementation could hide an overlap, making the outcome depend on row order. Have the policy owner choose the boundary, then turn each boundary example into an acceptance test.</p>
+<p>Check coverage and uniqueness separately. Every allowed input needs a matching row, and no input should match two rows. Try crossing two values off a paper copy of the table. An unverified claim for £100 should still have exactly one outcome. The word “any” deliberately combines outcomes for unverified evidence. A first-match implementation could hide an overlap, making the outcome depend on row order. Have the policy owner choose the boundary, then turn each boundary example into an acceptance test.</p>
 <details><summary>Finance adds a mandatory review for overseas travel. Can you just append a row?</summary><p>A verified £80 travel claim would also match the standard row. Decide whether overseas status overrides the amount rule. If it does, constrain the existing verified rows to domestic claims and add the overseas case. Clarify whether unverified travel evidence still needs correction first.</p></details>
 </section>
 
@@ -436,6 +450,7 @@ Content-Type: application/json
 <tr><td>Unverified R5</td><td>422 with a field error, no claim created</td><td>Verify the receipt before a new submission.</td></tr>
 <tr><td>No response</td><td>Outcome unknown</td><td>Retry K1 and the same payload within the retry window.</td></tr></tbody></table></div>
 <p>Bind K1 to the accepted business fields and result in the same transaction as the claim. In this design, concurrent attempts wait for that transaction or get a bounded temporary failure and retry with the same key. Retain successful bindings for 24 hours. After expiry, the receipt rule still prevents a duplicate, but callers must use receipt lookup to resolve old outcomes. The retention period and replay responses are local design choices.</p>
+<p><strong>Rebuild the caller’s decision from one field.</strong> Cover the problem type and keep only HTTP 409. For K1 with a changed amount, the caller must stop and correct the input. For K2 colliding with an existing claim, it can offer to open that claim. Both are conflicts. The missing distinction changes the next safe action.</p>
 <p>Give clients stable error types and a human-readable detail. For example, the response media type <code>application/problem+json</code> can carry a type URI for key reuse. A caller should branch on the type, without parsing a translated sentence.</p>
 <details><summary>Can a gateway safely retry every POST automatically?</summary><p>No general POST guarantee makes that safe. The gateway would need to know that the operation supports repetition, preserve the key, authentication and business inputs, and respect a retry budget. The key only helps within its documented scope.</p></details>
 </section>

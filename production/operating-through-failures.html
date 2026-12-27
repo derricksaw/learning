@@ -184,7 +184,8 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 </figure>
 <p>The publisher sends at displayed +150 ms, or reference +110 ms. The worker receives at displayed +100 ms, or reference +130 ms. The real delivery took 20 ms in this example. Even without the offsets, a matching send must precede receipt. A timestamp from a different desk alone cannot establish that an editor saw the correction.</p>
 <p>Within one process, preserve program order where execution is sequential. Add a directed edge from each send to its matching receive. Follow chains of these edges to derive what happened before what. If neither event can be reached from the other, the evidence gives no causal order. Independent events need not be simultaneous.</p>
-<p>A monotonic timer can measure local elapsed time. A story revision assigned atomically by one authority orders edits of that story. It cannot order edits of another story. When a reader receives revision 18 before 17, it can apply 18 directly only if the relevant data are complete. A change that depends on 17 needs the missing update or a fresh snapshot. <a href="https://lamport.azurewebsites.net/pubs/time-clocks.pdf">Lamport’s account of causal ordering</a>.</p>
+<p>A monotonic timer can measure local elapsed time. A story revision assigned atomically by one authority orders edits of that story. It cannot order edits of another story.</p>
+<p>Suppose revision 17 withdraws S7 and revision 18 fixes its headline. A search worker at 16 receives 18 first. If 18 carries only the new headline, advancing straight to 18 could leave a withdrawn story searchable and cause the worker to discard 17 as old. Stop serving the uncertain entry and fetch a complete authorised snapshot, or replay the gap in order. A full snapshot at 18 that includes the withdrawal lets the worker skip 17 for this view. A <a href="../software-design/platform-system-design.html#topic-138">history of who withdrew it</a> still needs the original action. <a href="https://lamport.azurewebsites.net/pubs/time-clocks.pdf">Lamport’s account of causal ordering</a>.</p>
 <div class="review"><div class="eyebrow">Read a different log</div>
 <p>Two services record writes 8 ms apart. Each clock can be wrong by 5 ms. Can you declare a winner from these times?</p>
 <details><summary>Show answer</summary><p>The possible relative error reaches 10 ms. The true order can reverse. Look for an authoritative commit sequence for that resource or a causal edge such as a response that triggered the next write. A request start time alone cannot settle the order of commits.</p></details></div>
@@ -259,9 +260,25 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <svg class="sketch" id="recoverySketch" role="img" aria-label="Minutes of data at risk before the outage and minutes to restore service after it. Compare each with its separate target."></svg>
 <div class="plot" id="drplot"></div>
 <p id="result" class="note" aria-live="polite"></p>
-<figcaption>Minutes since the outage along a fixed 90-minute scale. Detection and decision take 8 minutes, validation takes 10, and cutover takes 6. Steps are sequential in this illustration. The recoverable point covers all required stores consistently.</figcaption>
+<figcaption>The upper drawing uses different scales on either side of 10:00. The left covers 30 minutes of possible loss and the right covers 90 minutes offline. The stage bars below use the same 90-minute scale as the right side. Detection and decision take 8 minutes, validation takes 10, and cutover takes 6. Steps are sequential in this illustration. The recoverable point covers all required stores consistently.</figcaption>
 </figure>
 <p>At the initial settings the restored state reaches 09:56, meeting the five-minute target. Editors can publish at 10:48, missing the 45-minute target by three minutes. Faster replication might narrow the four-minute gap without shortening the restore. A pre-provisioned environment might shorten the restore while leaving exactly the same gap.</p>
+<h3>Find the last complete story</h3>
+<p>Now drop one assumption from the controls. The newsroom restores its story records and photographs separately. The story log is complete through 09:58. The image store is complete through 09:53, with no later files. At 09:54 an editor uploads image I7 and at 09:55 publishes a safety notice that requires it.</p>
+<svg class="sketch" style="max-width:390px" viewBox="0 0 300 162" role="img" aria-label="From 09:50 to the 10:00 outage, the image restore reaches minute 53 and story restore reaches minute 58. Image I7 was uploaded at minute 54 and referenced at minute 55.">
+<g fill="#172f46"><text x="10" y="17">Images</text><text x="122" y="17">09:54 · I7 uploaded</text>
+<path d="M10 37H290M10 107H290" stroke="#c8d5df" stroke-width="8"/>
+<path d="M10 37H94M10 107H234" stroke="#086654" stroke-width="8"/>
+<path d="M122 25V47L150 92V115" fill="none" stroke="#a33819" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="9" y="86">Stories</text><text x="156" y="86">09:55 · Uses I7</text>
+<text x="94" y="61" text-anchor="middle">09:53</text><text x="234" y="132" text-anchor="middle">09:58</text>
+<text x="8" y="153">09:50</text><text x="292" y="153" text-anchor="end">10:00 outage</text></g>
+</svg>
+<p>Trace the notice back to its image. Does the 09:58 restore establish the five-minute recovery point? Which missing evidence could change your answer?</p>
+<details><summary>Check the dependency in the restored data</summary>
+<p>The notice survived but its required image did not. From the two cutoffs alone we can rely only on a common point through 09:53, seven minutes back, assuming the stores were consistent then. We know the restored set is incomplete at 09:55 because the notice points to a missing file.</p>
+<p>If an independent archive has I7, verify the exact version, restore it and check every reference and required change through at least 09:55. That may meet the recovery point. Count the repair and checks against the 45-minute recovery time too. Hiding a broken notice may contain harm while leaving the recovery target unmet.</p>
+</details>
 <h3>Rehearse the return to service</h3>
 <ol>
 <li><strong>Identify the last trustworthy point.</strong> A replica may already contain a mistaken deletion. Restore an isolated copy from a known-good backup and replay verified logs up to the safe point. Keep access to keys, configuration and runbooks independent of the failed region.</li>

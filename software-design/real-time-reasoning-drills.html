@@ -126,15 +126,16 @@ noscript p{margin:16px auto;padding:14px}
 <section id="topic-159">
 <div class="overline">159 / Six short conversations</div>
 <h2>Find the decision in a conversation</h2>
-<p>Picture what the speaker will do after you reply. Do they need a time, an explanation or a choice? Ask for one fact that would change the answer.</p>
+<p>Picture what the speaker will do after you reply. Do they need a time, an explanation or a choice? Before you ask for a fact, try answering your own question two ways. “If they say yes, I’ll ___. If they say no, I’ll ___.” If both lead to the same reply, listen again for the choice, quantity or explanation the speaker needs.</p>
 <div class="order-lab" data-topic="159"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="guide"><span>“We’re deciding whether…”</span><span>“The fact I need is…”</span></div>
 <div id="conversation"></div>
+<p class="sub">After checking your choices, read the interruption aloud. Answer it before you open the reply. Compare the first few words of your original answer with the new one. Did the speaker change the goal or just give you better evidence?</p>
 </section>
 <section id="topic-160">
 <div class="overline">160 / Six changing situations</div>
 <h2>Track a changing set of facts</h2>
-<p>Read each connection as a sentence. For the containers and train times, name what encloses or precedes what. Change only the link the speaker updates. For each claim, try making it true, then false. Can both versions fit all the facts?</p>
+<p>Read each connection as a sentence. For the containers and train times, name what encloses or precedes what. Keep every direct link unless the speaker changes it. Recheck any conclusion that used a changed link. If another route could still support it, look for evidence on that route too. For each claim, try making it true, then false. Can both versions fit all the facts?</p>
 <div class="order-lab" data-topic="160"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/015-billing-review.md" target="_blank" rel="noopener noreferrer">015 · Review a batch for finance →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="guide"><span><b>Follows</b> · must be true</span><span><b>Ruled out</b> · cannot be true</span><span><b>Open</b> · either is possible</span></div>
 <div id="relationships"></div>
@@ -150,7 +151,8 @@ noscript p{margin:16px auto;padding:14px}
 const conversations=[
 {
  title:'The film',
- quote:'Last time we missed the opening. We can be in our seats by 7:20 tonight. Can we catch the whole film?',
+ followup:['“The listing says 7:10, including trailers. They run for 15 minutes.” Can we make it?','If trailers start on schedule, the first scene is at 7:25. We can be seated five minutes early. Checking only the listing would turn a possible plan down.'],
+ quote:'Last time we missed the opening. The earliest we can be in our seats tonight is 7:20. Can we catch the whole film?',
  hint:'Imagine the first scene is already playing when you sit down. Which two times would you compare?',
  reply:'Can we see the whole film? We can be seated at 7:20. What time does the film itself start?',
  checks:[
@@ -161,7 +163,8 @@ const conversations=[
 },
 {
  title:'A table for everyone',
- quote:'The café seats five. The hall seats twelve. We’ll have at most twelve people. Can you pick the smaller place that fits everyone?',
+ followup:['“Actually we must book before the count comes in. We have to guarantee every seat.” Which venue?','Book the hall. The largest allowed group is twelve. The café might fit the eventual group, but even six people would break the guarantee. Waiting for the final number is no longer an option.'],
+ quote:'The café seats five. The hall seats twelve. We’ll have at most twelve people. Once the final count is in, can you pick the smallest place that fits everyone?',
  hint:'Try a group of four, then a group of seven. What fact made you switch?',
  reply:'We need to choose a venue. How many people are coming? Up to five means the café, otherwise the hall.',
  checks:[
@@ -172,6 +175,7 @@ const conversations=[
 },
 {
  title:'Shift cover',
+ followup:['“Lee arrived at 6:07. I showed Lee the ropes and worked through 6:18.” All extra minutes worked count. What goes on the sheet?','Enter 18 minutes. Arrival and the end of your work are separate events. The eleven minutes of handover still count.'],
  quote:'My shift ended at six. Lee was delayed again. I covered until Lee took over. How many extra minutes should I put on my timesheet?',
  hint:'Imagine Lee takes over at 6:10 and then imagine 6:25. The answer changes units from a clock time to something else.',
  reply:'You need the extra minutes after six. When did Lee actually take over? If it was 6:25, that’s 25 minutes.',
@@ -183,6 +187,7 @@ const conversations=[
 },
 {
  title:'The old menu',
+ followup:['“Both guests opened the same link. One sees old prices, one sees new.” Where would you look next?','Ask them to show the final address and the page each received. A shared starting link can redirect to different pages. If the final addresses match, compare the versions delivered or stored on each device before blaming a cache.'],
  quote:'We replaced the menu online. Two guests still saw the old prices. Before we change anything else, how did they get the old menu?',
  hint:'An old attachment and the current website could show different prices. Find the first place the two stories differ.',
  reply:'We need to trace the old prices. Can the guests show us the link or attachment they opened?',
@@ -194,6 +199,7 @@ const conversations=[
 },
 {
  title:'One box can go',
+ followup:['“Correction. Two are due today and the van still has one place.” Can you keep the original promise?','One place cannot take two boxes. Ask when each is due and whether another route can still reach one in time. If neither has another route, flag the shortfall and get a priority decision. Picking a box alone leaves a deadline exposed.'],
  quote:'We should get a bigger van. Anyway, the driver can take one more box. Only one box is due today. We must meet that deadline. Which of the three should I hand over?',
  hint:'Put the bigger van aside. What can the person with the boxes still change before the driver goes?',
  reply:'Send the one due today. Which label has today’s delivery date?',
@@ -205,6 +211,7 @@ const conversations=[
 },
 {
  title:'A revised promise',
+ followup:['“There is a ramp. It is locked after five. Our event ends at six.” What would you check?','Ask whether someone can keep a step-free route open through the last departure. The ramp may solve arrival while leaving people without a way out.'],
  quote:'I was going to ask which hall is cheaper. Forget that. We promised a step-free route. The lift will be out during our event. Can we keep the booking and still keep that promise?',
  hint:'Listen for the withdrawn question. A broken lift rules out one route. What about the others?',
  reply:'We need to know whether the booked hall still offers step-free access. Is there a usable step-free route for the event without that lift?',
@@ -218,6 +225,7 @@ const conversations=[
 const situations=[
 {
  title:'The red scarf',
+ followup:['“Tali gives the scarf back to Maya.” Who wears it now?','Maya has it. She could put it on or carry it. “Gives back” establishes a transfer of possession. To establish who wears it, ask what happened next.'],
  setup:'Each scarf is worn by at most one person at a time.',
  links:[['Red scarf','worn by','Maya','Tali'],['Blue hat','worn by','Nina']],
  update:'Maya takes off the scarf. Tali puts it on.',
@@ -231,6 +239,7 @@ const situations=[
 },
 {
  title:'Two drafts',
+ followup:['“Noor takes over all of Lee’s remaining reviews too.” Which of your claims changes?','Noor now reviews both drafts. The second instruction includes Kai’s draft because Lee was still its reviewer. It says nothing about the person reviewing a draft written by Lee.'],
  setup:'Each draft has one current reviewer. The writer and reviewer are different roles.',
  links:[['Jo’s draft','reviewed by','Lee','Noor'],['Kai’s draft','reviewed by','Lee']],
  update:'Noor takes over the review of Jo’s draft only.',
@@ -244,6 +253,7 @@ const situations=[
 },
 {
  title:'The sealed tin',
+ followup:['“Correction. Pia took the key out before sealing the tin.” Is the key in the garage?','Open. The tin still moves to the garage, but the key could have stayed in the studio or travelled in Pia’s pocket. The first link in the chain is missing.'],
  setup:'The studio and garage are separate rooms. The tin stays sealed.',
  links:[['Spare key','inside','Tin'],['Tin','stored in','Cupboard','Garage'],['Cupboard','in','Studio']],
  update:'Pia carries the tin from the cupboard to the garage. The cupboard stays put.',
@@ -257,6 +267,7 @@ const situations=[
 },
 {
  title:'A connection',
+ followup:['“Elm will wait until 10:13. It takes four minutes to change trains.” Does that fix it?','Pine arrives at 10:10, so Ari can reach Elm at 10:14 at the earliest. The trains overlap for three minutes. That leaves a one-minute shortfall.'],
  setup:'Ari needs both trains, first Pine and then Elm. Each runs once today. All times are local.',
  links:[['Pine','arrives at','Bay'],['Pine','arrival','10:10'],['Elm','leaves from','Bay'],['Elm','departure','10:20','10:05']],
  update:'Elm will leave 15 minutes earlier. Pine is on time.',
@@ -270,6 +281,7 @@ const situations=[
 },
 {
  title:'Handing over a team',
+ followup:['“The list of individual grants is complete and empty.” What can you now say about Kim?','Kim cannot edit the brief. Losing the role closed one route. Knowing the list is complete closes the other. A blank page without that assurance would leave the question open.'],
  setup:'Each team has one lead. Each lead can edit all files of that team. Other people can edit only with a separate grant.',
  links:[['Green','led by','Kim','Dev'],['Blue','led by','Sam'],['Brief','belongs to','Green']],
  update:'Dev replaces Kim as Green’s lead. No individual permissions are listed.',
@@ -283,6 +295,7 @@ const situations=[
 },
 {
  title:'A swap and a move',
+ followup:['“Correction. The depot swap was cancelled. The driver change stands.” Rebuild both trips.','Van 1 keeps A and goes to Hill with Bo. Van 2 keeps B and goes to Lake. Cancelling a destination change leaves the new driver in place. Ira’s next trip is still open.'],
  setup:'Each parcel stays in one van. A van visits just its assigned depot. The van’s driver may change.',
  links:[['Parcel A','in','Van 1'],['Parcel B','in','Van 2'],['Van 1','assigned to','Hill','Lake'],['Van 2','assigned to','Lake','Hill'],['Van 1','driven by','Ira','Bo']],
  update:'The vans swap depots. Bo replaces Ira on Van 1. Neither parcel moves between vans.',
@@ -694,6 +707,8 @@ function practice(id,cases,linked){
       (s.elapsed!==null?'<p class="sub">Elapsed time · '+(s.elapsed/1000).toFixed(1)+' seconds</p>':'')+
       (s.draft.trim()?'<p class="answer-note"></p>':'')+
       '<div class="model"><b>One way to say it</b>'+item.reply+'</div>'+rows.join('')+
+      '<div class="feedback"><b>Someone interrupts</b><p>'+item.followup[0]+'</p>'+
+      '<details class="followup"><summary>Compare a reply</summary><p>'+item.followup[1]+'</p></details></div>'+
       (done?'<p class="challenge">'+(revisit===-1?'All six checked. Try saying your answer once more without the choices.':'All six checked. Select a case marked “Revisit” to try it again.')+'</p>':'')+
       '<div class="tools"><button class="retry">Retry this case</button>'+
       (done?revisit!==-1&&revisit!==index?'<button class="primary resume">Revisit a case</button>':'':'<button class="primary resume">Next case →</button>')+'</div>';

@@ -107,6 +107,7 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 </div>
 <p class="reply" id="pencil" aria-live="polite">Circle “opens”. A completed scan proves one earlier event. Which actor could still refuse permission?</p>
 </figure></div>
+<p><b>Try this reply before you add a box.</b> “I heard the scan finished. Are we asking what is holding up collection 42 now, or whether we can promise noon?” For the first, mark each missing input at the Gate. For the second, add the time each provider can commit to. If the curator wants the blocker, a complete map of the museum costs time and still needs a status check.</p>
 <p><b>Read the sketch back as sentences.</b> A request for permission points to the decider. A time constraint points to the later task. If you walk all three arrows as a timeline, the drawing will lie to you. Repeat a box with the same name when the lines would cross. Distinguish the build task from the service that serves its output.</p>
 <details><summary>The Desk approved yesterday’s file list. Which mark is missing?</summary><p>Attach the same manifest version to the decision and the Gate’s read. Approval for list 6 cannot authorise files added in list 7 unless the policy explicitly covers later changes. Draw “approves list 6” and “reads list 7” before alleging a broken service.</p></details>
 </section>
@@ -149,6 +150,7 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 </svg><p class="aside">Trace the highlighted arrows. They always point towards the required version, even when reading down a column.</p>
 <h3>Convert one requirement</h3>
 <p>The new Manifest reads a field written by the new Import job. Put a cross at <b>M, I</b>. A cross at I, M would force the writer to wait for its reader. This rollout needs only the first direction.</p>
+<p>Cover the arrowheads and try a one-sided change. Can Import upgrade while Manifest stays old? Yes, assuming the new job still supplies the old fields. Can Manifest upgrade while Import stays old? No, the new field would be missing. The row belongs to the component that has to wait. If both answers were no, you would need two crosses.</p>
 <h3>Trace the consequences</h3>
 <p>Before switching to “Down”, predict who directly waits for Manifest. Now select Import. Trace the impact beyond the highlighted column by visiting each consumer’s column in turn. Keep a list of visited names to avoid counting the Gate twice.</p>
 <p>Import depends on the new Schema. Lay the table beside a rollout ticket and ask which requirement each cross records. Include only hard constraints. The earlier scan is an operational task outside this interface upgrade.</p>
@@ -234,6 +236,25 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 </div>
 <h3>Which finish are you protecting?</h3>
 <p>Move the deadline to 13:00. Predict the result of starting repairs at 10:00. The first hour of delay uses the gap at the join. The second moves the opening but still meets the promise. A negative deadline margin means the current plan already misses. Slack shared by successive tasks can be spent only once.</p>
+<h3>Catch the same spare hour being promised twice</h3>
+<p>Split Repairs into one hour of cleaning followed by one hour of retouching. Both operators ask to use “the spare hour”. Track the finish of each band against the last possible start of publishing.</p>
+<div class="study-pair">
+<svg class="study-plot" viewBox="0 0 350 202" role="img" aria-label="With no delays, cleaning then retouching finishes at ten. Delaying cleaning by one hour moves the finish to eleven. With another hour waiting for retouching, repairs finish at noon.">
+<g font-size="14" fill="#16364c">
+<rect x="10" y="6" width="15" height="15" fill="#185a89"/><text x="33" y="19">Clean</text>
+<rect x="92" y="6" width="15" height="15" fill="#89cbb1"/><text x="114" y="19">Retouch</text>
+<rect x="205" y="6" width="15" height="15" fill="#fff1d9" stroke="#aa6b21" stroke-dasharray="3 2"/><text x="229" y="19">Wait</text>
+<g text-anchor="middle"><text x="100" y="49">08</text><text x="158" y="49">09</text><text x="216" y="49">10</text><text x="274" y="49">11</text><text x="332" y="49">12</text></g>
+<text x="7" y="80">Original</text><text x="7" y="122">First delay</text><text x="7" y="164">Both</text>
+<path d="M100 60h58v29h-58zM158 102h58v29h-58zM158 144h58v29h-58z" fill="#185a89"/>
+<path d="M158 60h58v29h-58zM216 102h58v29h-58zM274 144h58v29h-58z" fill="#89cbb1"/>
+<path d="M100 102h58v29h-58zM100 144h58v29h-58zM216 144h58v29h-58z" fill="#fff1d9" stroke="#aa6b21" stroke-dasharray="3 2"/>
+<path d="M274 53V179" stroke="#892d1f" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="274" y="197" fill="#892d1f" text-anchor="middle">Ready by 11</text>
+</g></svg>
+<div><p>Both operators point to a task that can start an hour later than first planned. Which row misses noon, and how could you keep the promise without speeding up either task?</p>
+<details><summary>Compare two meanings of “an hour later”</summary><p>The last row adds two separate waits. Repairs finish at noon, so publishing ends at 13:00. Instead, agree absolute starts of 09:00 for cleaning and 10:00 for retouching. Each starts an hour later than originally planned, but there is no second gap. Both inputs reach publishing at 11:00.</p></details></div>
+</div>
 <details><summary>Suppose both inputs take three hours. Would cutting one hour from Rights open the page sooner?</summary><p>No. Both branches are critical in the earliest schedule. Repairs still ends at 11:00. Shortening both branches by an hour would help. So would shortening the shared publishing step, if the final checks could still be completed.</p></details>
 </section>
 <section id="topic-176">
@@ -251,6 +272,7 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 <div class="reply" id="resource" aria-live="polite"></div>
 </figure>
 <p><b>Draw the extra constraint in pencil.</b> If Jo checks first, add Rights → Repairs, labelled “Jo becomes available”. Reversing the order changes who waits. Both orders require five hours of Jo before the one-hour publication. A qualified second person can remove two hours of overlap lost to staffing. The four-hour dependency path still sets a lower bound.</p>
+<p><b>Negotiate the arrival time.</b> To open at noon, ask for a repair specialist by 09:00. That is the last start that fits two hours of repairs before 11:00. If Lee can only arrive at 10:00, the chart supports offering 13:00. A second person for the final hour of publishing would save no time under these rules.</p>
 <details><summary>Lee can only check rights and arrives at 10:00. When is the earliest opening?</summary><p>14:00. If Jo repairs first, Lee checks from 10:00 to 13:00, then publishing ends at 14:00. If Jo checks first, Lee cannot take the repairs. With indivisible tasks, neither arrangement beats Jo working alone. Ask what the extra person can actually do before buying capacity.</p></details>
 </section>
 <section id="topic-177">
@@ -346,6 +368,7 @@ td.lit{outline:2px solid var(--blue);outline-offset:-2px;background:var(--sky);c
 <p class="reply" id="audit" aria-live="polite"></p>
 </figure>
 <p><b>Keep the promised path visible</b> while you challenge the inventory. The API saves approval and job in one transaction. The worker must verify list 7 before publishing. A missing arrow might be a drawing omission. A deployment with no authorised writer is a design gap. Check the running version, database grants and committed row for R41. A log saying “starting publish” cannot establish that the transaction committed.</p>
+<p>Now draw a worker with the right grant but a subscription to the wrong queue. The boxes and permissions still look convincing. Put the queue name on both ends of the connection. Follow the job for R41 from the committed enqueue to a claim by that worker. If no claim appears, inspect routing and worker health before changing the state machine.</p>
 <p>To sketch the views separately, revisit <a href="behaviour-diagrams.html#topic-16">sequence diagrams</a> and <a href="behaviour-diagrams.html#topic-18">state diagrams</a>.</p>
 <details><summary>The worker logs “Published R42, list 7” at noon. Does that close the investigation?</summary><p>No. R42 may be a retry with its own request row. Match collection, version and request identity, or find an explicit link from R41 to the canonical operation. The page could be public while the original request still waits. Check each promise against its own record.</p></details>
 </section>

@@ -1,5 +1,7 @@
 # 146. LRU Cache
 
+[**Predict evictions and replay the cache →**](assets/146-lru-cache/walkthrough.html)
+
 Problem: [LeetCode 146 — LRU Cache](https://leetcode.com/problems/lru-cache/description/) · Medium
 
 Language: Java
@@ -385,7 +387,7 @@ This correction compiled and produced the expected outputs for the example and a
 
 ### Remaining complexity requirement
 
-The corrected list-and-map approach is behaviorally consistent for these checks, but not the required efficient solution. Removing a key value requires searching up to `C` list entries, so a successful `get` or existing-key `put` is `O(C)` in the worst case. Space is `O(C)`. The map locates a value without locating that value's internal list node. To meet average `O(1)` operations, use the earlier reference design mapping keys directly to nodes in a doubly linked list, or a suitable access-ordered library map.
+The corrected list-and-map approach is behaviorally consistent for these checks, but not the required efficient solution. Removing a key value requires searching up to `C` list entries, so a successful `get` or existing-key `put` is `O(C)` in the worst case. Space is `O(C)`. The map locates a value without locating that value's internal list node. To meet average `O(1)` operations, map keys directly to nodes in a doubly linked list, or a suitable access-ordered library map.
 
 The focus is now the invariant: exactly one ordering entry per cached key, with only successful reads and writes changing recency. The learner's implementation remains in revision; the temporary correction is assistant-provided, not a successful learner retry.
 
@@ -488,6 +490,23 @@ For a cache ordered `A → B`, a successful `get(A)` moves its known node before
 
 Only neighbours change; there is no list search. A plain `LinkedList.remove(value)` must first find the value, which is why the earlier correction remains linear-time.
 
+### Find the omitted write
+
+Suppose `get(B)` returns the right value and a forward walk shows the right order. Start at the newest node in the lower drawing and follow **three** `prev` pointers. Which assignment did the detach step miss?
+
+![Before the hit, the list reads A, B, C. After the hit, the forward links read A, C, B. The curved pointer goes from C to B.](assets/146-lru-cache/stale-prev.svg)
+
+The drawing omits the sentinels. A’s predecessor should still be `head`. · [SVG source](assets/146-lru-cache/stale-prev.svg)
+
+<details>
+<summary>Show answer</summary>
+
+You visit **B → C → B → C**. The first wrong step is from C back to B. Before moving B, its neighbours were A and C. The code bypassed B in one direction by assigning `A.next = C` but missed `C.prev = A`. In the reference method that second assignment is `node.next.prev = node.prev`. Do it while B still identifies its old neighbours.
+
+A useful check starts at `head` and follows each `next` link one step, then immediately follows `prev` back. That round trip must return to the same node. For a capacity-one cache, which nodes must point to each other while its only entry is detached? The two sentinels. The same two assignments work even there.
+
+</details>
+
 ### Why it works
 
 Maintain two invariants: each live key maps to exactly one node in the list, and the list orders entries from oldest to newest last use. The empty cache satisfies both. A hit or update moves its node to the newest end, preserving the relative order of all other entries. An insertion adds one map entry and one newest node. If eviction is necessary, the oldest node is exactly the LRU entry; removing it from both structures restores the capacity bound without breaking either invariant. A miss leaves both structures unchanged.
@@ -496,7 +515,9 @@ For capacity 2, `put(1,10)`, `put(2,20)` gives logical order `1 → 2`. `get(1)`
 
 ### Complexity and tradeoff
 
-Let `C` be the capacity. Each operation performs a constant number of map operations and pointer changes: average `O(1)` time per `get` or `put`, with `O(C)` auxiliary space. Hash map performance assumes suitable hash distribution; see the [Java HashMap documentation](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html). A stack scan to locate and reposition a key would instead take `O(C)` time. Java's access-ordered `LinkedHashMap` is a shorter library-based alternative; explicit nodes make the lookup and ordering mechanics visible for this exercise.
+Let `C` be the capacity. Each operation performs a constant number of map operations and pointer changes: average `O(1)` time per `get` or `put`, with `O(C)` auxiliary space. Hash map performance assumes suitable hash distribution; see the [Java HashMap documentation](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/HashMap.html). A stack scan to locate and reposition a key would instead take `O(C)` time. If a library implementation is allowed, an [access-ordered `LinkedHashMap`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/LinkedHashMap.html) can maintain recency with an eldest-entry removal rule for capacity. Test the choice by reading the oldest key before overflowing the cache. Default insertion order would evict the key just read.
+
+In a shared cache, even a successful `get` can relink entries. A [read lock shared by several callers](../java/concurrency-and-thread-pool-design.md#mutual-exclusion-shared-readers-and-permits) would let those moves interfere. The exercise assumes sequential operations.
 
 ## Validation
 
@@ -513,18 +534,14 @@ Let `C` be the capacity. Each operation performs a constant number of map operat
 - An update must not increase entry count or evict an unrelated key.
 - Efficient reordering requires direct access to the ordering node; a plain stack does not provide that.
 
-1. Predict: does put(existingKey, newValue) evict another entry when the cache is full?
+1. A full cache reads A then B, oldest first. Update A and insert C. Which key leaves? How would updating B instead change the result?
 
    <details>
    <summary>Show answer</summary>
 
-   No. Update its existing node and move it to the newest end. Entry count stays unchanged. Evict only when inserting a new key exceeds capacity.
-
-   For capacity 2 with recency A → B, put(B, newValue) leaves two entries and keeps B newest. Evicting A first would discard valid data even though no additional slot is needed. Reuse B’s existing ordering node; adding another node would break the one-node-per-live-key invariant and could later evict the wrong entry.
+   Updating A makes the order B → A. It still occupies two slots. Inserting C evicts B and leaves A → C. Updating B instead keeps A → B, so inserting C evicts A. Evicting before checking for an existing key would discard A too early in the second case.
 
    </details>
-
-Recall prompt: after a successful lookup of an old entry, which relationships change, and why do they require only constant work?
 
 The learner is revising the LinkedList approach. The latest local attempt compiles and matches the supplied example, but missing reads, updates, and duplicate ordering entries still cause incorrect evictions. An assistant-provided behavioral correction passes the focused checks but retains linear-time removal; the efficient reference solution is recorded above.
 

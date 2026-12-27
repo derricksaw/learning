@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java agents in a running application</title>
+<style>
+body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-ui,sans-serif}
+.standalone .wl{width:min(92%,970px);margin:42px auto 65px}
+.standalone .wl + .wl{padding-top:36px;border-top:1px solid #ccd6de}
+.wl{--ink:#152b43;--blue:#214c9c;--teal:#006653;--fire:#9d3c15;--line:#ccd9dc;color:var(--ink);line-height:1.6;text-wrap:pretty}
+.wl *{box-sizing:border-box}
+.wl h1{font:bold .8rem/1.4 system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin:0 0 12px}
+.wl h2{font:500 clamp(2.05rem,4.4vw,3.4rem)/1.07 Georgia,serif;letter-spacing:-.034em;max-width:25ch;margin:.16em 0 .38em}
+.wl h3{font:700 1.18rem/1.24 system-ui,sans-serif;letter-spacing:-.01em;margin:1.1em 0 .5em}
+.wl p{max-width:75ch;margin:.7em 0 1em}
+.wl .lead{font-size:1.13em;line-height:1.5;max-width:68ch}
+.wl .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(22px,4vw,54px);margin:1.45em 0;align-items:start}
+.wl .grid>*{min-width:0}
+.wl .grid>div>h3:first-child{margin-top:0}
+.wl figure{padding:clamp(10px,1.5vw,18px);background:#eff5f4;border:1px solid #cadbd8;border-radius:14px;text-align:left;margin:0}
+.wl figure>strong{font-size:.95em}
+.wl figcaption{color:#365365;text-align:left;font-size:.87em;line-height:1.52;margin:8px 0 1px}
+.wl svg{display:block;width:100%;max-width:500px;margin:12px auto;height:auto;font-family:system-ui,sans-serif}
+.wl .bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.wl button{font:630 .86rem/1.25 system-ui,sans-serif;border:1px solid #92a8b6;border-radius:8px;background:white;color:var(--ink);cursor:pointer;padding:9px 11px;min-height:42px}
+.wl button:hover{border-color:var(--blue);background:#e7efff}
+.wl button[aria-pressed="true"]{background:var(--ink);color:white;border-color:var(--ink)}
+.wl :focus-visible{outline:3px solid #b5420a;outline-offset:3px}
+.wl .output{border-left:3px solid var(--teal);padding:2px 0 2px 13px;color:#144d49;margin:14px 0 4px;font:560 .96rem/1.5 system-ui}
+.wl details{background:white;border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin:12px 0}
+.wl summary{color:var(--blue);cursor:pointer;line-height:1.45;font-weight:650}
+.wl details p:last-child{margin-bottom:0}
+.wl .try{font:500 1.32rem/1.33 Georgia,serif;letter-spacing:-.01em;margin-top:.6em}
+.wl .st{font:680 .81rem/1.2 system-ui;color:var(--teal);text-transform:uppercase;letter-spacing:.09em}
+.wl code{font-size:.91em;overflow-wrap:anywhere}
+@media(max-width:740px){.wl .grid{grid-template-columns:1fr;gap:18px;margin-top:16px}.wl .grid figure{padding:11px}.wl .lead{font-size:1.03em}.wl button{font-size:.86rem}.wl .bar{gap:5px}.wl details{padding:11px 13px}.wl h2{font-size:2.03rem}}
+</style>
+</head>
+<body class="standalone">
+<section class="wl">
+<h1 class="standalone-title">Java agents in a running application</h1>
+<div class="st">Instrumentation</div>
+<h2>Did the method run, or did we miss it?</h2>
+<p class="lead">The invoice endpoint produced two PDFs. The new tracing agent recorded only one call to render(). Someone suspects a cached response. What else could explain the gap?</p>
+<div class="grid">
+<figure>
+<strong>Change the moment the hook takes effect</strong>
+<div class="bar" role="group" aria-label="Change the moment the hook takes effect" id="weave-keys">
+<button type="button">At startup</button><button type="button">Attach late</button><button type="button">Revisit the class</button><button type="button">Call in flight</button>
+</div>
+<svg role="img" aria-label="Change the moment the hook takes effect" id="weave-drawing" viewBox="0 0 340 272"></svg>
+<p id="weave-note" class="output" aria-live="polite"></p>
+<figcaption>The same method is invoked twice. A tick means the entry probe ran. Assume an eligible class, successful transformations when requested, and no sampling or export loss.</figcaption>
+</figure>
+<div>
+<h3>Draw the point of observation</h3>
+<p>A Java agent runs inside the same JVM as the application. A <b>transformer</b> can change a class’s bytecode as it is defined. Here it inserts a small instruction that records each entry into <code>render()</code>. The JVM runs that instruction when a call enters the modified method.</p>
+<p>At startup, <code>premain</code> registers the transformer before the application loads the renderer. In <b>Attach late</b>, assume the runtime allows attaching the agent. Its <code>agentmain</code> registers a transformer for future loads. The renderer is already defined. A second call does not load the class a second time.</p>
+<h3>Recover the missing observation</h3>
+<p>Choose <b>Revisit the class</b>. A capable agent requests retransformation of a modifiable class. Only new method invocations enter the new code. Choose <b>Call in flight</b> to see why a slow invocation that ends after the change can still be absent.</p>
+</div>
+</div>
+<p class="try">A coverage tool marks the method as executed. Did the test prove the document contained the correct total?</p>
+<details><summary>Separate execution from evidence of correctness</summary>
+<p>A coverage probe shows that execution reached a point. An incorrect tax calculation could execute every line too. Assert the total in the generated document. To check a conditional discount, try a case on each side of its threshold and verify the resulting amounts.</p>
+</details>
+<h3>How would you check in a service?</h3>
+<p>Confirm that the active JVM loaded the agent, that its transformer matched the right class and class loader, and that a controlled call produced a local observation. If the event exists locally but the tracing backend has no record, inspect sampling, buffering and exporter failures before changing application code.</p>
+<details><summary>The renderer runs in a separate worker JVM. Can the web agent count its calls?</summary><p>The hook exists only in the JVM that loaded the instrumented class. Instrument the worker or read evidence it already emits. Pass a job identifier across the queue so one web request can be matched to the right worker calls.</p></details>
+</section>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const ink='#132d47',muted='#415a6e',blue='#204b96',teal='#006653',rust='#9c3d1a';
+function t(x,y,value,c=ink,size=15,anchor='start',wt=620) {
+ return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+wt+'" fill="'+c+'">'+value+'</text>';
+}
+function box(x,y,w,h,c,r=5){
+ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+}
+function line(d,c=muted,dashed=false) {
+ return '<path d="'+d+'" stroke="'+c+'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"'+(dashed?' stroke-dasharray="4 4"':'')+'/>';
+}
+function paint(id,shapes,description,explanation) {
+ const el=$(id+'-drawing');
+ el.innerHTML=shapes;
+ el.setAttribute('aria-label',description);
+ $(id+'-note').textContent=explanation;
+}
+function choices(id,draw) {
+ const buttons=[...$(id+'-keys').querySelectorAll('button')];
+ function set(n){buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));draw(n)}
+ buttons.forEach((b,i)=>b.addEventListener('click',()=>set(i)));
+ set(0);
+}
+
+choices('weave',i=>{
+ const x=v=>16+v*30;
+ const start=[0,5.3,5.3,3][i], change=[1,null,6,4][i];
+ let d=t(15,20,'Events in order',muted)+line('M16 45H319m-8 -5 8 5 -8 5');
+ d+=line('M46 38V54')+t(46,74,'Load',muted,14,'middle');
+ d+=box(x(start),87,320-x(start),27,'#d3e6fb')+t(x(start)+8,106,'Agent active',blue,14);
+ if(change!==null)d+=box(x(change),122,320-x(change),27,'#c7eadd')+t(x(change)+7,141,'Probe ready',teal,14);
+ else d+=t(17,141,'Original class still loaded',rust,14);
+ [[2,5],[7,10]].forEach(([a,b],j)=>{
+  const y=165+j*49,seen=change!==null&&a>=change;
+  d+=box(x(a),y,x(b)-x(a),29,seen?'#d4f0e5':'#f8dcc8')+t(x(a)+9,y+20,'Call '+(j?'B':'A'),ink)+
+    line('M'+x(a)+' '+(y-7)+'v42',muted)+t(j?x(a)-12:x(b)+12,y+21,seen?'✓ recorded':'no probe',seen?teal:rust,15,j?'end':'start');
+ });
+ const words=['The agent registers before the renderer loads. A and B both enter instrumented code.','Both calls ran. Neither reached a probe, even though the agent was active by B.','A finished before the class was changed. B enters the new method and is recorded.','A is already running when the class changes. Its frame continues with the old code. B alone runs the probe.'][i];
+ paint('weave',d,words,words);
+});
+
+})();
+</script>
+</body>
+</html>

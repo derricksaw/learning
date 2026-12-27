@@ -165,6 +165,7 @@ footer{padding:30px 0 52px}
 <div><h3>Know when to stop</h3>
 <p>The container view already explains how a successful upload can coexist with a stale job record. Go deeper if two engineers disagree about who may reuse the file. Draw code only when a specific contract matters. Sketch the decision function, connect its input types and result, and omit helpers that cannot change the decision.</p></div></div>
 <p class="note">These four views describe structure. If the dispute concerns which write occurred first, add an ordered trace. If it concerns which machines share a failure zone, draw the deployment. Neither question requires a fifth level of C4 zoom.</p>
+<p>A practical consistency test is to fold the component diagram back into one box. A call from one worker component to another vanishes. A call from that component to Ledger survives as <em>Export worker requests postings from Ledger</em>. A surviving edge with no parent-level counterpart needs a stated omission or a repair.</p>
 <div class="check"><div class="micro">Choose a view</div>
 <p>A clinic double-books a room. The team asks whether the kiosk and website share a booking database. Would a diagram of the conflict-checking function answer that?</p>
 <details><summary>Show reasoning</summary><p>Start with the booking system’s container view. Follow each entry point to the stores it can write. A shared store makes coordination possible, but the diagram cannot prove that overlapping reservations are rejected. Inspect the transaction or constraint and run competing bookings to check that separate claim.</p></details></div>
@@ -244,6 +245,45 @@ footer{padding:30px 0 52px}
 <p>Choose <b>Crash</b>. A durable file and a running job can coexist because publishing the file and updating Job DB are separate commits. A restart can observe both. The customer sees “Preparing” because Export web consults the job record before offering a download.</p>
 </div></div>
 <p class="note"><b>Check the design.</b> Stop a test worker immediately after storage acknowledges the upload. Verify that the private object exists, the job still says running and a support account cannot download it. The recovery path below must accept one authorised retry even if two agents click together.</p>
+<h3>Who actually serves the bytes?</h3>
+<p>A large report ties up Export web while a customer downloads it. The team proposes issuing a five-minute link to Private files. Draw the request for permission and the request for bytes separately. Which new relationship crosses the Report service boundary?</p>
+<details><summary>Trace the two downloads</summary>
+<svg role="img" aria-label="Web and Files sit inside the Report service. The customer asks Web for a report and Web reads Files. With a link, the customer obtains it from Web and fetches the report directly from Files." style="display:block;width:100%;max-width:485px;height:auto;margin:1em auto" viewBox="0 0 378 305">
+<rect x="0" y="0" width="378" height="305" rx="12" fill="#f4f7fb"/>
+<text x="10" y="24" style="font: 700 16px system-ui,sans-serif;fill:#314e95;text-anchor:start">Stream through Export web</text>
+<path d="M124 44H368V122H124Z" stroke="#435675" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<rect x="183" y="34" width="134" height="20" rx="0" fill="#f4f7fb"/>
+<text x="250" y="49" style="font: 600 14px system-ui,sans-serif;fill:#435675;text-anchor:middle">Report service</text>
+<rect x="5" y="71" width="86" height="34" rx="6" fill="#e3ecfa"/>
+<text x="48.0" y="93" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Customer</text>
+<rect x="160" y="71" width="65" height="34" rx="6" fill="#e3ecfa"/>
+<text x="192.5" y="93" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Web</text>
+<rect x="299" y="71" width="61" height="34" rx="6" fill="#e3ecfa"/>
+<text x="329.5" y="93" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Files</text>
+<path d="M93 93H157m-7 -5 7 5 -7 5" stroke="#314e95" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="92" y="66" width="65" height="22" rx="0" fill="#f4f7fb"/>
+<text x="125" y="81" style="font: 600 14px system-ui,sans-serif;fill:#314e95;text-anchor:middle">Asks</text>
+<path d="M227 93H296m-7 -5 7 5 -7 5" stroke="#314e95" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="261" y="81" style="font: 600 14px system-ui,sans-serif;fill:#314e95;text-anchor:middle">Reads</text>
+<text x="10" y="144" style="font: 700 16px system-ui,sans-serif;fill:#08695d;text-anchor:start">Issue a temporary link</text>
+<path d="M124 164H368V242H124Z" stroke="#435675" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<rect x="183" y="154" width="134" height="20" rx="0" fill="#f4f7fb"/>
+<text x="250" y="169" style="font: 600 14px system-ui,sans-serif;fill:#435675;text-anchor:middle">Report service</text>
+<rect x="5" y="191" width="86" height="34" rx="6" fill="#d7eee8"/>
+<text x="48.0" y="213" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Customer</text>
+<rect x="160" y="191" width="65" height="34" rx="6" fill="#d7eee8"/>
+<text x="192.5" y="213" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Web</text>
+<rect x="299" y="191" width="61" height="34" rx="6" fill="#d7eee8"/>
+<text x="329.5" y="213" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Files</text>
+<path d="M93 213H157m-7 -5 7 5 -7 5" stroke="#08695d" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="92" y="186" width="65" height="22" rx="0" fill="#f4f7fb"/>
+<text x="125" y="201" style="font: 600 14px system-ui,sans-serif;fill:#08695d;text-anchor:middle">Gets link</text>
+<path d="M48 226V269H329V228m-5 7 5 -7 5 7" stroke="#08695d" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="182" y="291" style="font: 600 15px system-ui,sans-serif;fill:#08695d;text-anchor:middle">Fetches file with link</text>
+</svg>
+<p>The dashed boundary encloses both containers. Each arrow starts at the caller. Export web still checks access first. With a link, Customer also calls Private files directly. Files remains inside the system in this design. The context view can keep its single Report service box.</p>
+<p>A transferable link can keep working for its holder after account access is revoked. If every new download must reflect revocation immediately, keep a fresh check on the serving path. Test by revoking access after link issue and before the first byte is requested.</p>
+</details>
 <div class="check"><div class="micro">Find the missing responsibility</div>
 <p>A notification service records “sent” in its database and calls a separate delivery provider. The diagram has only one arrow from the application to the database. What failure does this conceal?</p>
 <details><summary>Show the missing edge</summary><p>Draw the provider outside the service and an arrow from the application labelled “Submits message · HTTPS” if that is its protocol. The provider could accept a message before the database records success. For an uncertain result, check whether the provider exposes a stable request key or status lookup before resending.</p></details></div>
@@ -271,7 +311,7 @@ footer{padding:30px 0 52px}
 <p>The runner asks a <b>File adapter</b> to inspect an existing object. An adapter translates storage-specific responses into facts the application understands. <b>Publication policy</b> can now decide whether an existing file belongs to this job using those facts alone.</p>
 <p>Suppose E17 belongs to account A and snapshot 8. The runner may reuse an immutable object only if its job, account, snapshot and verified integrity all match. A different owner blocks publication. A storage timeout leaves existence unknown, so defer the decision and check again.</p>
 <h3>Give the diagram a change to absorb</h3>
-<p>Choose <b>Swap storage</b>. Replace the object store and its adapter. Keep the policy unchanged if the replacement can prove the same facts. If it cannot guarantee an immutable version or verify integrity, a successful API call alone is insufficient evidence.</p>
+<p>Choose <b>Swap storage</b>. Replace the object store and its adapter. Keep the policy unchanged if the replacement can prove the same facts. Give both adapters the same object key with the wrong snapshot and verify that neither makes it eligible for reuse. If it cannot guarantee an immutable version or verify integrity, a successful API call alone is insufficient evidence.</p>
 </div></div>
 <h3>Can the runner reuse this file?</h3>
 <div class="steps" id="fileCases" role="group" aria-label="Evidence for the saved report">

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One order, three decisions</title>
+<style>
+body.standalone {margin:auto; width:min(92%,900px); background:#fff; padding-bottom:4rem}
+.ddd, .ddd * {box-sizing:border-box}
+.ddd {--ink:#192f46; --sea:#08645d; --line:#bdcdd6; --wash:#e2f4ed; --amber:#923b18; --cream:#fff0dc; color:var(--ink); font:17px/1.64 system-ui,sans-serif; overflow-wrap:anywhere; margin:2rem auto 3rem; container-type:inline-size}
+.ddd .ddd-book {display:none}
+body.standalone .ddd .ddd-book {display:block; background:var(--ink); color:white; padding:1.2em .7em; font:normal clamp(29px,5vw,48px)/1.08 Georgia,serif}
+.ddd h2 {font:normal clamp(32px,5vw,44px)/1.08 Georgia,serif; letter-spacing:-.025em; margin:.65em 0 .35em}
+.ddd h3 {font-size:1.27em; line-height:1.24; margin:1.45em 0 .35em}
+.ddd p {max-width:78ch; margin:.6em 0 1em}
+.ddd h2 + p {font-size:1.13em; line-height:1.48; color:#364e65}
+.ddd figure {text-align:left; background:#f6f9fa; border:1px solid var(--line); border-radius:16px; margin:1.4em 0; padding:clamp(10px,2.4cqw,22px)}
+.ddd figure h3 {margin:0 0 .75em}
+.ddd .ddd-grid {display:grid; grid-template-columns:minmax(300px,1.22fr) 1fr; gap:1.3rem; align-items:center}
+.ddd svg {display:block; background:white; border-radius:9px; border:1px solid #dae3e9; width:100%; max-width:420px; height:auto; margin:auto}
+.ddd svg text {font:600 14px system-ui,sans-serif; fill:var(--ink); text-anchor:middle}
+.ddd svg .sub {font:500 13px system-ui,sans-serif; fill:#405568}
+.ddd svg .sum {font:bold 19px system-ui,sans-serif; fill:var(--sea)}
+.ddd svg .warn {fill:var(--amber)}
+.ddd svg .box {fill:var(--wash); stroke:var(--sea)}
+.ddd svg .paper {fill:#f2f5fa; stroke:#9bacbc}
+.ddd svg .risk {fill:var(--cream); stroke:var(--amber)}
+.ddd figure [role=group] {display:flex; flex-wrap:wrap; gap:.38em; margin:.35rem 0 .85rem}
+.ddd figure label,.ddd figure b {font-size:.92em}
+.ddd button {display:inline-block; width:auto; padding:.58em .8em; background:#fff; color:var(--ink); border:1px solid #9aadba; border-radius:8px; cursor:pointer; font:600 15px/1.35 system-ui,sans-serif; min-height:42px}
+.ddd button:hover {border-color:var(--sea); background:var(--wash)}
+.ddd button[aria-pressed=true] {background:var(--sea); color:#fff; border-color:var(--sea)}
+.ddd button[data-reset] {text-decoration:underline; text-underline-offset:3px; padding:.35em .25em; border:0; background:none; color:#35576b}
+.ddd :is(button,summary):focus-visible {outline:3px solid #c05316; outline-offset:3px}
+.ddd figcaption {margin:1em 0 0; padding:.15em 0 .15em .9em; border-left:3px solid var(--sea); text-align:left; color:var(--ink); font:normal 1rem/1.55 system-ui,sans-serif}
+.ddd details {margin:1em 0; border:1px solid var(--line); border-radius:10px; background:#f6f9fa; padding:.7em 1em}
+.ddd details p {margin:.6em 0 .15em}
+.ddd summary {cursor:pointer; font-weight:650; color:var(--sea)}
+@container (max-width:640px) {
+  .ddd .ddd-grid {grid-template-columns:1fr; gap:.85em}
+  .ddd figure [role=group] {margin-bottom:.55em}
+  .ddd button {font-size:14px}
+}
+</style>
+</head>
+<body class="standalone">
+<section data-lesson="44" class="ddd">
+<h1 class="ddd-book">One order, three decisions</h1>
+<h2>Domain-driven design</h2>
+<p>“Order 42 is complete.” The packer expects to say yes after the last scan. The billing clerk still wants payment. Before you change a status field, ask what each person can actually certify.</p>
+<figure id="ddd-map">
+<h3>What can the order screen claim?</h3>
+<div class="ddd-grid">
+<svg viewBox="0 0 320 330" role="img" aria-label="Sales accepted three units. Fulfillment packed two. Billing has issued an invoice.">
+<defs><marker id="ddd-head" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#395a73"/></marker></defs>
+<rect x="52" y="12" width="216" height="68" rx="8" class="paper"/>
+<text x="160" y="39">Sales · order 42</text>
+<text x="160" y="61" class="sub">Accepted · 3 units</text>
+<path d="M223 80V96H245V148" stroke="#395a73" stroke-width="1.6" marker-end="url(#ddd-head)" fill="none"/>
+<path d="M97 80V96H75V148" fill="none" stroke="#395a73" stroke-width="1.6" marker-end="url(#ddd-head)"/>
+<path d="M10 103H310V133H10Z" fill="white"/>
+<text x="76" y="123" class="sub">Sets target · 3</text><text x="240" y="123" class="sub">Supplies charges</text>
+<rect class="box" x="7" y="153" width="149" height="122" rx="8"/>
+<rect class="paper" x="164" y="153" width="149" height="122" rx="8"/>
+<text x="81" y="179">Fulfillment</text><text x="239" y="179">Billing</text>
+<g stroke="#08645d" fill="#08645d">
+<rect x="32" y="195" width="27" height="23" rx="3"/>
+<rect x="67" y="195" width="27" height="23" rx="3"/>
+<rect x="102" y="195" width="27" height="23" rx="3" fill="white" data-mark="last"/>
+</g>
+<text x="81" y="242" data-mark="units">2 of 3 packed</text>
+<text x="81" y="261" class="sub" data-mark="progress">In progress</text>
+<path d="M219 193H258V221H219ZM225 201H251M225 207H244M225 213H240" fill="white" stroke="#4f657e" stroke-width="1.5"/>
+<text x="239" y="242">Invoice I8</text><text x="239" y="261" class="sub" data-mark="balance">Payment due</text>
+<text x="160" y="306" data-mark="summary">Packing open · Payment due</text>
+</svg>
+<div>
+<b>A final scan arrives. Which box changes?</b>
+<div role="group" aria-label="Absolute packed quantity">
+<button type="button" data-key="units" value="2" aria-pressed="true">2 packed</button>
+<button type="button" data-key="units" value="3" aria-pressed="false">3 packed</button>
+</div>
+<b>Could the customer pay before that scan?</b>
+<div role="group" aria-label="Billing history">
+<button type="button" data-key="invoice" value="due" aria-pressed="true">Invoice issued</button>
+<button type="button" data-key="invoice" value="paid" aria-pressed="false">Payment recorded</button>
+</div>
+<button type="button" data-reset>Reset view</button>
+</div>
+</div>
+<figcaption aria-live="polite">Compare possible snapshots of order 42. The arrows carry facts from Sales. Each square is one ordered unit.</figcaption>
+</figure>
+<h3>Give “complete” a subject</h3>
+<p>A <strong>bounded context</strong> is where a model and its words have one agreed meaning. Sales accepts a quantity. Fulfillment translates it into a packing target. Billing uses the agreed charges to issue an invoice. All three can share an order number, a database and a deployment.</p>
+<p>Try payment first, then packing first. In this example either sequence is allowed. A single status that each team overwrites loses the earlier result. A screen can instead read the three records and show them together. That combined view is a <strong>projection</strong>. Writing “complete” on it would still leave you guessing whether a carrier collected the package.</p>
+<p>Ask the packer to finish the sentence “Record two means …”. Here it means <strong>the order now has two packed units in total</strong>. Use the same words in the scanner, the command and its tests. The difference between “record two” and “add two” determines what a retry does.</p>
+<h3>Decide what must stay true together</h3>
+<p>For a fixed target of three, Fulfillment accepts a new total from the current total through three, inclusive. Equal totals leave progress unchanged. Lower totals require a separate correction process. These rules are <strong>invariants</strong> for ordinary packing updates.</p>
+<p>The packing order groups the target, current count and decision into an <strong>aggregate</strong>. Its root is the entry point that checks a proposed total. It needs neither invoice state nor the packing count for order 43. Keep those outside so they can change independently.</p>
+<p>Try a store that creates the packing record as soon as it accepts the target. The record starts at version 1, written v1. Every successful change advances that number. Two workers now read v1 before either saves.</p>
+<figure id="ddd-race">
+<h3>Rewind to the first two reports</h3>
+<div class="ddd-grid">
+<svg viewBox="0 0 320 307" role="img" aria-label="Two workers see zero packed. Each proposes a valid change.">
+<rect x="68" y="11" width="184" height="41" class="paper" rx="7"/>
+<text x="160" y="36">42 · 0 packed · v1</text>
+<path d="M160 52V65H81V93M160 65H239V93" stroke="#395a73" stroke-width="1.5" fill="none"/>
+<path d="M76 89l5 7 5-7M234 89l5 7 5-7" fill="#395a73"/>
+<text x="160" y="85" class="sub">Both read v1</text>
+<rect x="10" y="98" width="142" height="65" rx="7" class="paper"/>
+<rect x="168" y="98" width="142" height="65" rx="7" class="paper"/>
+<text x="81" y="121" data-mark="a">A · record 3</text><text x="239" y="121" data-mark="b">B · record 2</text>
+<text x="81" y="145" class="sub">Valid from 0</text><text x="239" y="145" class="sub">Valid from 0</text>
+<path d="M23 176V283" stroke="#7693a6" stroke-width="1.5"/>
+<g fill="#395a73"><circle cx="23" cy="191" r="4"/><circle cx="23" cy="223" r="4"/></g>
+<path d="M18 278l5 7 5-7" fill="#395a73"/>
+<text x="171" y="196" data-mark="first">A commits 3 · v2</text>
+<text x="171" y="228" data-mark="second">B still holds v1</text>
+<rect x="40" y="248" width="270" height="48" rx="7" class="paper" data-mark="row"/>
+<text x="175" y="278" data-mark="stored">Stored · 3 of 3</text>
+</svg>
+<div>
+<b>A commits first. Predict what remains if B saves its earlier decision.</b>
+<div role="group" aria-label="First report to commit">
+<button type="button" data-key="ahead" value="3" aria-pressed="true">3 first</button>
+<button type="button" data-key="ahead" value="2" aria-pressed="false">2 first</button>
+</div>
+<b>How should B save?</b>
+<div role="group" aria-label="Second write strategy">
+<button type="button" data-key="write" value="hold" aria-pressed="true">Pause B</button>
+<button type="button" data-key="write" value="blind" aria-pressed="false">Overwrite</button>
+<button type="button" data-key="write" value="guard" aria-pressed="false">Check version</button>
+</div>
+<button type="button" data-reset>Reset race</button>
+</div>
+</div>
+<figcaption aria-live="polite">Two workers propose updates against version 1. A commits first. B has yet to write.</figcaption>
+</figure>
+<h3>Who enforces the rule?</h3>
+<p>The root can reject a drop from three to two only if it sees the three. In this versioned store, a write succeeds only if the stored version still matches the version read. Storage checks and updates it atomically. A mismatch means the decision is stale. The use case must reload and ask the root again.</p>
+<p>Reverse the order and check the version again. The second request can still be legal. Rejecting every conflict as an invalid packing command would lose a valid update. Another design locks a stable row for order 42 before reading progress and keeps the lock until commit. Every writer must follow the same protocol.</p>
+<h3>A different warehouse allows corrections</h3>
+<p>Pack tagged unit U7 with command A. Unpack it for inspection with B. A delayed copy of A arrives. Finally a worker packs U7 again with a new command C. Draw the packed count after each message. Start at zero.</p>
+<details><summary>Which identity belongs to which rule?</summary>
+<p>The counts are <strong>1, 0, 0, 1</strong>. U7 identifies a unit in the box. A identifies an instruction that already ran. The replay cannot reverse B. C is a new decision about the same unit. Check its current membership and the order limit before accepting it.</p>
+<p>Keep the applied command IDs and current membership together in a guarded update. A permanent “seen U7” flag would hide a genuine repack. Deleting all history on unpack would let a delayed A put it back. If messages can first arrive out of order, require the expected revision or a trusted sequence as well.</p></details>
+</section>
+<script>
+(() => {
+  function attach(id, draw) {
+    const panel = document.getElementById(id);
+    if (!panel) return;
+    const svg = panel.querySelector("svg");
+    const buttons = [...panel.querySelectorAll("[data-key]")];
+    const defaults = Object.fromEntries(buttons.filter(b => b.getAttribute("aria-pressed") === "true").map(b => [b.dataset.key, b.value]));
+    const state = {...defaults};
+    const el = name => panel.querySelector('[data-mark="' + name + '"]');
+    function render() {
+      for (const b of buttons) b.setAttribute("aria-pressed", state[b.dataset.key] === b.value);
+      const [marks, explanation] = draw(state, el);
+      for (const [key, value] of Object.entries(marks)) el(key).textContent = value;
+      svg.setAttribute("aria-label", [...svg.querySelectorAll("text")].map(t => t.textContent).filter(Boolean).join(". ") + ". " + explanation);
+      panel.querySelector("figcaption").textContent = explanation;
+    }
+    for (const b of buttons) b.addEventListener("click", () => {
+      state[b.dataset.key] = b.value;
+      render();
+    });
+    panel.querySelector("[data-reset]").addEventListener("click", () => {
+      Object.assign(state, defaults);
+      render();
+    });
+    render();
+  }
+  attach("ddd-map", ({units, invoice}, el) => {
+    const full = units === "3";
+    const paid = invoice === "paid";
+    const balance = paid ? "Paid" : "Payment due";
+    const summary = (full ? "Packing complete" : "Packing open") + " · " + balance;
+    el("last").setAttribute("fill", full ? "#08645d" : "white");
+    return [{
+      units: units + " of 3 packed", progress: full ? "Target met" : "In progress", balance, summary
+    }, summary + ". " + (full
+      ? "The third square fills because Fulfillment reached the target. Sales still records three ordered. The scan says nothing about shipment."
+      : paid ? "Billing can settle the invoice while a unit still waits for packing." : "Each square is one ordered unit. The arrows show facts supplied by Sales. Switch snapshots to test which facts can vary independently.")];
+  });
+  attach("ddd-race", ({ahead, write}, el) => {
+    const first = Number(ahead);
+    const second = 5 - first;
+    const stale = second < first;
+    const pause = write === "hold";
+    const guard = write === "guard";
+    const final = pause || (guard && stale) ? first : second;
+    const bad = !pause && !guard && stale;
+    el("row").setAttribute("class", pause ? "paper" : bad ? "risk" : "box");
+    return [{
+      a: "A · record " + first, b: "B · record " + second,
+      first: "A commits " + first + " · v2",
+      second: pause ? "B still holds v1" : guard ? "B finds v2 · reloads " + first : "B overwrites with " + second + " · v3",
+      stored: "Stored · " + final + " of 3" + (pause ? "" : bad ? " · regressed" : guard && stale ? " · kept v2" : " · v3")
+    }, pause ? "Both decisions used zero at version 1. A has committed " + first + " at version 2. B still wants to record " + second + "."
+      : guard ? "B’s conditional write changes no rows. After reloading " + first + ", the root " + (stale ? "rejects 2 as a regression. The stored 3 survives." : "accepts 3 as an advance. The use case saves against v2 and commits v3.")
+      : bad ? "The total fell from 3 to 2. Both proposals passed against zero, but B never saw A’s 3. Staying within the target alone is insufficient."
+      : "The stored total reaches 3 by luck. Reverse the commit order to expose the same unchecked write."];
+  });
+})();
+</script>
+</body>
+</html>

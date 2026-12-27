@@ -1,5 +1,7 @@
 # Production request lifecycle — latency, logs, metrics, and traces
 
+[**Trace a ticket request and investigate a missing receipt →**](assets/production-request-lifecycle/walkthrough.html)
+
 A request can be slow even when the Java business logic runs quickly. Understand the full path and the measurement boundaries before choosing what to optimize.
 
 <a id="topic-65"></a>
@@ -105,7 +107,20 @@ For a second illustrative request, line up all intervals on the same elapsed tim
 
 The server spends 30 ms preparing work, waits 630 ms for both branches and spends 40 ms finishing the response. The browser also spends 100 ms outside its HTTP request and 100 ms inside HTTP but outside the measured server interval. Check the clocks and instrumentation boundaries before attributing that remainder to any particular hop.
 
-**Prediction.** Removing all 400 ms of pool waiting on this request leaves the address check as the longest branch. Keeping everything else fixed, the screen still takes 900 ms. A shorter pool wait may still help other requests, so inspect the distribution of waits and identify which branches delayed those requests.
+**Which change gets this screen under 700 ms?** You can remove the pool wait, cut the address check to 200 ms, or do both. Sketch the new join time for each option. Hold the other intervals fixed.
+
+<details>
+<summary>Show answer</summary>
+
+![The two branches start at the same time. Cutting the pool wait alone leaves a 630 ms check. Cutting the check alone leaves 470 ms of pool and SQL work. Cutting both reduces the join to 200 ms after the fork.](assets/production-request-lifecycle/moving-join.svg)
+
+The bars start at the fork, 130 ms after the click. A further 140 ms follows the join. · [SVG source](assets/production-request-lifecycle/moving-join.svg)
+
+Keep those 270 ms fixed. Removing the pool wait alone gives 270 + 630 = **900 ms**. Cutting the check alone gives 270 + 470 = **740 ms**. Both together give 270 + 200 = **470 ms**. The database branch only starts limiting this request once the address check gets faster.
+
+If only the check can change, even a zero-duration check leaves 740 ms. Look for savings outside that branch. Measure more requests before recommending a larger pool. Shorter waits could help other requests even when this one stays at 900 ms.
+
+</details>
 
 ## Operation timing and instrumentation
 
@@ -545,27 +560,18 @@ Label metrics with bounded dimensions such as route templates and outcome catego
 
 Introduce a slow query, then separately introduce connection-pool contention. Compare request timing, traces, and pool metrics. Explain which observations distinguish execution from waiting and which extra instrumentation you need.
 
-Tracing is a **cross-cutting concern**: it adds observation around many operations while business code stays focused on its purpose. This connects to **aspect-oriented programming (AOP)** and its philosophy of separation of concerns. The Java agent achieves this through bytecode instrumentation; it does not require Spring AOP. The next note will explore AOP separately.
+A [Java agent](../java/java-agents.md#jvm-instrumentation) can insert hooks in supported operations across many components. Check whether those hooks surround connection acquisition, statement execution or both before interpreting a database span.
 
 ## Check your understanding
 
-1. In the 900 ms browser example, suppose the address check drops from 630 ms to 200 ms. How much time does the user save?
+1. Two instances serve the same route in one minute. A handles 96 calls at 100 ms each. B handles four at 2 seconds each. Find the service p95, then move two calls from A to B at their respective speeds. What changes on the dashboard?
 
    <details>
    <summary>Show answer</summary>
 
-   The pool wait and SQL now take longer than the address check. The parallel interval drops from 630 to 470 ms, a saving of 160 ms. With all other intervals unchanged the result appears after 740 ms. The critical path changed, so further optimisation of the address check alone cannot help this request.
+   Sort all 100 requests. Initially the 95th still belongs to A, so p95 is 100 ms. Now only 94 are fast. Rank 95 moves to B and p95 jumps to 2 seconds. Neither instance slowed down. The traffic mix changed.
 
-   </details>
-
-1. A 900 ms request contains an 800 ms call and a parallel 200 ms check. Is its duration 1,000 ms?
-
-   <details>
-   <summary>Show answer</summary>
-
-   No. Parallel durations overlap and parent timers already include children. Identify the critical path and any surrounding work instead of summing all span durations.
-
-   In the parallel example, both branches start after 70 ms of setup and database work. The 200 ms branch finishes first, but the request still waits for the 800 ms shipping call. Adding 30 ms of serialization gives 70 + max(800, 200) + 30 = 900 ms. Reducing the shorter branch alone does not shorten this critical path.
+   Both instance p95 values stayed fixed, so averaging them misses the jump entirely. Combine the duration distributions. If the goal is a count of calls over one second, a histogram bucket at the threshold and a total count give the answer directly.
 
    </details>
 
@@ -583,9 +589,7 @@ Tracing is a **cross-cutting concern**: it adds observation around many operatio
    <details>
    <summary>Show answer</summary>
 
-   No. Check instrumentation coverage, context propagation, sampling, and export delivery. Add targeted instrumentation where needed; a backend cannot invent unrecorded operations.
-
-   First distinguish missing recording from missing delivery. The SQL operation may have no supported instrumentation, or recorded spans may have been dropped or disconnected. Database logs and pool metrics can provide other evidence, but they do not retroactively create the missing span. Add recording at the boundary needed to test the hypothesis.
+   No. First distinguish missing recording from missing delivery. The SQL operation may have no supported instrumentation, or recorded spans may have been dropped or disconnected. Database logs and pool metrics can provide other evidence, but they do not retroactively create the missing span. Add recording at the boundary needed to test the hypothesis.
 
    </details>
 

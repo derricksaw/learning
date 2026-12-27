@@ -140,6 +140,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <blockquote>“When we say delivered, do we mean the door opened, or that a parcel went inside? The distinction changes what we need to instrument.”</blockquote>
 <p class="muted">For this exercise assume one operation at a time on locker 12, an intact event log and a verified sensor. Without those assumptions, qualify the claim as a sensor report and check the operation binding.</p>
 </div></div>
+<p><b>Draw the smallest challenge to your wording.</b> If you wrote “K7 delivered the parcel”, leave every recorded event in place and have the courier open the door, notice a torn package and walk away. If your drawing still fits, it cannot prove delivery. Change the sentence to what the contact witnessed. For a dispute over the parcel itself, ask which observation would distinguish an empty locker from one containing that parcel.</p>
 <details><summary>A printer accepted a boarding pass. Can the gate assume the traveller has it?</summary><p>Acceptance establishes that a job entered the system. A printer completion record could support a claim about printing. Neither proves collection by the traveller. Ask which of those claims matters to the gate.</p></details>
 </section>
 <section id="topic-210"><div class="tag">210 / Knowledge at each hop</div>
@@ -159,6 +160,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <label><input type="checkbox" id="lost"> Drop the door report on the way back</label>
 <p class="muted">Change the switch with all six steps visible. Keep the physical movement fixed. Compare what each participant can safely record now.</p>
 </div></div>
+<p>After each stroke, cover the locker and point only to arrows touching the app’s line. State what the app has sent or received. If your sentence changes when the door moves but no message has reached the app, you have borrowed the narrator’s view. Repeat at the hub. This catches a common mistake when someone asks “Do <em>we</em> know?” halfway through the drawing.</p>
 <details><summary>At which line could the app first display “Door opened”?</summary><p>Line six carries the hub’s confirmed observation to the app. At line four the movement has occurred, but the evidence is still local to the locker. With a lost report the app can show “Waiting for door confirmation” and query the site later if it retains a record. A request timeout alone cannot justify a second pulse.</p></details>
 </section>
 <section id="topic-211"><div class="tag">211 / Ordering uncertain timestamps</div>
@@ -179,6 +181,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 </div>
 <h3>Show the calculation under the axis</h3>
 <p>With bound <i>e</i>, movement is in [4 − <i>e</i>, 4 + <i>e</i>] and cancellation in [7 − <i>e</i>, 7 + <i>e</i>]. The first event is definitely earlier only if <b>4 + <i>e</i> &lt; 7 − <i>e</i></b>. The three-second gap has to cover both errors.</p>
+<details><summary>Both timestamps actually came from one clock that ran exactly two seconds fast throughout. Would the ±2 conclusion still hold? What if only the clock’s offset was unknown but constant?</summary><p>Subtract two from each reading. Movement was at second 2 and cancellation at second 5. With any common constant offset, subtraction still leaves a three-second gap. Putting one clock at its fastest and the other at its slowest would combine incompatible histories. This reasoning requires the same time source, unchanged offset and timestamps taken at the events. Different buffering delays could still reverse the recorded order.</p></details>
 <details><summary>Try two histories at ±2, then check</summary><p>Opening at 2 and tapping cancel at 9 fits. Opening at 6 and tapping at 5 also fits. Both could generate these logs. A screenshot that rounds timestamps to seconds would introduce another uncertainty to account for.</p><p>In production, verify the bound at the time of the incident. A log timestamp taken on ingestion may include an unknown delay. One independent ordering clue could be a cancel request containing the identifier of a door event the app had already received. That would place the observed event before the request was sent. You would still need evidence connecting it to the user’s tap.</p></details>
 </section>
 <section id="topic-212"><div class="tag">212 / Distinguishing possible histories</div>
@@ -233,6 +236,22 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <svg id="design" viewBox="0 0 400 315" role="img" aria-label="A site controller sends door event E9 to the hub. The proposed change adds a durable journal and acknowledgements."></svg>
 <figcaption>Solid lines show the existing path. Dashed lines show the proposal. E9 is the event ID. K7 identifies the original command.</figcaption>
 </figure></div>
+<h3>Where does the hub owe a reply?</h3>
+<p>Draw a short bar for the hub’s durable write. Try putting the acknowledgement immediately before that bar, then immediately after. Stop the hub between the two marks. In which ordering could both copies disappear?</p>
+<details><summary>Replay the crash at the same boundary</summary>
+<svg class="study-plot" viewBox="0 0 342 194" role="img" aria-label="If the hub acknowledges first, the site can discard E9 and a crash before the write loses E9. Writing first preserves E9 at both ends when a crash stops the reply.">
+<g font-size="15" fill="#16364c" text-anchor="middle">
+<text x="75" y="18">Hub replies first</text><text x="261" y="18">Hub writes first</text>
+<rect x="6" y="30" width="142" height="61" rx="6" fill="#ffebdf"/>
+<rect x="188" y="30" width="148" height="61" rx="6" fill="#dcf2eb"/>
+<text x="77" y="54">Reply delivered</text><text x="77" y="76">Site deletes E9</text>
+<text x="262" y="54">E9 committed</text><text x="262" y="76">Site retains E9</text>
+<path d="M7 114H135M207 114H336" stroke="#a63d1b" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="171" y="119" fill="#a63d1b">Crash</text>
+<text x="77" y="150">No hub write</text><text x="262" y="150">No reply</text>
+<text x="77" y="177" fill="#a63d1b">No copy left</text><text x="262" y="177" fill="#08644f">Two copies left</text>
+</g></svg>
+<p>Replying first lets the site delete the only durable record. Writing first turns that same crash into a duplicate delivery after recovery. Recognise E9 on retry and acknowledge it again without applying it twice. Store the identity and the effect together so another crash cannot leave either half missing.</p></details>
 <details><summary>Someone proposes replaying K7 whenever E9 is missing. How do you edit the drawing?</summary><p>Put the replay arrow on the journal’s <em>event</em> path. Repeating K7 could pulse a door that has since been closed. Replaying E9 repeats an observation. The hub needs a stable event ID and an atomic way to apply the observation once. Set a retention policy for outages and surface unacknowledged backlog before the site runs out of storage.</p></details>
 </section>
 <section id="topic-214"><div class="tag">214 / Whiteboard rehearsal</div>

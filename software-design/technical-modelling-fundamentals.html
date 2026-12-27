@@ -384,6 +384,7 @@ h2{margin:.38rem 0 .55rem}
 </details>
 </figure>
 <p>Return to 90 new reads and second 2. The calendar now has ten spare places for old work. Thirty retries use up all ten and add another twenty to the queue. Cap retries at five and the queue <em>shrinks</em> by five. A system includes the rules people and programs use to react to its behaviour.</p>
+<p>Take a sample of reads that started during one busy minute and follow them through completion. Suppose 5,400 distinct reads produced 5,700 attempts. A retry budget might remove some of the extra 300. If all 5,700 attempts are first reads, changing retries cannot remove the burst. Check that each read has its own identifier and keeps it across attempts.</p>
 <p>When waiting creates retries that cause more waiting, you have a <strong>reinforcing feedback loop</strong>. A cap limits how much extra work it creates. At 110 new reads, even zero retries leaves too much work. Admission control, fewer refreshes or more capacity must address that gap. A real client may cancel, back off or combine requests. Check attempts per user action alongside waiting time and completed actions before blaming retries. See <a href="https://sre.google/sre-book/addressing-cascading-failures/">Google SRE on cascading failures</a>.</p>
 <div class="check"><div class="tag">Try another system</div>
 <p>A printer accepts 60 jobs a minute and normally receives 55. After a jam it sees ten resubmissions a minute. Will the queue drain?</p>
@@ -600,7 +601,7 @@ h2{margin:.38rem 0 .55rem}
 <p>Try the no-show case. A single “occupied” field cannot tell finance whether to bill for the hour. A shared booking ID lets the desk and the attendant reconcile their records without losing the distinction. <a href="domain-driven-design.md#domain-driven-design-in-fulfillment">Compare the different meanings of an order</a>.</p>
 <figure class="lab" id="returnRule">
 <h3>Redraw one line when the rule changes</h3>
-<p>The co-op now allows re-entry. Mina visits twice on B17. Jules books a different slot and stays home. A visit is always checked against one booking.</p>
+<p>The co-op now allows re-entry with no fixed limit during the hour. Mina visits twice on B17. Jules books a different slot and stays home. A visit is always checked against one booking.</p>
 <svg class="ink-board" id="returnExamples" viewBox="0 0 320 148" role="img" aria-label="Booking B17 connects to visits V8 and V9. Booking B18 has no visit.">
 <g fill="none" stroke="#006a61" stroke-width="2">
 <path d="M112 43H141Q150 43 150 34V24H197 M150 39V65H197"/>
@@ -614,7 +615,7 @@ h2{margin:.38rem 0 .55rem}
 <path d="M170 109l10 10m0-10-10 10" stroke="#a43a19" stroke-width="2"/>
 <text x="252" y="119" text-anchor="middle" font-size="15" fill="#973c1f">No check-in</text>
 </svg>
-<p>Choose the count at each end. Read the line both ways.</p>
+<p>Choose the count at each end. Two visits disprove a maximum of one. Which evidence gives you the upper limit, the records or the rule?</p>
 <div class="relation-editor">
 <label for="perVisit">Bookings per visit<select id="perVisit"><option value="">Choose</option><option>1</option><option>0..1</option><option>1..*</option><option>0..*</option></select></label>
 <svg width="76" height="32" viewBox="0 0 76 32" aria-hidden="true"><path d="M5 16H71" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="16" r="4" fill="currentColor"/><circle cx="71" cy="16" r="4" fill="currentColor"/></svg>
@@ -623,6 +624,32 @@ h2{margin:.38rem 0 .55rem}
 <button type="button" id="checkEnds">Check my line</button>
 <p id="lineVerdict" role="status"></p>
 </figure>
+<h3>Draw the invoice before choosing the fields</h3>
+<p>For this example the desk charges £12 per reserved hour, including no-shows. The attendant reports the number of entries. Sketch the smallest set of records that can produce <em>both</em> totals. Start with B17 and B18 above. What happens if you copy the fee onto every visit and add it up?</p>
+<details><summary>Check the two totals, then remove one visit</summary>
+<svg role="img" aria-label="Each booking contributes £12. The two visits belong to B17. B18 has no visit but still contributes £12." style="display:block;width:100%;max-width:430px;height:auto;margin:1em auto" viewBox="0 0 340 192">
+<rect x="0" y="0" width="340" height="192" rx="12" fill="#f4f7fb"/>
+<text x="77" y="24" style="font: 600 15px system-ui,sans-serif;fill:#314e95;text-anchor:middle">Billed hours</text>
+<text x="254" y="24" style="font: 600 15px system-ui,sans-serif;fill:#08695d;text-anchor:middle">Entries</text>
+<rect x="12" y="43" width="126" height="42" rx="6" fill="#e3ecfa"/>
+<rect x="12" y="108" width="126" height="42" rx="6" fill="#e3ecfa"/>
+<text x="75" y="69" style="font: 600 15px system-ui,sans-serif;fill:#192e46;text-anchor:middle">B17  ·  £12</text>
+<text x="75" y="134" style="font: 600 15px system-ui,sans-serif;fill:#192e46;text-anchor:middle">B18  ·  £12</text>
+<path d="M138 64H163V49H204 M163 64V87H204" stroke="#08695d" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="163" cy="64" r="4" fill="#08695d"/>
+<rect x="205" y="33" width="118" height="32" rx="6" fill="#d4eee6"/>
+<rect x="205" y="71" width="118" height="32" rx="6" fill="#d4eee6"/>
+<text x="264" y="54" style="font: 600 15px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Visit V8</text>
+<text x="264" y="92" style="font: 600 15px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Visit V9</text>
+<path d="M138 129H184" stroke="#993b21" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<path d="M178 123l12 12m0 -12 -12 12" stroke="#993b21" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="264" y="134" style="font: 600 15px system-ui,sans-serif;fill:#993b21;text-anchor:middle">No entry</text>
+<text x="76" y="178" style="font: 600 15px system-ui,sans-serif;fill:#314e95;text-anchor:middle">£24 owed</text>
+<text x="264" y="178" style="font: 600 15px system-ui,sans-serif;fill:#08695d;text-anchor:middle">2 entries</text>
+</svg>
+<p>One row per visit gives £24 by accident. It bills Mina twice and Jules zero times. Remove V9 and that calculation falls to £12 even though neither reservation changed. Summing distinct <em>prices</em> would also collapse two legitimate £12 charges.</p>
+<p>Keep the fee agreed on each booking. If you need a single report, count entries per booking first, then include every booking, even those with no match. Check each member’s bill as well as the total. The <a href="data-deployment-process-diagrams.html#topic-19">pickup model</a> faces a similar choice about which historical fact to keep.</p>
+</details>
 <div class="check"><div class="tag">Separate two meanings</div>
 <p>A rail ticket can be valid even when its owner misses the train. What would you count to estimate passengers on board?</p>
 <details><summary>Show answer</summary><p>Keep the ticket entitlement separate from boarding evidence. For one journey segment, count verified boardings by that point minus recorded exits. If exit records are missing or staff admit people manually, state the uncertainty. Sales measure rights issued and can overstate actual passenger load.</p></details>
@@ -663,7 +690,7 @@ h2{margin:.38rem 0 .55rem}
 <summary>How the database enforces the rule</summary>
 <p>In PostgreSQL, use <a href="https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS"><code>SELECT … FOR UPDATE</code></a> on the slot inside a transaction. At <a href="https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED">Read Committed</a> the waiting writer can see the updated row after the first commits. An empty result locks no slot row. Pre-create the slots or enforce exclusivity with an appropriate uniqueness rule.</p>
 <p>Sample authoritative time after acquiring the lock. Save the winning claim and the request outcome together. If the transaction fails, neither success record should survive. Send mail outside the lock.</p>
-<p>The lock controls only participating writers. Both the desk and the website must use this path. The training office might revoke a certificate independently, so agree how fresh its evidence must be when the decision is made.</p>
+<p>With a fixed slot and one pre-existing row, a conditional update can also claim the row in one step. Check that exactly one row changed. A lock followed by a recheck is easier to inspect when the decision needs several reads. Both approaches depend on every writer respecting the same rule. Both the desk and the website must use this path. The training office might revoke a certificate independently, so agree how fresh its evidence must be when the decision is made.</p>
 <p><a href="behaviour-diagrams.html#topic-22">Move a competing read on a timeline</a> or <a href="distributed-concurrency.md">compare shared checks across application instances</a>.</p>
 </details>
 <div class="check"><div class="tag">Move the rule</div>
@@ -1080,7 +1107,7 @@ byId('checkEnds').addEventListener('click', () => {
     a!=='1' ? 'Start at V8. The desk must know the one booking that admitted this visitor. Does your left end permit a visit with no booking or several bookings?' :
     b==='1' || b==='1..*' ? 'Try B18. Jules never arrived. Your minimum requires a check-in for a booking to exist.' :
     b==='0..1' ? 'Try B17. Your maximum would reject V9 when Mina returns. Which count leaves room for both visits?' :
-    'Yes. One booking per visit and zero or more visits per booking. Keep the visits separate, reject overlaps and total their completed intervals. A missing exit leaves the duration unknown.';
+    'Yes. The policy sets no fixed upper limit. The examples alone would also fit a maximum of two. One booking per visit and zero or more visits per booking. Keep the visits separate, reject overlaps and total their completed intervals. A missing exit leaves the duration unknown.';
 });
 
 choice('change',v=>{

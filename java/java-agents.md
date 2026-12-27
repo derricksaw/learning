@@ -1,8 +1,10 @@
 # Java agents — purpose, lifecycle, and use cases
 
+[**Trace a class from loading to a live method call →**](assets/java-agents/walkthrough.html)
+
 A **Java agent is a JAR extension running inside the application’s JVM**. It can add observation to supported code without editing each method: tracing, coverage, or diagnostics depend on the particular agent.
 
-For a production tracing example, see [request lifecycle and tracing](../production/production-request-lifecycle.md).
+For a production tracing example, see [what the Java tracing agent can see](../production/production-request-lifecycle.md#java-instrumentation).
 
 Think of adding measuring points to a machine before it starts. The points record later activity; installing them is not the activity itself. Unlike an ordinary library call, agent startup uses a JVM-recognized entry point. Putting a JAR on the classpath alone does not activate it. The analogy describes instrumentation; agents can also perform other supported work.
 
@@ -90,13 +92,22 @@ The responsibilities are distinct:
 | Class transformer | Inspect class bytes and return modifications when needed |
 | Inserted hooks | Perform agent-specific behavior when the application executes |
 
-The inserted behavior depends on the agent: timing, execution recording, or other operations.
+A transformer works on compiled instructions from a `.class` file. It can change the bytes the JVM loads while leaving the original JAR and Java sources intact.
 
-The `Instrumentation` API supports inspecting loaded classes, registering transformers, and—in supported configurations—retransforming or redefining classes. It also offers an implementation-specific approximation of an object's size. [Instrumentation API](https://docs.oracle.com/en/java/javase/25/docs/api/java.instrument/java/lang/instrument/Instrumentation.html)
+### Attach after traffic has started
 
-Bytecode is compiled code in `.class` files. Transformation can insert instructions into the bytes loaded into the JVM; it need not rewrite your `.java` sources or original JAR on disk. Changes to already-loaded classes have restrictions, and not every class is modifiable. [Instrumentation API](https://docs.oracle.com/en/java/javase/25/docs/api/java.instrument/java/lang/instrument/Instrumentation.html)
+A new agent wants to log entry to `quote()`. Call A is already inside the method. The agent registers a transformer, then call B enters the same loaded class. **Which calls will log an entry?** Assume registration is the agent’s only action so far.
 
-An agent is not omniscient. Its integrations, configuration, and JVM capabilities determine what it can observe or modify. Java agents are also distinct from native JVM agents; different diagnostic tools may use different mechanisms.
+<details>
+<summary>Show answer</summary>
+
+Neither. A already passed the entry point. B uses the same class definition as A. Registering a transformer gives it a chance to handle future class loads, with no automatic revisit of this class.
+
+Now let the agent **successfully retransform** the class with the entry hook before B starts. B logs an entry. A finishes in its original method body. An active invocation keeps its old bytecode even if the JVM installs a new definition while it runs.
+
+</details>
+
+If a restart is possible and the first quote matters, install the transformer at startup before the class loads. For live diagnostics, check the JVM and agent support retransformation, the class is modifiable and the transformer participates in retransformation. Confirm the change with a new known call. An attach message alone tells you little about coverage. [Instrumentation.retransformClasses](https://docs.oracle.com/en/java/javase/25/docs/api/java.instrument/java/lang/instrument/Instrumentation.html#retransformClasses(java.lang.Class...))
 
 ## Common use cases
 
@@ -152,7 +163,10 @@ JaCoCo analyzes the compiled bytecode's control flow and inserts small recording
 
 Each probe marks a boolean entry when execution reaches it, conceptually `probes[probeId] = true`. The flag means **reached at least once during the recording period**, not that a business condition was true or a test passed. Repeated execution leaves it true until reset; probes record neither execution counts nor elapsed time.
 
-Consider:
+The example charges 15 for express delivery and 5 for standard delivery.
+
+<details>
+<summary>Show the illustrative Java method</summary>
 
 ```java
 int deliveryFee(boolean express) {
@@ -162,6 +176,8 @@ int deliveryFee(boolean express) {
     return 5;
 }
 ```
+
+</details>
 
 ```mermaid
 flowchart TD
@@ -232,22 +248,22 @@ Configuring the JaCoCo Maven integration can handle agent attachment for you: pr
 - A startup agent that cannot initialize can prevent application startup. Multiple agents are permitted, but their transformations and configuration may interact.
 - Measurement results depend on coverage and configuration. JaCoCo can only record probes that were inserted and executed; a tracing agent can only expose recorded spans.
 
-An agent is a JVM extension mechanism. AOP concerns separating cross-cutting behavior from business logic. Bytecode instrumentation can add that surrounding behavior, but agents are not limited to AOP, and AOP does not require a Java agent. AOP will be explored in a separate note.
+A tracing hook inserted into a method can run even on a call from the same object. Compare this with [Spring’s transaction proxy](database-transactions-and-spring-transactional.md#entry-and-resource-participation). A call that stays inside the object can bypass the proxy. To predict which behavior runs, locate the interception point.
 
 ## Check your understanding
 
-1. premain has returned. Can the agent still record requests?
+1. A test starts a separate server JVM. The test runner has a coverage agent and the server returns a successful quote. Why might the report show no execution inside the server?
 
    <details>
    <summary>Show answer</summary>
 
-   Yes. Initialization installed transformers and hooks that operate later. The JVM calls `premain`; application execution triggers the inserted recording code.
+   The runner's agent can instrument the client making the request. The server loads and executes the pricing class in a different JVM. Check the launch options and execution data for that process. To cover it, instrument the server too, collect its own recording and use matching server classes for analysis.
 
-   For example, a tracing agent registers a transformer at startup. When an eligible HTTP client class loads, the transformer adds hooks. Each later request executes those hooks. Returning from the initialization method does not remove the registered transformer or the recording code it installed.
+   If the test calls the pricing class directly in the runner instead, the process boundary disappears. Check agent filters and class matching before concluding that the method never ran.
 
    </details>
 
-1. Both deliveryFee branches ran, but the test assertion is wrong. Is coverage evidence of correctness?
+1. Both `deliveryFee` branches ran, but the test assertion is wrong. Is coverage evidence of correctness?
 
    <details>
    <summary>Show answer</summary>
@@ -258,7 +274,7 @@ An agent is a JVM extension mechanism. AOP concerns separating cross-cutting beh
 
    </details>
 
-1. Why is coverage.exec insufficient to produce a readable line report by itself?
+1. Why is `coverage.exec` insufficient to produce a readable line report by itself?
 
    <details>
    <summary>Show answer</summary>

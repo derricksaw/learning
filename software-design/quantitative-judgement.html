@@ -137,6 +137,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <figcaption>Purple represents true warnings and peach represents false warnings. These invented counts assume complete follow-up and one possible warning per delivery.</figcaption>
 </figure>
 <p>The detection rate is also called <b>sensitivity</b> or recall. The genuine fraction of warnings is <b>precision</b>. If an investigator opens only warned deliveries, missed cases stay hidden. Audit a sample of quiet deliveries too, and account for different sampling fractions when estimating population rates.</p>
+<details><summary>Cover the count table. In ordinary traffic you confirm 180 incidents in the full inbox. A random tenth of the quiet deliveries reveals two more. Estimate detection. Why is 180 ÷ 182 misleading?</summary><p>The two misses represent an estimated 20 across all quiet deliveries. Use 180 ÷ (180 + 20), about 90%. Counting only the two sampled misses would give nearly 99% because warnings were ten times as likely to be inspected. Two observations leave considerable uncertainty. A quiet sample drawn only from one depot could also miss problems elsewhere.</p></details>
 <div class="answer"><div class="tag">Try another case</div><p>A reviewer finds 30 real leaks among 40 alerts. A separate audit finds another 20 leaks in the quiet group. Treat those as complete counts. What did the system catch and what can the reviewer trust?</p><details><summary>Show answer</summary><p>The system caught 30 out of 50 leaks, or 60%. The reviewer found a real leak in 30 out of 40 alerts, or 75%. Improving the inbox could still leave many leaks undiscovered.</p></details></div>
 </section>
 <section id="topic-186"><div class="tag">186 / Updating a belief with evidence</div>
@@ -163,13 +164,14 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <div class="result" id="updateCall" role="status"></div>
 <figcaption>Both bars count warnings on the same scale. Dark bars show cases retained from each original group in pale ink. In the shared-fault scenario, the rates are measured within the first inbox. The counts are illustrative.</figcaption>
 </figure>
+<p><b>Now follow the warnings that disappear.</b> With separate evidence, the second check drops 36 real incidents and 891 false alarms. Among those first warnings without confirmation, 36 of 927 are still real, about 3.9%. If staff see only double warnings, they will see 144 of the original 200 incidents. A cleaner inbox and more missed incidents can happen together.</p>
 <p>This is Bayes’ rule by counting. Begin with the two candidate groups, multiply each group by how often the new evidence appears there, then divide one surviving count by their sum. A signal that survives equally often in both groups cannot change their relative odds. In service, estimate the two conditional rates on the traffic where the second check will actually run.</p>
 <div class="answer"><div class="tag">Try another case</div><p>Of 50 flagged logins, 10 were suspicious. A new challenge fails for five suspicious and twenty ordinary logins. Does failing that challenge strengthen the case?</p><details><summary>Show answer</summary><p>No. The initial chance was 10/50. Among challenge failures it is 5/25, still 20%. Half of each group failed. A different result would require evidence that separates the two groups.</p></details></div>
 </section>
 <section id="topic-187"><div class="tag">187 / Evidence for a rare-event target</div>
 <h2>How reassuring is zero?</h2><p class="lead">A dispatch update should lose at most one handoff in 10,000. A pilot sees zero losses. If the real loss rate were exactly at the limit, how surprising would a clean pilot be?</p>
 <div class="order-lab" data-topic="187"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/028-price-a-missed-document.md" target="_blank" rel="noopener noreferrer">028 · Price a missed document →</a></div>
-<p>Each independent trial at the limit succeeds with probability 0.9999. Multiply this chance once per trial. For 1,000 trials a clean run is still about 90.5% likely. A poor system can also get lucky. Decide in advance what amount of evidence would count.</p>
+<p>Each independent trial at the limit succeeds with probability 0.9999. Multiply this chance once per trial. After 5,000 trials the chance of a clean run is still about 60.7%. A poor system can also get lucky. Decide in advance what amount of evidence would count.</p>
 <figure>
 <h3>Plan a fixed, clean pilot</h3><p>Try 10,000 trials first. Predict whether this rules out the target rate at a one-sided 5% significance level. Then test the exact boundary.</p>
 <div class="analysis"><div>
@@ -184,20 +186,24 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 </figure>
 <h3>Read the limit in the right direction</h3>
 <p>After zero losses in <i>n</i> independent, representative trials with a constant loss rate, solve <b>(1 − p)<sup>n</sup> = 0.05</b>. The exact one-sided 95% upper confidence limit is <b>1 − 0.05<sup>1/n</sup></b>. At 29,956 independent trials it reaches just below 0.0001. Riskier rates would make zero losses even less likely.</p>
+<p>Rebuild the sample size from the question “How many clean trials would be hard to explain at the limit?” Take logs of <b>0.9999<sup>n</sup> ≤ 0.05</b>. Since log(0.9999) is negative, dividing reverses the inequality. You need <b>n ≥ log(0.05) ÷ log(0.9999)</b>. Round up to a whole independent observation. One expected loss in 10,000 still leaves a roughly 37% chance of seeing none.</p>
 <p>The confidence statement describes how often the procedure covers the true rate across repeated pilots. It assigns no probability to the unknown rate itself. A missed class of handoffs, silent logging failures or stopping whenever a favourable result appears undermines the claim. A pilot with losses needs a different interval calculation.</p>
 <div class="answer"><div class="tag">Try another case</div><p>A team repeats one successful import 50,000 times on the same small file. Can it claim a one-in-10,000 limit for all customer files?</p><details><summary>Show answer</summary><p>No. File size, encoding, partner and failover conditions may expose different failure paths. Repetition can test randomness under one fixed input. Sample representative file classes, instrument losses independently and decide how to handle shared failures before using a binomial bound.</p></details></div>
 </section>
 <section id="topic-188"><div class="tag">188 / Risk over repeated exposure</div>
-<h2>Who will experience a failure?</h2><p class="lead">Suppose each request has a 0.05% chance of failing. One customer makes the same number of requests every day for 90 days. What is their chance of at least one failure? What if a bad day takes every request with it?</p>
+<h2>Who will experience a failure?</h2><p class="lead">Suppose each request has a 0.05% chance of failing. One customer makes the same number of requests every day for 90 days. What is their chance of at least one failure? What if a bad day takes every request with it? Start at one call per day. Before trying ten, predict which model reaches more people and which causes more failed calls per affected customer.</p>
 <div class="order-lab" data-topic="188"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/028-price-a-missed-document.md" target="_blank" rel="noopener noreferrer">028 · Price a missed document →</a></div>
-<p>Count opportunities to escape harm. For independent calls, each call is a new opportunity for failure. For a daily outage model, each day gets one draw. A bad day fails every call. Both models have the same per-request risk and expected number of failed requests.</p>
+<p>Count opportunities to escape harm. For independent calls, each call is a new opportunity for failure. For a daily outage model, each day gets one independent draw. A bad day fails every call. Both models have the same per-request risk and expected number of failed requests.</p>
 <figure><h3>Compare 100 similar customers</h3>
-<label class="row" for="calls">Calls per customer each day<output id="callsOut" for="calls"></output></label><input type="range" id="calls" min="1" max="100" step="1" value="40">
-<div class="pair"><div><b>Independent calls</b><div id="singleGrid" class="week" aria-hidden="true"></div><div class="big" id="singleRisk"></div><div class="small" id="singleWork"></div></div>
-<div><b>All calls share a daily outcome</b><div id="burstGrid" class="week" aria-hidden="true"></div><div class="big" id="burstRisk"></div><div class="small" id="burstWork"></div></div></div>
+<label class="row" for="calls">Calls per customer each day<output id="callsOut" for="calls"></output></label><input type="range" id="calls" min="1" max="100" step="1" value="1">
+<div class="pair"><div><b>Independent calls</b><div id="singleGrid" class="week" aria-hidden="true"></div><div class="big" id="singleRisk"></div><div class="small" id="singleWork"></div><div class="small" id="singleSeverity"></div></div>
+<div><b>All calls share a daily outcome</b><div id="burstGrid" class="week" aria-hidden="true"></div><div class="big" id="burstRisk"></div><div class="small" id="burstWork"></div><div class="small" id="burstSeverity"></div></div></div>
 <div class="result" id="exposureCall" role="status"></div>
 <figcaption>Each filled square represents one customer in the expected count affected out of 100, rounded to the nearest person. This is a model average. Customers can share the same outage.</figcaption></figure>
+<details><summary>Check the ten-call prediction</summary>
+<p>To find the average among affected customers, divide expected failures per customer by the chance of being affected. The unaffected customers contribute zero failures. At ten calls a day, the expected 0.45 failures are spread over about 36% of customers in the independent model and 4.4% in the daily model. That is roughly 1.24 versus 10.22 failures per affected customer. A team handling one complaint per customer would plan different staffing from one repairing every failed call.</p>
 <p>At one call per day the models agree. More calls per day make the independent risk climb. In the burst model, the number of exposed days is fixed but the harm on a bad day grows. Track both customers affected and failures per affected customer. For work per incident, see <a href="engineering-reasoning.html#topic-113">clustering and repair effort</a>.</p>
+</details>
 <div class="answer"><div class="tag">Try another case</div><p>A backup job retries three times immediately during a ten-minute outage. Should you use the product of four independent failure probabilities?</p><details><summary>Show answer</summary><p>Only if the attempts have independent outcomes under the conditions that triggered the retry. A continuing outage can defeat all four. Estimate the conditional probability of another failure after the first, and test a delayed retry or a genuinely independent route.</p></details></div>
 </section>
 <section id="topic-189"><div class="tag">189 / Ranges and sensitivity</div>
@@ -245,6 +251,11 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <figcaption>Rust shows observation, purple review and green a hold. The vertical line and the triangle mark your estimate. The thresholds are rounded. The lowest curve at that point has the smallest expected cost. At a tie, compare constraints and risks omitted from the model.</figcaption>
 </figure>
 <p>With perfect review, observing and reviewing tie at 5%. Review and automatic action tie at 80%. Without review, the two remaining costs intersect at 20%. That last crossing is irrelevant while review is cheaper. Imperfect review costs £10 + £20 × p + £5 × (1 − p), so it wins only between about 8.1% and 53.8%.</p>
+<h3>Only one reviewer is free</h3>
+<p>Two warnings arrive together, one at 20% and one at 70%. Only one can receive a timely, perfect £10 review. Say which one gets the slot and what you will do with the other.</p>
+<details><summary>Price the best remaining action for each warning</summary>
+<p>At 20%, observing costs £40 and holding costs £40. A review saves £30 against either. At 70%, observing costs £140 and holding costs £15. Review saves only £5 there. Review the 20% warning and hold the 70% warning for £25 total expected loss. Reversing the priority costs £50.</p>
+<p>The most urgent-looking warning already has a good fallback. If policy forbids a hold until review, the fallback changes to observation. Review the 70% warning first in that case because the £140 miss risk gives the larger saving.</p></details>
 <p>Before automating, check whether predictions match actual frequencies in each group, how long review takes and what actions policy permits. A mandatory safeguard or severe irreversible harm can remove an option entirely. A financial average alone cannot authorise it.</p>
 <div class="answer"><div class="tag">Try another case</div><p>Observation costs £300 per missed incident. A false intervention costs £30. With no manual capacity, what would you do at a 10% incident probability?</p><details><summary>Show answer</summary><p>Observation costs £30 on average. Acting costs £27. Acting has the lower modelled loss, with a crossing at 30 ÷ 330, about 9.1%. The margin is £3 per warning. Check the estimate carefully if probability or false-intervention cost could move enough to reverse the decision.</p></details></div>
 </section>
@@ -316,6 +327,7 @@ function pilot(){
   $('trialsOut').value=fmt(n)
   $('effective').textContent=fmt(effective)+' independent outcomes.'
   $('zero').textContent=pct(zero,5)
+  $('survival').setAttribute('aria-label',fmt(effective)+' independent outcomes give a '+pct(zero,5)+' chance of zero losses at the target rate. The comparison line is at 5%.')
   $('upper').textContent=(upper*10000).toFixed(5)
   const x=48+272*effective/100000,y=176-151*zero
   $('survival').innerHTML=label(48,15,'Chance of zero losses','start')+
@@ -337,6 +349,7 @@ observe(['calls'],()=>{
     const chance=1-Math.pow(.9995,n)
     $(label+'Grid').innerHTML=Array.from({length:100},(_,i)=>'<i class="'+(i<Math.round(chance*100)?'lit':'')+'"></i>').join('')
     $(label+'Risk').textContent=pct(chance,2)
+    $(label+'Severity').textContent=fmt(mean/chance,2)+' failed calls on average per affected customer.'
     $(label+'Work').innerHTML=fmt(n)+' independent draws. Risk = 1 − (0.9995)<sup>'+fmt(n)+'</sup>.'
   }
   show('exposureCall',fmt(mean,3)+' expected failures per customer in either model.',fmt(count)+' calls × 0.0005. '+(calls===1?'One draw per day in both models.':'When a bad day happens, '+calls+' calls fail together. Fewer distinct customers are likely to be touched, with more failures each among those affected.'))

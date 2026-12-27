@@ -89,7 +89,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 </div>
 <h3>Give each process the smallest useful permission</h3>
 <p>A publisher needs to create protected objects. The portal needs to read assigned objects. A notification worker needs a delivery address and a reference. None of these roles needs all three capabilities by default. Separate service identities limit the damage a faulty process can cause. Audit policy decisions and correlate them with storage reads using a request ID.</p>
-<p>For direct downloads, a short-lived signed link is itself a capability. Recheck permission before issuing it, scope it to one object and avoid writing it to logs. If immediate revocation is required, a previously issued link may be unacceptable. Consider a mediated read with an active check. The drawing shows the mediated option.</p>
+<p>For direct downloads, a short-lived signed link is itself a capability. Recheck permission before issuing it, scope it to one object and avoid writing it to logs. Suppose a storage service accepts a valid link until 09:15 without consulting payroll. The company disables E9 at 09:08. A request using that link at 09:10 can still succeed. If new downloads must stop immediately, keep the API on the path as drawn and require current policy on every read. Neither path can recall a copy already delivered.</p>
 <details><summary>Can a user who was authorised yesterday reuse the same document reference after leaving the company?</summary><p>A reference identifies the object. Evaluate today’s rights, including session invalidation and current employment policy. A still-valid signed link has its own lifetime. Test the actual delivery path and document the maximum exposure while rights propagate.</p></details>
 </section>
 
@@ -120,7 +120,12 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div aria-live="polite"><b>What to assert</b><p id="assertion"></p><div class="callout" id="miss"></div></div></div></div>
 <p>A test double supplies controlled behaviour at a boundary. It makes a timeout reproducible and can prove a caller reacts to it correctly. It cannot establish how the real provider interprets a changed field. Exercise the shared contract against the provider and reserve full-system journeys for risks that cross those seams.</p>
 <h3>Prove the test has a reason to exist</h3>
-<p>Use synthetic records and an isolated environment. Make one fixture intentionally violate the rule and confirm the relevant test fails for that reason. Restore the good fixture and check that it passes. A test that would stay green with a missing permission check gives little evidence about isolation.</p>
+<p>Give each of two synthetic organisations a payslip called P8. Use distinct harmless contents, such as “A April” and “B April”. Both owners receive successful responses and the policy function passes its unit tests. The portal now caches files. How would you test that both owners get the right bytes?</p>
+<details><summary>Run the same requests in both orders</summary>
+<p>Read A’s P8, then B’s P8 through the same portal instance. Record the expected and returned contents for each. Repeat in reverse order with an empty cache. If both replies contain whichever file was fetched first, inspect the <a href="../software-design/platform-system-design.html#topic-136">tenant scope of the cache key</a>. The API could correctly authorise B for B’s P8 and then deliver A’s cached bytes.</p>
+<p>In the isolated test, deliberately remove tenant scope from that key. Confirm the test fails on content, restore the scope and repeat. Keep the separate forbidden-reader case. These two legitimate sessions alone would miss a policy that allows everyone.</p>
+</details>
+<p class="small">For the signed-link option, repeat a download after revocation and again after expiry against the actual test store. A simulated policy response cannot verify link expiry.</p>
 <details><summary>An end-to-end test sees an error page for a forbidden payslip. Has it proved confidentiality?</summary><p>Inspect whether any private bytes were returned before the UI displayed that page. Verify status, body and unintended storage effects at the API boundary. Separately check that a valid owner can read the correct document. An unavailable service could otherwise pass a denial-only test.</p></details>
 </section>
 
@@ -134,12 +139,12 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div id="gates">
 <label><input type="checkbox" checked> Tenant isolation and ownership tests pass using two synthetic organisations.</label>
 <label><input type="checkbox" checked> On-call can detect missing or incorrect documents before employees report them.</label>
-<label><input type="checkbox"> The responder can suspend new publications without exposing private files.</label>
+<label><input type="checkbox"> The responder can stop new publications and block affected downloads, including any outstanding links.</label>
 <label><input type="checkbox"> A restore rehearsal reconciles document ownership and any pending removals.</label>
 <label><input type="checkbox" checked> A named person accepts the shift and can reach the payroll data owner.</label>
 </div>
 <div class="callout" id="ready" role="status"></div></div>
-<p>Test a handoff. Give the on-call engineer a simulated mismatch between an employee and a file. The first action should contain disclosure, such as suspending affected downloads. Preserve restricted audit evidence, engage the designated response team and establish scope. Reissue or restore only verified documents. Recheck authorisation, compare expected and delivered records and monitor fresh access attempts.</p>
+<p>Test a handoff. Give the on-call engineer a simulated mismatch between an employee and a file. Contain disclosure first. If the operator can stop only the publisher, already issued links may still work. Use the tested storage or delivery control and check that a previously valid link now fails before claiming containment. Preserve restricted audit evidence, engage the designated response team and establish scope. Reissue or restore only verified documents. Recheck authorisation, compare expected and delivered records and monitor fresh access attempts.</p>
 <p>When the only defect is slow publication, a different action may be appropriate. Keep previously verified files available, pause new work if necessary and communicate a delivery delay. A broad shutdown has a cost. The runbook must distinguish slow access from unsafe access and give a stop condition for each recovery step.</p>
 <details><summary>The incident guide says “restore from backup”. What evidence is still missing?</summary><p>Specify who can authorise recovery, which snapshot to use, how to isolate it, what later changes must be replayed and which access checks precede reopening. Record the measured time and any lost work from a rehearsal. A backup’s existence alone gives none of these guarantees.</p></details>
 </section>

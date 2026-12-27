@@ -88,6 +88,29 @@ blockquote{font:italic clamp(24px,3vw,35px)/1.22 Georgia,serif;color:#284a76}.ed
 </div>
 <p>Give a listener a reference point every time you switch views. “We are opening the monitoring service from the first picture.” Then trace the path with verbs. “The API stores the reading. The dashboard reads it.” End by pointing at the exact place where the guarantee is decided. Ask a reviewer to repeat the claim in their own words.</p>
 <p>A time question deserves a clock. Capture time measures the observation, receive time helps diagnose delivery delay and render time tells you what the user can see. A device clock can be wrong. In this example, the gateway has verified clock synchronisation and the producer supplies a sequence number within one device session. After a restart, the session identity must also be checked.</p>
+<h3>Replace “just updated” with evidence</h3>
+<p>Try a second run. P4’s 09:20 sample reaches the API at 09:59 instead of 09:21. The screen refreshes at 10:00. Use the marks below to explain the two different ages to an operator. Assume the clocks agree.</p>
+<svg role="img" aria-label="P4 sample captured at 09:20. It arrives at 09:59. A dashboard shows it at 10:00. The final two events are enlarged below." style="display:block;width:100%;max-width:430px;height:auto;margin:1em auto" viewBox="0 0 340 199">
+<rect x="0" y="0" width="340" height="199" rx="12" fill="#f4f7fb"/>
+<text x="15" y="24" style="font: 650 15px system-ui,sans-serif;fill:#314e95;text-anchor:start">P4 · full interval</text>
+<path d="M24 57H312" stroke="#435675" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="24" cy="57" r="5" fill="#314e95"/>
+<circle cx="304.8" cy="57" r="4" fill="#993b21"/>
+<circle cx="312" cy="57" r="3" fill="#08695d"/>
+<text x="15" y="84" style="font: 600 15px system-ui,sans-serif;fill:#314e95;text-anchor:start">09:20 capture</text>
+<text x="326" y="84" style="font: 600 15px system-ui,sans-serif;fill:#192e46;text-anchor:end">10:00</text>
+<path d="M304.8 48v-9h7.2v9" stroke="#993b21" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="284" y="31" style="font: 600 14px system-ui,sans-serif;fill:#993b21;text-anchor:end">last minute</text>
+<text x="15" y="119" style="font: 600 14px system-ui,sans-serif;fill:#435675;text-anchor:start">Final minute · enlarged</text>
+<path d="M24 143H312" stroke="#435675" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="24" cy="143" r="5" fill="#993b21"/>
+<circle cx="312" cy="143" r="5" fill="#08695d"/>
+<text x="15" y="175" style="font: 600 15px system-ui,sans-serif;fill:#993b21;text-anchor:start">09:59 received</text>
+<text x="325" y="175" style="font: 600 15px system-ui,sans-serif;fill:#08695d;text-anchor:end">10:00 shown</text>
+</svg><details><summary>Compare a sentence, then move one mark</summary>
+<p>“The screen shows a reading taken forty minutes ago. Our server received it only a minute ago. Check the greenhouse before relying on that value.” The 39-minute gap is a lead for the engineer. These timestamps do not locate the delay.</p>
+<p>Move capture to 09:58. Receipt age remains one minute, observation age falls to two. A message that reports only the receipt time would sound identical in both cases.</p>
+</details>
 <details><summary>A reviewer asks where the service runs. Do you keep the timeline?</summary><p>Keep a visual reference to the API, then switch to a deployment view that places the gateway, API and store on actual hosts or zones. Identify which links fail together. If placement has not been verified, say which deployment record you will check before drawing it as fact.</p></details>
 </section>
 <section id="topic-142">
@@ -108,7 +131,7 @@ blockquote{font:italic clamp(24px,3vw,35px)/1.22 Georgia,serif;color:#284a76}.ed
 <p>“Stale” describes the observation. “Offline” claims a cause. A delayed message or a blocked worker could produce the same age as a disconnected probe. Use words that the evidence supports.</p></div>
 </div>
 <p>Specify when the display must change. The rule above decides a label at evaluation time. If the screen evaluates only on arrival, it can remain green forever. Add a requirement for visible dashboards to re-evaluate at least every ten seconds and immediately on resume. A server-rendered page needs enough information for the client to advance the age without trusting an arbitrary local clock.</p>
-<details><summary>How would you check the sentence with someone who never attended the meeting?</summary><p>Give them the text and hidden expected results for age 299, age 300, missing data, an out-of-order reading and a suspended tab. Ask for exact visible outcomes and timing. If two reasonable readers disagree, refine the statement at the specific ambiguity. The out-of-order case also requires the observation selection rule from the walkthrough.</p></details>
+<details><summary>How would you check the sentence with someone who never attended the meeting?</summary><p>Give them the text and cases for age 299, age 300, missing data, an out-of-order reading and a suspended tab. Keep your expected results private until they make predictions. Ask for exact visible outcomes and timing. If two reasonable readers disagree, refine the statement at the specific ambiguity. The out-of-order case also requires the observation selection rule from the walkthrough.</p></details>
 </section>
 <section id="topic-143">
 <div class="id">143 · Architecture decision records</div>
@@ -120,7 +143,7 @@ blockquote{font:italic clamp(24px,3vw,35px)/1.22 Georgia,serif;color:#284a76}.ed
 <div id="watchers"></div>
 <article aria-live="polite" class="sheet"><div id="recordId" class="tag"></div><h3 id="title"></h3><div id="record"></div></article>
 </div>
-<p>Keep one consequential decision per record. Record alternatives as serious options with conditions under which they would win. A reader should be able to explain the team’s evidence and understand the cost it knowingly accepted. Link verification results once available. If the team changes direction, mark the earlier decision superseded and point to its successor so the reasoning survives.</p>
+<p>Keep one consequential decision per record. Underline the observation that could force a replacement. In this case, asking for an alert when every browser is closed makes a display-only timer inadequate even if it passed every visible-screen test. Record alternatives as serious options with conditions under which they would win. A reader should be able to explain the team’s evidence and understand the cost it knowingly accepted. Link verification results once available. If the team changes direction, mark the earlier decision superseded and point to its successor so the reasoning survives.</p>
 <details><summary>“We chose push because it is scalable.” What would you ask the author to add?</summary><p>Which constraint was binding, how often the system updates, who consumes each change and what the alternative costs under that workload. For example, 1,000 clients polling every ten seconds produce about 100 requests per second before retries. Push may reduce idle reads but introduces connection management and reconnection load. A measured limit or a required update deadline makes the comparison meaningful.</p></details>
 </section>
 </main>

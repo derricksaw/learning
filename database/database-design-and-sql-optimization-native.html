@@ -310,6 +310,27 @@ footer{padding:30px 0 60px;border-top:1px solid var(--line);font-size:15px;color
 </svg>
 <p class="study-point"><b>Can the catalogue show the imprint from 2022?</b>To reproduce the printed imprint, store it on each edition. A lookup by publisher ID gives today’s name. It would silently rewrite the history of the 2022 edition.</p></div>
 
+   <p><strong>Now change the unit of record.</strong> The library owns two copies of the 2022 edition. It lends one today. A volunteer adds <code>on_loan</code> to the edition row. Can the desk tell which copy is still on the shelf? Draw the smallest set of identifiers that would answer that question and preserve a return history.</p>
+   <details><summary>Follow the barcode through a return</summary>
+    <div class="study-drawing">
+     <svg viewBox="0 0 310 214" role="img" aria-label="Drift, edition E22, has two copies. C1 has a closed loan L7 and an open loan L9. C2 has no loans. Both copies still exist." font-size="16" text-anchor="middle" fill="#182c42">
+      <rect x="54" y="3" width="202" height="33" rx="6" fill="#e8effe"/>
+      <text x="155" y="25">Drift · edition E22</text>
+      <path d="M155 36V54M81 72V54H229V72" fill="none" stroke="#495f77" stroke-width="2"/>
+      <rect x="15" y="72" width="132" height="34" rx="6" fill="#f4f7fa" stroke="#495f77"/>
+      <rect x="163" y="72" width="132" height="34" rx="6" fill="#f4f7fa" stroke="#495f77"/>
+      <text x="81" y="94">Copy C1</text><text x="229" y="94">Copy C2</text>
+      <path d="M81 106V119H5V189H20M5 144H20" fill="none" stroke="#495f77" stroke-width="2"/>
+      <rect x="20" y="127" width="127" height="34" rx="6" fill="#f4f7fa"/>
+      <rect x="20" y="172" width="127" height="34" rx="6" fill="#dcf2ea"/>
+      <text x="84" y="149">L7 · returned</text><text x="84" y="194">L9 · open</text>
+      <text x="229" y="149">No loans</text>
+     </svg>
+     <p class="study-point"><b>Scan C1, keep E22</b>An edition identifies the printing. A barcode identifies a physical copy. A loan ID identifies one borrowing of that copy. A return closes L9. Reusing the barcode as the loan’s primary key would force the next borrowing to replace earlier history.</p>
+    </div>
+    <p>Assuming every copy is either on loan or on the shelf, C2 is available. For the rule “at most one open loan per copy”, a unique index on copy ID restricted to rows with no return time can reject competing checkouts while admitting multiple closed loans. An unconditional unique index on copy ID would also reject the second legitimate loan. <a href="https://www.postgresql.org/docs/17/indexes-partial.html">PostgreSQL partial indexes</a></p>
+    <p>If a repair shop can hold C2, absence of a loan stops proving shelf availability. Track custody separately. The measured query below uses a smaller synthetic schema to isolate read performance.</p>
+   </details>
    <h3>Four tests for a table</h3>
    <p>A <strong>superkey</strong> is a set of columns that identifies a row. Remove redundant columns until no more can be removed and you have a <strong>candidate key</strong>. Pick one as the primary key. An attribute is called prime if it belongs to any candidate key.</p>
    <div class="norms">
@@ -487,7 +508,13 @@ ON loan (member_id, borrowed_at DESC, loan_id ASC);</pre>
    <p>With only the primary key, PostgreSQL reads the entire table. It rejects 99,900 rows, considers all 100 matches and keeps the five leaders in a small in-memory sort. <strong>A limit of five did not limit the scan to five.</strong></p>
    <p>The new index groups a member’s loans in the required order. Once the parent has five entries it stops asking for more. The sort vanishes. The plan estimates 100 matching rows, and the scan emits five. That difference alone says nothing about the quality of the estimate because the scan stopped early.</p>
    <p>The query needs only values in the index. PostgreSQL still has to know which rows are visible to the transaction. In this run its visibility map allowed an <strong>index-only scan</strong> with no table lookups. New writes can change that. Check <code>Heap Fetches</code> on an actively updated table.</p>
-   <div class="tip"><strong>Check correctness first.</strong> Both plans returned 98083, 98084, 96083, 96084 and 94083 in order. Loan 94084 tied with 94083 on time and correctly stayed outside the page.</div>
+   <div class="tip"><strong>Check correctness first.</strong> Both plans returned 98083, 98084, 96083, 96084 and 94083 in order. Loan 94084 tied with 94083 on time and stayed outside the page.</div>
+   <p><strong>What could a faster query get wrong?</strong> Suppose the only composite index is ascending on member, time and ID. A teammate proposes scanning backwards and changing the tie-breaker to suit it. Predict the fifth ID for member 42.</p>
+   <details><summary>Compare the last place on the page</summary>
+    <p>Time now runs newest first, but the scan also reverses ID within each tied pair. The pairs come out <strong>98084, 98083</strong>, then <strong>96084, 96083</strong>, then <strong>94084, 94083</strong>. The limit cuts the third pair in half. Loan 94084 takes the last place instead of 94083.</p>
+    <p>Keep the original <code>ORDER BY</code>. PostgreSQL can still sort to meet it. If this query is frequent and sorting is expensive, test the mixed-direction index from the measured run. If the sorts are tiny and writes dominate, the existing index plus a sort may be cheaper overall. Check returned IDs as well as sort, buffer and write costs.</p>
+    <p>Keep the original page and <a href="#pages">continue with a cursor</a>. Which ID must start the next page? The other loan at the boundary time, 94084. A time-only cursor would skip it.</p>
+   </details>
    <h3>What the measurements mean</h3>
    <p><code>EXPLAIN</code> reports a proposed plan. Adding <code>ANALYZE</code> executes the statement, including writes. <code>BUFFERS</code> reports block accesses. A shared read can be served by the operating system cache. Neither reading nor hitting a buffer directly measures time on physical storage.</p>
    <div class="runs">
@@ -660,7 +687,7 @@ LIMIT 4;</pre>
    </details>
    <h3>Depth and cost</h3>
    <p>Offset still requires the server to compute skipped rows. A cursor can let a suitable index seek near the boundary and scan a short range. In an ideal B-tree model that costs a tree descent plus the entries examined. A complex predicate can still leave many rows to filter. Inspect the plan at the same logical position.</p>
-   <p>Use offset when direct page-number jumps matter. Use a cursor for sequential browsing. A cursor alone cannot freeze the list. Updates to the ordering key can move a row across the boundary. For a consistent export, define a snapshot policy.</p>
+   <p>Use offset when direct page-number jumps matter. Use a cursor for sequential browsing. A cursor alone cannot freeze the list. If someone corrects #42’s time to 10:01 after page one, that loan now falls after the 10:02 cursor and can appear again. An export promising an exact list as of its start needs a consistent snapshot, or a saved set of rows from that snapshot.</p>
   </div>
  </section>
  <section id="scale" data-name="Partitioning &amp; shards">

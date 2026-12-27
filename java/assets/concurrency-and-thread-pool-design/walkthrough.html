@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thread pools under load</title>
+<style>
+body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-ui,sans-serif}
+.standalone .wl{width:min(92%,970px);margin:42px auto 65px}
+.standalone .wl + .wl{padding-top:36px;border-top:1px solid #ccd6de}
+.wl{--ink:#152b43;--blue:#214c9c;--teal:#006653;--fire:#9d3c15;--line:#ccd9dc;color:var(--ink);line-height:1.6;text-wrap:pretty}
+.wl *{box-sizing:border-box}
+.wl h1{font:bold .8rem/1.4 system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin:0 0 12px}
+.wl h2{font:500 clamp(2.05rem,4.4vw,3.4rem)/1.07 Georgia,serif;letter-spacing:-.034em;max-width:25ch;margin:.16em 0 .38em}
+.wl h3{font:700 1.18rem/1.24 system-ui,sans-serif;letter-spacing:-.01em;margin:1.1em 0 .5em}
+.wl p{max-width:75ch;margin:.7em 0 1em}
+.wl .lead{font-size:1.13em;line-height:1.5;max-width:68ch}
+.wl .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(22px,4vw,54px);margin:1.45em 0;align-items:start}
+.wl .grid>*{min-width:0}
+.wl .grid>div>h3:first-child{margin-top:0}
+.wl figure{padding:clamp(10px,1.5vw,18px);background:#eff5f4;border:1px solid #cadbd8;border-radius:14px;text-align:left;margin:0}
+.wl figure>strong{font-size:.95em}
+.wl figcaption{color:#365365;text-align:left;font-size:.87em;line-height:1.52;margin:8px 0 1px}
+.wl svg{display:block;width:100%;max-width:500px;margin:12px auto;height:auto;font-family:system-ui,sans-serif}
+.wl .bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.wl button{font:630 .86rem/1.25 system-ui,sans-serif;border:1px solid #92a8b6;border-radius:8px;background:white;color:var(--ink);cursor:pointer;padding:9px 11px;min-height:42px}
+.wl button:hover{border-color:var(--blue);background:#e7efff}
+.wl button[aria-pressed="true"]{background:var(--ink);color:white;border-color:var(--ink)}
+.wl :focus-visible{outline:3px solid #b5420a;outline-offset:3px}
+.wl .output{border-left:3px solid var(--teal);padding:2px 0 2px 13px;color:#144d49;margin:14px 0 4px;font:560 .96rem/1.5 system-ui}
+.wl details{background:white;border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin:12px 0}
+.wl summary{color:var(--blue);cursor:pointer;line-height:1.45;font-weight:650}
+.wl details p:last-child{margin-bottom:0}
+.wl .try{font:500 1.32rem/1.33 Georgia,serif;letter-spacing:-.01em;margin-top:.6em}
+.wl .st{font:680 .81rem/1.2 system-ui;color:var(--teal);text-transform:uppercase;letter-spacing:.09em}
+.wl code{font-size:.91em;overflow-wrap:anywhere}
+@media(max-width:740px){.wl .grid{grid-template-columns:1fr;gap:18px;margin-top:16px}.wl .grid figure{padding:11px}.wl .lead{font-size:1.03em}.wl button{font-size:.86rem}.wl .bar{gap:5px}.wl details{padding:11px 13px}.wl h2{font-size:2.03rem}}
+</style>
+</head>
+<body class="standalone">
+<section class="wl">
+<h1 class="standalone-title">Thread pools under load</h1>
+<div class="st">Resource limits</div>
+<h2>Does the fifth task jump the queue?</h2>
+<p class="lead">Six tasks arrive before any finishes. The pool starts empty, with a core size of two. The executor can grow to four workers, but its waiting queue has two slots. Predict which tasks start first. Does task C necessarily start before E?</p>
+<div class="grid">
+<figure>
+<strong>Route the same six tasks</strong>
+<div class="bar" role="group" aria-label="Route the same six tasks" id="pool-keys">
+<button type="button">Two queue slots</button><button type="button">Large queue</button><button type="button">Direct handoff</button><button type="button">One completes</button>
+</div>
+<svg role="img" aria-label="Route the same six tasks" id="pool-drawing" viewBox="0 0 340 271"></svg>
+<p id="pool-note" class="output" aria-live="polite"></p>
+<figcaption>Java ThreadPoolExecutor with two core threads, maximum four, AbortPolicy and a running executor. Assume FIFO buffering, successful thread creation and no idle workers during the burst. Submissions are in alphabetical order. The diagram shows assignment, not the operating system’s scheduling order.</figcaption>
+</figure>
+<div>
+<h3>Read a submission as three decisions</h3>
+<p>When there are fewer workers than the core size, the executor can start a worker with the task. Otherwise it first tries to enqueue. Only when that offer fails does it try to create another worker up to the maximum. If neither works here, the submitter sees a rejection.</p>
+<p>In <b>Two queue slots</b>, A and B get workers. C and D wait. E and F arrive at a full queue and each gets a new worker. FIFO orders the tasks <em>in the queue</em>. E and F never joined it.</p>
+<h3>Change the resource you are protecting</h3>
+<p>Make the queue large enough to accept all waiting work. The pool stays at two workers through this burst. With a direct handoff and no idle worker, tasks cannot wait. The third and fourth start workers and the last two are rejected.</p>
+</div>
+</div>
+<p class="try">Each task needs the same database from start to finish. Only two connections are available. How much can four workers complete per second if each query holds a connection for 250 ms?</p>
+<details><summary>Find where waiting moved</summary>
+<p>Each connection can complete at most four queries a second under these assumptions. Two give a ceiling of eight. Extra workers can wait for a connection while the executor reports a short queue. Compare submission time, worker start, connection acquisition and release.</p><p>If each task also spends 250 ms away from the database, two workers can now finish only four tasks per second. Four could approach eight if database use is staggered. Measure both phases before changing the pool.</p>
+</details>
+<h3>Make overload visible to the caller</h3>
+<p>At twelve arrivals per second and eight completions, waiting work grows by four per second until something gives. An initially empty 40-slot queue buys roughly ten seconds at that sustained gap. A caller’s deadline can expire first. Track oldest wait and rejection count alongside completed work.</p>
+<details><summary>Four workers now increment a shared “completed” counter. Is its value reliable?</summary><p>Capacity and correctness are separate decisions. Two workers can both read 10 and write 11. Use an atomic increment for one counter or a lock over the entire invariant if several fields must change together.</p></details>
+</section>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const ink='#132d47',muted='#415a6e',blue='#204b96',teal='#006653',rust='#9c3d1a';
+function t(x,y,value,c=ink,size=15,anchor='start',wt=620) {
+ return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+wt+'" fill="'+c+'">'+value+'</text>';
+}
+function box(x,y,w,h,c,r=5){
+ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+}
+function line(d,c=muted,dashed=false) {
+ return '<path d="'+d+'" stroke="'+c+'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"'+(dashed?' stroke-dasharray="4 4"':'')+'/>';
+}
+function paint(id,shapes,description,explanation) {
+ const el=$(id+'-drawing');
+ el.innerHTML=shapes;
+ el.setAttribute('aria-label',description);
+ $(id+'-note').textContent=explanation;
+}
+function choices(id,draw) {
+ const buttons=[...$(id+'-keys').querySelectorAll('button')];
+ function set(n){buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));draw(n)}
+ buttons.forEach((b,i)=>b.addEventListener('click',()=>set(i)));
+ set(0);
+}
+
+choices('pool',i=>{
+ const rows=[['ABEF','CD','',''],['AB','CDEF','',''],['ABCD','','EF',''],['CBEF','D','','A']][i];
+ let d=t(8,20,'Submissions',muted)+t(331,20,'A → B → C → D → E → F',ink,15,'end');
+ ['Workers','Waiting','Rejected','Done'].forEach((label,j)=>{
+  const y=40+j*56,slots=j===0?4:j===1?[2,4,0,2][i]:rows[j].length;
+  d+=t(7,y+27,label,ink);
+  for(let k=0;k<slots;k++){
+   const ch=rows[j][k],x=102+k*59;
+   d+=box(x,y,51,42,ch?['#d5e8fb','#ffe8cd','#f6d1c5','#cceddf'][j]:'#fff')+t(x+25,y+28,ch||'–',[blue,rust,rust,teal][j],19,'middle');
+  }
+  if(!slots)d+=t(128,y+27,j===1?'No buffer':'None',muted,15);
+ });
+ const words=['E and F get new workers while C and D are still waiting.','C through F fit in the queue. No failed offer triggers another worker.','No waiting slot. E and F cannot get a fifth worker and are rejected.','Return to two slots. A finishes first. Its worker takes C from the queue, leaving D.'][i];
+ paint('pool',d,['Workers','Waiting','Rejected','Done'].map((s,j)=>s+': '+(rows[j].split('').join(', ')||'none')).join('. '),words);
+});
+
+})();
+</script>
+</body>
+</html>

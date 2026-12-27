@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From the tap to the evidence</title>
+<style>
+body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-ui,sans-serif}
+.standalone .wl{width:min(92%,970px);margin:42px auto 65px}
+.standalone .wl + .wl{padding-top:36px;border-top:1px solid #ccd6de}
+.wl{--ink:#152b43;--blue:#214c9c;--teal:#006653;--fire:#9d3c15;--line:#ccd9dc;color:var(--ink);line-height:1.6;text-wrap:pretty}
+.wl *{box-sizing:border-box}
+.wl h1{font:bold .8rem/1.4 system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin:0 0 12px}
+.wl h2{font:500 clamp(2.05rem,4.4vw,3.4rem)/1.07 Georgia,serif;letter-spacing:-.034em;max-width:25ch;margin:.16em 0 .38em}
+.wl h3{font:700 1.18rem/1.24 system-ui,sans-serif;letter-spacing:-.01em;margin:1.1em 0 .5em}
+.wl p{max-width:75ch;margin:.7em 0 1em}
+.wl .lead{font-size:1.13em;line-height:1.5;max-width:68ch}
+.wl .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(22px,4vw,54px);margin:1.45em 0;align-items:start}
+.wl .grid>*{min-width:0}
+.wl .grid>div>h3:first-child{margin-top:0}
+.wl figure{padding:clamp(10px,1.5vw,18px);background:#eff5f4;border:1px solid #cadbd8;border-radius:14px;text-align:left;margin:0}
+.wl figure>strong{font-size:.95em}
+.wl figcaption{color:#365365;text-align:left;font-size:.87em;line-height:1.52;margin:8px 0 1px}
+.wl svg{display:block;width:100%;max-width:500px;margin:12px auto;height:auto;font-family:system-ui,sans-serif}
+.wl .bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.wl button{font:630 .86rem/1.25 system-ui,sans-serif;border:1px solid #92a8b6;border-radius:8px;background:white;color:var(--ink);cursor:pointer;padding:9px 11px;min-height:42px}
+.wl button:hover{border-color:var(--blue);background:#e7efff}
+.wl button[aria-pressed="true"]{background:var(--ink);color:white;border-color:var(--ink)}
+.wl :focus-visible{outline:3px solid #b5420a;outline-offset:3px}
+.wl .output{border-left:3px solid var(--teal);padding:2px 0 2px 13px;color:#144d49;margin:14px 0 4px;font:560 .96rem/1.5 system-ui}
+.wl details{background:white;border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin:12px 0}
+.wl summary{color:var(--blue);cursor:pointer;line-height:1.45;font-weight:650}
+.wl details p:last-child{margin-bottom:0}
+.wl .try{font:500 1.32rem/1.33 Georgia,serif;letter-spacing:-.01em;margin-top:.6em}
+.wl .st{font:680 .81rem/1.2 system-ui;color:var(--teal);text-transform:uppercase;letter-spacing:.09em}
+.wl code{font-size:.91em;overflow-wrap:anywhere}
+@media(max-width:740px){.wl .grid{grid-template-columns:1fr;gap:18px;margin-top:16px}.wl .grid figure{padding:11px}.wl .lead{font-size:1.03em}.wl button{font-size:.86rem}.wl .bar{gap:5px}.wl details{padding:11px 13px}.wl h2{font-size:2.03rem}}
+</style>
+</head>
+<body class="standalone">
+<section class="wl" data-lesson="65">
+<h1 class="standalone-title">From the tap to the evidence</h1>
+<div class="st">Timing a request</div>
+<h2>Where did the other 620 ms go?</h2>
+<p class="lead">A passenger taps “Show ticket”. It takes 1,000 ms before the barcode appears. The API team reports 380 ms. Before blaming the network, draw two marks on a clock for each timer.</p>
+<div class="grid">
+<figure>
+<strong>Choose one change to the same request</strong>
+<div class="bar" role="group" aria-label="Choose one change to the same request" id="ticket-keys">
+<button type="button">Original</button><button type="button">Faster SQL</button><button type="button">Faster display</button><button type="button">Start timer later</button>
+</div>
+<svg role="img" aria-label="Choose one change to the same request" id="ticket-drawing" viewBox="0 0 340 287"></svg>
+<p id="ticket-note" class="output" aria-live="polite"></p>
+<figcaption>Each strip uses the same clock. Shorter bars nested inside a longer one have already been counted. The three changes are separate experiments.</figcaption>
+</figure>
+<div>
+<h3>Follow ticket T27</h3>
+<p>Select Original. On this illustrative clock, the app starts its HTTP call at 100 ms and has the body at 750. The gateway handles it from 160 to 700. The API runs from 240 to 620, including 200 ms of SQL.</p>
+<p>Walk from the outside in. The 620 ms outside the API is made of <b>350 ms</b> outside HTTP, <b>110 ms</b> inside HTTP but outside the gateway and <b>160 ms</b> inside the gateway but outside the API. The gaps tell us where to place another timer. They cannot distinguish queueing, transfer and uninstrumented work.</p>
+<h3>Which change reaches the passenger?</h3>
+<p>Assume every stage waits for the previous one. Predict the new total if SQL falls from 200 to 100 ms. Then try reducing the display step from 250 to 50. Which one gets the barcode on screen within 850 ms?</p>
+</div>
+</div>
+<p class="try">A deployment makes the API metric 80 ms faster, while the passenger still waits a second. Which two measurements would you ask for?</p>
+<details><summary>Check where the timer starts</summary>
+<p>Try <b>Start timer later</b>. A new timer starts inside the handler, after an 80 ms authentication step. It excludes the same work the request still does. Keep a stable measurement from the client action to a usable barcode and compare two traces recorded at the same boundaries.</p>
+<p>A real improvement can also be hidden by a new delay elsewhere. Compare the gateway interval and client rendering on the same requests. On different machines, prefer local durations and trace relationships. Subtracting raw wall-clock timestamps requires a bound on clock error.</p>
+</details>
+<details><summary>Would saving 100 ms in SQL always save 100 ms overall?</summary><p>If a 300 ms permissions check starts alongside the 200 ms query and both must finish, the join waits 300 ms either way. Look for the branch that finishes last, then repeat after each change. The answer can move to another branch.</p></details>
+</section>
+<section class="wl" data-lesson="93">
+<div class="st">Observability</div>
+<h2>A receipt is missing. What can you prove?</h2>
+<p class="lead">A traveller paid for a pass and saw an error. Support wants to know whether to resend the receipt. Operations wants to know how many people are affected. Open each piece of evidence. Say exactly which question it answers.</p>
+<div class="grid">
+<figure>
+<strong>Inspect the evidence for the same minute</strong>
+<div class="bar" role="group" aria-label="Inspect the evidence for the same minute" id="signals-keys">
+<button type="button">Count requests</button><button type="button">Trace K31</button><button type="button">Read the log</button><button type="button">Check deliveries</button>
+</div>
+<svg role="img" aria-label="Inspect the evidence for the same minute" id="signals-drawing" viewBox="0 0 340 257"></svg>
+<p id="signals-note" class="output" aria-live="polite"></p>
+<figcaption>Illustrative data. The trace was sampled. The request counter covers all attempts at this gateway. The provider records acceptance separately.</figcaption>
+</figure>
+<div>
+<h3>Match the evidence to the question</h3>
+<p>A <b>metric</b> groups observations into counts or distributions. The gateway records 12 timeouts among 600 receipt requests. Two retries by one person count twice. To count affected people, join attempts to distinct eligible accounts.</p>
+<p>A <b>trace</b> connects timed operations for a particular request. In K31, the call to the delivery provider occupies the final 700 ms before the caller gives up. The trace cannot tell you how typical K31 is.</p>
+<p>A <b>log</b> captures an event recorded by one component. Here the sender keeps the trace ID, receipt ID and attempt number. Search for the receipt ID across retries, even if each retry gets a new trace ID. Avoid putting per-receipt IDs in metric labels.</p>
+</div>
+</div>
+<p class="try">The dashboard says 12 timeouts. Only two traces contain a timeout. Do ten requests lack proof of delivery?</p>
+<details><summary>Check the denominator and the missing event</summary>
+<p>The dashboard counts attempts. The traces are a sample. Neither counts delivered receipts. Check sampling and export gaps before assuming why only two traces are visible. Then use the receipt references to inspect the provider’s accepted, delivered and failed records.</p>
+<p>For K31, provider acceptance makes sending again risky. A later bounce would justify a different action, such as checking the address. If the only evidence were a sender timeout, keep the outcome unknown and reconcile the original send.</p>
+</details>
+<h3>Draw the investigation</h3><p>From memory, draw three rectangles for gateway, sender and provider. Put K31 over the first two. Put R82 on the sender’s log and the provider’s record. If the provider cannot search by R82, draw the missing link and name the mapping you need to retain at send time.</p>
+</section>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const ink='#132d47',muted='#415a6e',blue='#204b96',teal='#006653',rust='#9c3d1a';
+function t(x,y,value,c=ink,size=15,anchor='start',wt=620) {
+ return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+wt+'" fill="'+c+'">'+value+'</text>';
+}
+function box(x,y,w,h,c,r=5){
+ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+}
+function line(d,c=muted,dashed=false) {
+ return '<path d="'+d+'" stroke="'+c+'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"'+(dashed?' stroke-dasharray="4 4"':'')+'/>';
+}
+function paint(id,shapes,description,explanation) {
+ const el=$(id+'-drawing');
+ el.innerHTML=shapes;
+ el.setAttribute('aria-label',description);
+ $(id+'-note').textContent=explanation;
+}
+function choices(id,draw) {
+ const buttons=[...$(id+'-keys').querySelectorAll('button')];
+ function set(n){buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));draw(n)}
+ buttons.forEach((b,i)=>b.addEventListener('click',()=>set(i)));
+ set(0);
+}
+
+choices('ticket',i=>{
+ const sql=i===1?100:0, paintTime=i===2?200:0, start=i===3?320:240;
+ const total=1000-sql-paintTime;
+ const spans=[['Tap to barcode',0,total],['HTTP',100,750-sql],['Gateway',160,700-sql],['API timer',start,620-sql],['SQL',350,550-sql]];
+ const x=v=>17+.306*v;
+ let d=line('M17 22H323',muted)+t(17,15,'0',muted,14)+t(170,15,'500',muted,14,'middle')+t(323,15,'1,000 ms',muted,14,'end');
+ spans.forEach(([label,a,b],j)=>{
+  const y=32+j*51;
+  d+=t(17,y+15,label,ink)+t(323,y+15,(b-a)+' ms',ink,15,'end')+
+     box(17,y+23,306,15,'#dce6e8')+box(x(a),y+23,x(b)-x(a),15,[blue,teal,'#5d658f',rust,blue][j]);
+ });
+ paint('ticket',d,spans.map(([label,a,b])=>label+' from '+a+' to '+b+' milliseconds').join('. '),[
+  'One second elapsed. The SQL call fits inside the API timer, which fits inside the gateway timer.',
+  '900 ms. Saving 100 ms shortens each enclosing interval once. Those savings describe the same 100 ms.',
+  '800 ms. The HTTP request is unchanged. A faster final display saves 200 ms for the passenger.',
+  'Still 1,000 ms. The API timer now omits 80 ms at the start. Nothing in the user journey got faster.'
+ ][i]);
+});
+choices('signals',i=>{
+ let d='';
+ if(i===0){
+  d=t(5,20,'600 attempts',ink,17)+t(335,20,'1 square = 1 try',muted,14,'end');
+  for(let k=0;k<600;k++)d+=box(6+(k%30)*11,37+Math.floor(k/30)*9,9,7,k<12?rust:'#83b9ac',1);
+  d+=t(6,244,'12 timeouts',rust,16)+t(334,244,'588 responses',teal,16,'end');
+ }else if(i===1){
+  d=t(8,24,'Trace K31',ink,18)+t(330,24,'800 ms',muted,16,'end')+
+    line('M10 53H330M10 47V59M330 47V59')+box(10,74,320,39,'#dbe7ff')+
+    t(20,99,'Sender · 0 to 800 ms',blue)+box(50,136,280,39,'#f2daca')+
+    t(60,161,'Provider call · 100 to 800 ms',rust,15)+line('M330 60V212',rust,true)+t(321,224,'Local deadline',rust,16,'end');
+ }else{
+  const rows=i===2?[['Trace','K31'],['Receipt','R82'],['Attempt','2'],['Event','Timed out']]:[['Receipt','R82'],['Request','P63'],['Submission','Accepted'],['Delivery','Unknown']];
+  d=t(6,23,i===2?'Sender log':'Provider record',ink,18);
+  rows.forEach(([label,v],j)=>{const y=39+j*52;d+=box(4,y,332,44,'white')+t(15,y+28,label,muted)+t(321,y+28,v,j===3?rust:teal,16,'end')});
+ }
+ paint('signals',d,['600 attempts. Twelve timed out, 588 got responses.','Sender interval 0 to 800 ms. Provider call at 100 ms, still waiting at the deadline.','Trace K31. Receipt R82. Attempt 2 timed out.','Receipt R82. Request P63 accepted. Delivery unknown.'][i],[
+ '2% of attempts timed out. We still need to count people and receipts separately.',
+ 'The sender waited 700 ms for the provider. The remote service might continue after 800 ms.',
+ 'K31 points to receipt R82. The sender stopped waiting on attempt 2. Did the provider accept a send?',
+ 'The provider has accepted R82. Inspect its delivery status before deciding whether to send another copy.'
+ ][i]);
+});
+
+})();
+</script>
+</body>
+</html>

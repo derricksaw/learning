@@ -224,7 +224,7 @@ input[type=range]{accent-color:var(--blue)}
 <div class="order-lab" data-topic="110"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/030-audit-history-rollout.md" target="_blank" rel="noopener noreferrer">030 · Audit a history rollout →</a></div>
 <div class="split"><div>
 <h3>Rebuild the comparison</h3>
-<p>The old renderer handled mostly small jobs. The new one handled mostly large jobs during a month-end pilot. Large jobs are more likely to miss the deadline on either version. Counting totals mixes a change in performance with a change in workload.</p>
+<p>The old renderer handled mostly small jobs. The new one handled mostly large jobs during a month-end pilot. Large jobs are more likely to miss the deadline on either version. To reconstruct the old total, mark 900 small jobs and 100 large. At 2% and 20% late, the groups contribute 18 and 20 misses. That gives 38 per thousand overall, even though the average of the two rates is 11%.</p>
 <p>Compare like sizes, then apply a common mix. If half the target population is small and half large, the old rate is <code>(2% + 20%) ÷ 2 = 11%</code>. The new rate is <code>(1% + 15%) ÷ 2 = 8%</code>. This reversal is an example of Simpson’s paradox.</p>
 <p>Size adjustment still leaves open other differences, such as time of day or region. Confirm the source uses the same deadline and counts each job once. A completion log misses jobs still stuck. Start with accepted job IDs old enough to judge by their deadline and match the outcomes.</p>
 <div class="note">For a stronger causal test, randomly assign eligible work within comparable size groups, keep capacity and instrumentation comparable, and monitor shared queues for interference. A shared slowdown can affect both groups.</div>
@@ -234,6 +234,26 @@ input[type=range]{accent-color:var(--blue)}
 <svg class="sketch" id="mosaic" role="img" aria-label="Each group contains ten equal portions of workload. The large-job share shifts from 10% to 90% before standardisation."></svg>
 <div id="rates"></div><div class="hint" id="why" aria-live="polite"></div>
 <figcaption>Circles represent small jobs and squares represent large jobs. Each bar uses a common 0–20% scale. Equal mix estimates the rate for a hypothetical population split evenly between sizes.</figcaption></figure>
+</div>
+<h3>Ten jobs missing from the comparison</h3>
+<p>Reopen the pilot. The acceptance log shows ten additional small jobs on the new renderer. All ten passed the deadline without a result. Every other eligible job is in the completion log. Keep the target mix half small and half large.</p>
+<div class="split">
+<svg class="sketch" style="max-width:380px" viewBox="0 0 300 162" role="img" aria-label="New renderer, small jobs. The completed group contains 99 on time and one late. Ten further jobs missed the deadline without completing. Each block represents ten jobs, with the last completed block split nine to one.">
+<g fill="#182c42" font-size="15">
+<text x="5" y="18">100 completed · 1 late</text>
+<path d="M5 31H263" stroke="#086859" stroke-width="2"/>
+<rect x="5" y="41" width="257.4" height="28" fill="#086859"/><rect x="262.4" y="41" width="2.6" height="28" fill="#a33819"/>
+<path d="M31 41V69M57 41V69M83 41V69M109 41V69M135 41V69M161 41V69M187 41V69M213 41V69M239 41V69" stroke="white" stroke-width="2"/>
+<rect x="266" y="41" width="25" height="28" fill="#ffebdd" stroke="#a33819"/>
+<path d="M279 71V93H258" stroke="#a33819" stroke-width="2" fill="none"/>
+<text x="249" y="99" text-anchor="end" fill="#a33819">10 overdue and still waiting</text>
+<path d="M5 111V122H291V111" fill="none" stroke="#495f77"/>
+<text x="148" y="146" text-anchor="middle">All eligible small jobs</text>
+</g></svg>
+<div><p>Each block represents ten jobs. Which fraction changes when you include the outlined block? Would you still prefer the new renderer on the strength of this comparison?</p>
+<details><summary>Rebuild the adjusted rates</summary>
+<p>Small jobs on the new version go from 1 late in 100 completed to 11 misses in 110 eligible, or 10%. The large-job rate stays at 15%. The new equal-mix estimate rises to 12.5%, above the old 11%. Adding ten only to the numerator would incorrectly give 11% for small jobs.</p>
+<p>Pause expansion and trace those ten IDs. For jobs that have yet to reach the deadline, apply the same cutoff to both versions and wait until the outcome can be judged. If the outcome records themselves are missing, <a href="../production/alerts-and-incidents.html#topic-94">check reporting coverage</a> before assigning a cause.</p></details></div>
 </div>
 <div class="check"><div class="micro">Interrogate the denominator</div><p>After a redesign, 80% of support tickets are about large reports. Does that imply a large report has an 80% chance of trouble?</p><details><summary>Reverse the conditioning</summary><p>The sample starts with people who filed tickets. We need the number of affected large reports divided by all comparable large reports. Deduplicate multiple tickets and include silent failures. A rise in the share of large reports alone could change the ticket mix.</p></details></div>
 </section>
@@ -300,11 +320,15 @@ input[type=range]{accent-color:var(--blue)}
 <p><b>How much work should we expect?</b> Across 30 days at 1,000 jobs per day, <code>30,000 × 0.0001 = 3</code> affected jobs on average. This expected count sums each job’s chance of failure. It works even if failures are linked, provided the per-job probabilities stay the same.</p>
 <p><b>What is the chance we see any?</b> For independent jobs at constant risk, the chance of none is <code>(1 − 0.0001)³⁰⁰⁰⁰</code>. Subtract that from one for about 95%. One day alone gives about 9.5%. An expectation of three is neither a schedule nor a maximum.</p>
 <p>Now let ten jobs share a failing worker. Only 3,000 independent groups remain in the month. The chance of seeing any failure falls to about 26%, yet each incident brings ten simultaneous jobs. If each needs a separate restart, one incident creates 100 minutes of work. If one worker restart reliably clears all ten, that same incident costs ten minutes.</p>
-<p><b>Check the unit before staffing.</b> Look at one incident record. How many job IDs were affected, and how many repairs did the operator actually perform? Include any per-job verification before assuming that one restart settles the whole group.</p>
+<p><b>Check the unit before staffing.</b> Look at one incident record. How many job IDs were affected, and how many repairs did the operator actually perform? Suppose one operator has 30 minutes to restore all ten jobs. At ten minutes per job the third finishes just in time and seven remain. A single ten-minute worker restart leaves 20 minutes, or two minutes per job for verification. Time those checks in a rehearsal before relying on the shared repair.</p>
 </div></div>
 <h3>How much evidence supports the rate?</h3>
 <div class="cols"><div><b>One failure in a pilot of 10,000</b><p>A single extra failure would double the estimate. Even if the true rate were twice as high, an independent pilot this size would still see zero failures about 13.5% of the time. Keep the denominator and observation window visible.</p></div><div><b>One hundred in a million</b><p>The observed rate is the same, but one extra case changes it by only 1%. Check whether those observations span representative regions, busy periods and deployments. A million jobs behind one shared outage can tell you little about the next outage.</p></div></div>
-<div class="check"><div class="micro">Interrogate a clean run</div><p>A fix passed 1,000 independent export attempts with no stuck jobs. Does that distinguish the fix from the original 1-in-10,000 process?</p><details><summary>Calculate the chance of passing anyway</summary><p>The unchanged process would pass about 90.5% of the time because <code>0.9999¹⁰⁰⁰ ≈ 0.905</code>. Reproduce the triggering failure deliberately, verify recovery, and use production observations across enough exposure to measure the residual risk.</p></details></div>
+<div class="check"><div class="micro">Estimate the actual support work</div>
+<p>A new service accepts 20,000 jobs in batches of five. A batch has a 1 in 10,000 chance of stalling all five jobs together. A restart takes eight minutes per stalled batch. Verifying each affected job takes another two minutes. Estimate total support time, then state how much time to reserve for one incident.</p>
+<details><summary>Compare the staffing estimate with one real interruption</summary>
+<p>There are 4,000 batches. Expect 0.4 incidents and 2 affected jobs. Budget <code>0.4 × 8 + 2 × 2 = 7.2</code> staff minutes on average. One incident needs a full <code>8 + 5 × 2 = 18</code> minutes. Scheduling only seven minutes leaves the operator partway through the restart.</p>
+<p>If every job needs its own eight-minute restart, the expected work rises to 20 minutes and one stalled batch takes 50 minutes. Look for the unit the recovery tool can restart. To judge the rate itself, <a href="quantitative-judgement.html#topic-187">test how much a clean pilot tells you</a>.</p></details></div>
 <div class="refs"><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda366i.htm">NIST binomial distribution ↗</a><a href="operational-risk.html#topic-114">Next · deciding what the risk warrants</a></div>
 </section></main>
 <footer class="wrap"><a href="../learning-path.md">← Learning path</a></footer>

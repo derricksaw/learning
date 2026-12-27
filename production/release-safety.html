@@ -127,14 +127,17 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="tag">Synthetic cohort · 100 accounts</div>
 <div id="accounts" aria-hidden="true"></div>
 <label for="expose">Enabled accounts <output id="pct"></output></label>
-<input id="expose" type="range" min="0" max="100" step="1" value="5">
+<input id="expose" type="range" min="0" max="100" step="1" value="3">
 <svg class="sketch" id="exposureCurve" role="img" aria-label="With accounts in stable order, the fourth account adds 501 requests. The step chart follows cumulative request share as accounts are enabled."></svg>
 <p id="mix" role="status"></p>
 <figcaption>The dotted diagonal assumes equal traffic per account. The dot marks the selected cohort on the actual curve. Accounts appear in a stable assigned order. Square 4 represents a busy operator sending 501 requests. Every other account sends one. Highlighted squares receive the feature.</figcaption>
 </figure>
 <div><h3>Control the right unit</h3>
 <p>Use a consistent account assignment when members of a team must see the same workflow. Randomising every request can change screens mid-session. A stable assignment also gives a comparison group, though cohort differences still matter.</p>
-<p>Try moving from 3% to 4%. The number of exposed accounts changes by one. The share of requests rises dramatically. Track traffic, high-value effects and error rates by cohort alongside the global numbers. Check a full business cycle before graduating a feature used mainly at month end.</p></div>
+<p>For this trial, allow at most 10% of requests and keep each account together. Start at 3%. Before moving the slider one step, predict whether enabling just the next account is safe.</p>
+<details><summary>Calculate the step and redesign the trial</summary><p>There are 600 requests. Three accounts use 3 of the 60 allowed requests. Adding account 4 brings the total to 504, or 84%. Even on its own that operator cannot fit.</p>
+<p>A separate cohort of 60 small accounts would fit this traffic sample. It cannot test the operator’s workload. Replay that workload in isolation with payouts disabled, then plan a supervised launch for the operator under a separately agreed limit. A historical share can drift. A hard cap needs enforcement when admitting work.</p></details>
+<p>Track traffic, payout value and error rates by cohort. Check a full business cycle before expanding a feature used mainly at month end.</p></div>
 </div>
 <p>Set the safe behaviour for missing configuration and stale clients. Test both flag states, a transition during work and an unavailable flag service. Give the flag an owner and a removal condition. Once every supported caller has migrated and old jobs have drained, delete obsolete branches and their configuration in a reviewed change.</p>
 <details><summary>The canary has no errors after ten requests. Can you expand to everyone?</summary><p>Ten requests tell you little about uncommon errors or workflows they did not exercise. Compare representative cases, request shares and downstream effects. Require enough exposure to observe the harm you are guarding against, with a stop signal for severe events even at low volume.</p></details>
@@ -152,7 +155,28 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 </div>
 <h3>Reduce the decision to evidence</h3>
 <p>For a suspected duplicate payout, pause new disbursements before touching the history. Record affected operation IDs and current deployment versions. Have the finance owner compare authorised amounts and settlement records. Preserve uncertain outcomes for investigation. Replaying a batch from an earlier backup can repeat an external effect that the backup cannot see.</p>
-<p>Define recovery in business terms. Every affected ticket has a known status or an assigned case owner, paid amounts reconcile and users can get a correct answer. Continue watching for delayed provider replies after normal traffic resumes.</p>
+<h3>Which tickets belong in the investigation?</h3>
+<p>Suppose only the candidate <em>worker</em> could send a second payout. The web team routed new requests to the candidate from 10:00 to 10:08. Workers drew from a shared queue and drained outstanding jobs after the switch back. Each job below ran once. Pick the tickets to quarantine before reopening payouts.</p>
+<svg role="img" aria-label="The candidate receives web traffic from 10:00 to 10:08. For three jobs the chart connects admission to processing. T6 enters at 09:58 and runs on the candidate at 10:02. T7 enters at 10:03 and runs on the bridge at 10:07. T8 enters at 10:06 and runs on the candidate at 10:11." style="display:block;width:100%;max-width:430px;height:auto;margin:1em auto" viewBox="0 0 372 222">
+<rect x="0" y="0" width="372" height="222" rx="12" fill="#f4f7fb"/>
+<rect x="88" y="26" width="160" height="164" rx="1" fill="#e2edfc"/>
+<text x="168" y="17" style="font: 600 15px system-ui,sans-serif;fill:#314e95;text-anchor:middle">Web rollout</text>
+<path d="M88 51V190M248 51V190" stroke="#314e95" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<text x="88" y="45" style="font: 600 14px system-ui,sans-serif;fill:#314e95;text-anchor:middle">10:00</text>
+<text x="248" y="45" style="font: 600 14px system-ui,sans-serif;fill:#314e95;text-anchor:middle">10:08</text>
+<text x="9" y="75" style="font: 700 15px system-ui,sans-serif;fill:#192e46;text-anchor:start">T6</text><path d="M48 70H128" stroke="#435675" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="48" cy="70" r="5" fill="#192e46"/><rect x="123" y="65" width="10" height="10" rx="0" fill="#993b21"/><text x="139" y="92" style="font: 600 14px system-ui,sans-serif;fill:#993b21;text-anchor:middle">Candidate</text>
+<text x="9" y="117" style="font: 700 15px system-ui,sans-serif;fill:#192e46;text-anchor:start">T7</text><path d="M148 112H228" stroke="#435675" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="148" cy="112" r="5" fill="#192e46"/><rect x="223" y="107" width="10" height="10" rx="0" fill="#08695d"/><text x="214" y="134" style="font: 600 14px system-ui,sans-serif;fill:#08695d;text-anchor:middle">Bridge</text>
+<text x="9" y="159" style="font: 700 15px system-ui,sans-serif;fill:#192e46;text-anchor:start">T8</text><path d="M208 154H308" stroke="#435675" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="208" cy="154" r="5" fill="#192e46"/><rect x="303" y="149" width="10" height="10" rx="0" fill="#993b21"/><text x="308" y="176" style="font: 600 14px system-ui,sans-serif;fill:#993b21;text-anchor:middle">Candidate</text>
+<circle cx="41" cy="206" r="5" fill="#192e46"/>
+<text x="94" y="211" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Admitted</text>
+<rect x="175" y="201" width="10" height="10" rx="0" fill="#435675"/>
+<text x="248" y="211" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Worker ran</text>
+</svg>
+<details><summary>Check the list against the worker log</summary>
+<p>Inspect T6 and T8. T6 entered the queue before the web rollout. T8 ran after traffic switched back. Both ran on the candidate. T7 arrived inside the window but ran on the unaffected bridge build. Filtering by admission time would miss T6 and include T7.</p>
+<p>If retries can cross versions, include a ticket whenever <em>any</em> attempt ran on the faulty build. Join attempt IDs to worker versions and <a href="../software-design/transactional-system-design.html#topic-131">check the provider evidence for each refund</a>. Verify that the last candidate worker has stopped and that quarantined jobs cannot be claimed before restarting the unaffected queue. With gaps in the log, widen the hold to include untraced work.</p>
+</details>
+<p class="small">Continue watching for delayed provider replies after normal traffic resumes. Give users a status the evidence supports.</p>
 <details><summary>The flag is off and the dashboard is green. Why keep the bridge build deployed?</summary><p>Existing F2 reviews may still be in progress. Old binaries can misinterpret them or start another payout. Keep the build that understands both states until the pending population and replay risk are accounted for, or migrate them with an audited repair.</p></details>
 </section>
 </main>

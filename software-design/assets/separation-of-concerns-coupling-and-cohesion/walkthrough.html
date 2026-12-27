@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four ways to test a design boundary</title>
+<style>
+body.standalone {margin:auto; width:min(92%,900px); background:#fff; padding-bottom:4rem}
+.coh, .coh * {box-sizing:border-box}
+.coh {--ink:#192f46; --sea:#08645d; --line:#bdcdd6; --wash:#e2f4ed; --amber:#923b18; --cream:#fff0dc; color:var(--ink); font:17px/1.64 system-ui,sans-serif; overflow-wrap:anywhere; margin:2rem auto 3rem; container-type:inline-size}
+.coh .coh-book {display:none}
+body.standalone .coh .coh-book {display:block; background:var(--ink); color:white; padding:1.2em .7em; font:normal clamp(29px,5vw,48px)/1.08 Georgia,serif}
+.coh h2 {font:normal clamp(32px,5vw,44px)/1.08 Georgia,serif; letter-spacing:-.025em; margin:.65em 0 .35em}
+.coh h3 {font-size:1.27em; line-height:1.24; margin:1.45em 0 .35em}
+.coh p {max-width:78ch; margin:.6em 0 1em}
+.coh h2 + p {font-size:1.13em; line-height:1.48; color:#364e65}
+.coh figure {text-align:left; background:#f6f9fa; border:1px solid var(--line); border-radius:16px; margin:1.4em 0; padding:clamp(10px,2.4cqw,22px)}
+.coh figure h3 {margin:0 0 .75em}
+.coh .coh-grid {display:grid; grid-template-columns:minmax(300px,1.22fr) 1fr; gap:1.3rem; align-items:center}
+.coh svg {display:block; background:white; border-radius:9px; border:1px solid #dae3e9; width:100%; max-width:420px; height:auto; margin:auto}
+.coh svg text {font:600 14px system-ui,sans-serif; fill:var(--ink); text-anchor:middle}
+.coh svg .sub {font:500 13px system-ui,sans-serif; fill:#405568}
+.coh svg .sum {font:bold 19px system-ui,sans-serif; fill:var(--sea)}
+.coh svg .warn {fill:var(--amber)}
+.coh svg .box {fill:var(--wash); stroke:var(--sea)}
+.coh svg .paper {fill:#f2f5fa; stroke:#9bacbc}
+.coh svg .risk {fill:var(--cream); stroke:var(--amber)}
+.coh figure [role=group] {display:flex; flex-wrap:wrap; gap:.38em; margin:.35rem 0 .85rem}
+.coh figure label,.coh figure b {font-size:.92em}
+.coh button {display:inline-block; width:auto; padding:.58em .8em; background:#fff; color:var(--ink); border:1px solid #9aadba; border-radius:8px; cursor:pointer; font:600 15px/1.35 system-ui,sans-serif; min-height:42px}
+.coh button:hover {border-color:var(--sea); background:var(--wash)}
+.coh button[aria-pressed=true] {background:var(--sea); color:#fff; border-color:var(--sea)}
+.coh button[data-reset] {text-decoration:underline; text-underline-offset:3px; padding:.35em .25em; border:0; background:none; color:#35576b}
+.coh :is(button,summary):focus-visible {outline:3px solid #c05316; outline-offset:3px}
+.coh figcaption {margin:1em 0 0; padding:.15em 0 .15em .9em; border-left:3px solid var(--sea); text-align:left; color:var(--ink); font:normal 1rem/1.55 system-ui,sans-serif}
+.coh details {margin:1em 0; border:1px solid var(--line); border-radius:10px; background:#f6f9fa; padding:.7em 1em}
+.coh details p {margin:.6em 0 .15em}
+.coh summary {cursor:pointer; font-weight:650; color:var(--sea)}
+@container (max-width:640px) {
+  .coh .coh-grid {grid-template-columns:1fr; gap:.85em}
+  .coh figure [role=group] {margin-bottom:.55em}
+  .coh button {font-size:14px}
+}
+</style>
+</head>
+<body class="standalone">
+<section data-lesson="36" class="coh">
+<h1 class="coh-book">Four ways to test a design boundary</h1>
+<h2>Cohesion and coupling</h2>
+<p>A receipt and a card charge agree for every order in your sample. The sale rate changes. How could the receipt and checkout disagree even if both use the new rate?</p>
+<figure id="coh-till">
+<h3>Two lines at 25 sen each</h3>
+<div class="coh-grid">
+<svg viewBox="0 0 320 285" role="img" aria-label="At 20% off, both checkout and the receipt show 40 sen.">
+<rect class="paper" x="11" y="12" width="298" height="51" rx="7"/>
+<text x="160" y="33">A · 25 sen   +   B · 25 sen</text>
+<text x="160" y="51" class="sub" data-mark="offer">20% off both lines</text>
+<path data-mark="flow" d="M160 63V73H82V88M160 73H238V88" fill="none" stroke="#627b91" stroke-width="1.5"/>
+<path data-mark="tips" d="M77 84l5 7 5-7M233 84l5 7 5-7" fill="#627b91"/>
+<rect class="box" x="9" y="93" width="146" height="137" rx="7"/>
+<rect class="paper" data-mark="slip" x="165" y="93" width="146" height="137" rx="7"/>
+<text x="82" y="117">Checkout</text><text x="238" y="117">Receipt</text>
+<text x="82" y="140" class="sub">Discount basket</text>
+<text x="82" y="163" data-mark="base">50 × 0.80</text>
+<text x="82" y="184" class="sub">Round once</text>
+<text x="82" y="214" class="sum" data-mark="charged">40 sen</text>
+<text x="238" y="140" class="sub" data-mark="operation">Discount each</text>
+<text x="238" y="163" data-mark="each">20 + 20</text>
+<text x="238" y="184" class="sub" data-mark="allocation">Round both</text>
+<text x="238" y="214" class="sum" data-mark="printed">40 sen</text>
+<path d="M82 230V242H238V230" fill="none" stroke="#627b91"/>
+<text x="160" y="267" data-mark="gap">Difference · 0 sen</text>
+</svg>
+<div>
+<b>Predict the two totals at 10% off. Half a sen rounds up.</b>
+<div role="group" aria-label="Discount rate">
+<button type="button" data-key="rate" value="20" aria-pressed="true">20% off</button>
+<button type="button" data-key="rate" value="10" aria-pressed="false">10% off</button>
+</div>
+<b>Where does the receipt get its amounts?</b>
+<div role="group" aria-label="Receipt amounts">
+<button type="button" data-key="source" value="copy" aria-pressed="true">Recalculate</button>
+<button type="button" data-key="source" value="read" aria-pressed="false">Read priced lines</button>
+</div>
+<button type="button" data-reset>Reset till</button>
+</div>
+</div>
+<figcaption aria-live="polite">Both calculations give 40 sen. Is agreement on this example enough to trust the receipt?</figcaption>
+</figure>
+<h3>Follow the missing sen</h3>
+<p>The shop promises a discount on the <strong>basket</strong>. When its lines have fractional values, pricing assigns whole sen to each line, giving any remaining sen to A in this tie. The lines must add up to the amount charged. That requirement explains why the discount, rounding point and allocation belong together. This is <strong>cohesion</strong>.</p>
+<p><strong>Coupling</strong> is what the receipt depends on. Recalculating makes it depend on the rate and the rounding rules, even if it never calls pricing. Reading the saved lines makes it depend on their meaning, currency and order identity. Printing a different number after a sale is expected. Editing the template to implement a new sale is evidence of a leak.</p>
+<h3>Now let the customer return B</h3>
+<p>At 10% off, A got the spare sen. The shop refunds exactly what each line cost. Which amount should the returns desk use if the promotion expired yesterday?</p>
+<details><summary>Check the refund</summary>
+<p>The basket cost 45 sen. A was assigned 23, leaving 22 for B. Read the original 22 from the sale. Repricing B alone under the old promotion gives 23, and pricing it today at full price gives 25. Neither recovers the actual allocation.</p>
+<p>If each item must sell at its own independently rounded advertised price, the original charge should instead be 23 + 23 = 46. Ask which promise the customer saw before deciding how to fix the discrepancy.</p></details>
+</section>
+
+<section data-lesson="37" class="coh">
+<h2>Separation of concerns</h2>
+<p>Lea has five completed purchases. She gets one quote online and another at the counter. Find where a business decision slipped into the route the request took.</p>
+<figure id="coh-paths">
+<h3>Quote the same RM100 basket twice</h3>
+<div class="coh-grid">
+<svg viewBox="0 0 320 307" role="img" aria-label="Web and counter each apply the five purchase rule. Both charge RM85.">
+<rect class="paper" x="13" y="12" width="294" height="51" rx="6"/>
+<text x="160" y="33">History · Lea, premium member</text>
+<text data-mark="history" x="160" y="52" class="sub">5 completed purchases</text>
+<path d="M160 63V74H84V89M160 74H236V89" fill="none" stroke="#607a90" stroke-width="1.5"/>
+<path d="M79 85l5 7 5-7M231 85l5 7 5-7" fill="#607a90"/>
+<rect class="paper" x="12" y="93" width="144" height="57" rx="7"/>
+<rect class="paper" data-mark="staff" x="164" y="93" width="144" height="57" rx="7"/>
+<text x="84" y="115">Web route</text><text x="236" y="115">Counter route</text>
+<text x="84" y="136" class="sub" data-mark="webGate">Test count ≥ 5</text>
+<text x="236" y="136" class="sub" data-mark="staffGate">Test count ≥ 5</text>
+<path d="M84 150V184M236 150V184" stroke="#607a90"/>
+<path d="M79 179l5 7 5-7M231 179l5 7 5-7" fill="#607a90"/>
+<text x="160" y="172" class="sub" data-mark="input">Send verdict</text>
+<rect class="box" x="12" y="188" width="296" height="59" rx="7"/>
+<text x="160" y="211">Pricing · 15% discount</text>
+<text x="160" y="232" class="sub" data-mark="policy">Apply if route says eligible</text>
+<text x="84" y="270" class="sub">Web quote</text><text x="236" y="270" class="sub">Counter quote</text>
+<text x="84" y="294" class="sum" data-mark="web">RM85</text><text x="236" y="294" class="sum" data-mark="desk">RM85</text>
+</svg>
+<div>
+<b>Raise the minimum. Only the web team updates its copy. Which quote moves?</b>
+<div role="group" aria-label="Required completed purchases">
+<button type="button" data-key="limit" value="5" aria-pressed="true">5 required</button>
+<button type="button" data-key="limit" value="6" aria-pressed="false">6 required</button>
+</div>
+<b>Who tests eligibility?</b>
+<div role="group" aria-label="Owner of eligibility">
+<button type="button" data-key="owner" value="routes" aria-pressed="true">Each route</button>
+<button type="button" data-key="owner" value="policy" aria-pressed="false">Pricing</button>
+</div>
+<b>Lea’s completed purchases</b>
+<div role="group" aria-label="Actual completed purchases">
+<button type="button" data-key="count" value="4" aria-pressed="false">4</button>
+<button type="button" data-key="count" value="5" aria-pressed="true">5</button>
+<button type="button" data-key="count" value="6" aria-pressed="false">6</button>
+</div>
+<button type="button" data-reset>Reset quotes</button>
+</div>
+</div>
+<figcaption aria-live="polite">Each route sends pricing a yes or no. The purchase count is lost before pricing sees it.</figcaption>
+</figure>
+<h3>What should cross the boundary?</h3>
+<p>A yes or no looks convenient. Once the counter sends “eligible”, pricing cannot distinguish a customer with five purchases from one with six. Pass the facts the rule needs and leave the comparison in one place.</p>
+<p><strong>Infrastructure</strong> reads completed purchases from storage. <strong>Coordination</strong> identifies the member, obtains that count for the agreed cutoff and supplies it with the basket. <strong>Policy</strong> decides what the membership and count are worth. A route only needs to translate the request and present the result.</p>
+<p>Set the minimum to six and compare all three counts while the routes decide. Four and six both mask the stale rule. Five sits between the two thresholds. Keep that case when testing both routes after moving the rule.</p>
+<h3>Change what counts as a purchase</h3>
+<p>Fully refunded purchases now stop counting for this discount. The old history query returns only a total. Is an edit in pricing enough?</p>
+<details><summary>Trace the new fact</summary><p>Two members with the same total can now qualify differently. History must supply refund information, for example a separate count of fully refunded completed purchases. Coordination carries that fact. Pricing owns its effect on eligibility. If history already supplies the necessary breakdown, that part of the contract can stay put.</p><p>Compare two six-purchase members at a minimum of six. One refund should take only that member below the threshold. Also check that a general history screen still shows the original completed purchases.</p></details>
+</section>
+
+<section data-lesson="38" class="coh">
+<h2>Information hiding</h2>
+<p>Checkout records that a confirmation was accepted. Support prints a tracking link on the same screen. Can you change the email provider without changing either caller?</p>
+<figure id="coh-post">
+<h3>Freeze the screen at the reply</h3>
+<div class="coh-grid">
+<svg viewBox="0 0 320 288" role="img" aria-label="Provider A supplies acceptance and reference A17 by the reply.">
+<text x="15" y="25" style="text-anchor:start">Evidence for message M8</text>
+<path d="M33 43V197" stroke="#61798d" stroke-width="2"/>
+<path d="M28 192l5 9 5-9" fill="#61798d"/>
+<g fill="#08645d"><circle cx="33" cy="53" r="5"/><circle cx="33" cy="102" r="5"/></g>
+<circle cx="33" cy="171" r="5" fill="#fff" stroke="#61798d" stroke-width="2" data-mark="dot"/>
+<g style="text-anchor:start">
+<text x="54" y="58" style="text-anchor:start">Request sent</text>
+<text x="54" y="98" style="text-anchor:start" data-mark="reply">Accepted · A17</text>
+<text x="54" y="117" class="sub" style="text-anchor:start">Checkout returns</text>
+<text x="54" y="176" style="text-anchor:start" data-mark="later">Later lookup</text>
+</g>
+<path d="M15 132H305" stroke="#ae4f20" stroke-dasharray="5 4" data-mark="cut"/>
+<text x="263" y="124" class="sub warn" data-mark="now">Now</text>
+<rect x="11" y="208" width="145" height="67" rx="7" class="paper"/>
+<rect x="164" y="208" width="145" height="67" rx="7" class="box" data-mark="evidence"/>
+<text x="84" y="231" class="sub">Acceptance</text><text x="236" y="231" class="sub">Tracking link</text>
+<text x="84" y="258" data-mark="ack">Confirmed</text><text x="236" y="258" data-mark="link">Ready · A17</text>
+</svg>
+<div>
+<b>Provider B assigns the reference later. Which caller still works?</b>
+<div role="group" aria-label="Provider and reply">
+<button type="button" data-key="vendor" value="A" aria-pressed="true">A</button>
+<button type="button" data-key="vendor" value="B" aria-pressed="false">B</button>
+<button type="button" data-key="vendor" value="lost" aria-pressed="false">B · reply lost</button>
+</div>
+<b>Advance to a successful lookup by M8</b>
+<div role="group" aria-label="Evidence available">
+<button type="button" data-key="time" value="now" aria-pressed="true">At return</button>
+<button type="button" data-key="time" value="later" aria-pressed="false">After lookup</button>
+</div>
+<button type="button" data-reset>Reset message</button>
+</div>
+</div>
+<figcaption aria-live="polite">The dashed line is the observation time. A returns acceptance and A17 together.</figcaption>
+</figure>
+<h3>Separate a private choice from a promise</h3>
+<p><strong>Information hiding</strong> means choosing a decision that can change behind a stable contract. An adapter can translate “send confirmation for order 42” into a vendor template and map a status code to “accepted”. Neither caller needs to know the template number.</p>
+<p>Timing is different. A successful lookup after checkout returns cannot satisfy a promise to print a working link <em>before</em> it returns. If support can wait, expose “tracking pending” with a way to resolve it. If support cannot wait, keep a provider that meets the deadline or negotiate a different workflow.</p>
+<p>In this example the provider can also find the message by our reference M8. Lose B’s reply and freeze the screen. Before checking M8, retrying might send a second message. Even after checking, acceptance alone cannot establish inbox delivery.</p>
+<h3>Can a local ID save the interface?</h3>
+<p>Support now needs a permanent link to <em>our</em> message history at checkout. The page may say “awaiting provider”. Can B satisfy this version?</p>
+<details><summary>Test the revised promise</summary><p>Yes, if we first save M8 and make its history page available. That page can later associate M8 with B’s reference. A local ID works because the link now identifies our own record. It could never stand in for a missing reference on the provider’s tracking site.</p></details>
+</section>
+
+<section data-lesson="39" class="coh">
+<h2>Dependency management</h2>
+<p>A savings preview needs pricing. Pricing needs a purchase count from Customers. Does that force both packages to depend on each other to build?</p>
+<figure id="coh-arrows">
+<h3>Keep the packages still. Change the arrows.</h3>
+<div class="coh-grid">
+<svg viewBox="0 0 320 283" role="img" aria-label="Customers imports Pricing for the preview. Pricing imports Customers for its store.">
+<defs><marker id="coh-tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#284668"/></marker></defs>
+<rect x="8" y="11" width="304" height="87" rx="9" class="paper"/>
+<rect x="8" y="184" width="304" height="87" rx="9" class="box"/>
+<text x="160" y="33">Customers</text><text x="160" y="255">Pricing</text>
+<g stroke="#9ab1bf" fill="#fff">
+<rect x="20" y="47" width="129" height="39" rx="5"/><rect x="171" y="47" width="129" height="39" rx="5"/>
+<rect x="20" y="194" width="129" height="39" rx="5"/><rect x="171" y="194" width="129" height="39" rx="5" data-mark="rightBox"/>
+</g>
+<text x="84" y="72">Preview</text><text x="236" y="72" data-mark="target">Store</text>
+<text x="84" y="219">Policy</text><text x="236" y="219" data-mark="origin">Lookup</text>
+<path d="M84 87V191" fill="none" stroke="#284668" stroke-width="2" marker-end="url(#coh-tip)"/>
+<path data-mark="edge" d="M236 193V89" fill="none" stroke="#284668" stroke-width="2" marker-end="url(#coh-tip)"/>
+<path data-mark="internal" d="M149 214H168" fill="none" stroke="#284668" stroke-width="2" marker-end="url(#coh-tip)"/>
+<rect x="17" y="121" width="134" height="37" fill="white"/><rect x="163" y="121" width="146" height="37" fill="white"/>
+<text x="84" y="145" data-mark="left">imports</text><text x="236" y="145" data-mark="right">imports</text>
+</svg>
+<div>
+<b>Which way must the right arrow point for Pricing to build alone?</b>
+<div role="group" aria-label="How Pricing gets the count">
+<button type="button" data-key="design" value="store" aria-pressed="true">Direct store</button>
+<button type="button" data-key="design" value="port" aria-pressed="false">Pricing port</button>
+<button type="button" data-key="design" value="value" aria-pressed="false">Pass a count</button>
+</div>
+<b>Can the running policy still call Customers?</b>
+<div role="group" aria-label="Kind of dependency">
+<button type="button" data-key="view" value="source" aria-pressed="true">Build</button>
+<button type="button" data-key="view" value="run" aria-pressed="false">Run</button>
+</div>
+<button type="button" data-reset>Reset arrows</button>
+</div>
+</div>
+<figcaption aria-live="polite">Both packages name declarations from the other. A build cycle can exist even when the request finishes.</figcaption>
+</figure>
+<h3>Give the question to the rule owner</h3>
+<p>A <strong>source dependency</strong> points to a declaration the code needs to build. A <strong>runtime call</strong> points to the object receiving control. Trace the direct design. The preview calls the policy, which uses a lookup to read the store. It never calls the preview again.</p>
+<p>In the port design, Pricing declares the question it needs answered, “How many purchases has this member completed by this cutoff?” Customers implements that contract in an adapter. Startup code supplies the adapter to the policy. At runtime, calling the port dispatches to that adapter. The adapter reads the store directly. Calling the preview instead would start the same request again.</p>
+<p>Use a simple value when the preview already has a trustworthy count. In either design Pricing decides whether five purchases qualify. A port is worthwhile when several callers would struggle to supply the right fact.</p>
+<h3>Break the build and the request separately</h3>
+<p>Pricing builds in isolation and passes tests with supplied counts of four and five. The live preview still stalls when the customer store is slow. Which check missed a dependency?</p>
+<details><summary>Trace the wait</summary><p>The isolated tests establish the policy’s behavior for known counts. The wired adapter still waits for storage. Delay that read in a preview test and verify what the caller sees at its deadline. A missing count is unknown. Treating it as zero can deny a discount.</p><p>Now give the preview a trusted count valid at the required cutoff. Passing it removes the extra lookup. If the preview must first fetch it from that same slow store, the wait has only moved.</p></details>
+</section>
+<script>
+(() => {
+  function attach(id, draw) {
+    const panel = document.getElementById(id);
+    if (!panel) return;
+    const svg = panel.querySelector("svg");
+    const buttons = [...panel.querySelectorAll("[data-key]")];
+    const defaults = Object.fromEntries(buttons.filter(b => b.getAttribute("aria-pressed") === "true").map(b => [b.dataset.key, b.value]));
+    const state = {...defaults};
+    const el = name => panel.querySelector('[data-mark="' + name + '"]');
+    function render() {
+      for (const b of buttons) b.setAttribute("aria-pressed", state[b.dataset.key] === b.value);
+      const [marks, explanation] = draw(state, el);
+      for (const [key, value] of Object.entries(marks)) el(key).textContent = value;
+      svg.setAttribute("aria-label", [...svg.querySelectorAll("text")].map(t => t.textContent).filter(Boolean).join(". ") + ". " + explanation);
+      panel.querySelector("figcaption").textContent = explanation;
+    }
+    for (const b of buttons) b.addEventListener("click", () => {
+      state[b.dataset.key] = b.value;
+      render();
+    });
+    panel.querySelector("[data-reset]").addEventListener("click", () => {
+      Object.assign(state, defaults);
+      render();
+    });
+    render();
+  }
+  attach("coh-till", ({rate, source}, el) => {
+    const copy = source === "copy";
+    const factor = (100 - Number(rate)) / 100;
+    const charged = Math.round(50 * factor);
+    const line = 25 * factor;
+    const first = Math.round(line);
+    const second = copy ? first : charged - first;
+    const printed = first + second;
+    const gap = printed - charged;
+    el("flow").setAttribute("d", copy ? "M160 63V73H82V88M160 73H238V88" : "M160 63V73H82V88M155 158H162");
+    el("tips").setAttribute("d", copy ? "M77 84l5 7 5-7M233 84l5 7 5-7" : "M77 84l5 7 5-7M158 153l7 5-7 5");
+    el("slip").setAttribute("class", gap ? "risk" : "paper");
+    el("printed").setAttribute("class", gap ? "sum warn" : "sum");
+    return [{
+      offer: rate + "% off both lines", base: "50 × " + factor.toFixed(2),
+      operation: copy ? "Discount each" : "Read A and B",
+      each: copy ? line + " + " + line : first + " + " + second,
+      allocation: copy ? "Round both" : "Use saved lines",
+      charged: charged + " sen", printed: printed + " sen", gap: "Difference · " + gap + " sen"
+    }, gap ? "Both lines land at 22.5 sen. Rounding each up adds two halves. That extra sen appears only on the receipt. Try reading the lines priced by checkout."
+      : copy ? "Both calculations give 40 sen. No fractions survive the discount. Would the same agreement hold at 10%?"
+      : "Pricing saves " + first + " sen for A and " + second + " for B. The receipt needs only those amounts, even when the rate changes."];
+  });
+  attach("coh-paths", ({limit, owner, count}, el) => {
+    const routes = owner === "routes";
+    const stale = routes && limit === "6";
+    const quote = min => Number(count) >= Number(min) ? "RM85" : "RM100";
+    const web = quote(limit);
+    const desk = quote(routes ? 5 : limit);
+    el("staff").setAttribute("class", stale ? "risk" : "paper");
+    return [{
+      history: count + " completed purchases",
+      webGate: routes ? "Test count ≥ " + limit : "Pass count",
+      staffGate: routes ? "Test count ≥ 5" : "Pass count",
+      input: routes ? "Send verdict" : "Send facts",
+      policy: routes ? "Apply if route says eligible" : "Apply if count ≥ " + limit,
+      web, desk
+    }, "Web " + web + ", counter " + desk + ". " + (stale
+      ? web !== desk ? "The counter still awards the discount at five. Give Pricing the facts and compare again." : "The counter still uses five. Which customer could expose the stale threshold?"
+      : routes ? "Two places make the same decision. Pricing receives a verdict and cannot check the count." : "Pricing checks " + count + " against " + limit + " for both routes. Changing the minimum needs one edit.")];
+  });
+  attach("coh-post", ({vendor, time}, el) => {
+    const lost = vendor === "lost";
+    const a = vendor === "A";
+    const later = time === "later";
+    const id = a ? "A17" : "B91";
+    const ready = a || later;
+    const known = !lost || later;
+    el("cut").setAttribute("d", later ? "M15 201H305" : "M15 132H305");
+    el("now").setAttribute("y", later ? 193 : 124);
+    el("dot").setAttribute("fill", later ? "#08645d" : "#fff");
+    el("evidence").setAttribute("class", ready ? "box" : "risk");
+    return [{
+      reply: lost ? "No reply" : a ? "Accepted · A17" : "Accepted · no ID yet",
+      later: later ? "Lookup · accepted, " + id : "Later lookup",
+      ack: known ? "Confirmed" : "Unknown",
+      link: ready ? "Ready · " + id : "Unavailable"
+    }, later ? "M8 now resolves to " + id + ". " + (a ? "The link already worked at checkout." : "Support can link now, but the link was missing at checkout.") + " Delivery remains unverified."
+      : lost ? "The caller observed a timeout. Acceptance and rejection both fit that evidence. Look up M8 before risking a duplicate."
+      : a ? "The dashed line marks now. A confirmed acceptance and supplied A17 together. Both callers have what they need."
+      : "Checkout can record acceptance. Support has no provider reference for its link at this instant."];
+  });
+  attach("coh-arrows", ({design, view}, el) => {
+    const run = view === "run";
+    const port = design === "port";
+    const value = design === "value";
+    const down = port && !run;
+    el("edge").setAttribute("d", down ? "M236 87V191" : "M236 193V89");
+    for (const name of ["edge", "internal", "rightBox"]) el(name).setAttribute("visibility", value ? "hidden" : "visible");
+    return [{
+      target: value ? "Count on hand" : port ? "Adapter" : "Store",
+      origin: value ? "" : port ? "Count port" : "Lookup",
+      left: run ? value ? "calls with 5" : "calls" : "imports",
+      right: value ? "No lookup" : run ? "calls" : port ? "implements" : "imports"
+    }, value ? run ? "The preview already knows the count. It supplies five to the policy. No call back to Customers is needed." : "Only the preview imports Pricing. A number crosses the boundary without bringing a store type with it."
+      : port ? run ? "Preview calls policy. The policy calls through the port into the adapter. That upward call can still wait on storage." : "Both cross-package arrows point into Pricing. The adapter implements a port defined by Pricing. The policy refers to its own port."
+      : run ? "The preview calls the policy. The lookup reads the store. Control returns without re-entering the preview." : "Customers imports the policy. The pricing lookup imports the store. The two arrows form a cycle between packages."];
+  });
+})();
+</script>
+</body>
+</html>

@@ -368,14 +368,17 @@ input[type=range]{accent-color:var(--blue)}
 <rect x="141" y="277" width="61" height="34" rx="3" fill="#086859" stroke="#bfcede" stroke-width="1.5"/>
 <text x="171.5" y="300" fill="white" font-size="16" font-weight="600" text-anchor="middle">4 · £24</text>
 </svg>
-<p class="study-point"><b>Follow the selected cells</b>Root separators use the numeric part of the print ID. Change the buffers. Which arrow would you expect to disappear?</p></div>
+<p class="study-point"><b>Follow the selected cells</b>Root separators use the numeric part of the print ID. Switch from cold buffers to a warm index. Predict which labels change and whether either pointer moves.</p></div>
 <div id="pages" aria-live="polite"></div>
 <div class="gauge"><b id="reads"></b><div><i id="readBand"></i></div></div>
 <figcaption>A small two-level B-tree with one matching row. The bar counts misses in three database buffer lookups. A miss may still be satisfied by the operating system’s file cache.</figcaption>
 </figure>
 <div><h3>Follow the address</h3>
 <p>Start at the index root. Its separators choose one child page. The leaf holds the key and a location in the table. The table’s ordinary row storage is called the <b>heap</b> in PostgreSQL. Here the index lacks the price, so the reader visits heap page 92, checks which row version its transaction may see and returns £24.</p>
-<p>Warm the index. The reader still visits the same three pages, but just one needs loading into a database buffer. A fully warm read still costs CPU for comparisons and visibility checks. If an index contains all requested values and visibility is established without a table visit, PostgreSQL can sometimes skip the heap.</p>
+<p>Warm the index. The reader still visits the same three pages, but just one needs loading into a database buffer. A fully warm read still costs CPU for comparisons and visibility checks.</p>
+<p><b>Could we remove one visit?</b> Include the price in the index and PostgreSQL can read it at the leaf. It still has to check visibility. One bit in the visibility map can tell PostgreSQL that every row version on heap page 92 is visible to all transactions. A recent update, even to a different order on that page, can clear that bit and force a heap check.</p>
+<p><b>Measured on PostgreSQL 17.11.</b> A separate 5,000-row test indexed the ID and included the price. After <code>VACUUM ANALYZE</code>, looking up ID 42 gave <code>Heap Fetches: 0</code>. Updating only the price of nearby ID 43 and repeating the lookup gave <code>Heap Fetches: 1</code>. Both plans used the same index-only scan.</p>
+<p>A wider index may pay off for a quiet archive. On a busy queue, compare heap fetches during a print run with the extra work of updating indexed prices.</p>
 <p><a href="database-design-and-sql-optimization-native.html#indexes">Explore the effect of key order</a> and <a href="database-design-and-sql-optimization-native.html#plans">inspect two captured query plans</a>. This page trace is a model. An actual tree may have more levels, entries and versions to inspect.</p></div>
 </div>
 <h3>Now change the print count</h3>
@@ -457,6 +460,25 @@ input[type=range]{accent-color:var(--blue)}
 <p>Move to day 32. A restore of the day-zero backup could resurrect V7. Restore into isolation and apply the current deletion and access records before serving traffic. Keep those records independently available. Check that a request through an old link, a preview endpoint and a version-specific object lookup all obey policy.</p>
 </div></div>
 <p class="note">In a versioned object bucket, deleting the current name can add a delete marker while earlier versions remain. Inventory versions, copies and incomplete uploads. Verify removal against the actual storage policy, record failures and retry them. “Scheduled for deletion” and “verified gone” describe different evidence.</p>
+<h3>What starts the backup clock?</h3>
+<p>Now change the shop’s backup policy. Two independent snapshots each keep V7 for 45 days after capture. The shop has also promised to destroy every copy by day 45 after dispatch. Assume no hold.</p>
+<div class="study-drawing">
+<svg viewBox="0 0 300 162" role="img" aria-label="Days from dispatch. The original lasts from day zero to 30. Snapshots start on days zero and 20. The first lasts to day 45. Trace the same length from day 20 for the second.">
+<g font-size="15" fill="#344963">
+<text x="8" y="18">Days from dispatch</text>
+<g text-anchor="middle"><text x="12" y="42">0</text><text x="92" y="42">20</text><text x="132" y="42">30</text><text x="192" y="42">45</text><text x="252" y="42">60</text></g>
+<path d="M12 49V155 M92 49V155 M132 49V155 M252 49V155" stroke="#bfcede" stroke-dasharray="3 3"/>
+<rect x="12" y="56" width="120" height="26" rx="4" fill="#e8effe"/><text x="21" y="74">Original</text>
+<rect x="12" y="90" width="180" height="26" rx="4" fill="#dcf2ea"/><text x="21" y="108">First snapshot</text>
+<path d="M192 47V156" stroke="#a13c22" stroke-width="2" stroke-dasharray="5 3"/><text x="201" y="74" fill="#a13c22">Limit</text>
+<path d="M92 124V150M92 137H112" stroke="#086859" stroke-width="3"/><text x="119" y="142">Second</text><text x="204" y="142">ends … ?</text>
+</g>
+</svg>
+<p class="study-point"><b>Finish the third bar</b>Where does the second snapshot end? Check the promise on day 50. Would replaying a deletion record change the answer?</p></div>
+<details><summary>Check the deadline and fix the policy</summary>
+<p>Day 20 + 45 = day 65. The second snapshot still contains V7 at day 50. Replaying deletions can prevent disclosure during a restore, but the destruction deadline has already passed.</p>
+<p>If the backup system can expire V7 separately, give that copy at most 25 days from capture. If it only expires whole snapshots, isolate artwork on a suitable schedule. Check the inventory of surviving versions at day 45 and <a href="../production/operating-through-failures.html#topic-79">rehearse recovery</a> to see whether the shorter retention still meets the recovery target.</p>
+</details>
 <div class="check"><div class="micro">Find a missing deadline</div><p>A helpdesk system includes image attachments in emailed incident reports. Does the print shop’s 45-day backup rule cover those copies?</p><details><summary>Show the gap</summary><p>Trace the attachment to mailboxes, archives and forwarded copies. Each may have separate readers and retention controls. Prefer a restricted link where possible. If a recipient must hold the file, record that purpose and its independent deletion obligations.</p></details></div>
 <div class="refs"><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeletingObjectVersions.html">Deleting versions in Amazon S3</a></div>
 </section>
@@ -502,7 +524,7 @@ input[type=range]{accent-color:var(--blue)}
 <h3>Expand without changing meaning</h3>
 <p>P42 initially stores 2400 pence. Add nullable <code>amount_minor</code> and <code>currency</code>. During coexistence, one agreed write path must keep both representations consistent. For example, a database trigger can synchronise legacy GBP writes. Test every importer, including one that bypasses the application.</p>
 <h3>Backfill without undoing a purchase</h3>
-<p>A backfill copies old rows into the new shape. A batch reads 2400 and pauses. An older writer changes P42 to 2500. If the batch now writes its stale value unconditionally, the two shapes disagree. Guard the copy against the observed row version and missing target fields, then reread skipped rows. Track conflicts and retry in bounded batches.</p>
+<p>A backfill copies old rows into the new shape. A batch reads 2400 and pauses. An older writer changes P42 to 2500. If the batch now writes its stale value unconditionally, the two shapes disagree. Make the write conditional on <code>price_pence = 2400</code> and both target fields still being empty. The old writer changed only the legacy column, so checking just the empty fields would admit 2400. A <a href="consistency-and-recovery.html#topic-58">row version check</a> also works if every relevant update advances the version, including legacy writes. Reread skipped rows and retry in bounded batches. This guard protects the copy. Ongoing writes still need synchronisation.</p>
 <h3>Switch and watch</h3>
 <p>Compare both representations in the same snapshot. Count missing values, differing amounts and unsupported currencies. Check old reports, delayed workers and the rollback build. Switch readers gradually after mismatches reach zero. Block legacy writers before opening the new currency path.</p>
 </div></div>

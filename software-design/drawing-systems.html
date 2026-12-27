@@ -184,6 +184,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div><div aria-live="polite"><span class="tag" id="sTag"></span><h3 id="sHead"></h3><p id="sText"></p></div>
 <div class="callout"><b>Pencil test</b><p id="sTry"></p></div>
 <p class="small">The dock controller detects the lock. The Ride API is the service that receives its requests. The ledger is the durable record of rides.</p></div></div>
+<p>Try erasing the arrow labels while leaving the boxes. A colleague redraws <em>Ride API → Dock</em>. That is plausible if the API polls for locks. The dock could instead push R8 as soon as it reconnects. Both designs move lock evidence towards the API. To choose the arrow in this call view, identify which end initiates the request.</p>
 <h3>Read the line out loud</h3>
 <p>“Dock submits return R8 to Ride API” describes a call. “Ride API sends the fare to the app” describes a reply. In a picture of <strong>calls</strong>, leave replies out and say so in the key. To reason about a lost reply, <a href="#topic-11">switch to a sequence</a> and draw both directions.</p>
 <p>Keep the role of each box explicit. A label such as “Payments” could refer to a team, its application or an external supplier. A short responsibility under the name helps a reader challenge the right part of the drawing.</p>
@@ -264,7 +265,7 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <details><summary>Which four issues affect the investigation?</summary>
 <ol><li>The actor behind the return is missing. A dock and a phone can report different things.</li><li>The double-headed line hides the initiator and its purpose.</li><li>A method and a deployed service share a row. Move the method into a code view if it matters.</li><li>The proposed queue looks installed. Date the current view and draw proposals separately.</li></ol></details>
 </div></div>
-<p>In a real review, grade by consequence. An unclear shape is minor if everyone can still tell who performs the write. A missing shared database can invalidate an entire failover plan. Record the specific decision affected, the evidence needed and a person who can check it.</p>
+<p>In a real review, grade by consequence. An unclear shape is minor if everyone can still tell who performs the write. An arrow labelled “sync” is consequential if one reviewer reads it as “poll” and the other plans a webhook receiver. A missing shared database can invalidate an entire failover plan. Record the specific decision affected, the evidence needed and a person who can check it.</p>
 <details><summary>The revised sketch shows one ledger. Does that rule out stale reads?</summary><p>No. One logical store can have several replicas. An app may also cache a response. Confirm which connection served the read and what the app rendered. Use a separate instance view when placement matters.</p></details>
 </section>
 
@@ -279,6 +280,23 @@ footer{padding:30px 0;font-size:15px}footer p{max-width:100%}
 <div class="tools" id="reads" role="group" aria-label="Evidence for the fare read"><button>Trace A</button><button>Trace B</button></div></div>
 <div class="pair"><div><pre id="record"></pre><h3 id="eHead"></h3><p id="eResult" aria-live="polite"></p></div><div><div id="eMap"></div><p class="small" id="eLegend">Solid lines have direct evidence here. A dashed line shows a configured possibility awaiting runtime confirmation.</p></div></div>
 </div>
+<h3>Restore a missing hop</h3>
+<p>A support engineer has two records for ride 42. The ledger closed it at version 8. The phone displayed version 7. Someone inserts a replica between the two. On paper, draw only the edges the two records justify. Where would you add one observation to test that guess?</p>
+<svg role="img" aria-label="Ledger version 8 and screen version 7 are observed. Neither the response body nor the source of the read has been observed." style="display:block;width:100%;max-width:430px;height:auto;margin:1em auto" viewBox="0 0 340 112">
+<rect x="0" y="0" width="340" height="112" rx="12" fill="#f4f7fb"/>
+<rect x="8" y="16" width="93" height="56" rx="6" fill="#e3ecfa"/>
+<text x="54" y="38" style="font: 600 15px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Ledger</text>
+<text x="54" y="58" style="font: 600 15px system-ui,sans-serif;fill:#314e95;text-anchor:middle">v8</text>
+<rect x="239" y="16" width="93" height="56" rx="6" fill="#e3ecfa"/>
+<text x="286" y="38" style="font: 600 15px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Screen</text>
+<text x="286" y="58" style="font: 600 15px system-ui,sans-serif;fill:#314e95;text-anchor:middle">v7</text>
+<path d="M104 44H130 M210 44H236" stroke="#435675" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<text x="170" y="47" style="font: 600 24px system-ui,sans-serif;fill:#993b21;text-anchor:middle">?</text>
+<text x="170" y="97" style="font: 600 15px system-ui,sans-serif;fill:#435675;text-anchor:middle">Which version reached the phone?</text>
+</svg><details><summary>Place the observation on the sketch</summary>
+<p>Mark the two observations separately. A connection between them is still a hypothesis. At the phone, capture the correlated response for the refresh that drove this render. If it contains v8, trace how the screen chose v7. If it contains v7, trace that response back through caches and the selected ledger reader.</p>
+<p>Now suppose there was no network request. A cached screen becomes plausible and this refresh tells you nothing about a replica. On a <a href="behaviour-diagrams.html#topic-16">sequence diagram</a>, leave the missing call out of the observed run. Keep it in the design view if the application can call on a cache miss.</p>
+</details>
 <h3>Keep a trail another person can repeat</h3>
 <p>Start with one anonymised business ID, the deployed version, environment and time window. Follow the route to its handler, then inspect the active configuration. Search correlated telemetry across boundaries. Look for a durable outcome using authorised read-only evidence. Check expected and actual behaviour against the same release. Never put credentials or personal payloads on the page.</p>
 <div class="scroll"><table><thead><tr><th>Evidence</th><th>Supports</th><th>Still open</th></tr></thead><tbody>

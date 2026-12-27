@@ -222,7 +222,8 @@ footer a{white-space:nowrap}
         <li>Move down. Draw dashed replies back to the caller. Label the store’s reply with the committed hold ID, <strong>H2</strong>. Only the final reply tells the app which hold it got.</li>
         <li>Branch at the first difference. In the lost case stop the arrow at the cross and place the retry below the timeout. To show both paths on paper, enclose them in an <code>alt</code> frame with separate guards <code>[delivered]</code> and <code>[lost]</code>.</li>
       </ol>
-      <p class="hint">In this example the store commits the hold and its result for K9 together. A repeat with the same buyer and input finds that result. Reusing a key with different input must be rejected. A timeout alone cannot tell the app whether the first call reached the store.</p>
+      <p>Pause just after the service receives “Saved H2” from the store. Cover the rest of the diagram. What can the service say for certain? What can the app say? Move back one arrow. Even if the store has already committed, the service might still be waiting for evidence. A success arrow drawn from the service to itself would hide that distinction.</p>
+<p class="hint">In this example the store commits the hold and its result for K9 together. A repeat with the same buyer and input finds that result. Reusing a key with different input must be rejected. A timeout alone cannot tell the app whether the first call reached the store.</p>
       <div class="check">
         <span class="label">Redraw the failure</span>
         <p>A parcel service sends a shipping label back to your server. Your server crashes before recording it. Where should the cross go?</p>
@@ -266,7 +267,8 @@ footer a{white-space:nowrap}
       <p>A coin stands for permission to proceed, called a <strong>control token</strong>. Put one at the black start dot. Draw a rounded box for each action and move the coin as the action finishes.</p>
       <p>A <strong>decision</strong> sends the coin down one matching arrow. Put the condition in brackets. When details are incomplete, send the coin back through a <strong>merge</strong> diamond. It passes on whichever input arrives. Give the correction loop a way out and consider cancellation if the customer never responds.</p>
       <p>A thick <strong>fork</strong> bar creates a coin for each outgoing branch. A default <strong>join</strong> bar needs one from <em>every</em> incoming branch. The first design discards a coin when email is declined. A branch can finish locally while the join waits forever.</p>
-      <p class="hint">Repair the path by merging “queued” and “declined” before the join. The join now waits for both the pass and a resolved email decision. Queueing still says nothing about whether an inbox received the message.</p>
+      <p>First decide what “finished” means. If a customer may enter as soon as the pass is ready, a slow email queue should not block admission. End that branch separately while the email obligation remains tracked. A whole-activity final on the pass branch could stop an outstanding task.</p>
+<p class="hint">Repair the path by merging “queued” and “declined” before the join. The join now waits for both the pass and a resolved email decision. Queueing still says nothing about whether an inbox received the message.</p>
       <div class="check">
         <span class="label">Change the rule</span>
         <p>A photo upload requires both a virus scan and a thumbnail. Would a merge after these two jobs make the photo safe to display?</p>
@@ -319,7 +321,24 @@ footer a{white-space:nowrap}
         <details><summary>Show answer</summary><p>That would reopen a spent hold and might allow a second ticket. Model the refund on the booking or payment. Give it a 24-hour eligibility guard. Releasing the seat for resale is another decision the theatre must specify.</p></details>
       </div>
     </div>
-  </section>
+  <h3>A duplicate can be late</h3>
+<p>The service accepts confirmation C4 at age 58 seconds and atomically saves its result. The reply is lost. At age 64 the app repeats C4 with the same input. Mark the second arrow on paper. Does that arrow cross the 60-second guard again?</p><svg role="img" aria-label="The first confirm succeeds at 58 seconds. Its reply is lost. The same command returns at 64 seconds, after the deadline." style="display:block;width:100%;max-width:430px;height:auto;margin:1em auto" viewBox="0 0 340 125">
+<rect x="0" y="0" width="340" height="125" rx="12" fill="#f4f7fb"/>
+<rect x="24" y="49" width="97" height="18" rx="6" fill="#bce7dc"/>
+<rect x="121" y="49" width="194" height="18" rx="6" fill="#f5d6c2"/>
+<path d="M24 58H315" stroke="#435675" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M121 28V91" stroke="#993b21" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<circle cx="57" cy="58" r="5" fill="#08695d"/>
+<circle cx="249" cy="58" r="6" fill="#314e95"/>
+<text x="57" y="24" style="font: 600 15px system-ui,sans-serif;fill:#192e46;text-anchor:middle">C4 · 58 s</text>
+<text x="249" y="24" style="font: 600 15px system-ui,sans-serif;fill:#192e46;text-anchor:middle">C4 · 64 s</text>
+<text x="121" y="110" style="font: 600 15px system-ui,sans-serif;fill:#993b21;text-anchor:middle">60 s deadline</text>
+<text x="249" y="88" style="font: 600 14px system-ui,sans-serif;fill:#314e95;text-anchor:middle">same inputs</text>
+</svg><details><summary>Contrast C4 with a new confirmation C5</summary>
+<p>For the same authorised caller and matching inputs, read C4’s retained outcome. The app learns about an earlier transition. H2 remains Booked. A new C5 has no such outcome and cannot confirm a spent hold. Issuing a second ticket would turn a replay into a second business action.</p>
+<p>If the first request never reached the service, the arriving C4 is a new decision at 64 seconds. Even a stored Held label fails the time guard. Check the <a href="#topic-16">sequence of saved facts and replies</a> before drawing another state transition.</p>
+</details>
+</section>
   <section id="topic-22" class="lesson">
     <div class="intro">
       <div class="label">22 · Timing and concurrency diagrams</div>

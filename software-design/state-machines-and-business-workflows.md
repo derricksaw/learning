@@ -1,10 +1,12 @@
 # State machines and business workflows
 
-A payment can finish after your request times out—or after the customer cancels. This is a **long-running asynchronous business workflow**: several business steps must progress despite waiting, uncertain outcomes, and crashes.
+[**Rebuild the obligations after a partial failure →**](assets/state-machines-and-business-workflows/walkthrough.html)
+
+A payment can finish after a request times out or the customer cancels. A **long-running asynchronous business workflow** must keep track of which steps have finished and which decisions remain open.
 
 This note explains **which business actions are valid**. Its companion, [Reliable asynchronous operations](reliable-asynchronous-operations.md), explains retries, operation identities, durable tasks, and crash recovery.
 
-**Core principle: record what you know, preserve uncertainty, and make the next step recoverable.** Protect safety while waiting, and provide a way to make progress.
+Try drawing the [order state machine](behaviour-diagrams.html#topic-18) on its own. Where would you put a charge discovered after cancellation?
 
 ## The example we will follow
 
@@ -345,7 +347,18 @@ The losing handler reloads and **reevaluates the decision**. It does not repeat 
 | Unique constraint | Prevent duplicate identities/effects |
 | Appropriate locks or serializable transaction | Protect rules spanning several records |
 
-For refunds, also reserve the amount atomically against the refundable balance. Distinct refund IDs alone cannot stop two handlers refunding the same RM100. Process-local locks do not coordinate multiple servers. [PostgreSQL transaction isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
+**Resume the interrupted handler.** In the version 9 branch above, the recovery transaction commits, then the handler crashes before acknowledging the payment message. The refund worker sends REFUND-1 and loses its reply. A new event ID arrives confirming the same provider charge. Draw the order, payment and refund states before deciding which work to start.
+
+<details>
+<summary>Compare the three records</summary>
+
+The order stays **cancelled**. PAYMENT-1 is **successful**. REFUND-1 is **unresolved**. The repeated success can be recorded as a delivery, but it supplies no new charge and says nothing about the refund outcome. Reconcile the existing refund by its provider reference. Acknowledging this message cannot close the refund obligation.
+
+Now suppose the provider confirms a *second distinct debit* against this same order. Check merchant, amount, currency and charge references. Preserve both debits and flag the extra collection for investigation. The existing refund covers only the first charge. Neither payment permits fulfilment of a cancelled order.
+
+</details>
+
+For partial refunds, reserve the amount atomically against the payment’s remaining balance. [Compare two distinct refund requests racing against one capture](transactional-system-design.html#topic-131). A process-local lock cannot coordinate separate application instances. [PostgreSQL transaction isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
 
 Three deadlines have different meanings: HTTP timeout ends waiting for a response; provider processing expectations trigger checks; an order reservation deadline can cancel the order. None proves collection stopped. Expiry, like cancellation, can require a refund if success is discovered later.
 
@@ -400,7 +413,7 @@ Keep the refund pending until the provider confirms it. Cancellation creates an 
 | The provider collects PAYMENT-1 | Preserve that successful debit. Request REFUND-1 under its own identity. |
 | Shipping prepares a label | Void the unused label if the carrier permits it. |
 
-Now vary one fact. The parcel already left the warehouse. Releasing the reservation as if stock were still on the shelf would overstate what can be sold. Record dispatch, arrange interception or return, and wait for actual receipt and inspection before restoring saleable stock. A refund can itself time out. Keep that obligation visible until confirmed or handed to an accountable reviewer.
+Suppose the parcel already left the warehouse. Releasing the reservation as if stock were still on the shelf would overstate what can be sold. Record dispatch, arrange interception or return, and wait for actual receipt and inspection before restoring saleable stock. A refund can itself time out. Keep that obligation visible until confirmed or handed to an accountable reviewer.
 
 Track the saga by order ID and give each step a stable operation ID, current state and evidence. A coordinator can persist the next action explicitly. With distributed reactions, name the subscriber responsible for each obligation and maintain a way to discover stalled cases across participants.
 
@@ -428,7 +441,9 @@ flowchart TB
 | Easier to follow the complete flow | More event dependencies to trace as the flow grows |
 | Coordinator owns cross-step decisions | Refund component owns eligibility in this example |
 
-Both still need durable state, retries, and concurrency protection. A pushed webhook can wake an orchestrator; push does not automatically mean choreography. Choreography must correlate facts regardless of arrival order. [Saga orchestration](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-orchestration.html), [saga choreography](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-choreography.html)
+Replay the two events in reverse. If payment arrives first and the refund component simply ignores it because no cancellation is recorded yet, later cancellation finds nothing to refund. Retain both facts by order and payment identity, evaluate the rule on either arrival and create the obligation once. Test both orders, including a restart between events.
+
+A subscriber can own this two-fact rule. If support also needs one deadline spanning stock release, label cancellation and refund, a coordinator can expose outstanding steps and escalate them together. In either design, ask who can list every overdue order after a crash. [Saga orchestration](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-orchestration.html), [saga choreography](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-choreography.html)
 
 ### State machine, workflow, and workflow engine
 
@@ -485,8 +500,6 @@ For each arrow in the diagrams, ask: **what evidence permits it, what commits to
 
    <details>
    <summary>Show answer</summary>
-
-   No. Record the verified external fact. Under this note’s policy, the cancelled order stays cancelled and a separate refund operation compensates for the charge. The current state changes the next action, not the truth of the evidence.
 
    Separate accepting evidence from choosing a transition. The evidence says money was collected; the order state says fulfillment is no longer permitted. Discarding the evidence hides a real obligation to return the money. Record the payment and the required refund work durably, with duplicate protection so repeated notifications do not create repeated refunds.
 

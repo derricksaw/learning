@@ -69,12 +69,12 @@ blockquote{font:clamp(23px,2.45vw,32px)/1.4 Georgia,serif;margin:14px 0 22px;max
 <section id="topic-151">
 <div class="id">151 · Hear the question inside the story</div>
 <h2>Finish one sentence first</h2>
-<p class="lead">Someone gives you a minute of background, changes pronouns halfway through and asks “So are we good?” Before you try to solve it, finish this sentence in your head. <strong>They need me to decide whether ___ can ___ by ___.</strong> Leave a blank if you do not know.</p>
+<p class="lead">Someone gives you a minute of background, changes pronouns halfway through and asks “So are we good?” Before solving it, fill in <strong>“By ___, the ___ needs to know whether to ___.”</strong> Leave a blank if you do not know. Ask for the missing part first.</p>
 <div class="order-lab" data-topic="151"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/015-billing-review.md" target="_blank" rel="noopener noreferrer">015 · Review a batch for finance →</a><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/026-recover-the-stock-question.md" target="_blank" rel="noopener noreferrer">026 · Recover the stock question →</a></div>
 <div class="panel">
 <div class="tag">A meeting at the community centre</div>
 <blockquote>“The group was in <span data-part="3">Room A yesterday</span>. <span data-part="2">IT checked a projector</span> this morning. <span data-part="1">Jules wants to move the rehearsal into Room B at two.</span> <span data-part="3">The director is already here.</span> <span data-part="1">Can I let them in?</span>”</blockquote>
-<p><b>What would answer the person at the door?</b></p>
+<p><b>Which question would you check with the person at the door first?</b></p>
 <div class="choices" id="hear"><button>Explain why they moved</button><button>Decide if Room B is ready at 14:00</button><button>List everything IT checked</button></div>
 <div class="callout" role="status" id="hearAnswer" hidden></div>
 <div id="lens" class="tools"><button>Plain transcript</button><button>Decision</button><button>Evidence to verify</button><button>Background</button></div>
@@ -86,6 +86,10 @@ blockquote{font:clamp(23px,2.45vw,32px)/1.4 Georgia,serif;margin:14px 0 22px;max
 <div><div class="tag">When the request is clear</div><h3>State it back briefly</h3><p>“You need a go-ahead for the rehearsal in B at two. Is that right?” The speaker can correct the room, time or decision before you reason about it.</p></div>
 <div><div class="tag">When there are two questions</div><h3>Separate the answers</h3><p>“I can check whether they can enter now. Finding out why the equipment changed will take a second check.” A decision about today and an explanation of yesterday can have different owners.</p></div></div>
 <p>Listen to the final verb, but verify the intended output. <em>Can</em> can mean physical possibility, permission or a recommendation. If the answer would differ, make the choice explicit. “Do you need to know whether the equipment works, or whether we have permission to start?”</p>
+<h3>What if the host cuts you off?</h3>
+<blockquote>“No, they only want to leave the cases. The porter goes off duty at one.”</blockquote>
+<p>Cross out <s>start rehearsal at two</s>. Keep <b>Room B</b>. The new action is <b>store cases before one</b>. A perfect test of the projector would settle neither storage permission nor who can take custody. Say “Can the porter accept equipment for B before one, or does someone from the group need to stay?”</p>
+<p>Try the two possible replies. If the porter can sign, arrange the drop. If a group member must stay, find a volunteer. If both replies would leave you taking the same action with the same confidence, look for a different question.</p>
 <details><summary>Try another case. “Sales has already announced it. The update worked on my phone. Are we okay for all customers tonight?”</summary><p>One useful opening is “Are you asking whether to expand tonight’s launch to every customer?” If confirmed, you need a release recommendation. One phone establishes a successful example. It leaves other supported clients and the cost of a failed rollout open. A question about the affected client versions helps more than an explanation of the announcement.</p></details>
 </section>
 <section id="topic-152">
@@ -124,6 +128,22 @@ blockquote{font:clamp(23px,2.45vw,32px)/1.4 Georgia,serif;margin:14px 0 22px;max
 <tr><td>P7</td><td>passed check</td><td>Yes</td><td>Valid all afternoon</td></tr>
 </tbody></table></div>
 <p>For a fast scratch note, write <strong>B @ 14:00 → P7 → passed</strong> and <strong>B → cleared</strong>. The repeated B ties both requirements to the same room. The label P7 joins the assignment to the right equipment check. If somebody changes the assignment, replace that link first. Keep the other facts unless something also changed them.</p>
+<h3>Read the time on the question twice</h3>
+<p>Suppose the host needs an answer at 13:15 about a 14:00 start. The swap is booked. IT has yet to confirm it. Find the start time on both possible schedules. Name the projector in B at that instant. What can you promise at 13:15?</p>
+<figure>
+<svg class="case-sketch" viewBox="0 0 360 191" role="img" aria-label="In the planned schedule B switches from P9 to P7 at 13:30. In the delayed schedule the switch happens at 14:15. A vertical line marks the requested 14:00 start.">
+<g font-size="15" fill="#163356" text-anchor="middle">
+<text x="32" y="20">13:15</text><text x="106" y="20">13:30</text><text x="254" y="20" font-weight="700">14:00</text><text x="328" y="20">14:15</text>
+<g stroke="#96a8bd" fill="none"><path d="M32 35H328M32 30v10M106 30v10M328 30v10"/></g>
+<g text-anchor="start"><text x="32" y="62">Swap on time</text><text x="32" y="132">Swap delayed</text></g>
+<path fill="#fff1d9" d="M8 70H106V108H8ZM8 140H328V178H8Z"/>
+<path fill="#dcf2e9" d="M106 70H352V108H106ZM328 140H352V178H328Z"/>
+<path stroke="#0d2c43" stroke-width="2" stroke-dasharray="5 3" d="M254 28V186"/>
+<g font-size="17" font-weight="700"><text x="57" y="95">P9</text><text x="171" y="95">P7</text><text x="132" y="165">P9</text></g>
+</g></svg>
+<figcaption>Each band shows B’s assignment. The dashed line marks the requested start. Both schedules use the same two devices.</figcaption>
+</figure>
+<details><summary>Give the host a reply and a time to check back</summary><p>“B is cleared. We can start at two if P7 is in place by then. I’ll check the actual assignment at 13:30 and call you.” The planned swap leaves P7 in B at 14:00. In the delayed case P7 arrives at 14:15. B still has P9 at 14:00, so we need a pass for P9 or another arrangement. The booking tells you what to check. The actual device determines which test counts.</p></details>
 <details><summary>A colleague says “the checked projector belongs to Room A”. Does that contradict your note?</summary><p>Possibly. Check the meaning and time of “belongs”. Permanent ownership by A can coexist with temporary assignment to B. An assertion that A is using P7 at 14:00 conflicts with our one-to-one swap. Ask “Do you mean who owns it or which room has it at two?”</p></details>
 </section>
 <section id="topic-153">
@@ -139,7 +159,8 @@ blockquote{font:clamp(23px,2.45vw,32px)/1.4 Georgia,serif;margin:14px 0 22px;max
 <p>There are two separate questions. “Does it meet the rule?” asks about the underlying facts. “May we start now?” asks for an action given the available evidence. A missing check and a failed check can lead to the same immediate action. They call for different follow-up work. One needs verification and the other needs a repair or a policy change.</p>
 <h3>When someone interrupts you</h3>
 <div class="three"><div><div class="tag">Hold the target</div><h3>“For B at 13:00?”</h3><p>Recover the question before trying to remember every detail of the story.</p></div><div><div class="tag">Find the missing link</div><h3>“Do we know P9 passed?”</h3><p>Ask about the precise fact that would change the answer. A fact about P7 cannot fill this gap.</p></div><div><div class="tag">Give a bounded answer</div><h3>“Hold for the check.”</h3><p>Make the next action clear. A longer explanation can follow if the listener needs it.</p></div></div>
-<details><summary>Both room clearance and P9 are unknown. What should you ask first?</summary><p>Either fact can rule out starting. Ask the quickest reliable source, or check the condition most likely to block the session first if the checks cost the same. One positive answer still leaves the other open. If the team has two people, they can check in parallel.</p></details>
+<details><summary>Both room clearance and P9 are unknown. What should you ask first?</summary><p>If you need both results for repairs, collect both. If you just need to decide and can stop at the first failure, weigh the time each check might save. With two people and independent checks, start both at once.</p>
+<p>For example, one host needs a minute for clearance or four for P9. In 100 similar sessions, clearance fails twice and P9 fails 40 times. Imagine complete results for all 100. Clearance first takes 100 + 98 × 4 = 492 minutes. P9 first takes 400 + 60 × 1 = 460 minutes. The slower check saves enough trips to the clearance desk to outweigh its cost. Either order still takes five minutes for a successful start.</p></details>
 <details><summary>New evidence says the sensor that reports clearance has failed. Does the room fail?</summary><p>The failure is about the evidence source. It may invalidate your confidence in the “cleared” reading without proving that the room itself failed inspection. Keep the hold while you seek independent confirmation. State the distinction in your answer.</p></details>
 <div class="callout"><b>Practise without a script</b><p>First try <a href="relationship-reasoning.html#topic-154">tracing one object</a>. Then try <a href="real-time-reasoning-drills.html#topic-159">a short conversation</a> without notes. Judge the attempt by whether you found the decision and kept the facts straight. Add timing once the reasoning feels reliable.</p></div>
 </section>
@@ -155,25 +176,25 @@ function tabs(id,show,start=0){
 }
 const why=[
  'That would answer a question about cause. The person at the door needs permission to act. What action is waiting?',
- 'Yes. The proposed action, room and time define the decision. You can now ask what would authorise entry.',
+ 'That fits if “let them in” means starting the rehearsal. Confirm that reading before applying a rule about starting.',
  'The list may contain evidence. Until you know which device B will use, the list alone cannot answer the host.'
 ];
 document.querySelectorAll('#hear button').forEach((btn,i)=>btn.onclick=()=>{
  $('hearAnswer').hidden=false;$('hearAnswer').textContent=why[i];$('hearAnswer').className='callout '+(i===1?'good':'bad');
  document.querySelectorAll('#hear button').forEach((other,j)=>other.setAttribute('aria-pressed',i===j))
 });
-const notes=['Try stating the request in your own words. Then isolate one kind of information.','The host needs permission for one specific rehearsal. The answer can be yes, no or a hold pending evidence.','“A projector” leaves its identity open. Find the connection to B before using the test result.','Yesterday’s room and the director’s arrival explain the pressure. Neither establishes clearance for B today.'];
-tabs('lens',i=>{document.querySelectorAll('[data-part]').forEach(x=>x.classList.toggle('lit',+x.dataset.part===i)); $('door').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 177" role="img" aria-label="The pending decision is about opening B at 14:00." font-family="system-ui, sans-serif">
-<title>The pending decision is about opening B at 14:00.</title>
+const notes=['Try stating the request in your own words. Then isolate one kind of information.','If the host means the rehearsal, the decision concerns starting it in B at two. The answer can be yes, no or a hold pending evidence.','“A projector” leaves its identity open. Find the connection to B before using the test result.','Yesterday’s room and the director’s arrival explain the pressure. Neither establishes clearance for B today.'];
+tabs('lens',i=>{document.querySelectorAll('[data-part]').forEach(x=>x.classList.toggle('lit',+x.dataset.part===i)); $('door').innerHTML=`<svg class="case-sketch" viewBox="0 0 344 177" role="img" aria-label="${i===0?"Look for who will act and when.":"The host is asking about opening B at 14:00."}" font-family="system-ui, sans-serif">
+<title>${i===0?"Look for who will act and when.":"The host is asking about opening B at 14:00."}</title>
 <rect x="0" y="0" width="344" height="177" rx="10" fill="#f6f9f8" stroke="none" stroke-width="1.5" />
-<text x="172" y="24" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">The host has one action waiting</text>
+<text x="172" y="24" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${i===0?"Who is waiting?":"The host has one action waiting"}</text>
 <path d="M25 106V44H80V106M25 44l34 12v59l-34 -9Z" stroke="#18383b" stroke-width="2" fill="#dcf2eb" stroke-linejoin="round" stroke-linecap="round" />
 <circle cx="50" cy="85" r="3" stroke="none" stroke-width="2" fill="#006960"/>
 <path d="M93 78L146 78" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
 <path d="M139 82L146 78L139 74" stroke="#006960" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" />
 <rect x="156" y="46" width="175" height="62" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
-<text x="243.5" y="71" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">Open Room B?</text>
-<text x="243.5" y="94" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">14:00 · today</text>
+<text x="243.5" y="71" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">${i===0?"Which action?":"Open Room B?"}</text>
+<text x="243.5" y="94" text-anchor="middle" font-size="16" font-weight="620" fill="#18383b">${i===0?"By when?":"14:00 · today"}</text>
 <rect x="14" y="131" width="316" height="33" rx="6" fill="#dcf2eb" stroke="none" stroke-width="1.5" />
 <text x="172.0" y="153" text-anchor="middle" font-size="16" font-weight="620" fill="#006960">${['Find the action and the time','Start or hold the rehearsal?','Check room and assigned device','Yesterday’s room cannot decide'][i]}</text>
 </svg>`;

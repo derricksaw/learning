@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The boundary of a purchase</title>
+<style>
+body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-ui,sans-serif}
+.standalone .wl{width:min(92%,970px);margin:42px auto 65px}
+.standalone .wl + .wl{padding-top:36px;border-top:1px solid #ccd6de}
+.wl{--ink:#152b43;--blue:#214c9c;--teal:#006653;--fire:#9d3c15;--line:#ccd9dc;color:var(--ink);line-height:1.6;text-wrap:pretty}
+.wl *{box-sizing:border-box}
+.wl h1{font:bold .8rem/1.4 system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin:0 0 12px}
+.wl h2{font:500 clamp(2.05rem,4.4vw,3.4rem)/1.07 Georgia,serif;letter-spacing:-.034em;max-width:25ch;margin:.16em 0 .38em}
+.wl h3{font:700 1.18rem/1.24 system-ui,sans-serif;letter-spacing:-.01em;margin:1.1em 0 .5em}
+.wl p{max-width:75ch;margin:.7em 0 1em}
+.wl .lead{font-size:1.13em;line-height:1.5;max-width:68ch}
+.wl .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(22px,4vw,54px);margin:1.45em 0;align-items:start}
+.wl .grid>*{min-width:0}
+.wl .grid>div>h3:first-child{margin-top:0}
+.wl figure{padding:clamp(10px,1.5vw,18px);background:#eff5f4;border:1px solid #cadbd8;border-radius:14px;text-align:left;margin:0}
+.wl figure>strong{font-size:.95em}
+.wl figcaption{color:#365365;text-align:left;font-size:.87em;line-height:1.52;margin:8px 0 1px}
+.wl svg{display:block;width:100%;max-width:500px;margin:12px auto;height:auto;font-family:system-ui,sans-serif}
+.wl .bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.wl button{font:630 .86rem/1.25 system-ui,sans-serif;border:1px solid #92a8b6;border-radius:8px;background:white;color:var(--ink);cursor:pointer;padding:9px 11px;min-height:42px}
+.wl button:hover{border-color:var(--blue);background:#e7efff}
+.wl button[aria-pressed="true"]{background:var(--ink);color:white;border-color:var(--ink)}
+.wl :focus-visible{outline:3px solid #b5420a;outline-offset:3px}
+.wl .output{border-left:3px solid var(--teal);padding:2px 0 2px 13px;color:#144d49;margin:14px 0 4px;font:560 .96rem/1.5 system-ui}
+.wl details{background:white;border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin:12px 0}
+.wl summary{color:var(--blue);cursor:pointer;line-height:1.45;font-weight:650}
+.wl details p:last-child{margin-bottom:0}
+.wl .try{font:500 1.32rem/1.33 Georgia,serif;letter-spacing:-.01em;margin-top:.6em}
+.wl .st{font:680 .81rem/1.2 system-ui;color:var(--teal);text-transform:uppercase;letter-spacing:.09em}
+.wl code{font-size:.91em;overflow-wrap:anywhere}
+@media(max-width:740px){.wl .grid{grid-template-columns:1fr;gap:18px;margin-top:16px}.wl .grid figure{padding:11px}.wl .lead{font-size:1.03em}.wl button{font-size:.86rem}.wl .bar{gap:5px}.wl details{padding:11px 13px}.wl h2{font-size:2.03rem}}
+</style>
+</head>
+<body class="standalone">
+<section class="wl" data-lesson="56">
+<h1 class="standalone-title">The boundary of a purchase</h1>
+<div class="st">Transactions · ACID</div>
+<h2>Which version of the shop survives?</h2>
+<p class="lead">Three cameras remain. R1 buys two. The database executes three writes for the order, the stock change and a shipping instruction. The connection drops. Before retrying, which of those facts could a fresh connection find?</p>
+<div class="grid">
+<figure>
+<strong>Stop the transaction at a different point</strong>
+<div class="bar" role="group" aria-label="Stop the transaction at a different point" id="acid-keys">
+<button type="button">Before commit</button><button type="button">Reply lost</button><button type="button">Separate commits</button><button type="button">Acknowledged</button>
+</div>
+<svg role="img" aria-label="Stop the transaction at a different point" id="acid-drawing" viewBox="0 0 340 259"></svg>
+<p id="acid-note" class="output" aria-live="polite"></p>
+<figcaption>A fresh query reads the primary after recovery. “Ship R1” means a saved instruction. No carrier has been contacted.</figcaption>
+</figure>
+<div>
+<h3>Start at the last durable decision</h3>
+<p>A <b>transaction</b> gives several writes one outcome. Put a box around the writes that must survive together. If the database rolls back the box, the earlier successful statements inside it disappear too. That is <b>atomicity</b>.</p>
+<p>Switch to <b>Reply lost</b>. A durable commit can survive restart while the buyer still sees a spinner. Look up R1 or retry with the same identity under a uniqueness rule. Creating R2 would ask the shop to sell again.</p>
+<h3>Try to break the box</h3>
+<p>Choose <b>Separate commits</b>. Every individual transaction is atomic. The business operation still breaks. A boundary that stops at the order row leaves the shop with three supposedly available cameras and a promise to supply two.</p>
+</div>
+</div>
+<p class="try">Both buyers read three available. Each buys two and writes “one left”. Both transactions commit. Which part of ACID should you investigate?</p>
+<details><summary>Trace the two buyers at the write</summary>
+<p>Two completed orders promise four cameras. The final stock of one looks plausible by itself. The rule requires remaining stock plus units sold to equal three. That is the <b>consistency</b> condition we need to enforce.</p>
+<p><b>Isolation</b> governs how concurrent decisions interact. Under PostgreSQL Read Committed, an earlier read can go stale. Try a single conditional deduction, <code>UPDATE stock SET qty = qty - 2 WHERE sku = 'C' AND qty &gt;= 2</code>. With one row per SKU, the second writer waits for the first and rechecks the condition. If zero rows change, roll back its order and shipping instruction. A serializable transaction with whole-operation retry is another option.</p>
+</details>
+<h3>What would you test after a crash?</h3>
+<p><b>Durability</b> depends on the configured guarantee. With synchronous local commit and reliable storage, kill the database process just after the client gets confirmation. Restart on the same storage. Read R1, its stock movement and shipping instruction together. A switch to an asynchronous replica can give a different answer if the commit never reached it.</p>
+<details><summary>A clerk sent the shipping email inside the transaction. Will rollback recall it?</summary><p>Only participating writes roll back. Sending to a mail service is a separate effect. Store a message to send in the transaction, then deliver it after commit. A sender could crash after delivery, so give the receiver an identity it can recognise on a repeat.</p></details>
+</section>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const ink='#132d47',muted='#415a6e',blue='#204b96',teal='#006653',rust='#9c3d1a';
+function t(x,y,value,c=ink,size=15,anchor='start',wt=620) {
+ return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+wt+'" fill="'+c+'">'+value+'</text>';
+}
+function box(x,y,w,h,c,r=5){
+ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+}
+function line(d,c=muted,dashed=false) {
+ return '<path d="'+d+'" stroke="'+c+'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"'+(dashed?' stroke-dasharray="4 4"':'')+'/>';
+}
+function paint(id,shapes,description,explanation) {
+ const el=$(id+'-drawing');
+ el.innerHTML=shapes;
+ el.setAttribute('aria-label',description);
+ $(id+'-note').textContent=explanation;
+}
+function choices(id,draw) {
+ const buttons=[...$(id+'-keys').querySelectorAll('button')];
+ function set(n){buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));draw(n)}
+ buttons.forEach((b,i)=>b.addEventListener('click',()=>set(i)));
+ set(0);
+}
+
+choices('acid',i=>{
+ const states=[
+  ['Writes in progress','Crash','No order','3 available','No instruction','The database had not committed. All three writes disappear on recovery.'],
+  ['All three committed','Reply lost','R1 · 2 units','1 available','Ship R1','All three facts survive. The buyer has no confirmation. Check R1 before another purchase.'],
+  ['Order committed','Crash','R1 · 2 units','3 available','No instruction','Only the order survived. The other writes were in a second transaction that never committed.'],
+  ['All three committed','Reply arrives','R1 · 2 units','1 available','Ship R1','The same durable state as a lost reply. This time the buyer has evidence too.']
+ ][i];
+ let draw=t(6,19,'Database',muted,15)+t(334,19,'Next event',muted,15,'end')+
+   box(3,30,179,45,'#d8e6fa')+t(92,58,states[0],blue,15,'middle')+
+   line('M185 52H211m-7 -5 7 5 -7 5')+box(214,30,124,45,i===3?'#d1eadf':'#f9dece')+
+   t(276,58,states[1],i===3?teal:rust,15,'middle')+t(6,107,'After restart',ink,16);
+ ['Orders','Inventory','Shipping'].forEach((word,j)=>{
+  const y=120+j*46;
+  draw+=box(3,y,334,39,'#fff')+t(14,y+25,word,muted)+t(322,y+25,states[j+2],i===2&&j>0?rust:blue,16,'end');
+ });
+ paint('acid',draw,states.slice(0,5).join('. '),states[5]);
+});
+
+})();
+</script>
+</body>
+</html>

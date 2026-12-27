@@ -2,6 +2,8 @@
 const el = (id) => document.getElementById(id)
 const { topics, areas, routes, labs, plans } = JSON.parse(el('catalog').textContent)
 const pages = JSON.parse(el('pages').textContent)
+const references = [...el('references').querySelectorAll('a[data-file]')]
+let reference
 const ids = Object.keys(topics).map(Number)
 const number = (n) => String(n).padStart(2, '0')
 const escapeText = (value) =>
@@ -684,6 +686,10 @@ el('collection').onclick = (e) => {
 function lessonBridge() {
   const send = (data) => parent.postMessage({ lesson: true, ...data }, '*')
   const jump = (id) => {
+    if (!id) {
+      window.scrollTo(0, 0)
+      return true
+    }
     let node = document.getElementById(id)
     if (!node) return false
     for (let ancestor = node.parentElement; ancestor; ancestor = ancestor.parentElement)
@@ -777,7 +783,9 @@ function fromHash() {
   if (taskDialog.open) taskDialog.close()
   const hit = location.hash.match(/^#lesson-(\d+)(?:\/(.+))?$/)
   active = hit ? Number(hit[1]) : 0
-  if (!topics[active]) {
+  const [refHash, refAnchor] = location.hash.split('/')
+  reference = references.find((link) => link.hash === refHash)
+  if (!reference && !topics[active]) {
     active = 0
     el('shelf').inert = false
     el('reader').hidden = true
@@ -798,13 +806,14 @@ function fromHash() {
     }
     return
   }
-  const [file, section] = topics[active].href.split('#')
+  const [file, section] = reference ? [reference.dataset.file, ''] : topics[active].href.split('#')
+  const fragment = reference ? refAnchor : hit[2]
   try {
-    anchor = hit[2] ? decodeURIComponent(hit[2]) : section
+    anchor = fragment ? decodeURIComponent(fragment) : section
   } catch {
     anchor = section
   }
-  const inRoute = selectedRoute?.ids.includes(active)
+  const inRoute = !reference && selectedRoute?.ids.includes(active)
   steps = inRoute ? selectedRoute.ids : ids
   const step = steps.indexOf(active)
   el('shelf').inert = true
@@ -814,7 +823,13 @@ function fromHash() {
   el('position').textContent = inRoute
     ? selectedRoute.title + ' · ' + (step + 1) + ' of ' + steps.length
     : ''
-  el('trail').textContent = number(active) + ' · ' + topics[active].title
+  for (const control of ['lesson-recall', 'topic-progress', 'save', 'prior', 'later'])
+    el(control).hidden = !!reference
+  if (reference) {
+    el('references').open = true
+    lastButton = '#references a[href="' + reference.hash + '"]'
+  }
+  el('trail').textContent = reference ? reference.textContent : number(active) + ' · ' + topics[active].title
   el('trail').title = el('trail').textContent
   const count = labs.filter((lab) => lab.ids.includes(active)).length
   el('lesson-practice').hidden = count === 0
@@ -847,7 +862,7 @@ function fromHash() {
     frame.replaceWith(next)
     frame = next
   } else if (loaded) jump()
-  frame.title = topics[active].title
+  frame.title = reference ? reference.textContent : topics[active].title
   if (!el('reader').contains(document.activeElement)) el('library').focus({ preventScroll: true })
 }
 window.addEventListener('message', (e) => {
@@ -855,10 +870,10 @@ window.addEventListener('message', (e) => {
   const data = e.data
   if (data.ready) {
     loaded = true
-    if (active) jump()
+    if (active || reference) jump()
     return
   }
-  if (!active) return
+  if (!active && !reference) return
   if (data.close) return routeTo(0)
   if (data.jumped !== undefined) {
     if (data.jumped !== anchor) return
@@ -894,6 +909,13 @@ window.addEventListener('message', (e) => {
     return openTasks(choices.includes(task) ? choices : [task], task)
   }
   if (file === 'learning-path.md' || file === 'README.md') return routeTo(0)
+  const guide = references.find((link) => link.dataset.file === file)
+  if (guide) {
+    const hash = guide.hash + (section ? '/' + encodeURIComponent(section) : '')
+    if (location.hash === hash) fromHash()
+    else location.hash = hash
+    return
+  }
   const related = ids.filter((id) => topics[id].href.split('#')[0] === file)
   if (!related.length) return hint('Additional material · ' + file, file)
   const exact = related.find((id) => topics[id].href === file + '#' + section)
@@ -908,7 +930,7 @@ el('library').onclick = () => {
 el('prior').onclick = () => routeTo(steps[steps.indexOf(active) - 1])
 el('later').onclick = () => routeTo(steps[steps.indexOf(active) + 1])
 window.addEventListener('keydown', (e) => {
-  if (active && !taskDialog.open && !recall.dialog.open && e.key === 'Escape') routeTo(0)
+  if ((active || reference) && !taskDialog.open && !recall.dialog.open && e.key === 'Escape') routeTo(0)
 })
 window.addEventListener('hashchange', fromHash)
 const recall = setupRecall()

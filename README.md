@@ -6,6 +6,8 @@ Visual notes on software engineering, system design and technical decisions. Bro
 
 **[220 available topics](learning-path.md)** span 46 lessons. To read them offline, open the [HTML reader](learning-path.html), choose **Download raw file** on GitHub and open the saved file in a browser. Choose **Show all 10** to see the [short routes](learning-path.md#short-routes) or search by topic number. Each route gives you something to draw or decide. At the last topic, choose **Follow-up** and try answering before revealing a sample reply.
 
+**Start with a decision.** In **36**, change a discount to see why checkout and the receipt disagree. In **44**, advance packing and payment independently. In **56**, lose the reply after a commit. Each walkthrough links to the full technical notes. The **Reference guides** menu opens six additional guides on SQL, file storage, repository architecture, thread pools, Java agents and LRU caches. These are available offline and carry no progress requirement.
+
 **Try this in ten minutes.** Open **Recover the thread** and try topic **165**. When the interruption arrives, name the last fact you trust, the branch still open and the decision you owe. Later, use **214** to practise drawing from scratch or **220** to close a meeting with a confirmed handoff.
 
 **Read a diagram both ways.** In **115**, raise traffic, then slow down support. Which limit does each change threaten? In **160**, follow a parcel through a depot swap and name the facts that survive. The diagrams work offline. Where a note offers **SVG source**, the reader lets you download the drawing and edit it.

@@ -159,6 +159,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 </div>
 <figcaption>These are illustrative college rules. The model assumes a verified, staffed alternative for urgent requests that applies both checks independently.</figcaption>
 </figure>
+<p>Listen for a change of question. “What if we only invite 30?” addresses how many people will try the route. To check eligibility, ask “Can any of those 30 alter a download address to obtain a classmate’s record?” An invitation controls who hears about a route. The server has to decide which record that person can read on every request.</p>
 <p>Verify the claim by requesting a classmate’s record, a withdrawn revision and a newly corrected result. Confirm the server refuses each disallowed response, including cached downloads. Keep enough evidence for an audit without copying grades into logs. A disclosure already viewed cannot be recalled. A low expected count cannot undo one either.</p>
 <div class="answer"><div class="tag">Try another case</div><p>A one-off administrative export has no automatic entitlement check. Can a supervisor approve a manual alternative?</p><details><summary>Show answer</summary><p>Only if the governing rule permits that route and the alternative enforces the same minimum. Verify the recipient, record scope, current approval and delivery path. If the policy explicitly requires an automated check, an informal sign-off cannot authorise a bypass.</p></details></div>
 </section>
@@ -203,6 +204,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <figcaption>Numbered segments follow the controls in order. Times are local to one site and phases are sequential. An alarm before the stall would require foreknowledge. A computed time before 09:20 therefore rules out this reactive plan.</figcaption>
 </figure>
 <p>Work backwards for each milestone. Receipt by 10:00 minus five minutes gives a completed repair by 09:55. Subtract 12 minutes for the latest repair start, then ten for the alert deadline. At the exact limit, any delay breaks the promise. Rehearse the whole path under load. Adding typical stage times cannot establish a reliable worst case.</p>
+<details><summary>Two stalls at 09:20 generate alarms together at 09:25. One operator is free at 09:35. Each repair and receipt check needs that person throughout. Can the operator save both?</summary><p>The first delivery finishes at 09:52. The second finishes 17 minutes later at 10:09. The alarm meets its own deadline twice, yet the rota cannot honour both promises. Work back from 10:00 by 34 minutes. One operator must be ready at 09:26, only a minute after the alarm. Alternatively, a second operator starting by 09:43 can handle one delivery independently.</p></details>
 <div class="answer"><div class="tag">Try another case</div><p>A refund must settle by 18:00. The provider needs 25 minutes and the operator needs ten minutes after notification to submit it. A problem starts at 17:30. Can instant detection save this payment?</p><details><summary>Show answer</summary><p>No. The latest notification was 17:25. A faster alert cannot remove the five-minute deficit. An already-approved quicker settlement path could help. Otherwise notify the customer and reconcile the eventual payment.</p></details></div>
 </section>
 <section id="topic-200"><div class="tag">200 / Value of more information</div>
@@ -233,6 +235,23 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <figcaption>The wait cost is incurred once even if the test passes. An uninformative check leaves the two original possibilities unresolved. An imperfect but useful test needs its actual error rates.</figcaption>
 </figure>
 <p>At 25%, releasing normally costs £400 in expectation, less than £500. With perfect information, supervise only the incompatible quarter. The resulting expected release cost is £125, so the <b>gross value of perfect information</b> is £275. Subtract £230 for the check and waiting. The net saving is £45. A weaker test cannot be worth more for this same decision.</p>
+<h3>What if the check sometimes lies?</h3>
+<p>Use the same 25% estimate and £230 cost. Imagine 100 comparable releases. A trial check raises a warning for 20 of the 25 incompatible cases and 15 of the 75 compatible ones. Decide separately what to do after a warning and after a clear result. Then decide whether to buy the check.</p>
+<details><summary>Follow the two groups back to one bill</summary>
+<div class="study-pair">
+<svg class="study-plot" viewBox="0 0 344 178" role="img" aria-label="Among 35 warnings, 20 incompatible and 15 compatible. Among 65 clear results, 5 incompatible and 60 compatible. Supervise warnings and launch normally on clear results.">
+<g fill="#18384c" font-size="14">
+<text x="9" y="20">Check result</text><text x="189" y="20" text-anchor="middle">Fault</text><text x="295" y="20" text-anchor="middle">Compatible</text>
+<rect x="5" y="32" width="334" height="63" rx="8" fill="#ffebdf"/>
+<rect x="5" y="106" width="334" height="64" rx="8" fill="#dcf2eb"/>
+<text x="14" y="55">35 warnings</text><text x="14" y="129">65 clear</text>
+<g text-anchor="middle"><text x="189" y="55">20</text><text x="295" y="55">15</text><text x="189" y="129">5</text><text x="295" y="129">60</text></g>
+<text x="14" y="81">Supervise all 35 · £17,500</text>
+<text x="14" y="155">Normal release · 5 recoveries · £8,000</text>
+</g></svg>
+<div><p>Among warnings, normal release costs 20 × £1,600 = £32,000. Supervising all 35 costs £17,500. For the clear group, five recoveries cost £8,000, much less than supervising all 65 for £32,500.</p>
+<p>That works out to £255 per release before the test fee and delay. Add £230 to get £485. The check helps choose a response but costs more than it saves against the £400 plan. If the total cost of checking falls below £145, the recommendation reverses.</p></div>
+</div></details>
 <div class="answer"><div class="tag">Try another case</div><p>Your only two options both depend on a provider accepting a format. A test reveals that the provider is slow, but cannot distinguish which format it accepts. Does that settle the choice?</p><details><summary>Show answer</summary><p>No. If the result does not change the expected ranking or enable a new action, its information has zero value for this particular choice. It might help plan a longer timeout. Price that separate decision on its own merits.</p></details></div>
 </section>
 <section id="topic-201"><div class="tag">201 / Regret across scenarios</div>
@@ -283,7 +302,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <figcaption>“Found” means detected without avoiding lateness. “Miss” means neither prevented nor detected by this package. Shown costs include setup and testing. The operator must already be available outside this engineering budget.</figcaption>
 </figure>
 <p>Keep prevention, detection and successful recovery separate. A prevented case cannot be recovered a second time. For 05, the template must change. For 08, the external acknowledgement is missing and replay would be unsafe. Name the colleague who will reconcile these outcomes and the point when students must be told.</p>
-<div class="answer"><div class="tag">Try another case</div><p>Only case 05 delays an entire class. Every other case affects one student. Should you still maximise the number of cases handled?</p><details><summary>Show answer</summary><p>Recalculate with students affected or a deadline-based harm measure. A plan covering 05 can dominate a higher raw count. If the class has a mandatory deadline, filter out infeasible plans before ranking the rest. Check that the other cases do not overlap the same students.</p></details></div>
+<div class="answer"><div class="tag">Try another case</div><p>Only 05 affects a group. Every other case affects one student. All groups are disjoint, and the responder is on duty. How large must the group be to change which plan saves the most students?</p><details><summary>Show answer</summary><p>ACD saves six students across 01–04, 06 and 07. AB saves four plus the group at 05. BCD also saves four plus that group, via 03–05, 06 and 07. At two students the plans tie. From three, AB or BCD protects more students than ACD. Without a guaranteed responder, AB still prevents all five of its cases. If 05 has a mandatory deadline, first rule out any plan that leaves it late.</p></details></div>
 </section>
 <section id="topic-203"><div class="tag">203 / When to reopen a decision</div>
 <h2>Decide in advance what will change the plan</h2><p class="lead">A college can tolerate occasional late records while the service is staffed. A confirmed disclosure to the wrong student is different. Agree on a trigger, the immediate action and evidence for resuming before the pressure of a live incident.</p>
@@ -496,6 +515,7 @@ choose('record',i=>{
   selected=i
   const [limited,w1,w2,facts]=weeks[i]
   $('limitRule').textContent=limited?'Recover at 1% or lower':'Escalate above 2%'
+  $('weekMap').setAttribute('aria-label',[w1,w2].map(([n,d],j)=>'Week '+(j+1)+' · '+n+' of '+d+' late'+(d<500?' (below minimum)':'')).join('. ')+'. '+$('limitRule').textContent+'.')
   $('rateLimit').setAttribute('d',limited?'M97 29V128':'M152 29V128')
   ;[w1,w2].forEach(([n,d],j)=>{
     const mark=$('weekPoint'+j)

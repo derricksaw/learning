@@ -1,5 +1,7 @@
 # Reliable asynchronous operations
 
+[**Trace a lost reply, a retry, a delivery and a repair →**](assets/reliable-asynchronous-operations/walkthrough.html)
+
 An external call can succeed even when its response is lost. Reliable execution preserves the logical operation, records what remains unknown, and leaves durable work another process can resume.
 
 This note explains **how execution survives delays, duplicates, and failures**. [State machines and business workflows](state-machines-and-business-workflows.md) owns business eligibility, guarded transitions, compensation policy, and competing order decisions.
@@ -213,6 +215,17 @@ An operation is **idempotent** when repeating it has the same intended effect as
 
 Losing a client key must not grant permission to collect twice. Also guard the business decision that permits a new payment for ORDER-1. If a short-lived replay record has expired, reconcile against the durable operation and provider evidence. The provider may already have forgotten its own key. A fresh send is unsafe while the earlier collection remains unresolved.
 
+**When does replay protection run out?** Suppose our provider guarantees deduplication for 24 hours after registering the key on Monday at 09:00 UTC. A worker recovers Tuesday at 08:58 UTC. Requests can take five minutes to reach the provider and it checks the key on arrival. Can the worker safely resend solely on the strength of this guarantee?
+
+<details>
+<summary>Show answer</summary>
+
+Only two minutes remain. The provider could receive the request at 09:03, when it may treat even an identical key as new. Keep PAYMENT-1 unresolved, query by reference or [reconcile the provider record](#topic-78). A 30-day local key table cannot extend the provider’s protection.
+
+Move recovery to 08:50. With a reliable five-minute bound, aligned clocks and the same contract, the request would arrive by 08:55. That resolves the timing question. Still check the order permits collection, the parameters match and the retry budget allows it. A five-minute client timeout alone gives no such arrival bound.
+
+</details>
+
 ### A stale worker after takeover
 
 | Snapshot | Durable task | Worker A | Worker B |
@@ -221,7 +234,7 @@ Losing a client key must not grant permission to collect twice. Also guard the b
 | 2 | Lease expires; claim becomes generation 5 | May still be running | Claims recovery work |
 | 3 | Completion requires current generation 5 | Generation-4 completion rejected | Can record its guarded completion |
 
-The completion write must check the claim generation atomically. This protects local task ownership; it cannot stop an already-running external request. Worker B must examine evidence and provider guarantees before replaying. A lease expiring proves that ownership can change, not that PAYMENT-1 never executed.
+The completion write must [check the current generation at the resource](distributed-concurrency.md#topic-74) atomically. This protects local task ownership; it cannot stop an already-running external request. Worker B must examine evidence and provider guarantees before replaying. A lease expiring proves that ownership can change, not that PAYMENT-1 never executed.
 
 The order's optimistic-lock version protects a different decision: [cancellation versus payment confirmation](state-machines-and-business-workflows.md#resolve-concurrent-decisions).
 
@@ -400,7 +413,7 @@ Neither. Look up the original reference at the provider. A verified charge settl
 
 </details>
 
-Consider two histories:
+Move the failure inside the caller. Can a durable local marker distinguish these crashes?
 
 ```mermaid
 flowchart TB
@@ -505,9 +518,18 @@ The receipt and credit both roll back. The repeat can commit both. A separate co
 
 </details>
 
-At a receiving ledger, a **single transaction** can insert the unique pair `(ledger, E9)` and post the refund credit. A conflict on that exact pair means a committed copy already owns the effect. If the first transaction failed before commit, both changes rolled back and a later delivery can try again. Acknowledge after this transaction. A crash between commit and acknowledgement then causes a harmless repeat.
+At a receiving ledger, a **single transaction** can insert the unique pair `(ledger, E9)` and post the refund credit. Acknowledge after commit. A repeat conflicts with the saved pair. In the earlier two-stage inbox, the first commit stores pending work. Acknowledging there transfers responsibility to the inbox scanner.
 
-The earlier diagram uses a two-stage inbox instead. Its first commit stores recoverable pending work, so acknowledging at that point transfers responsibility to the inbox scanner. It would lose work to store only a “seen” flag, acknowledge and then attempt the credit. Both designs need retention long enough for redeliveries and a separate business guard if two event IDs describe one refund. An independent bank API still needs its own operation identity.
+**Choose the acknowledgement point.** The broker redelivers after 10 seconds. A ledger credit can wait 40 seconds for a lock. Which design could stop routine redelivery without losing the credit?
+
+<details>
+<summary>Show answer</summary>
+
+Commit a pending inbox record with enough data to resume, acknowledge within 10 seconds if that commit succeeds, and let a recoverable worker post the credit. Commit the credit and completion marker together. Kill the worker after acknowledgement and check that the scanner can still find E9. Alert on the age of pending entries.
+
+If the broker supports a long enough acknowledgement window and credits normally finish well within it, the single transaction avoids the extra worker and backlog. Both designs need retention across redeliveries, a business guard for distinct events describing one refund, and separate replay protection for an independent bank call.
+
+</details>
 
 <a id="topic-78"></a>
 
@@ -564,12 +586,12 @@ Monitor unresolved age, due-task delay, retry counts, dead letters, and manual-r
 
    </details>
 
-1. A subscriber stores a message ID, acknowledges it, and crashes before applying the change. When is this safe?
+1. A local report and the provider report each total RM175. Locally the debits are P1 for RM100 and P2 for RM75. The provider lists P1 for RM100 and P3 for RM75. Which entries still need investigation?
 
    <details>
    <summary>Show answer</summary>
 
-   Only if a committed record contains enough information and a durable mechanism to resume the effect, or the change was already committed with the ID. A bare processed marker can suppress the only delivery that would have done the work.
+   P2 is local only and P3 is provider only. The two RM75 amounts cancel in a totals check. Match references within the same merchant, currency and reporting window. Check late postings and whether an authorised mapping links P2 to P3. Equal amounts alone cannot justify marking P2 settled or refunding P3.
 
    </details>
 
@@ -587,9 +609,7 @@ Monitor unresolved age, due-task delay, retry counts, dead letters, and manual-r
    <details>
    <summary>Show answer</summary>
 
-   Not from those observations alone. The original operation may have charged. Preserve its identity and resolve evidence before authorizing another collection. A closed automatic task is not a confirmed failed payment. [Provider error and replay semantics](https://docs.stripe.com/error-low-level)
-
-   A charge could have completed just before the connection failed. Retrying with a new payment identity would then create a second logical collection. Ending the retry budget only stops automatic attempts; it does not establish the provider’s outcome. Keep the original operation discoverable for reconciliation or investigation, and permit a new collection only when evidence and current business rules allow it.
+   A charge could have completed just before the connection failed. Retrying with a new payment identity would then create a second logical collection. Ending the retry budget only stops automatic attempts; it does not establish the provider’s outcome. Keep the original operation discoverable for reconciliation or investigation, and permit a new collection only when evidence and current business rules allow it. [Provider error and replay semantics](https://docs.stripe.com/error-low-level)
 
    </details>
 

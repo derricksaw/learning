@@ -1,5 +1,7 @@
 # Concurrency across application instances
 
+[**Test a stale owner against a protected resource →**](assets/distributed-concurrency/walkthrough.html)
+
 Concurrency becomes distributed when operations in separate processes or machines compete over a shared rule. Each instance has its own heap, threads, and Java locks. A correct local counter does not make the combined system correct.
 
 > Enforce the rule where all relevant operations meet. For shared database state, that is often the database you already use.
@@ -87,7 +89,7 @@ These fragments describe an example table separate from the practice application
 CREATE TABLE monthly_invoice_example (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     customer_id BIGINT NOT NULL,
-    billing_month DATE NOT NULL,
+    billing_month DATE NOT NULL CHECK (EXTRACT(DAY FROM billing_month) = 1),
     amount_minor BIGINT NOT NULL,
     UNIQUE (customer_id, billing_month)
 );
@@ -100,7 +102,9 @@ RETURNING id;
 
 </details>
 
-An inserted row supplies its ID. If nothing was inserted, read the existing invoice in a subsequent statement. With two concurrent requests, the uniqueness decision occurs in PostgreSQL; a preliminary application read cannot replace it. The record persists after the request, lock release, or process restart. [PostgreSQL conflict handling](https://www.postgresql.org/docs/17/sql-insert.html), [concurrent uniqueness checks](https://www.postgresql.org/docs/17/index-unique-checks.html)
+**Test the key before the race.** Would 1 November and 15 November collide? A date column admits both. The check forces every writer to represent November by its first day. Without it, two dates would pass a uniqueness test while violating the monthly rule.
+
+An inserted row supplies its ID. At PostgreSQL Read Committed, if nothing was inserted, read the existing invoice in a subsequent statement, assuming invoices are retained. With two concurrent requests, the uniqueness decision occurs in PostgreSQL; a preliminary application read cannot replace it. The record persists after the request, lock release, or process restart. [PostgreSQL conflict handling](https://www.postgresql.org/docs/17/sql-insert.html), [concurrent uniqueness checks](https://www.postgresql.org/docs/17/index-unique-checks.html)
 
 | Step | Instance A | Instance B | Durable outcome |
 | --- | --- | --- | --- |
@@ -182,7 +186,18 @@ If the store still knows only term 4, electing B elsewhere cannot by itself reje
 
 </details>
 
-A remote operation may be slow, a worker may pause, or a connection may break after a write commits. Unlike a local method return, a timeout does not tell the caller whether the remote operation happened.
+**Now leave B in charge.** It publishes complete catalogue snapshots 8 and 9 under term 5. Snapshot 9 reaches the store first. Sketch the two checks the store would have to perform to keep the newest snapshot visible.
+
+<details>
+<summary>Show answer</summary>
+
+Both requests carry term 5, so a term check alone accepts 9 and then replaces it with 8. Check the current leader term **and** require a newer catalogue revision in the same atomic write. Use revisions that reflect the source order across leaders. With 9 stored, the late 8 changes nothing. Check the saved revision after deliberately reversing delivery order.
+
+Now C registers term 6 while the store holds revision 9. C offers an old copy of revision 8. A delayed message from B offers revision 10 under term 5. Should either replace 9?
+
+C has authority but stale content. B has newer content but lost authority. Reject both writes. Have C retrieve the current snapshot from the source and publish it under term 6. If the source sends only changes, [check for a missing predecessor](architecture-evolution.html#topic-46) before applying one.
+
+</details>
 
 A **lease** grants ownership for a limited time so another worker can recover after a crash. Expiry does not physically stop the old worker:
 
@@ -196,7 +211,7 @@ The protection comes from checking ownership **at the resource's write boundary*
 
 For example, etcd's lock API ties ownership to a lease and exposes an ownership key that can guard transactions inside etcd. That does not automatically guard writes to another database or carrier API. [etcd lock API](https://etcd.io/docs/v3.5/dev-guide/api_concurrency_reference_v3/)
 
-These failure-handling details already have worked examples in [worker generations](reliable-asynchronous-operations.md#operation-identities-and-worker-generations) and [unknown external outcomes](reliable-asynchronous-operations.md#unknown-outcomes-and-safe-repetition). A carrier call that timed out may already have purchased a label; lock expiry or a new worker does not make another purchase safe.
+These failure-handling details already have worked examples in [worker generations](reliable-asynchronous-operations.md#topic-68) and [unknown external outcomes](reliable-asynchronous-operations.md#unknown-outcomes-and-safe-repetition). A carrier call that timed out may already have purchased a label; lock expiry or a new worker does not make another purchase safe.
 
 If an instance cannot reach the authority that protects a strict shared rule, it should not approve the operation using its private snapshot. Returning unavailable or deferring work preserves the rule at an availability cost. A cached inventory value can help display a screen; the save still needs a guarded authoritative write.
 

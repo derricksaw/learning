@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="592" viewBox="0 0 360 444" role="img" aria-labelledby="join-title join-desc" fill="#19343b" font-family="system-ui,sans-serif" font-size="16">
+  <title id="join-title">The branch that delays the response changes after an optimisation</title>
+  <desc id="join-desc">The dashed line marks the 430 ms available for parallel work. Only reducing both the pool wait and the address check puts both bars left of the line.</desc>
+  <rect width="360" height="444" rx="10" fill="#f5f8f9"/>
+  <text x="14" y="25" font-weight="650">Parallel work after the fork</text>
+  <text x="14" y="50">700 ms target − 270 ms fixed = 430 ms</text>
+  <path d="M15 67h22" stroke="#a13d1a" stroke-dasharray="4 3" stroke-width="2"/>
+  <text x="43" y="72" fill="#a13d1a">430 ms limit</text>
+  <g transform="translate(0 96)">
+    <text x="14" y="0" font-weight="650">Original request</text>
+    <text x="344" y="0" text-anchor="end" font-weight="650">630 ms</text>
+    <text x="14" y="27">Pool + SQL</text>
+    <text x="14" y="55">Address</text>
+    <rect x="106" y="10" width="120.0" height="22" fill="#c1d1eb"/>
+    <rect x="226.0" y="10" width="21" height="22" fill="#235487"/>
+    <text x="254.0" y="27">470</text>
+    <rect x="106" y="38" width="189.0" height="22" fill="#006960"/>
+    <text x="302.0" y="55">630</text>
+    <path d="M235 5v60" stroke="#a13d1a" stroke-dasharray="4 3" stroke-width="2.5"/>
+  </g>
+  <g transform="translate(0 185)">
+    <text x="14" y="0" font-weight="650">Remove pool wait</text>
+    <text x="344" y="0" text-anchor="end" font-weight="650">630 ms</text>
+    <text x="14" y="27">SQL</text>
+    <text x="14" y="55">Address</text>
+    <rect x="106.0" y="10" width="21" height="22" fill="#235487"/>
+    <text x="134.0" y="27">70</text>
+    <rect x="106" y="38" width="189.0" height="22" fill="#006960"/>
+    <text x="302.0" y="55">630</text>
+    <path d="M235 5v60" stroke="#a13d1a" stroke-dasharray="4 3" stroke-width="2.5"/>
+  </g>
+  <g transform="translate(0 274)">
+    <text x="14" y="0" font-weight="650">Shorten check</text>
+    <text x="344" y="0" text-anchor="end" font-weight="650">470 ms</text>
+    <text x="14" y="27">Pool + SQL</text>
+    <text x="14" y="55">Address</text>
+    <rect x="106" y="10" width="120.0" height="22" fill="#c1d1eb"/>
+    <rect x="226.0" y="10" width="21" height="22" fill="#235487"/>
+    <text x="254.0" y="27">470</text>
+    <rect x="106" y="38" width="60.0" height="22" fill="#006960"/>
+    <text x="173.0" y="55">200</text>
+    <path d="M235 5v60" stroke="#a13d1a" stroke-dasharray="4 3" stroke-width="2.5"/>
+  </g>
+  <g transform="translate(0 363)">
+    <text x="14" y="0" font-weight="650">Change both</text>
+    <text x="344" y="0" text-anchor="end" font-weight="650">200 ms</text>
+    <text x="14" y="27">SQL</text>
+    <text x="14" y="55">Address</text>
+    <rect x="106.0" y="10" width="21" height="22" fill="#235487"/>
+    <text x="134.0" y="27">70</text>
+    <rect x="106" y="38" width="60.0" height="22" fill="#006960"/>
+    <text x="173.0" y="55">200</text>
+    <path d="M235 5v60" stroke="#a13d1a" stroke-dasharray="4 3" stroke-width="2.5"/>
+  </g>
+</svg>

@@ -136,6 +136,26 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <p>A pause is useful. “Give me a moment to check which side effect repeats” tells the room why you need it. If the question bundles issues, untangle the decision due now from the longer-term one. “I can give a release recommendation now. The permanent fix depends on how often this happens at peak traffic.”</p>
 <h3>Work from a specific request</h3>
 <p>Suppose a file export can get stuck. Write three words on a page, <em>known, unknown, decision</em>. Known might be “support restarts the job”. Unknown might be “can the job send a file twice?” Decision might be “block the release or accept manual recovery”. You now have a concrete opening question. If you lose the question halfway through a story, try <a href="finding-the-question.html#topic-151">isolating one request</a> before you trace a technical failure.</p>
+<h3>When the question changes halfway through</h3>
+<p>The release lead says, “One export in ten thousand stalls. Restarting it is safe and takes ten minutes. How much work will this create?” You start estimating. They interrupt. “Actually, will the payroll file still arrive by noon?”</p>
+<p>Write one fact to keep and one number you now need. Say your first sentence aloud. Then suppose the alert came at 11:48 and support took five minutes to start. Point to the latest time work could have begun.</p>
+<details><summary>Rebuild the question on a single timeline</summary>
+<svg role="img" aria-label="The payroll alert arrives at 11:48. Support begins at 11:53. Ten minutes of work ends at 12:03, three minutes after noon." style="display:block;width:100%;max-width:430px;height:auto;margin:1em auto" viewBox="0 0 340 149">
+<rect x="0" y="0" width="340" height="149" rx="12" fill="#f4f7fb"/>
+<text x="14" y="24" style="font: 650 16px system-ui,sans-serif;fill:#192e46;text-anchor:start">Payroll · minutes to recovery</text>
+<rect x="19" y="55" width="100" height="29" rx="0" fill="#e3ecfa"/>
+<rect x="119" y="55" width="200" height="29" rx="0" fill="#c8e8dc"/>
+<text x="69" y="75" style="font: 600 15px system-ui,sans-serif;fill:#314e95;text-anchor:middle">Wait 5</text>
+<text x="197" y="75" style="font: 600 15px system-ui,sans-serif;fill:#08695d;text-anchor:middle">Restart 10</text>
+<path d="M259 36V103" stroke="#993b21" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="259" y="122" style="font: 600 15px system-ui,sans-serif;fill:#993b21;text-anchor:middle">Noon</text>
+<text x="19" y="45" style="font: 650 14px system-ui,sans-serif;fill:#192e46;text-anchor:start">11:48</text>
+<text x="119" y="105" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:middle">11:53</text>
+<text x="319" y="45" style="font: 650 14px system-ui,sans-serif;fill:#192e46;text-anchor:end">12:03</text>
+</svg>
+<p>“We still have a safe restart. For payroll the missing number is the time left before noon.” Work backwards. Even with instant delivery we must start by 11:50. Support starts at 11:53, so we can already tell payroll it will miss the cutoff. The frequency matters for staffing, but it cannot tell us whether today’s file will arrive.</p>
+<p>Move the alert to 11:40. The file could be ready at 11:55. Ask how long delivery takes before promising arrival. If the bank polls only at 11:50 and 12:05, even this earlier alert leaves payroll late. Practise <a href="changing-questions.html#topic-165">recovering the thread</a> when someone interrupts before you finish.</p>
+</details>
 <details><summary>The challenge is “what if traffic doubles and we lose an instance?” Which issue comes first?</summary><p>Establish the required outcome. “Are we trying to keep all requests under two seconds or avoid losing accepted work?” If both are required, name them separately. Estimate remaining capacity against peak arrivals for the latency question and inspect the durable acceptance point for the loss question.</p></details>
 </section>
 <section id="topic-145">
@@ -234,7 +254,7 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 </div>
 <figcaption>Only the app crashes. The database and private file store survive. Both designs can find a complete file by job ID. Here the worker starts after the reply and marks the job done only after saving the file.</figcaption>
 </figure>
-<p><strong>Put the challenge to the author.</strong> “If the app stops just after I see Accepted, where will the next worker find J7?” If they show you the committed request and recovery scan, withdraw that objection. A claim about throughput needs separate evidence.</p>
+<p><strong>Put the challenge to the author.</strong> “If the app stops just after I see Accepted, where will the next worker find J7?” If they show you the committed request and recovery scan, withdraw that objection. Point to the mark you would add to your drawing, a worker reading pending jobs from the store. Switching to a queue would need another reason. A claim about throughput needs separate evidence.</p>
 <details><summary>A colleague dislikes polling. What would make that a technical objection?</summary><p>State a constraint. “We promise completion updates within five seconds, but clients poll every thirty seconds. How does a user see an update that happens just after a poll?” Compare shorter polling, a pushed signal and changing the promise under equivalent load.</p></details>
 </section>
 <section id="topic-149">
@@ -312,6 +332,9 @@ blockquote{font:italic clamp(23px,2.3vw,30px)/1.32 Georgia,serif;letter-spacing:
 <p>If the page stayed blank, try <a href="drawing-systems.html#topic-09">drawing one call and its reply</a>. Return here and mark exactly where the facts stop in question 2.</p>
 <p><strong>Review your progress.</strong> Mark where a sketch helped you reason, where missing knowledge blocked the answer and where you had a sound decision but needed a clearer first sentence. Revisit only the weak part. Try the case again with a different scarce resource and check whether the same guarantee is still required.</p>
 <p>Did a change make you lose an earlier fact? Try <a href="real-time-reasoning-drills.html#topic-160">updating one relationship at a time</a>, then come back to the return at South.</p>
+<h3>One last test without the depot diagram</h3>
+<p>Imagine that both depots can reach the service, but North’s last screen is from yesterday. Which fact became easier to check, and which still needs direct evidence? Pause before comparing.</p>
+<details><summary>Compare a response</summary><p>“I can ask the loan service for the current grant. I still need someone on site to confirm that D4 is here and matches the label.” Restoring a connection makes a fresh read possible. It cannot move a physical tool or prove a handover.</p></details>
 <details><summary>How do I know whether the simulation went well?</summary><p>Someone else should be able to locate the decision owner, tell what remains unknown after a lost reply, predict the behaviour during a partition and explain why your recommendation changed or stayed stable. If your answer sounded polished but the diagrams allow two valid owners, repair the design first.</p></details>
 </section>
 </main>

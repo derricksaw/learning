@@ -1,10 +1,14 @@
-# Repository architecture and design patterns
+# Domain-driven design in Order Lab
 
-This repository connects design notes to working features in Order Lab. Use the [root index](../README.md) to find concepts, the [exercise index](../practice/order-service/requirements/README.md) to find implementation work, and the [Order Lab design document](../practice/order-service/docs/design.md) for runtime and operational details.
+[**Follow one order across three business contexts →**](assets/domain-driven-design/walkthrough.html)
+
+<a id="repository-architecture-and-design-patterns"></a>
+
+When Sales accepts three units and the warehouse has packed two, both teams can be right about order 42. Start with [the three meanings of an order](#domain-driven-design-in-fulfillment) to decide who can change each fact. The runtime view below explains how two requests can compete for the same fact.
 
 ## Repository and runtime boundaries
 
-Topic directories such as `software-design/`, `database/`, and `production/` hold the learning notes. The exercise requirements, application code, and runtime documentation live together under `practice/order-service/`, so each exercise can point to the feature and its implementation in the same checkout.
+Order Lab has two running copies of the same API. Trace a write through each to the first place where they meet. The [design document](../practice/order-service/docs/design.md) describes the deployment.
 
 ```mermaid
 flowchart LR
@@ -87,7 +91,7 @@ An **invariant** is a rule that must hold after a successful change. For packing
 | Domain service | Expresses a business decision that has no natural home on an entity or value object | Choose eligible packages for a group of items under packing rules |
 | Domain event | Records a business fact in past tense | Packing Completed, emitted upon reaching the target if another context needs it |
 
-Keep aggregates small enough to change independently. For example, including every order in a warehouse aggregate would make unrelated packing requests compete for the same write boundary. Concerned consumers can react to a committed packing-completion event. If delivery must survive process failure, persist the event with the state change using an [outbox](reliable-asynchronous-operations.md) and make its consumer safe to retry.
+Keep aggregates small enough to change independently. For example, including every order in a warehouse aggregate would make unrelated packing requests compete for the same write boundary. Other contexts can react to a committed packing-completion event. If delivery must survive process failure, persist the event with the state change using an [outbox](reliable-asynchronous-operations.md#topic-72) and make its consumer safe to retry.
 
 ### Ports and adapters in the packing module
 
@@ -104,7 +108,7 @@ flowchart LR
 
 The controller translates an HTTP request into a use-case call and maps failures to HTTP responses. The application service coordinates loading, invoking the model and saving within a transaction. The aggregate decides whether a transition is allowed. The JDBC adapter implements the repository contract and handles rows and locking. At runtime the use case calls the JDBC adapter through the port because wiring supplies that implementation. See [Alistair Cockburn’s original ports-and-adapters article](https://alistair.cockburn.us/hexagonal-architecture).
 
-A layered application can give the same domain model its own layer. Hexagonal architecture emphasizes the boundary between business logic and outside technology. A modular monolith can use either organization inside its modules. For a simple list or lookup, a direct read query returning a DTO often suffices. Reach for a behavioral model where business rules change or several entry points need to enforce the same decision. See [separation of concerns](separation-of-concerns-coupling-and-cohesion.md).
+A layered application can give the same domain model its own layer. Hexagonal architecture emphasizes the boundary between business logic and outside technology. A modular monolith can use either organization inside its modules. For a simple list or lookup, a direct read query returning a DTO often suffices. Reach for a behavioral model where business rules change or several entry points need to enforce the same decision. Compare [the direction of a call with the direction of a source dependency](separation-of-concerns-coupling-and-cohesion.md#topic-39).
 
 ### Follow a packing command under contention
 
@@ -117,7 +121,11 @@ Order 42 needs three units packed. The command carries an absolute total, so a r
 | Final scan update | 3 | 2 | Store 3, packing complete |
 | Delayed scan update | 2 | 3 | Reject and keep 3 |
 
-Two requests can both read 0 and each look valid. If 3 commits first and 2 then writes its stale decision, the total regresses. The aggregate protects the decision for the snapshot it receives. The application and storage must protect the read–decide–write sequence. In this lab, lock the existing Sales order row before reading packing state, even on the first update when the packing row is still absent. Keep the lock until commit. Every packing writer must follow that protocol. This makes requests for the same order wait and also couples packing writes to Sales writes on that row. A separate production packing store could instead create a packing record when it accepts the Sales order and use a version check on that record. See [state machines and business workflows](state-machines-and-business-workflows.md).
+Two requests can both read 0 and each look valid. If 3 commits first and 2 then writes its stale decision, the total regresses. The aggregate protects the decision for the snapshot it receives. The application and storage must protect the read–decide–write sequence.
+
+The lab uses PostgreSQL Read Committed. Lock the existing Sales order row, even on the first update when no packing row exists. **After acquiring the lock**, read packing progress in a separate statement. It gets a fresh snapshot that includes the previous holder’s commit. A transaction-wide snapshot can miss the change even after waiting. [Trace the two sessions](../database/consistency-and-recovery.html#topic-58). Keep the lock through commit and use the same protocol for every packing writer.
+
+This serialises requests for the same order and couples packing updates to Sales writes on that row. A separate production packing store could instead create a packing record when it accepts the Sales order and use a version check on that record. Compare [two writers competing for the same transition](state-machines-and-business-workflows.md#resolve-concurrent-decisions).
 
 To verify the design, submit 2, retry 2, submit 3, then submit 2 again and read the saved result. For concurrent commands, try both lock acquisition orders. Either both writes succeed in ascending order or the lower request sees the higher stored total and fails. The final total should be 3 in both cases.
 
@@ -141,12 +149,19 @@ To verify the design, submit 2, retry 2, submit 3, then submit 2 again and read 
 
    </details>
 
-3. Why can Sales and Fulfillment use different models for order 42?
+3. Two stations each report “1 packed” for order 42. Draw two histories that would give different correct totals. Can a lock decide which one happened?
 
    <details>
    <summary>Show answer</summary>
 
-   Sales owns the accepted purchase and quantity. Fulfillment owns the physical preparation and uses that quantity as a target. The same identity connects the facts while the local models express different decisions.
+   | History | Meaning of the second 1 | Packed total |
+   |---|---|---:|
+   | A report of the order total is retried | Still one unit in the whole order | 1 |
+   | Two stations each pack a different unit | One more distinct unit | 2 |
+
+   A lock can put the messages in order, but both histories still read `1, 1`. Ask the warehouse what the scanner measures. One trusted order-wide count suits the lab’s absolute-total command. Independent stations need a different contract. For example, identify each physical unit and record its first packing for this order once, checking the order limit in the same transaction. A repeat scan then carries evidence of which unit was already counted.
+
+   If the same unit can be unpacked and packed again, decide how to record that correction before treating every repeated unit ID as a duplicate.
 
    </details>
 

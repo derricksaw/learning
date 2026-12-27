@@ -180,6 +180,7 @@ ul{padding-left:22px}li+li{margin-top:7px}
 <div><h3>Keep the promise explicit</h3><p>This shop takes a new address for an existing pickup only through cancellation and rebooking. It waits for proof of cancellation before creating P2. A profile edit alone never redirects a driver. The address snapshot records an agreement, while the profile supplies a default for a future agreement.</p></div>
 <div><h3>Protect the current claim</h3><p>“Many over time” can coexist with “one active now”. Prevent two concurrent bookings with a unique rule on the repair ID for rows that still occupy the slot. Include pending requests and uncertain cancellations until resolved. A foreign key alone permits both inserts.</p></div>
 </div>
+<p>An alternative to copying the street is to reference an immutable address version. Two pickups can share it. A correction creates a new version and leaves old references intact. If the profile service can overwrite or delete a referenced version before dispatch, store the agreed collection fields on the pickup instead. Try replaying P1 after a profile correction to decide whether the design works.</p>
 <div class="check"><div class="micro">Change the business rule</div><p>One courier stop can now collect two cameras on separate repairs. A repair might need another trip. Where does the original model fail?</p>
 <details><summary>Show the revised relationship</summary><p>One repair ID on Pickup limits each trip to a single repair. Introduce a link record with pickup ID and repair ID, making the pair unique if each camera appears once per trip. Both sides can now have many links. Keep the collection address on the trip and check that all included repairs may travel together. Revisit the active-trip rule for each repair.</p></details></div>
 <div class="refs"><a href="https://mermaid.js.org/syntax/entityRelationshipDiagram.html">ER notation and cardinality</a><a href="https://www.postgresql.org/docs/17/ddl-constraints.html">Keys and partial uniqueness in PostgreSQL</a></div>
@@ -221,7 +222,7 @@ ul{padding-left:22px}li+li{margin-top:7px}
 </div>
 
 <p>Enable body logging. The carrier has a reason to receive the street. The support log audience usually needs a request key and an outcome. Capturing the request body gives people with log access another way to read a home address.</p>
-<p class="note">A trust boundary marks a change in access or control. Even an internal log store can sit beyond it. Encryption in transit protects the connection. It cannot decide whether the receiver should retain a field.</p>
+<p class="note">A trust boundary marks a change in access or control. Ask who could read a failed payload tomorrow, after the request has left memory. Even an internal log store can sit beyond it. Encryption in transit protects the connection. It cannot decide whether the receiver should retain a field.</p>
 </div></div>
 <h3>Verify the arrows with a synthetic booking</h3>
 <p>Put distinct fictional values in the profile and pickup. Inspect the outbound test payload, application logs, tracing attributes and error records after a forced failure. Confirm that only authorised outputs contain the agreed street. An opaque pickup ID may still link to a person, so restrict its readers and define when each copy expires.</p>
@@ -273,6 +274,22 @@ ul{padding-left:22px}li+li{margin-top:7px}
 <p>In a safe test deployment, disconnect the cross-zone database path. Try a write through each web host, then check a committed pickup record and the worker’s backlog. If the service target requires acceptance after losing either zone, investigate replicated storage, promotion rules and how to fence the old writer. Drawing a second cylinder alone leaves these questions open.</p>
 <div class="check"><div class="micro">Find a shared dependency</div><p>Two checkout servers use separate databases but both resolve the payment provider through one DNS forwarder. Would a test that turns off one server prove resilience to the forwarder failing?</p>
 <details><summary>Show the reasoning</summary><p>The test exercises a different failure. Add the forwarder and both name-resolution paths. Test with cached records and again after they expire. Existing connections may continue while fresh lookups fail. Verify a new payment request end to end, including the provider response.</p></details></div>
+<h3>Draw the load that survives the outage</h3>
+<p>Now drop the spare capacity assumption. In this test, 40 requests per second is the most each web instance can admit while meeting the latency target. The router splits 60 requests per second equally. The database has headroom and nobody retries. Remove A1 and route all 60 to B1. Which customer promise can B1 still keep?</p><details><summary>Place the excess requests</summary>
+<svg role="img" aria-label="A1 and B1 each handle 30 per second under a limit of 40. With A1 down, B1 can handle 40 of 60 within target." style="display:block;width:100%;max-width:430px;height:auto;margin:1em auto" viewBox="0 0 340 179">
+<rect x="0" y="0" width="340" height="179" rx="12" fill="#f4f7fb"/>
+<path d="M221 28V145" stroke="#993b21" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<text x="220" y="19" style="font: 600 14px system-ui,sans-serif;fill:#993b21;text-anchor:middle">40/s limit</text>
+<text x="10" y="52" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:start">A1</text><rect x="82" y="35" width="104.25" height="24" rx="3" fill="#bde9df"/><text x="105" y="52" style="font: 600 14px system-ui,sans-serif;fill:#08695d;text-anchor:middle">30</text>
+<text x="10" y="89" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:start">B1</text><rect x="82" y="72" width="104.25" height="24" rx="3" fill="#bde9df"/><text x="105" y="89" style="font: 600 14px system-ui,sans-serif;fill:#08695d;text-anchor:middle">30</text>
+<text x="10" y="139" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:start">B1 only</text><rect x="82" y="122" width="139.0" height="24" rx="3" fill="#bde9df"/><text x="105" y="139" style="font: 600 14px system-ui,sans-serif;fill:#08695d;text-anchor:middle">40</text>
+<rect x="221" y="122" width="69.5" height="24" rx="2" fill="#f4cdb8"/>
+<text x="256" y="139" style="font: 600 14px system-ui,sans-serif;fill:#993b21;text-anchor:middle">20</text>
+<text x="169" y="167" style="font: 600 14px system-ui,sans-serif;fill:#435675;text-anchor:middle">Requests per second</text>
+</svg>
+<p>The write path exists. B1 must defer or refuse 20 requests each second to stay at 40/s. If it accepts all 60, even the first 40 could slow down. If 40/s is also the hard service limit, buffering every request adds 1,200 waiting requests in a minute. A latency test alone cannot establish that hard limit.</p>
+<p>Reserve enough capacity for 60/s if all requests must meet the target. If some clients accept delay, isolate their queue and bound the wait. Rehearse losing A1 under load and measure accepted requests, queue age and refusals together.</p>
+</details>
 <div class="refs"><a href="https://c4model.com/diagrams/deployment">C4 deployment diagrams</a></div>
 </section>
 <section id="topic-23">

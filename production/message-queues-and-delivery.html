@@ -196,7 +196,21 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 <p id="recovery" class="note" aria-live="polite"></p>
 <figcaption>Bars show waiting vouchers over the first two minutes after restart. The longest bar sets the scale. Constant rates, sufficient storage and no duplicate work are simplifying assumptions.</figcaption>
 </figure>
-<p>At the initial settings, 60 × 12 = 720 vouchers wait. The workers handle 18 per second, but 12 new vouchers arrive each second. The queue shrinks by six per second, taking 120 seconds to clear. That is the time to empty the backlog. An individual voucher’s wait also depends on its position, priority and worker availability.</p>
+<p>At the initial settings, 60 × 12 = 720 vouchers wait. The workers handle 18 per second, but 12 new vouchers arrive each second. The queue shrinks by six per second, taking 120 seconds to clear. That is the time until no backlog remains.</p>
+<h3>When can the last student from the pause eat?</h3>
+<p>Keep the starting rates. The last of the 720 vouchers is V4. Process vouchers in arrival order at a steady rate, with no other delays. Can V4 be credited within 45 seconds of restart?</p>
+<details><summary>Separate the old vouchers from the new arrivals</summary>
+<svg class="sketch" style="max-width:385px" viewBox="0 0 300 188" role="img" aria-label="At restart all 720 waiting vouchers are old. At 20 seconds 360 old and 240 new wait. At 40 seconds only 480 new wait. Width represents vouchers.">
+<g fill="#182c42"><rect x="5" y="6" width="16" height="16" fill="#5942ba"/><text x="29" y="19">From pause</text><rect x="151" y="6" width="16" height="16" fill="#086859"/><text x="175" y="19">Since restart</text>
+<text x="5" y="59">0 s</text><text x="5" y="102">20 s</text><text x="5" y="145">40 s</text>
+<g fill="#5942ba"><rect x="49" y="38" width="240" height="30"/><rect x="49" y="81" width="120" height="30"/></g>
+<g fill="#086859"><rect x="169" y="81" width="80" height="30"/><rect x="49" y="124" width="160" height="30"/></g>
+<g fill="white" text-anchor="middle"><text x="169" y="59">720</text><text x="109" y="102">360</text><text x="209" y="102">240</text><text x="129" y="145">480</text></g>
+<text x="49" y="178">Waiting vouchers · same scale</text></g>
+</svg>
+<p>Yes. New arrivals join behind V4. All 18 credits per second go to the original group for 720 ÷ 18 = 40 seconds. By then 12 × 40 = 480 newer vouchers are waiting. Dividing by six would answer when the <em>whole queue</em> empties.</p>
+<p>Now give new arrivals priority. They take 12 credits per second, so only six remain for old vouchers. V4 waits 120 seconds. If the cafeteria needs a fast lane for new purchases, reserve capacity for old claims too. Track the oldest uncredited voucher in each group and <a href="performance-in-practice.html#topic-88">limit new work</a> when the deadlines cannot both be met.</p>
+</details>
 <p>Buffering buys time. If processing stays below arrivals, storage fills or older messages expire. Define who may slow admissions, how to notify students and how to recover expired work. A separate queue for repeatedly failing messages can protect healthy deliveries, provided an owner investigates and safely replays them.</p>
 <div class="review"><div class="eyebrow">Reconcile the counters</div>
 <p>A broker reports zero ready messages, 200 unacknowledged deliveries and no credits in the last minute. Should you add more consumers?</p>
@@ -224,7 +238,8 @@ a.sources{display:block;font-size:.92rem;margin-top:.95rem}
 </figure>
 <h3>Place the guarantee where money changes</h3>
 <p>With early acknowledgement, a crash can leave no credit and no message to retry. With late acknowledgement, the first credit can commit before the broker learns the job is complete. Redelivery can then produce £10. A durable rule of one credit per voucher lets the later worker recognise V4 and acknowledge without crediting it again.</p>
-<p>For a local transactional ledger, insert a unique business identity and update the account together. Verify that an existing V4 belongs to the same account, amount and currency. Route a conflict to review. A fresh message ID for the same V4 must still encounter the business guard. Deleting the guard while old vouchers can be replayed reopens the duplicate risk.</p>
+<p>For a local transactional ledger, insert a unique business identity and update the account together. Verify that an existing V4 belongs to the same account, amount and currency. Route a conflict to review. If M9 also carries V4, a check on M8 alone misses it.</p>
+<p><b>How long must that check survive?</b> A broker might discard messages after a day while support can replay a six-week-old export. A seven-day duplicate check then leaves a gap. Keep a unique posting reference in the ledger for as long as replay is possible, or reject older imports and require reconciliation before accepting them. Test a replay of V4 with a fresh message ID at the oldest supported date.</p>
 <p>If the consumer calls an external payment provider, the local transaction cannot cover that provider’s private state. Preserve the same operation identity with the provider and resolve ambiguous calls before issuing another. A broker’s transactional guarantee has a defined scope. Check which effects it covers. <a href="../software-design/reliable-asynchronous-operations.md#topic-72">Follow a repeated outbox publication through a receiving inbox</a>.</p>
 <div class="review"><div class="eyebrow">Move the crash</div>
 <p>A worker commits a “seen M8” marker, then stops before crediting. The broker redelivers M8. Why can a perfect duplicate check make this failure worse?</p>

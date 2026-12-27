@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="468" height="394" viewBox="0 0 352 296" role="img" aria-labelledby="rewire-title" font-family="system-ui, sans-serif" font-size="16" fill="#18383b">
+  <title id="rewire-title">Reading B gives A, C, B in the forward direction. Trace the reverse pointers from B.</title>
+  <defs>
+    <marker id="rewire-next" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#006960"/></marker>
+    <marker id="rewire-prev" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#68449a"/></marker>
+  </defs>
+  <rect width="352" height="296" fill="#f6f9f8" rx="10"/>
+  <text x="16" y="26" font-weight="650">Before get(B)</text>
+  <g fill="#fff" stroke="#536871" stroke-width="1.5">
+    <rect x="28" y="42" width="44" height="44" rx="7"/>
+    <rect x="154" y="42" width="44" height="44" rx="7" fill="#fff0d6"/>
+    <rect x="280" y="42" width="44" height="44" rx="7"/>
+    <rect x="28" y="151" width="44" height="44" rx="7"/>
+    <rect x="154" y="151" width="44" height="44" rx="7"/>
+    <rect x="280" y="151" width="44" height="44" rx="7" fill="#fff0d6"/>
+  </g>
+  <g font-size="19" font-weight="650" text-anchor="middle">
+    <text x="50" y="71">A</text><text x="176" y="71">B</text><text x="302" y="71">C</text>
+    <text x="50" y="180">A</text><text x="176" y="180">C</text><text x="302" y="180">B</text>
+  </g>
+  <text x="16" y="132" font-weight="650">After the faulty move</text>
+  <g fill="none" stroke-width="2.5">
+    <g stroke="#006960" marker-end="url(#rewire-next)">
+      <path d="M74 55H150"/><path d="M200 55H276"/>
+      <path d="M74 164H150"/><path d="M200 164H276"/>
+    </g>
+    <g stroke="#68449a" marker-end="url(#rewire-prev)">
+      <path d="M152 73H76"/><path d="M278 73H202"/>
+      <path d="M278 182H202"/>
+      <path d="M176 197V215Q176 225 186 225H292Q302 225 302 215V199"/>
+    </g>
+    <path stroke="#006960" d="M21 266H65" marker-end="url(#rewire-next)"/>
+    <path stroke="#68449a" d="M232 266H188" marker-end="url(#rewire-prev)"/>
+  </g>
+  <text x="75" y="271">next</text>
+  <text x="244" y="271">prev</text>
+</svg>

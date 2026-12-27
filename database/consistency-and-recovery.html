@@ -208,7 +208,8 @@ fieldset label{margin:0}
 <figcaption>Move the slider back to the first read. Predict the last step before you advance. The diagrams show possible executions, including one possible victim of an abort.</figcaption></figure>
 <div>
 <h3>Same row, stale calculation</h3>
-<p>Two customers extend a reservation by five minutes. Each reads 10, calculates 15 in memory and sends <code>SET minutes = 15</code>. The database can wait for A’s update and still accept B’s stale literal. Both requests report success. The customer paid for a total of 20 minutes and got 15.</p>
+<p>Two customers extend a reservation by five minutes. Each reads 10, calculates 15 in memory and sends <code>SET minutes = 15</code>. The database can wait for A’s update and still accept B’s stale literal. Both requests report success. The two extensions should take the reservation to 20 minutes. It ends at 15.</p>
+<p>Keep the same timing but ask PostgreSQL to <code>SET minutes = minutes + 5</code> at read committed. After waiting for A to commit, B applies its increment to the updated row if the condition still matches. That gives 15 + 5 = 20. The customer who must approve an exact end time needs a <a href="#topic-58">version check</a> instead. A second increment would silently change the agreed terms.</p>
 <p>At <b>read committed</b>, ordinary reads see a snapshot of committed data as each statement starts. Reading A’s uncommitted edit would be a <b>dirty read</b>. PostgreSQL rules this out even at its read uncommitted setting. A later statement may still see a newer committed value.</p>
 <h3>Different rows, one rule</h3>
 <p>Keep at least one of the two lockers free for emergency deliveries. A and B each count two free lockers and reserve a different one. A stable snapshot lets both transactions see the same old count. No write collides, yet the rule fails. This is <b>write skew</b>.</p>
@@ -277,6 +278,28 @@ RETURNING id, version;</pre>
 <h3>Choose the next action from the failure</h3>
 <div class="cols"><div><b>A business condition failed</b><p>The row belongs to A. Repeating B’s identical request immediately only increases load. Return the conflict, offer alternatives and measure how often claims fail during busy hours.</p></div>
 <div><b>The database aborted a transaction</b><p>If two transfers lock 7 then 8 and 8 then 7, each may wait for the other. Acquire rows in a stable order. On a deadlock or serialization failure, roll back and recompute the entire transaction from fresh reads within a bounded retry budget. Keep irreversible effects outside the retry loop.</p></div></div>
+<h3>Can a lock protect a count?</h3>
+<p>Try a different fix for the emergency locker rule. Every claimant first locks the same depot row, then counts free lockers in a separate statement. The depot row itself never changes. A reserves locker 07 while B waits.</p>
+<div class="study-drawing">
+<svg viewBox="0 0 300 202" role="img" aria-label="Time runs down. A locks the depot. B starts its lock statement before A takes 07 and commits. B acquires the lock after that commit, then counts free lockers.">
+<g font-size="15" text-anchor="middle" fill="#182c42">
+<text x="76" y="17">Session A</text><text x="224" y="17">Session B</text>
+<rect x="8" y="27" width="136" height="102" rx="6" fill="#e8effe"/>
+<text x="76" y="47">Lock depot</text><text x="76" y="91">Take 07</text><text x="76" y="118">Commit</text>
+<rect x="156" y="53" width="136" height="76" rx="6" fill="#fff0e4"/>
+<text x="224" y="73">Ask for lock</text><text x="224" y="100">Wait</text>
+<path d="M7 129H293" stroke="#495f77" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="156" y="134" width="136" height="64" rx="6" fill="#dcf2ea"/>
+<text x="224" y="155">Get lock</text><text x="224" y="183">Count free</text>
+<text x="76" y="155" fill="#495f77">07 held</text><text x="76" y="183" fill="#495f77">08 free</text>
+</g></svg>
+<p class="study-point"><b>Mark B’s snapshot</b>Both lockers started free. B’s first statement requests the lock. How many does B count at PostgreSQL read committed? Now rerun at repeatable read. Can B take 08?</p></div>
+<details><summary>Compare the two snapshots</summary>
+<p><b>Read committed gives one.</b> The count begins after A committed. Its fresh snapshot shows 07 held, so B declines. Putting the count in the same statement as the lock would lose that fresh start.</p>
+<p><b>Repeatable read can give two.</b> B’s snapshot dates from the start of its first statement. A only locked the depot row, so acquiring it need not abort B. The snapshot still shows 07 free. B can write the other locker and leave none free.</p>
+<p>In a two-session run on PostgreSQL 17.11, we checked that B was blocked before A changed 07. The final free counts were one at read committed and zero at repeatable read. Waiting for a lock and refreshing a snapshot are separate events.</p>
+<p>For a busy depot, test a guarded update of a shared capacity counter in the same transaction as each claim or release. Concurrent changes now meet on a row that actually changes. Measure waits there against whole-transaction retries under serializable isolation.</p>
+</details>
 <div class="check"><div class="micro">Predict the gap</div><p>A reservation system locks every matching booking before inserting a new one. The search returns no matches. What did the row locks protect?</p><details><summary>Check the empty range</summary><p>In PostgreSQL there are no matching booking rows to lock. Another transaction can also find none and insert. Use an appropriate unique or exclusion constraint, lock a shared resource row before checking, or use a serializable transaction with retries.</p></details></div>
 <div class="refs"><a href="https://www.postgresql.org/docs/17/explicit-locking.html">PostgreSQL lock conflicts and deadlocks ↗</a><a href="../software-design/distributed-concurrency.md">When ownership spans processes</a></div>
 </section>
@@ -381,7 +404,7 @@ RETURNING id, version;</pre>
 <div class="split"><div>
 <h3>Two databases can prepare</h3>
 <p>Imagine an internal balance ledger and a reservation database. In <b>two-phase commit</b> each participant first checks its own change and durably prepares. A yes vote promises it can still commit after a crash. Only after all vote yes may the coordinator durably decide commit. A no vote forces abort. The coordinator distributes its decision until participants finish.</p>
-<p>A prepared participant may hold locks while awaiting the decision. A timeout alone cannot tell it whether commit is already durable elsewhere. Recover the decision from the transaction manager. Atomic commitment gives one final outcome. Consistent reads across both systems require a suitable isolation protocol too.</p>
+<p>A prepared participant may hold locks while awaiting the decision. A timeout alone cannot tell it whether commit is already durable elsewhere. Suppose the ledger sees only its own yes vote and silence. The locker database may have voted no. Or both may have voted yes, with commit already recorded and the reply lost. Either unilateral choice can contradict the other side. Recover the decision from the transaction manager. Atomic commitment gives one final outcome. Consistent reads across both systems require a suitable isolation protocol too.</p>
 <h3>A payment provider can only charge or refund</h3>
 <p>An external API that cannot prepare changes the design. Commit a short-lived hold, request a deposit with a stable operation ID and confirm the booking after verified payment. Users can observe pending work. Persist progress and the intent to request each next step together so recovery can resume.</p>
 <p>If payment succeeded after the hold expired, record and track a refund. This <b>compensation</b> is another fallible transaction. It may restore a balance, while a bank notification, lost time or an already opened locker remains real. Keep access locked until confirmation.</p></div>

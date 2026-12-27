@@ -122,12 +122,12 @@ thead th{color:var(--dim);font-size:.91rem}
 </figure>
 <div class="pair">
 <div><h3>Safety limits what can happen</h3>
-<p><b>At most one buyer ever receives S6.</b> Two valid issues for this performance are a finite counterexample. A later refund cannot erase that history. The guarantee needs one decision shared by every issuing route, including the box office.</p></div>
+<p><b>At most one admission right is ever issued for S6.</b> Two valid issues for this performance are a finite counterexample. A later refund cannot erase that history. The guarantee needs one decision shared by every issuing route, including the box office.</p></div>
 <div><h3>Liveness requires eventual progress</h3>
 <p><b>Every settled payment eventually leads to a ticket or completed refund.</b> A pending refund after an hour is worrying. It could still complete. To rule out infinite waiting, account for missing callbacks, retries, scheduling and the refund provider’s ability to finish.</p></div>
 </div>
 <p class="note" style="margin-top:1.45rem">In “Repeat forever”, a loop represents an infinite continuation allowed by a design. A finite log cannot establish that history. Even one allowed infinite continuation that abandons Ben defeats an unconditional eventual guarantee.</p>
-<details><summary>What changes if the theatre promises a refund within 48 hours of payment?</summary><p>A settled payment, no ticket and a missing completed refund at the deadline now supply a finite violation. Define the starting instant, clock and payment identity. A refund at hour 49 may satisfy the original eventual promise while missing the deadline.</p></details>
+<details><summary>What changes if the theatre promises a ticket or completed refund within 48 hours of payment?</summary><p>A settled payment, no ticket and a missing completed refund at the deadline now supply a finite violation. Define the starting instant, clock and payment identity. A refund at hour 49 may satisfy the original eventual promise while missing the deadline.</p></details>
 </section>
 <section id="topic-180">
 <div class="tag">180 / Reachable states</div>
@@ -178,6 +178,22 @@ thead th{color:var(--dim);font-size:.91rem}
 </div>
 <h3>Find the frontier by hand</h3>
 <p>Circle WW. Its one-step neighbours are UW, PW, WU and WP. Add every legal successor of these four, skipping pairs already circled. Repeat until a pass adds nothing. Each new pair has a path from WW, and no legal move leaves the final set. The map uses this breadth-first search, retaining one shortest route per pair.</p>
+<h3>Can the theatre see every debt?</h3>
+<p>Stop at <b>TU</b>. Ana has S6. The theatre has no reply for Ben. Try to tell two stories that fit the letters. Does the theatre owe Ben a refund in both?</p>
+<details><summary>Compare the provider records</summary>
+<div class="study-pair">
+<svg class="study-plot" viewBox="0 0 334 175" role="img" aria-label="At timeout the theatre sees TU in both histories. The provider shows Ben’s payment pending in one history and settled in the other. Reconciliation can distinguish them.">
+<g fill="#15384f" text-anchor="middle" font-size="15">
+<text x="73" y="18">Provider</text><text x="263" y="18">Theatre</text>
+<rect x="4" y="32" width="138" height="53" rx="7" fill="#e8eef5"/><text x="73" y="54">Ben’s charge</text><text x="73" y="74">pending</text>
+<rect x="4" y="111" width="138" height="53" rx="7" fill="#fae6d8"/><text x="73" y="133">Ben’s charge</text><text x="73" y="153">settled</text>
+<path d="M142 58H167L198 97L167 137H142" stroke="#506a80" fill="none" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="198" y="65" width="130" height="65" rx="7" fill="#e0f3eb"/><text x="263" y="91">TU</text><text x="263" y="114">No reply</text>
+</g></svg>
+<div><p>In one, the provider is still processing. In the other, it settled Ben’s payment and lost the notification. Only the second already creates a debt to Ben.</p>
+<p>A proof that every <b>P</b> eventually leaves the queue misses charges that never become visible as P. To cover every settlement, track the provider’s result separately and require a way to discover it. For example, reconcile unresolved attempts by their stable payment references, even when no callback arrives.</p></div>
+</div>
+</details>
 <details><summary>How can you count the reachable pairs without tracing 25 paths?</summary><p>With neither a ticket nor a refund, either buyer can be W, U or P. That gives 3 × 3 = 9. With a ticket, choose its owner in two ways. The other buyer can be W, U, P or R, adding 2 × 4 = 8. Under the original rules this makes 17. If either paid buyer can opt out, R no longer requires T. Every pair except TT becomes reachable, giving 24.</p></details>
 </section>
 <section id="topic-181">
@@ -212,6 +228,7 @@ thead th{color:var(--dim);font-size:.91rem}
 <p>Pick <b>TP</b>. Ben paid, but Ana holds S6. Payment alone would let Ben issue the second ticket. A guard on the website helps only if every writer follows it and the check stays true through the write. Audit staff tools, repair jobs and replay handlers.</p></div>
 </div>
 <p style="margin-top:1rem">This proof uses T as a record of every issue because tickets are permanent here. If a later action could delete T, a current count would no longer capture “ever issued”. Preserve an issuance history or change the promise to cover only simultaneously valid tickets.</p>
+<p><b>Check where the proof starts.</b> Starting at WW is fine for a new performance. For a migration, try importing a performance where Ana already has a paper ticket. If the new system starts at WW anyway, it can honour every local guard and still sell S6 again. Reconcile existing rights and close or coordinate the old issuing route before taking new sales.</p>
 <details><summary>A retry prints Ana’s existing ticket a second time. Has the invariant failed?</summary><p>Count the promised rights. If both printouts refer to one admission right redeemed once, the model still has one issue. If either printout can separately admit someone, the model has missed a second right even with one T. Check the entry scanner’s behaviour and extend the invariant to the resource actually consumed.</p></details>
 </section>
 <section id="topic-182">
@@ -251,6 +268,7 @@ thead th{color:var(--dim);font-size:.91rem}
 <p>Keep both reads before either write. Delete logging and replay. The failure survives because these logs change no input. Delete either read and that clerk lacks permission to write in this implementation. Delete either write and there is only one ticket. The four-step trace is minimal for this starting state and these operations.</p>
 <p>There are six ways to pick Ana’s two positions among four, leaving Ben the rest. Only A A B B and B B A A let the second reader observe an existing ticket. <b>Four failing orders out of six is a count of schedules.</b> Estimating an incident rate would require their actual probabilities.</p>
 <p class="note" style="margin-top:1rem">Change the decision boundary. At commit, conditionally claim the shared seat and record the winner as one indivisible operation. Only the winner may issue. The loser remains P until refunded. A second separate read immediately before writing would leave another gap. See <a href="behaviour-diagrams.html#topic-22">timing diagrams</a> for drawing the overlap.</p>
+<details><summary>Would one queue per buyer prevent the race? What about one queue per seat?</summary><p>Two buyer queues can run A’s read, B’s read and both writes. The shared resource is this performance’s S6. A serial processor for that key can rule out the overlap if it finishes one durable decision before the next, including during failover. If the staff desk writes directly, a conditional claim at the shared store can cover both routes. Confirm the desk uses it too.</p></details>
 <details><summary>Both clerks update the same seat row with an unconditional write. The final row shows one owner. Is that enough?</summary><p>No. Ana could commit, receive a ticket and then be overwritten by Ben’s stale decision. Replay the emitted rights as well as the final row. A correct conditional claim must reject the later stale writer, and only a committed winner may produce a usable ticket.</p></details>
 </section>
 <section id="topic-183">
@@ -287,6 +305,7 @@ thead th{color:var(--dim);font-size:.91rem}
 <p><b>Weak fairness</b> requires an action that stays continuously enabled to eventually run. Apply that assumption to serving an eligible B. Merely promising the worker gets CPU time leaves the selection policy untouched. If strict priority disables B whenever urgent work exists, change the policy itself.</p></div>
 </div>
 <p style="margin-top:1rem">With a burst limit, serve the oldest ordinary job after at most three urgent jobs while ordinary work waits. B completes by turn four in this example. A wall-clock bound also needs limits on turn duration, downtime and jobs ahead. A fair local queue cannot force a failed payment provider to recover.</p>
+<p>Ask the person promising turn four to name the jobs already ahead of B. Put two older ordinary jobs in front. In the worst case the ordinary turns now fall at 4, 8 and 12. B still progresses, but doubling the burst limit from three to six would move those turns to 7, 14 and 21. The policy trades a longer possible wait for B against longer runs of urgent work.</p>
 <details><summary>What if Ben is eligible only on alternating turns because a lock comes and goes?</summary><p>Continuous eligibility no longer holds. Weak fairness alone allows him to miss each opportunity. Strong fairness would require an action enabled infinitely often to be chosen eventually under these conditions. A concrete design might reserve the next lock grant for the oldest waiter. Verify that lock releases keep occurring and that the reservation cannot be bypassed.</p></details>
 </section>
 <section id="topic-184">

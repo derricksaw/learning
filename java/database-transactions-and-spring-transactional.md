@@ -1,5 +1,7 @@
 # Database transactions and Spring @Transactional
 
+[**Crash a purchase on either side of commit →**](assets/database-transactions-and-spring-transactional/walkthrough.html)
+
 A **transaction** groups database work into one unit. **ACID** describes its guarantees. **`@Transactional`** lets Spring coordinate that unit from application code.
 
 [Boundary](#1-the-transaction-boundary) · [ACID](#2-acid-from-guarantees-to-production-mechanisms) · [Spring](#3-how-spring-applies-the-boundary) · [Order implementation](#4-applying-the-concepts-to-an-order) · [Recovery and testing](#5-recovery-and-verification)
@@ -10,7 +12,7 @@ Examples use PostgreSQL 18 and imperative Spring JDBC transactions. Code is illu
 
 ## 1. The transaction boundary
 
-Alice transfers **RM100** to Bob. The debit and credit must share one outcome:
+Alice transfers **RM100** to Bob. The debit and credit must share one outcome.
 
 ![Commit changes Alice and Bob from RM500/RM200 to RM400/RM300. Rollback preserves RM500/RM200.](assets/database-transactions-and-spring-transactional/transaction-atomicity.svg)
 
@@ -19,12 +21,14 @@ Alice transfers **RM100** to Bob. The debit and credit must share one outcome:
 | Statements can execute; changes remain pending | **Commit** accepts the participating changes |
 | This transaction can see its intermediate work | **Rollback** discards its pending transactional changes |
 
-Choose the boundary around the **complete business operation**. Separate commits leave a failure window between steps. After commit, reversal requires a new operation. PostgreSQL autocommit gives each standalone statement its own transaction. [Transaction lifecycle](https://www.postgresql.org/docs/18/tutorial-transactions.html)
+Choose the boundary around the **complete business operation**. Separate commits leave a failure window between steps. After commit, reversal requires a new operation. With autocommit enabled, PostgreSQL gives each standalone statement its own transaction. [Transaction lifecycle](https://www.postgresql.org/docs/18/tutorial-transactions.html)
 
 <details>
 <summary>Show illustrative PostgreSQL transaction</summary>
 
 ```sql
+-- Both accounts exist and Alice has sufficient funds.
+-- Before COMMIT the caller must check that each update changed one row.
 BEGIN;
 UPDATE account SET balance = balance - 100.00 WHERE id = 1;
 UPDATE account SET balance = balance + 100.00 WHERE id = 2;
@@ -247,7 +251,23 @@ Recovery uses durable log records and transaction status. It need not wait for e
 
 **Production decision.** Keep durability settings appropriate to the operation. PostgreSQL asynchronous commit can lose recently acknowledged transactions after a crash. Replication and failover guarantees require separate configuration; backups address storage loss and accidental deletion. [Asynchronous commit](https://www.postgresql.org/docs/18/wal-async-commit.html)
 
-A lost commit response leaves the **caller uncertain**; it does not prove the database lost or rolled back the transaction.
+**Move the crash across the commit.** The database loses power after the caller sends `COMMIT`. The caller receives no response. Reconstruct stock, order and event after restart for both points below. Assume normal synchronous local durability, working storage and no other writes.
+
+| Last durable WAL before the crash | Caller sees |
+|---|---|
+| Records for the row changes only, no commit record | Connection lost |
+| All required records, including R1’s commit | Connection lost |
+
+<details>
+<summary>Show answer</summary>
+
+In the first history, no committed R1 is visible after recovery. Stock is 3 and neither the order nor its event exists as a committed row. Some changed bytes might already be on disk. Recovery still has to establish which transactions committed.
+
+In the second, stock is 1 and both records survive. The log can restore changes missing from table pages. Losing the reply changes the caller’s knowledge. It cannot undo a durable commit.
+
+Reconnect to the recovered primary and find R1 by its unique request ID. A read from a lagging replica could miss even the committed order. Compare [a provider that loses a reply](../software-design/reliable-asynchronous-operations.md#topic-67), where the decisive record belongs to another system.
+
+</details>
 
 ---
 
@@ -299,7 +319,11 @@ An outer order service calls an audit service through another proxy. Audit retur
 
 `REQUIRES_NEW` consumes extra connection capacity while outer resources remain held. `NESTED` needs savepoint support and is not portable JPA nesting. Joined scopes normally inherit the outer transaction’s characteristics. [Propagation](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html)
 
-Other modes control participation: `SUPPORTS` joins optionally, `MANDATORY` requires a transaction, `NOT_SUPPORTED` suspends it, and `NEVER` forbids one.
+What if two outer transactions already hold the only two connections, and each calls an independent audit transaction before returning? Both callers now wait for another connection while keeping their own. A connection timeout may break the wait. A database lock report can be empty because neither audit has reached SQL. Inspect [acquisition time separately from query time](../production/production-request-lifecycle.md#account-for-a-connection-pool-wait).
+
+If the audit records **successful placement**, join the order transaction. If it must record **failed attempts** too, choose an independent boundary, budget for the extra connection and avoid depending on an uncommitted order row. Test by forcing the outer rollback and checking which audit facts survive.
+
+Other modes control participation. `SUPPORTS` joins optionally, `MANDATORY` requires a transaction, `NOT_SUPPORTED` suspends it, and `NEVER` forbids one.
 
 Default rollback applies to escaping `RuntimeException` and `Error`, not ordinary checked exceptions. Configure checked business failures when necessary. [Rollback rules](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html)
 
@@ -527,7 +551,7 @@ flowchart LR
 
 A crash after sending but before marking delivery causes a retry. Receivers need duplicate-safe effects, usually by committing event identity with their local change. Workers need claiming and abandoned-claim recovery. An in-process after-commit listener alone is not durable delivery.
 
-Database rollback cannot undo a completed external payment; a refund is a separate compensating operation. See [asynchronous reliability](../software-design/reliable-asynchronous-operations.md) and [workflow recovery](../software-design/state-machines-and-business-workflows.md).
+Database rollback cannot undo a completed external payment; a refund is a separate compensating operation. See [duplicate delivery after an outbox commit](../software-design/reliable-asynchronous-operations.md#topic-72) and [the refund obligation](../software-design/state-machines-and-business-workflows.md#topic-73).
 
 ### Verify persisted outcomes
 
@@ -552,12 +576,12 @@ Monitor transaction duration, lock waits, deadlocks, pool pressure, constraint v
 
 ## 6. Check your understanding
 
-1. R1 records quantity 2 but deducts only 1. Both writes commit. What failed?
+1. The debit changes one row. Bob’s account was closed and deleted, so the credit changes zero rows without throwing an exception. What can commit? What should the service do?
 
    <details>
    <summary>Show answer</summary>
 
-   Consistency: atomicity kept the writes together, but the logic broke the stock rule. The application must use the same quantity for the order and deduction.
+   Both statements ran successfully from the database’s perspective. A commit could leave only Alice’s debit. Require exactly one eligible row on each side. If either count is wrong, abort the whole transfer. A fresh transaction should see Alice’s original balance and no successful transfer record.
 
    </details>
 

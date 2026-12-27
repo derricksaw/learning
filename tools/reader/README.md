@@ -15,6 +15,12 @@ Open [learning-path.html](../../learning-path.html) directly in a browser with J
 
 Add the requirement to the application index, the practice map and the quick starts. In each mapped HTML section, copy the adjacent lesson’s `div.order-lab` pattern. Use the integer topic number in `data-topic`. In Markdown, start the first paragraph after the heading with `**Order Lab**`. Use the three-digit exercise number first in each link label and keep links in practice map order. The first exercise is the default when opening Practice from the toolbar.
 
+## Visual lessons and references
+
+A Markdown note can link once, in a paragraph of its own, to a standalone lesson at `assets/<note-name>/walkthrough.html`. Each numbered topic gets a direct child of `body` such as `<section data-lesson="44">`. Give it an `h2`, an introductory paragraph and its own teaching content. Scope styles to the section and put the script after the sections. Keep it self-contained. The builder moves the numbered anchor and Order Lab row into this lesson and links back to the detailed Markdown at its original position. The full notes, diagrams and source downloads remain available. The standalone title can be an `h1` in the first section.
+
+The six unnumbered entries in `#references` in `reader.html` point to indexed files using `data-file`. Their links use stable fragments such as `#reference-sql`. The reader opens them without a topic number or progress controls. A Markdown reference has a single unnumbered walkthrough section. Adding a reference with new Mermaid source requires the diagram render described below.
+
 ## Personal progress
 
 [progress.js](progress.js) stores a status and update time for each item you mark. A single lesson may contain several topics. The number on the toolbar identifies which one you are updating. Use the topic links or the arrow buttons to change it. The latest item marked **In progress** or **Review** becomes the home screen shortcut. A short route resumes at its first unfinished topic.

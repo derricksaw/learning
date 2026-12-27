@@ -1319,3 +1319,40 @@ iframe {
   .recall-prompt, #card-result { padding: 14px }
   #toolbar button { padding-inline: 8px }
 }
+
+#references {
+  margin: 0 0 10px;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--blue);
+  font-size: 14px;
+}
+#references summary,
+#references a {
+  padding: 11px 12px;
+  line-height: 1.4;
+}
+#references summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+#references a {
+  display: block;
+  text-decoration: none;
+  color: var(--navy);
+}
+#references a:hover, #references a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#toolbar:has(#lesson-recall[hidden]) {
+  display: flex;
+  flex-wrap: nowrap;
+}
+#toolbar:has(#lesson-recall[hidden]) #context {
+  display: block;
+  order: 0;
+  margin-inline: 0;
+  flex: 1;
+  text-align: left;
+}

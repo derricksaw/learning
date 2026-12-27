@@ -1,5 +1,7 @@
 # Separation of concerns, coupling, and cohesion
 
+[**Change a rule, trace its callers and redraw the boundary →**](assets/separation-of-concerns-coupling-and-cohesion/walkthrough.html)
+
 **Give each decision a clear owner, keep related work together, and limit what collaborators need to know.** These ideas apply to functions, classes, modules, and services; the Java examples below are illustrative.
 
 ## One system, four questions
@@ -84,7 +86,23 @@ flowchart LR
     N --> R["Round to 2 decimals<br/>RM90.00"]
 ```
 
-A change from 10% to 15% belongs to pricing and changes the result to RM85.00. An email layout change has a different owner. A new feature can legitimately touch both; cohesion does not promise one-file changes.
+The RM100 example hides a decision. The receipt team wants to show discounted line prices. For **two separate RM0.05 lines**, take 10% off and round to the nearest sen, with halves rounded up. Predict the sum if the receipt rounds each discounted line. What does checkout charge if it rounds only the discounted basket?
+
+<details>
+<summary>Show answer</summary>
+
+| Rounding point | Calculation | Result |
+|---|---|---:|
+| Each line | RM0.045 rounds to RM0.05 twice | RM0.10 |
+| Whole basket | RM0.10 × 0.90 | RM0.09 |
+
+Both teams used the same rate and rounding mode. They disagreed on **when** rounding happens. If checkout promises basket pricing, pricing can allocate RM0.05 and RM0.04 to the lines using an agreed tie-breaker. Save those amounts for the receipt and any later refund.
+
+If each line must sell independently at its displayed rounded price, charge the sum of those prices instead. Ask for a two-line receipt and a one-line return to settle which rule applies. Formatting can stay in the template in either case.
+
+</details>
+
+The Java example uses basket rounding. A rate change belongs to pricing. A layout change has a different owner.
 
 <details>
 <summary>Expand Java example: one owner for the pricing sequence</summary>
@@ -267,7 +285,7 @@ A queue can reduce a synchronous availability dependency, but introduces message
 
 **Order Lab** · [019 — Replace the demo carrier](../practice/order-service/requirements/019-carrier-boundary.md)
 
-A single handler that parses HTTP, computes discounts, builds SQL, and assembles vendor requests mixes four sources of change. One possible decomposition is:
+A single handler that parses HTTP, computes discounts, builds SQL, and assembles vendor requests mixes four sources of change. Give each change an owner.
 
 ```mermaid
 flowchart TD
@@ -281,7 +299,10 @@ flowchart TD
     class R,N contract
 ```
 
-Solid arrows identify collaborators used by the coordinator; dotted arrows identify implementations. These are code relationships, not a guarantee about runtime ordering or transaction scope. The layout is illustrative, not a mandatory controller/service/repository template.
+Solid arrows identify collaborators used by the coordinator; dotted arrows identify implementations. These are code relationships, not a guarantee about runtime ordering or transaction scope. The service coordinates pricing, saving and a notification attempt. The drawing leaves open when the save commits.
+
+<details>
+<summary>Trace the illustrative Java coordinator</summary>
 
 ```java
 // Illustrative coordination; supporting types are omitted.
@@ -295,7 +316,9 @@ public Order placeOrder(OrderRequest request) {
 }
 ```
 
-Owning this sequence is a legitimate responsibility. The service needs the contracts and their failure semantics, but not SQL syntax or vendor authentication details. This sketch uses a simplified notification signature; the earlier `OrderConfirmation` contract keeps the required input narrower.
+The simplified notification signature passes a whole order. The earlier `OrderConfirmation` contract keeps the required input narrower.
+
+</details>
 
 | Change to trace | Main owner | Sign that a boundary leaks |
 |---|---|---|
@@ -436,9 +459,7 @@ Tracing crosses many boundaries. AOP can express surrounding behavior separately
    <details>
    <summary>Show answer</summary>
 
-   The application/use-case boundary coordinates the consistency and failure policy. Persistence and delivery implementations enforce their respective contracts. Neither component can infer the complete business outcome alone.
-
-   A repository can report whether its write completed, and a notification adapter can report a delivery attempt. Neither knows whether the business accepts an order without an immediate email. The use case chooses that policy and its transaction boundary; for durable later delivery, it can commit an outbox intent with the order. Retrying order placement also needs an explicit duplicate-request policy.
+   A repository can report whether its write completed, and a notification adapter can report a delivery attempt. Neither knows whether the business accepts an order without an immediate email. The use case chooses that policy and its transaction boundary; for durable later delivery, it can [save an outbox entry with the order](reliable-asynchronous-operations.md#topic-72). Retrying order placement also needs an explicit duplicate-request policy.
 
    </details>
 

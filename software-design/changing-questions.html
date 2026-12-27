@@ -163,6 +163,8 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <div id="payResult" role="status" hidden></div>
 <figcaption>Keep the alerts fixed and try the other two ledgers. The arrows match each notification to its record. The times alone cannot establish those matches.</figcaption>
 </figure>
+<h3>Work backwards from the proposed refund</h3>
+<p>Try crossing out the word <em>retry</em>. If the passenger had double-tapped instead, there could still be an overpayment. Now cross out <em>for B7</em>. Two perfectly legitimate tickets could account for the same £64. The booking match matters to the refund decision even before you know the cause.</p>
 <h3>Challenge the premise without dismissing the passenger</h3>
 <p>“I see both alerts. I’ll check how many payments settled for your ticket.” After two settlements are confirmed, ask for the provider’s request references. Compare them with the original payment attempt and the retry. A second submission from another device could produce the same ledger. Even a matching retry leaves a further question about why the provider accepted it.</p>
 <details><summary>Two emails say “your parcel shipped”. Did the warehouse send two boxes?</summary><p>Count distinct physical handovers for this order. A carrier scan tied to each package is stronger evidence than two messages or two printed labels. Even two boxes could be intentional if the order ships in parts. Check the packing plan before alleging duplicate fulfilment.</p></details>
@@ -196,6 +198,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <figcaption>Predict which answer blocks release. Change the write format without changing the payment evidence. Preview runs on an isolated copy, makes no payments and has its own approval.</figcaption>
 </figure>
 <p>A rollback test has to read a <strong>record created after deployment</strong>. Starting the old binary against yesterday’s data misses the hard part. A compatible format can solve that problem while still leaving the payment test open. Reverting the code also cannot reverse a settled debit. That needs a separate, authorised correction.</p>
+<details><summary>The old reader opens a new ticket but silently drops its seat reservation. The payment check passed. Can the sales team rely on rollback?</summary><p>Hold the release. Opening a file proves the reader can parse it. To prove the business can resume, issue a ticket for seat 4C in the new version, roll back, then try to sell 4C again. A second sale would expose the missing reservation even if the original ticket still displays. Keep the isolated preview separate from this decision.</p></details>
 <p>Try saying “I can answer the rollback part first. It blocks the live release. Do you also want to decide on the isolated preview?” That last sentence checks whether the second decision is genuinely conditional.</p>
 <details><summary>“Can we delete the old reports and still reproduce last year’s totals?” Which answer comes first?</summary><p>If reproducibility is a deletion condition, prove it on a copy without those reports. Use the source snapshot and rule versions from last year. Even a successful reproduction leaves retention and legal-hold checks. If the reports must be retained anyway, the immediate deletion answer is already settled.</p></details>
 </section>
@@ -221,6 +224,20 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 </figure>
 <p>Subtracting two numbers is easy. The hard part is giving that difference a name. A comparison across different party sizes describes those two tests. To isolate a version change, hold party size fixed. A faster response can still deliver a slower screen if more work moves to the client.</p>
 <p>Here we can add the two stage means because they cover the same requests in sequence. For a 95th percentile, compute each request’s total and then take the percentile. Different requests can supply the slowest API call and the slowest render.</p>
+<div class="study-pair">
+<svg class="study-plot" viewBox="0 0 340 172" role="img" aria-label="Twenty tickets. Eighteen take 1 second in each stage, one takes 9 then 1, and one takes 1 then 9. Each row uses the same time scale.">
+<g fill="#16364c" font-size="15">
+<rect x="10" y="7" width="15" height="15" fill="#245493"/><text x="32" y="20">API</text>
+<rect x="96" y="7" width="15" height="15" fill="#92d4be"/><text x="118" y="20">Render</text>
+<text x="10" y="57">18 tickets</text><text x="10" y="96">1 ticket</text><text x="10" y="135">1 ticket</text>
+<path d="M100 39h22v26h-22zM100 78h198v26H100zM100 117h22v26h-22z" fill="#245493"/>
+<path d="M122 39h22v26h-22zM298 78h22v26h-22zM122 117h198v26H122z" fill="#92d4be"/>
+<path d="M100 150H320M100 148v5M210 148v5M320 148v5" stroke="#445971"/>
+<g text-anchor="middle"><text x="100" y="168">0</text><text x="210" y="168">5 s</text><text x="320" y="168">10 s</text></g>
+</g></svg>
+<div><h3>Which ticket is nineteenth?</h3><p>Take a separate batch of 20. Eighteen take 1 second per stage. One takes 9 seconds then 1. Another takes 1 then 9. Use the nearest-rank definition of the 95th percentile here. Sort from fastest to slowest and take value 19. Can adding the two stage percentiles hide a long wait?</p>
+<details><summary>Compare the three sorted lists</summary><p>Each stage has nineteen 1s and a single 9, so each stage’s 95th percentile is 1 second. Add first, then sort. Eighteen passengers wait 2 seconds and two wait 10. The nineteenth total is 10 seconds. The slow parts affected different passengers.</p><p>Move both 9s to the same ticket. The stage lists stay identical, but only one passenger now waits more than 2 seconds. The nineteenth total falls to 2. The pairing is information the stage charts lost.</p></details></div>
+</div>
 <details><summary>Support says “the queue is worse”. Which two comparisons might lead to different fixes?</summary><p>Compare tickets waiting at opening time on similar weekdays to plan staffing. Compare time from submission to a first human response for equally urgent requests to check the service promise. More arrivals can raise the first count while extra staff keep the second measure steady.</p></details>
 </section>
 
@@ -287,6 +304,8 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <figcaption>Speak your return before comparing. Try again with fewer words. Each case keeps its own draft until reset or reload.</figcaption>
 </figure>
 <p>If you cannot recover a fact, ask for just that link. “Was the second debit tied to B7, or was that still open?” invites a short correction. If the interruption changes a premise, revise the affected branch before continuing.</p>
+<p>For the passenger, a note like <b>D9 → B7 · D8 → ? · decide by 4</b> is quick to write. The question mark belongs next to the uncertain link. Compare that with <s>two charges?</s>, which loses the distinction between a missing debit and a missing booking reference.</p>
+<details><summary>The lead interrupts with “D8 was for B6.” Make the first sentence back to the passenger do useful work.</summary><p>“I found one payment for B7. The other is linked to B6. Did you also book that journey?” Retire the question mark on D8’s booking. Keep the question about authorisation open. A refund for a duplicate B7 payment would address the wrong problem if the real issue is an unrecognised purchase.</p></details>
 <details><summary>“The hall is free. The lift inspection is pending. Shall we advertise step-free access today?” Someone interrupts to confirm catering. Resume in one sentence.</summary><p>“We have the hall, but we still need the lift result before promising step-free access. Who can confirm it before today’s announcement?” Catering can wait because it does not establish an accessible route. A verified alternative route could change the answer.</p></details>
 </section>
 </main>

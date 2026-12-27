@@ -132,7 +132,7 @@ body{font-size:16px}
 </figure>
 <p>Each distribution contains 20 seconds of total request time for 100 reads. Across these repeating intervals, that is an average of two in flight. It tells you little about the busiest moment or the chance a runner sees a stalled photo.</p>
 <p>For 100 observations, the nearest-rank p95 is the 95th sorted value. Compare it with a deadline and count misses directly. Record failures and timeouts too. Dropping slow failures from the sample can improve the reported latency during an outage. See <a href="production-request-lifecycle.md#latency-measurement-boundaries">where to start the clock</a>.</p>
-<div class="prompt"><p>A gallery needs all eight previews to render. Each independently misses its deadline 5% of the time. How often is the gallery late if they start together?</p><details><summary>Estimate the penalty</summary><p>All eight must succeed. The miss probability is 1 − 0.95⁸, about 34%. Shared network stalls violate independence, so measure the full gallery experience as well.</p></details></div>
+<div class="prompt"><p>A gallery needs all eight previews to render. Each independently misses its deadline 5% of the time. How often is the gallery late if they start together?</p><details><summary>Estimate the penalty</summary><p>All eight must succeed. The miss probability is 1 − 0.95⁸, about 34%.</p><p>Now drop independence. In 100 galleries of eight, suppose a shared stall delays every preview in the same five galleries. Each position still misses 5% of the time, yet only five galleries are late. If eight disjoint groups of five each miss at one position, 40 galleries are late. Keep a gallery ID when measuring the full experience. Per-preview rates cannot tell these histories apart.</p></details></div>
 </section>
 <section id="topic-82">
 <div class="tag">82 / Queueing theory</div>
@@ -149,7 +149,24 @@ body{font-size:16px}
 </figure>
 <p><strong>Little’s Law</strong> relates long-run averages in a stable system. Average number inside = flow rate × average time inside, written <code>L = λ W</code>. Each job contributes one occupied place for its entire stay. Add those job-seconds and divide by elapsed seconds to get the time-average population.</p>
 <p>For one burst, waits are 0, 2, 4 and 6 s. The queue alone averages 12 job-seconds ÷ 12 seconds = 1 waiting job. Include service and the same four jobs spend 20 job-seconds inside, averaging 1.67 jobs. Mixing a queue length with end-to-end time would break this calculation.</p>
-<p>Here the worker can serve 0.5 jobs/s at full use. With arrivals at 0.6/s for a minute, at least six more jobs enter than can finish, starting empty. With sustained overload and no rejection, the backlog keeps growing. Even just below capacity, variable arrivals can leave little spare time to drain a burst. Little’s Law alone cannot predict that wait from utilisation.</p>
+<h3>Can the same worker cut the mean wait?</h3>
+<p>Combine the two experiments. Four jobs arrive together. A takes five seconds and B, C and D take one each. Draw the start times when A runs first, then move A to the end. Which schedule would you choose if A is a winner’s photo promised within six seconds?</p>
+<details><summary>Compare waiting time with the promise to A</summary>
+<svg class="sketch" style="max-width:390px" viewBox="0 0 300 165" role="img" aria-label="Seconds from the common arrival. With A first it runs from 0 to 5. With A last it runs from 3 to 8. The six-second deadline is marked between those two finish times.">
+<g font-size="15" fill="#172f46"><text x="13" y="17">A first</text><text x="217" y="17" text-anchor="middle" fill="#a33819">Deadline</text>
+<rect x="13" y="27" width="170" height="29" fill="#086654"/><rect x="115" y="92" width="170" height="29" fill="#086654"/>
+<path d="M183 27H285V56H183ZM13 92H115V121H13Z" fill="#e8effe"/>
+<path d="M251 27V56M47 92V121M81 92V121" stroke="#748393"/>
+<path d="M217 23V134" stroke="#a33819" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="13" y="82">A last</text>
+<g text-anchor="middle"><text x="98" y="47" fill="white">A</text><text x="200" y="47">B</text><text x="234" y="47">C</text><text x="268" y="47">D</text>
+<text x="30" y="112">B</text><text x="64" y="112">C</text><text x="98" y="112">D</text><text x="200" y="112" fill="white">A</text>
+<text x="13" y="151">0</text><text x="115" y="151">3</text><text x="183" y="151">5</text><text x="217" y="151">6</text><text x="280" y="151">8 s</text></g></g>
+</svg>
+<p>A first gives waits of 0, 5, 6 and 7 seconds, averaging 4.5. A last gives 0, 1, 2 and 3, averaging 1.5. Both finish all four at second eight. With equal urgency the shorter jobs can go first if their cost is predictable.</p>
+<p>Of these two schedules, only A first meets its deadline. There is a third option. Run B then A, C and D. A finishes exactly at six seconds. The waits average (0 + 1 + 6 + 7) ÷ 4 = 3.5 seconds. A small overrun would make A late. Check the spread of observed service times before relying on that schedule.</p>
+</details>
+<p>With the original two-second jobs the worker can serve 0.5 jobs/s at full use. With arrivals at 0.6/s for a minute, at least six more jobs enter than can finish, starting empty. With sustained overload and no rejection, the backlog keeps growing. Even just below capacity, variable arrivals can leave little spare time to drain a burst. Little’s Law alone cannot predict that wait from utilisation.</p>
 <div class="prompt"><p>A thumbnail service completes 40/s in steady operation. Requests spend 250 ms inside, including 75 ms waiting for a worker. How many wait, and how many are in service?</p><details><summary>Compare the boundaries</summary><p>On average 40 × 0.075 = 3 wait and 40 × 0.175 = 7 receive service. Ten requests in the service does not imply ten occupied workers. The split assumes each request visits the worker once and all exits are counted.</p></details></div>
 </section>
 <section id="topic-83">
@@ -199,7 +216,7 @@ body{font-size:16px}
 <p>Each core supports 10 photos/s and each photo costs 4.2 MB of store traffic. This isolates compute and storage by assuming sufficient database and network capacity. Bars show ceilings against 160/s.</p>
 </figure>
 <p>When both designs have 16 healthy cores and the store caps output at 100/s, adding more compute buys no throughput. A larger host may fit a large shared working set and simplify coordination. Several hosts let you replace a machine while others continue, if requests can be redirected and capacity remains.</p>
-<p>Before multiplying instances, locate local state, divide work by a key that spreads demand, and total the connections each instance will open. Four processes each configured for 40 checkouts can exceed a database budget of 100. A shared disk or failure zone can still take the entire fleet down.</p>
+<p>Before multiplying instances, locate local state, <a href="../database/consistency-and-recovery.html#topic-60">check how traffic splits by key</a> and total the connections each instance can open. Four processes configured for 40 checkouts each could ask for 160 against a budget of 100. A cap of 25 each would use the full budget before allowing for a replacement process during deployment. A shared disk or failure zone can still take the entire fleet down.</p>
 <div class="prompt"><p>A service needs 110 photos/s even after losing one of four hosts. Each host has four cores. Is the 420 MB/s store sufficient?</p><details><summary>Check both ceilings</summary><p>Three hosts have a compute ceiling of 120/s. The store allows only 100/s. Sustaining 110/s needs at least 462 MB/s before adding headroom or considering other traffic. Test latency with a host missing before accepting the design.</p></details></div>
 </section>
 <section id="topic-86">

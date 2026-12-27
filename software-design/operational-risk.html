@@ -192,7 +192,7 @@ input[type=range]{accent-color:var(--blue)}
 </section>
 <section id="topic-115"><div class="kicker">115 / Edge case prioritisation</div>
 <h2>Make a release decision with a boundary</h2>
-<p class="intro">For an ordinary export, I would allow a limited launch at 1,000 jobs per day after a recovery drill. I would put a checkpoint before the forecast expansion. That choice depends on the following explicit assumptions.</p>
+<p class="intro">“One export in ten thousand stalls. Are we delaying Friday?” Give a provisional answer for ordinary reports. Name the one fact that could reverse it. Then try the same decision for a report with a firm cutoff.</p>
 <div class="order-lab" data-topic="115"><strong>Order Lab</strong><a href="https://github.com/derricksaw/learning/blob/master/practice/order-service/requirements/028-price-a-missed-document.md" target="_blank" rel="noopener noreferrer">028 · Price a missed document →</a></div>
 <div class="cols">
 <div><h3>What the scenario gives us</h3><p>One newly accepted export in 10,000 gets stuck. Restarting that job is safe and takes ten minutes of hands-on work. The forecast is 10,000 jobs per day. Treat the rate as a planning estimate until production data confirm it at each volume.</p></div>
@@ -228,12 +228,26 @@ input[type=range]{accent-color:var(--blue)}
 </figure>
 <div class="cols">
 <div><h3>Locate the trigger</h3>
-<p>At baseline the expected work is <code>1,000 × 30 × 0.0001 × 10 = 30 minutes</code>. One incident takes 15 extra minutes including response. At tenfold volume the same fault costs about <b>five support hours per month</b>. Daily volume of 2,000 already consumes the whole one-hour budget in expectation.</p>
+<p>For ordinary reports, I would launch at 1,000 jobs per day after a successful recovery drill and review before expansion. At baseline the expected work is <code>1,000 × 30 × 0.0001 × 10 = 30 minutes</code>. One incident takes 15 extra minutes including response. At tenfold volume the same fault costs about <b>five support hours per month</b>. Daily volume of 2,000 already consumes the whole one-hour budget in expectation.</p>
 <p>With ten-minute restarts, begin the next review at 1,500 jobs per day. That leaves a quarter of the support budget in reserve. Track actual restart minutes and the slowest recoveries. Review sooner if work reaches 45 minutes in a rolling 30 days. A missed deadline or duplicate result calls for an immediate check of the affected flow.</p></div>
 <div><h3>Try to break the recommendation</h3>
-<p>At the current volume, three expected jobs do not guarantee at most six. Seven restarts would exceed the budget. Two concurrent failures with one operator could cost the second customer 25 minutes. A third could wait 35. Check busy periods and whether one shared outage can strand many jobs.</p>
+<p>At the current volume, three expected jobs do not guarantee at most six. Seven restarts would exceed the budget. If three stalls arrive together, one operator who starts in five minutes and works continuously will finish at 15, 25 and 35 minutes. The last job misses even the ordinary limit. Check busy periods and whether one shared outage can strand many jobs.</p>
 <p>Before release, have the on-call operator find a deliberately stuck job, confirm ownership and existing output, resume it once and verify the customer can open the correct result. If this fails, keep the affected flow closed. Name the support lead as owner of the review and record the next volume milestone.</p></div>
 </div>
+<h3>Which customers would you include?</h3>
+<p>Consider a separate rehearsal with 10,000 reports. Of these, 100 have a firm cutoff. Exactly one report stalled. Support started five minutes later and recovered it in ten more. The aggregate figure is correct in both histories below. Decide which evidence you need before approving the rollout.</p>
+<figure>
+<div class="steps" id="cutoffHistory" role="group" aria-label="Which report stalled?">
+<button type="button">Only totals known</button><button type="button">Ordinary stalled</button><button type="button">Firm stalled</button>
+</div>
+<div id="cutoffPlot"></div>
+<p id="cutoffFinding" class="hint" aria-live="polite"></p>
+<figcaption>Each square represents 100 reports. The outlined square is the entire firm-cutoff group. A dot locates the group of the single stall.</figcaption>
+</figure>
+<details><summary>Decide what the sample can support</summary>
+<p>The observed firm-cutoff rate could be 0 in 100 or 1 in 100. Neither is a dependable forecast from one batch. The recovery test already tells you something stronger. A 15-minute recovery breaks a ten-minute promise whenever that failure occurs.</p>
+<p>If the export service can reliably identify the two groups, release the ordinary path after the drill and keep firm reports on a proven fallback. Test the split with a deliberately mislabelled job. If you cannot tell which path a report needs, that exception can escape the restriction. Resolve classification or protect both paths before widening access.</p>
+</details>
 <div class="check"><div class="micro">Decide under changed evidence</div><p>Traffic stays at 1,000 per day, but two of the last three stalls happened overnight and nobody responded until morning. Does the expected 30 minutes of work still justify launch?</p><details><summary>Check which assumption failed</summary><p>Hands-on labour can remain 30 minutes while users wait hours. The response assumption is false. Restrict usage to covered hours if that preserves the promise, establish coverage or agree a different delay with users before expanding. Repeat the overnight drill.</p></details></div>
 <div class="refs"><a href="../production/operational-readiness.html#topic-106">Rehearse with the operator</a><a href="../production/file-systems-oss-nas-and-production-file-handling.html">Recovering a private file</a></div>
 </section>
@@ -307,6 +321,21 @@ function choose(id,render,initial=0){
 const join=value=>'<div class="join">'+value+'</div>';
 const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:3});
 const figure=(n,text)=>'<div class="held"><span class="big">'+n+'</span><span class="tiny">'+text+'</span></div>';
+choose('cutoffHistory',i=>{
+ const finding=[
+   'Which group contained the failed report? Join the stalled job ID to its promised deadline.',
+   'Ordinary group · 1 of 9,900. The job met the 30-minute limit. Zero stalls were observed in the other 100 reports.',
+   'Firm group · 1 of 100. This job missed its limit by five minutes. The overall rate is unchanged.'
+ ][i];
+ const squares=Array.from({length:100},(_,k)=>{
+   const x=14+(k%10)*16, y=14+Math.floor(k/10)*16;
+   return '<rect x="'+x+'" y="'+y+'" width="12" height="12" rx="2" fill="'+(k?'#b8d1ed':'#ffe3c4')+'" stroke="'+(k?'#7798b8':'#983b12')+'" stroke-width="'+(k?1:2)+'"/>';
+ }).join('');
+ $('cutoffPlot').innerHTML='<svg role="img" aria-label="99 blocks of ordinary reports and one firm block. '+finding+'" class="case-sketch" viewBox="0 0 344 184"><rect width="344" height="184" fill="#f4f7fb" rx="10"/>'+squares+
+ (i?'<circle cx="'+(i===1?116:20)+'" cy="'+(i===1?100:20)+'" r="4" fill="#132540"/>':'')+
+ '<g font-size="15" font-weight="600"><text x="189" y="40" fill="#8c3516">Firm · 100</text><text x="189" y="66" fill="#234b79">Other · 9,900</text><text x="189" y="117" fill="#132540">Stall location</text><text x="189" y="144" fill="#132540">'+['Unknown','Ordinary','Firm cutoff'][i]+'</text></g></svg>';
+ $('cutoffFinding').textContent=finding;
+});
 choose('effect',i=>{
  const delay=$('detect').checked?5:45,total=delay+10,deadline=i===0?30:10;
  $('exposure').innerHTML=i===2?`<svg class="case-sketch" viewBox="0 0 344 182" role="img" aria-label="Three extra payouts expected at £500 each. Eventual loss is unknown." font-family="system-ui, sans-serif">

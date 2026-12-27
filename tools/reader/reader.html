@@ -43,6 +43,15 @@
     <div class="layout">
       <aside id="subjects">
         <div class="eyebrow">Browse by subject</div>
+        <details id="references">
+          <summary>Reference guides</summary>
+          <a href="#reference-sql" data-file="database/database-design-and-sql-optimization.html">SQL and database design</a>
+          <a href="#reference-files" data-file="production/file-systems-oss-nas-and-production-file-handling.html">File storage and uploads</a>
+          <a href="#reference-architecture" data-file="software-design/repository-architecture-and-design-patterns.html">Repository architecture</a>
+          <a href="#reference-threads" data-file="java/concurrency-and-thread-pool-design.md">Thread pools</a>
+          <a href="#reference-agents" data-file="java/java-agents.md">Java agents</a>
+          <a href="#reference-lru" data-file="leetcode/146-lru-cache.md">LRU cache</a>
+        </details>
         <div id="filters" role="group" aria-label="Subject"></div>
         <select id="subject" aria-label="Choose a subject"></select>
       </aside>
@@ -93,7 +102,7 @@
         <div id="guide"></div>
         <div id="results"></div>
         <p id="empty" hidden></p>
-        <footer>Lessons open offline. References and Order Lab requirements on GitHub need a connection.</footer>
+        <footer>Lessons and reference guides open offline. External sources and full Order Lab briefs need a connection.</footer>
       </div>
     </div>
   </main>

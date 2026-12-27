@@ -373,11 +373,31 @@ def run(browser):
     for width in (320, 768, 1240):
         reader.set_viewport_size({"width": width, "height": 820})
         assert reader.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+    # The references are reachable without assigning them numbered progress records.
+    find("#references summary").press("Enter")
+    guides = find("#references a[data-file]")
+    assert guides.count() == 6
+    for link in guides.all():
+        link.press("Enter")
+        reader.wait_for_function(
+            "file => currentFile === file && document.querySelector('iframe').dataset.section === ''",
+            arg=link.get_attribute("data-file"),
+        )
+        assert find("#lesson-recall").is_hidden() and find("#topic-progress").is_hidden()
+        assert find("#trail").inner_text() == link.inner_text()
+        find("#library").press("Enter")
+        expect(find("#reader")).to_be_hidden()
+    find("#references summary").press("Enter")
     checked_images = set()
     for number in topics:
         reader.evaluate("id => routeTo(id)", int(number))
         arrived(number)
         lesson = topics[number]["href"].split("#")[0]
+        if lesson.endswith(".md"):
+            intro = frame.locator('section[data-lesson="' + number + '"]')
+            assert intro.get_attribute("id") == topics[number]["href"].split("#")[1]
+            assert intro.locator("svg").count() and intro.locator(".read-reference").count() == 1
+            assert find("#topic-progress").is_visible()
         if lesson not in checked_images:
             broken = frame.locator("img").evaluate_all("""async images => {
                 await Promise.allSettled(images.map(image => image.decode()))

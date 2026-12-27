@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reliable asynchronous operations</title>
+<style>
+body.standalone{margin:0 auto;padding:0 4% 8rem;max-width:920px}
+.async-studio{--ink:#172e45;--sea:#096657;--rust:#9c3e24;--line:#cddbdc;--sand:#fff2e6;color:var(--ink);font:17px/1.62 system-ui,sans-serif;margin:2.8rem 0 4rem;overflow-wrap:anywhere}
+.async-studio *{box-sizing:border-box}
+.async-studio .standalone-title{display:none}
+body.standalone .async-studio .standalone-title{display:block;margin:0 0 2rem;background:var(--ink);color:white;padding:1.1rem 1.4rem;font:600 15px/1.5 system-ui,sans-serif;letter-spacing:.055em}
+.async-studio h2,.async-studio h3{color:var(--ink);font:normal clamp(32px,5vw,45px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:0 0 .5em}
+.async-studio h3{font-size:clamp(25px,3vw,31px);margin-top:1.3em}
+.async-studio p{margin:.75em 0;max-width:74ch}
+.async-studio h2+p{font-size:1.12em;line-height:1.5}
+.async-studio figure{margin:1.45rem 0;text-align:left;padding:clamp(12px,2.8vw,26px);border:1px solid var(--line);border-top:4px solid var(--sea);border-radius:6px;background:#f5f9f8}
+.async-studio figcaption{font:600 16px/1.5 system-ui,sans-serif;margin-bottom:.85rem;color:#203e50}
+.async-studio .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;align-items:center}
+.async-studio .pair>*{min-width:0}
+.async-studio svg{width:100%;max-width:395px;height:auto;display:block;margin:auto;font:600 14px system-ui,sans-serif;fill:var(--ink);text-anchor:middle;overflow:visible}
+.async-studio .line{fill:none;stroke:#859ba5;stroke-width:1.6}
+.async-studio .track{stroke:#b8c9d0;stroke-dasharray:3 4;fill:none}
+.async-studio .row{fill:white;stroke:var(--line)}
+.async-studio .win{fill:#d9eee6;stroke:#388377}
+.async-studio .wait{fill:var(--sand);stroke:#c67c59}
+.async-studio .warn{fill:var(--rust)}
+.async-studio .good{fill:var(--sea)}
+.async-studio .small{font-size:12px;letter-spacing:.025em}
+.async-studio .buttons{display:flex;flex-wrap:wrap;gap:7px;margin:.9em 0}
+.async-studio button{font:600 14px/1.3 system-ui,sans-serif;min-height:43px;padding:.55rem .8rem;border:1px solid #819ba4;color:var(--ink);background:white;cursor:pointer;border-radius:6px;white-space:normal}
+.async-studio button:hover{border-color:var(--sea);background:#e4f3ee}
+.async-studio button[aria-pressed=true],.async-studio button.go{color:white;border-color:var(--sea);background:var(--sea)}
+.async-studio button.reset{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:.25em}
+.async-studio :focus-visible{outline:3px solid #9d4326;outline-offset:3px}
+.async-studio [aria-live]{background:white;border-left:.22rem solid var(--sea);font-size:16px;padding:.75em .95em;margin:1em 0 0;max-width:none}
+.async-studio .pair p{font-size:16px}
+.async-studio .test{margin:2rem 0 0;padding:1.2rem 0 .5rem;border-top:1px solid var(--line)}
+.async-studio .test h3{margin:0}
+.async-studio details{border:0;padding:0;background:transparent;margin:1em 0}
+.async-studio summary{color:var(--sea);cursor:pointer;font:650 1rem/1.5 system-ui,sans-serif}
+.async-studio input[type=range]{width:100%;accent-color:var(--sea);margin:1em 0;min-height:24px}
+.async-studio [hidden]{display:none!important}
+@media(max-width:730px){.async-studio .pair{grid-template-columns:1fr;gap:.5em}.async-studio{font-size:16px}.async-studio figcaption{font-size:15px}.async-studio .pair p{margin:.5em 0}.async-studio button{padding:.55rem .66rem}}
+</style>
+</head>
+<body class="standalone">
+<section data-lesson="67" class="async-studio">
+<h1 class="standalone-title">Reliable asynchronous operations</h1>
+<h2>67 · Partial failures</h2>
+<p>The till sent a request to collect RM100 for a keyboard. Two seconds later it still has no answer. A customer offers to tap again. What can you prove from the till alone?</p>
+<figure id="async-loss">
+<figcaption>Read down each timeline. Both tills saved PAYMENT-1 before calling. Predict two places a message could disappear, then uncover the network.</figcaption>
+<div class="buttons">
+<button type="button" data-view="1" aria-pressed="false">Uncover the network</button>
+<button type="button" data-view="2" aria-pressed="false">Inspect provider records</button>
+<button type="button" data-view="0" class="reset">Reset</button>
+</div>
+<div class="pair">
+<svg viewBox="0 0 310 226" role="img" aria-label="History A. Till sent PAYMENT-1 and timed out. Provider records hidden.">
+<rect class="row" x="1" y="1" width="308" height="224" rx="8"/>
+<text x="47" y="27">A · Till</text><text x="248" y="27">Provider</text>
+<path class="line" d="M47 38V186"/><path class="track" d="M248 38V186"/>
+<circle cx="47" cy="65" r="5"/><text x="88" y="53" class="small">Collect</text>
+<path class="line" d="M47 65L113 77"/>
+<g data-blind=""><rect x="114" y="40" width="184" height="135" rx="6" fill="#eef2f6"/>
+<text x="206" y="103">Outside the</text><text x="206" y="122">till’s log</text></g>
+<g data-route="" hidden="">
+<path d="M113 77l33 6" class="line"/>
+<path d="M139 76l14 14m0 -14l-14 14" stroke="#a84126" stroke-width="3"/>
+<text x="145" y="112" class="warn">Request lost</text>
+</g>
+<circle cx="47" cy="183" r="5" fill="#a84126"/><text x="47" y="207" class="warn">Timeout</text>
+<g data-book="" hidden=""><rect x="114" y="184" width="182" height="30" rx="5" class="wait"/><text x="205" y="204">No debit in A</text></g>
+</svg>
+<svg viewBox="0 0 310 226" role="img" aria-label="History B. Till sent PAYMENT-1 and timed out. Provider records hidden.">
+<rect class="row" x="1" y="1" width="308" height="224" rx="8"/>
+<text x="47" y="27">B · Till</text><text x="248" y="27">Provider</text>
+<path class="line" d="M47 38V186"/><path class="track" d="M248 38V186"/>
+<circle cx="47" cy="65" r="5"/><text x="88" y="53" class="small">Collect</text>
+<path class="line" d="M47 65L113 77"/>
+<g data-blind=""><rect x="114" y="40" width="184" height="135" rx="6" fill="#eef2f6"/>
+<text x="206" y="103">Outside the</text><text x="206" y="122">till’s log</text></g>
+<g data-route="" hidden="">
+<path d="M113 77L248 102l-11 -8m11 8l-13 4M248 133L133 157" class="line"/>
+<path d="M126 150l14 14m0 -14l-14 14" stroke="#a84126" stroke-width="3"/>
+<text x="166" y="68" class="small">Request arrives</text><text x="154" y="139" class="warn">Reply lost</text>
+<rect x="203" y="104" width="90" height="27" rx="5" class="row"/><text x="248" y="122" class="small">Handled</text>
+</g>
+<circle cx="47" cy="183" r="5" fill="#a84126"/><text x="47" y="207" class="warn">Timeout</text>
+<g data-book="" hidden=""><rect x="114" y="184" width="182" height="30" rx="5" class="win"/><text x="205" y="204">Debit · RM100</text></g>
+</svg>
+</div>
+<p aria-live="polite">Each caller recorded one send and no reply by its deadline. What would a second collection risk?</p>
+</figure>
+<h3>Why another timestamp won’t decide it</h3>
+<p>A <strong>partial failure</strong> leaves one participant able to finish while another loses contact. Separate the effect at the provider from evidence that reached the till. The till can stop waiting after two seconds. The original request can still be running.</p>
+<p>Try writing “sent” just before the call. A crash on the next instruction could leave that mark without a debit. Move the mark after the call and a crash just before saving it can leave a debit without the mark. Neither placement joins the provider’s commit to yours.</p>
+<p>Keep PAYMENT-1 discoverable, show “Awaiting confirmation” and block a second collection. Seek an authenticated result for that reference. A missing row in a delayed report leaves the question open. If no lookup or protected replay exists, give the unresolved case to someone who can investigate it.</p>
+<div class="test">
+<h3>What would change your answer?</h3>
+<p>A printer produces numbered admission tickets. The till got no reply after sending ticket 413. The printer’s queue is now empty. Can you print another valid ticket?</p>
+<details><summary>Compare the evidence</summary>
+<p>An empty queue is consistent with a missing request and with a finished print. A completed-job record keyed by 413 could tell them apart. Until you can rule out an existing valid ticket, a second valid ticket risks admitting two people.</p>
+<p>Change the rule so the entrance scanner atomically admits ticket 413 once across all gates. A reprint with that same number can now preserve the admission limit even if two pieces of paper exist. You still need to decide who may obtain a copy.</p></details>
+</div>
+</section>
+
+<section data-lesson="68" class="async-studio">
+<h2>68 · Idempotency</h2>
+<p>The phone and the till both try to collect payment for the same keyboard. Even if each saw an empty order a moment ago, the merchant wants one collection. Which decision must they share?</p>
+<h3>Race two submissions</h3>
+<p>Give both authorised clients the same key, K7. The database permits one binding for this merchant, operation type and key. Let the till reach that unique insert first. The phone arrives while the till’s transaction is open.</p>
+<figure id="async-key">
+<figcaption>What can the phone safely return? Finish the till’s transaction, then change just the amount the phone submits.</figcaption>
+<div class="pair">
+<svg role="img" aria-label="The till holds a tentative RM100 binding for K7. The phone waits. No work committed." viewBox="0 0 316 248">
+<rect class="row" x="3" y="4" rx="7" width="139" height="55"/><rect class="row" x="174" y="4" rx="7" width="139" height="55"/>
+<text x="72" y="25">Till · K7</text><text x="72" y="45">RM100</text>
+<text x="243" y="25">Phone · K7</text><text x="243" y="45" data-phone="">RM100</text>
+<path class="line" d="M72 59V99l-5 -7m5 7l5 -7M243 59V99l-5 -7m5 7l5 -7"/>
+<text x="30" y="83" class="small">insert</text><text x="280" y="83" data-retry="" class="small">waits</text>
+<rect x="12" y="101" width="292" height="141" rx="9" class="wait" data-frame=""/>
+<text x="158" y="126" class="small">MERCHANT M · COLLECT · K7</text>
+<path d="M27 138H289" class="line"/>
+<text data-owner="" x="158" y="162">Till · tentative binding</text>
+<text x="158" y="185">ORDER-1 · RM100</text>
+<rect class="row" x="30" y="198" width="256" height="32" rx="5"/>
+<text x="158" y="219" data-work="">0 committed jobs</text>
+</svg>
+<div>
+<div class="buttons">
+<button type="button" data-race="1" aria-pressed="false">Till commits</button>
+<button type="button" data-race="2" aria-pressed="false">Till rolls back</button>
+<button type="button" data-race="3" aria-pressed="false">Till commits · phone asks RM110</button>
+<button type="button" class="reset" data-race="0">Reset</button>
+</div>
+<p aria-live="polite">The till could still roll back. Sending a charge now would let money move for a decision the database might forget.</p>
+</div></div>
+</figure>
+<p><strong>Idempotency</strong> means that repeating the same operation preserves its intended effect. The first reply can be “pending” and a later reply “paid”. Both point to PAYMENT-1. Save the key, canonical inputs, operation and outgoing work together. A competing caller that cannot wait for the winner can check back under K7.</p>
+<p>What if the phone loses K7? A new key passes the uniqueness check. Also guard ORDER-1 against another active or successful collection in the same transaction. Recheck authorisation before returning a stored result.</p>
+<h3>Where does protection end?</h3>
+<p>Our example provider keeps a separate key for PAYMENT-1 until 09:00 UTC on Tuesday. It checks on arrival. Assume synchronised clocks and a firm five-minute delivery bound. Predict the last whole minute on Tuesday that guarantees arrival <em>before</em> expiry.</p>
+<figure id="async-clock">
+<figcaption>Move the send time. The bar covers every possible arrival from immediate delivery to the five-minute limit.</figcaption>
+<div class="pair">
+<svg viewBox="0 0 312 146" role="img" aria-label="08:50 send, latest arrival 08:55, before expiry.">
+<rect x="196" y="29" width="96" height="82" fill="#f7e2d6"/>
+<path class="line" d="M20 111H292M26 107v9m85 -9v9m85 -9v9m85 -9v9"/>
+<path d="M196 24V112" stroke="#9c3e24" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="196" y="18" class="warn">Key expires</text>
+<g data-bar=""><rect x="26" y="59" width="85" height="25" rx="4" class="win"/><text x="68.5" y="76">5 min</text></g>
+<g class="small"><text x="26" y="135">08:50</text><text x="111" y="135">08:55</text><text x="196" y="135">09:00</text><text x="281" y="135">09:05</text></g>
+</svg>
+<div>
+<label for="async-minute">Send at <strong data-time="">08:50</strong> UTC</label>
+<input id="async-minute" type="range" min="0" max="10" value="0" step="1">
+<button type="button" class="reset">Reset time</button>
+<p aria-live="polite">Latest arrival 08:55. Timing fits. Check the same inputs, continued permission to collect and remaining retry budget.</p>
+</div></div>
+</figure>
+<details><summary>Check the last safe minute</summary><p>08:54 plus five minutes gives 08:59. At 08:55 the latest arrival is exactly 09:00, outside the guarantee. If five minutes were only the caller’s timeout, this calculation would give no arrival guarantee even at 08:54.</p></details>
+<div class="test">
+<h3>Recover an expired key</h3>
+<p>Your store still remembers a meal voucher redemption from last month. Its outcome is unknown. The partner forgets keys after a week. A new worker takes over. Which identity changes, and can the worker resend?</p>
+<details><summary>Compare a recovery plan</summary>
+<p>Change the worker’s claim generation so the previous worker cannot complete the local job. Keep the original redemption reference. Even that same key might now redeem twice. Query the partner’s history or investigate before sending. A fresh worker and a longer local retention period cannot extend the partner’s guarantee.</p>
+</details></div>
+</section>
+
+<section data-lesson="72" class="async-studio">
+<h2>72 · Transactional outbox and inbox</h2>
+<p>A cancelled keyboard order needs an RM100 credit in the merchant’s ledger. If the orders service crashes after approving the credit, how will the ledger ever hear about it?</p>
+<h3>Locate the two commits</h3>
+<p>A direct send after approval leaves a gap. A crash in that gap loses the instruction. Sending first opens a different gap. The ledger could act on an approval that later rolls back.</p>
+<p>Instead, commit approval and an outgoing instruction E9 in the orders database together. This <strong>outbox</strong> gives a relay something durable to publish. The ledger keeps its own <strong>inbox</strong> of processed event IDs. Each database controls its own commit.</p>
+<figure id="async-post">
+<figcaption>Start just after approval. Publish E9 and stop the relay before it records success. Predict how many copies and credits you’ll see after restart.</figcaption>
+<div class="pair">
+<svg viewBox="0 0 316 333" role="img" aria-label="Approval and pending E9 committed. No copies delivered. No ledger receipt or credit.">
+<rect class="win" x="6" y="5" width="304" height="89" rx="8"/>
+<text x="158" y="28" class="small">ORDERS · ONE COMMIT</text>
+<rect class="row" x="17" y="40" width="133" height="42" rx="5"/><rect class="row" x="166" y="40" width="133" height="42" rx="5"/>
+<text x="83" y="66">RM100 agreed</text><text x="232" y="66" data-out="">E9 pending</text>
+<path class="track" d="M232 94V109H85V236M232 109V236"/>
+<g data-copy="1" hidden=""><path class="line" d="M232 94V109H85V234l-6 -9m6 9l6 -9"/>
+<rect x="14" width="142" y="126" height="79" rx="6" class="row"/>
+<text x="85" y="148">E9 · copy 1</text><text x="85" y="171" data-first="">Committed</text><text x="85" y="191" data-first-sum="">+RM100</text></g>
+<g data-copy="2" hidden=""><path class="line" d="M232 109V234l-6 -9m6 9l6 -9"/>
+<rect x="161" width="142" y="126" height="79" rx="6" class="row"/>
+<text x="232" y="148">E9 · copy 2</text><text x="232" y="171" data-second="">Already seen</text><text x="232" y="191" data-second-sum="">+RM0</text></g>
+<g data-empty=""><rect x="28" y="143" width="260" height="43" rx="7" class="row"/><text x="158" y="170">Relay has yet to publish</text></g>
+<rect data-ledger="" class="row" x="6" y="236" width="304" height="90" rx="8"/>
+<text x="158" y="260" class="small">LEDGER · ONE COMMIT</text>
+<path d="M158 273V316" class="line"/>
+<text x="82" y="285" class="small">UNIQUE RECEIPT</text><text x="82" y="307" data-in="">None</text>
+<text x="233" y="285" class="small">TOTAL CREDIT</text><text x="233" y="307" data-total="">RM0</text>
+</svg>
+<div>
+<div class="buttons"><button type="button" class="go" data-post="crash">Publish &amp; crash</button>
+<button type="button" data-post="restart">Restart relay</button>
+<button type="button" class="reset" data-post="reset">Reset</button></div>
+<label><input type="checkbox"> Roll back the first ledger attempt</label>
+<p aria-live="polite">The orders boundary contains both rows. The relay can find E9 after a crash, even before its first attempt.</p>
+</div></div>
+</figure>
+<p>The ledger atomically inserts the unique pair (ledger, E9) and applies the credit only when that insert wins. Acknowledge after commit. If the ledger saved “seen” separately and died before crediting, a repeat would quietly skip RM100.</p>
+<p>Try a rollback on copy 1. After a relay crash, copy 2 comes from another publication. Restart straight from approval instead and the broker supplies copy 2 by redelivering the unacknowledged message. Every copy faces the same check.</p>
+<div class="test"><h3>A new envelope arrives</h3>
+<p>After E9 commits, the sender reconstructs a missing notification as E10. It describes the same full credit for REFUND-1. What will the ledger’s event check do?</p>
+<details><summary>Check the two identities</summary>
+<p>E10 wins a new receipt because its event ID differs. Guard the actual credit with a second unique business identity such as the ledger account and refund ID. Commit receipt handling and the decision about that credit together. A second legitimate partial refund needs its own identity and an atomic check on the remaining balance.</p>
+<p>A remote bank transfer would sit outside this ledger transaction. Save outgoing work and recover the existing bank operation under its own replay rules.</p></details></div>
+</section>
+
+<section data-lesson="78" class="async-studio">
+<h2>78 · Failure recovery and reconciliation</h2>
+<p>The support queue is empty, yet two local payments are pending. The requested amounts add up to RM175. The provider reports RM175 settled. Is there anything left to repair?</p>
+<h3>Match rows before money</h3>
+<p>Recovery resumes work you already know about. <strong>Reconciliation</strong> compares independent accounts to discover what your own queue missed. These sample lists cover the same merchant, currency and cutoff, after the expected reporting delay. Left-hand amounts are requested. Right-hand amounts are settled.</p>
+<figure id="async-audit">
+<figcaption>Find the trustworthy pair. First try matching equal amounts. Then insist on the merchant’s operation reference.</figcaption>
+<div class="pair">
+<svg viewBox="0 0 316 259" role="img" aria-label="Local P1 RM100 and P2 RM75. Report S8 lists P3 RM75 and P1 RM100. No comparisons yet.">
+<text x="62" y="19" class="small">LOCAL · v6</text><text x="254" y="19" class="small">REPORT S8</text>
+<g hidden="" data-match="">
+<path d="M122 75C158 75 158 167 194 167" fill="none" stroke="#096657" stroke-width="3"/>
+<path data-bad="" d="M122 167C158 167 158 75 194 75" stroke-dasharray="5 4" stroke="#9c3e24" stroke-width="3" fill="none"/>
+<path data-gaps="" d="M122 167h22m-5 -6v12M194 75h-22m5 -6v12" stroke="#9c3e24" stroke-width="2" fill="none"/>
+</g>
+<g transform="translate(2 40)"><rect class="row" data-ref="P1" width="120" height="70" rx="7"/><text x="60" y="20">P1</text><text x="60" y="41">RM100</text><text x="60" y="59" class="small" data-state="">Pending</text></g>
+<g transform="translate(2 132)"><rect class="row" data-ref="P2" width="120" height="70" rx="7"/><text x="60" y="20">P2</text><text x="60" y="41">RM75</text><text x="60" y="59" class="small" >Pending</text></g>
+<g transform="translate(194 40)"><rect class="row" data-ref="P3" width="120" height="70" rx="7"/><text x="60" y="20">P3</text><text x="60" y="41">RM75</text><text x="60" y="59" class="small" >Settled</text></g>
+<g transform="translate(194 132)"><rect class="row" data-ref="P1" width="120" height="70" rx="7"/><text x="60" y="20">P1</text><text x="60" y="41">RM100</text><text x="60" y="59" class="small" >Settled</text></g>
+<path class="line" d="M2 217H122M194 217H314"/>
+<text x="62" y="240">RM175</text><text x="254" y="240">RM175</text>
+</svg>
+<div>
+<div class="buttons"><button type="button" data-audit="amount" aria-pressed="false">By amount</button>
+<button type="button" data-audit="ref" aria-pressed="false">By reference</button>
+<button type="button" class="reset" data-audit="reset">Reset</button></div>
+<p aria-live="polite">The rows arrive in different orders. A total hides which customer actually paid.</p>
+</div></div>
+<div data-repair="" hidden="">
+<p><strong>Repair P1.</strong> Its order was cancelled while waiting. Our policy returns confirmed collections on cancelled orders. A repair worker read version 6. Predict what happens if a verified callback wins the race.</p>
+<div class="buttons"><button type="button" data-audit="callback">Deliver callback</button><button class="go" type="button" data-audit="apply">Run repair</button></div>
+<p data-log="" aria-live="polite">Version 6 · P1 pending · No refund. Run the repair twice, or race the callback against it.</p>
+</div>
+</figure>
+<h3>Keep the exceptions visible</h3>
+<p>For a matching reference, verify the amount, currency, final status and merchant. If P1 were settled for RM110, isolate the mismatch for review. Preserve both figures. A plausible match alone cannot authorise a correction.</p>
+<p>For a local-only row, check in-flight requests and reporting delays before considering a resend. For a provider-only row, trace ownership and missing history before initiating a refund. Assign each case an owner and monitor its age.</p>
+<p>Send verified evidence through the usual guarded result handler. Record the report and cutoff, reference, observed version, actor, reason, before and after values, and correction identity. Keep an explanation for a repeat that changes nothing.</p>
+<div class="test"><h3>What if the report is early?</h3>
+<p>A carrier’s overnight file ends at midnight. A 23:58 label request has no match. The carrier can take ten minutes to post purchases. What would you do at 00:02?</p>
+<details><summary>Set a defensible cutoff</summary>
+<p>Only four minutes have elapsed. At 00:02 even a live view with that delay could be complete only through 23:52. The midnight file could lag further. Keep the original reference open and query or obtain a report known to cover late entries. Waiting until 00:08 cannot change a frozen file. A replacement purchase still needs evidence or an explicit replay guarantee.</p></details></div>
+</section>
+<script>
+(() => {
+"use strict";
+const loss = document.getElementById("async-loss");
+if (loss) {
+  const readings = [
+    loss.querySelector("[aria-live]").textContent,
+    "In A the request stops at the cross. In B the provider sent a reply that never reached the till. A lost reply alone cannot tell you whether the provider accepted or declined the charge.",
+    "These are the final records in the two examples. B collected RM100. A collected nothing. A fresh unprotected collection could charge the customer twice in B. Both till logs are still identical."
+  ];
+  for (const button of loss.querySelectorAll("button")) {
+    button.addEventListener("click", () => {
+      const step = Number(button.dataset.view);
+      loss.querySelectorAll("[aria-pressed]").forEach(b => b.setAttribute("aria-pressed", b === button));
+      loss.querySelectorAll("svg").forEach((panel, i) => {
+        panel.querySelector("[data-blind]").toggleAttribute("hidden", step !== 0);
+        panel.querySelector("[data-route]").toggleAttribute("hidden", step === 0);
+        panel.querySelector("[data-book]").toggleAttribute("hidden", step < 2);
+        const route = step ? (i ? "Reply lost." : "Request lost.") : "";
+        const record = step === 2 ? (i ? "Debit RM100." : "No debit.") : "Provider records hidden.";
+        panel.setAttribute("aria-label", "History " + (i ? "B" : "A") + ". Till sent PAYMENT-1 and timed out. " + route + " " + record);
+      });
+      loss.querySelector("[aria-live]").textContent = readings[step];
+    });
+  }
+}
+
+const key = document.getElementById("async-key");
+if (key) {
+  const result = [
+    key.querySelector("[aria-live]").textContent,
+    "The phone loses the insert. It reads the committed binding, compares the order, currency and amount, then returns PAYMENT-1 and its current status. One job survives.",
+    "The till leaves no binding. The phone can now win the insert after checking eligibility. It commits PAYMENT-1 and the job together. One job survives.",
+    "The key matches but RM110 changes the authorised amount. Reject the conflict. Neither return an RM100 receipt as the answer nor create new work."
+  ];
+  for (const button of key.querySelectorAll("button")) {
+    button.addEventListener("click", () => {
+      const n = Number(button.dataset.race);
+      const phone = n === 3 ? "RM110" : "RM100";
+      const owner = n ? (n === 2 ? "Phone" : "Till") + " · committed" : "Till · tentative binding";
+      const work = n ? "PAYMENT-1 + 1 job" : "0 committed jobs";
+      key.querySelector("[data-phone]").textContent = phone;
+      key.querySelector("[data-owner]").textContent = owner;
+      key.querySelector("[data-work]").textContent = work;
+      key.querySelector("[data-retry]").textContent = ["waits","reads","wins","clash"][n];
+      key.querySelector("[data-frame]").setAttribute("class", n ? "win" : "wait");
+      key.querySelector("svg").setAttribute("aria-label", "Till RM100. Phone " + phone + ". K7. " + owner + ". " + work);
+      key.querySelectorAll("[aria-pressed]").forEach(b => b.setAttribute("aria-pressed", button === b));
+      key.querySelector("[aria-live]").textContent = result[n];
+    });
+  }
+}
+const clock = document.getElementById("async-clock");
+if (clock) {
+  const slider = clock.querySelector("input");
+  const stamp = n => n < 10 ? "08:" + (50+n) : "09:0" + (n-10);
+  function showWindow() {
+    const n = Number(slider.value);
+    const fits = n + 5 < 10;
+    clock.querySelector("[data-time]").textContent = stamp(n);
+    slider.setAttribute("aria-valuetext", stamp(n) + " UTC");
+    clock.querySelector("[data-bar]").setAttribute("transform", "translate(" + n*17 + " 0)");
+    clock.querySelector("rect[class]").setAttribute("class", fits ? "win" : "wait");
+    const text = "Latest arrival " + stamp(n+5) + ". " + (fits ?
+      "Timing fits. Check the same inputs, continued permission to collect and remaining retry budget." :
+      "The request could arrive " + (n === 5 ? "exactly at" : "after") + " expiry. The key alone cannot protect this replay. Look up the original payment.");
+    clock.querySelector("[aria-live]").textContent = text;
+    clock.querySelector("svg").setAttribute("aria-label", "Send " + stamp(n) + ". " + text);
+  }
+  slider.addEventListener("input", showWindow);
+  clock.querySelector("button").addEventListener("click", () => { slider.value = 0; showWindow(); });
+  showWindow();
+}
+
+const post = document.getElementById("async-post");
+if (post) {
+  let delivery = 0, sent = false;
+  const checkbox = post.querySelector("input");
+  const initial = post.querySelector("[aria-live]").textContent;
+  function drawPost(note) {
+    const rollback = checkbox.checked;
+    const stored = delivery === 2 || (delivery === 1 && !rollback);
+    post.querySelectorAll("[data-copy]").forEach(c => c.toggleAttribute("hidden", delivery < Number(c.dataset.copy)));
+    post.querySelector("[data-empty]").toggleAttribute("hidden", delivery > 0);
+    const values = {
+      out: sent ? "E9 sent" : "E9 pending", first: rollback ? "Rolled back" : "Committed",
+      "first-sum": rollback ? "+RM0" : "+RM100", second: rollback ? "Committed" : "Already seen",
+      "second-sum": rollback ? "+RM100" : "+RM0", in: stored ? "ledger · E9" : "None",
+      total: stored ? "RM100" : "RM0"
+    };
+    for (const [k,v] of Object.entries(values)) post.querySelector("[data-"+k+"]").textContent = v;
+    post.querySelector("[data-ledger]").setAttribute("class", stored ? "win" : "row");
+    post.querySelector("svg").setAttribute("aria-label", "Approved RM100. " + values.out + ". Copies delivered " + delivery +
+      ". Receipt " + values.in + ". Ledger credit " + values.total + ". " + (delivery ? note : ""));
+    post.querySelector("[aria-live]").textContent = note;
+  }
+  function restartCase() {
+    delivery = 0;
+    sent = false;
+    drawPost(checkbox.checked ? "Rewound to approval. The first ledger transaction will fail. Predict which rows survive." : initial);
+  }
+  checkbox.addEventListener("change", restartCase);
+  post.querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
+    if (button.dataset.post === "reset") {
+      checkbox.checked = false;
+      restartCase();
+    } else if (sent) {
+      drawPost("E9 is already marked sent. The relay finds no pending instruction. A broker repeat would find the committed receipt.");
+    } else if (button.dataset.post === "crash") {
+      if (delivery) return drawPost("The relay is down. Restart it to pick up the pending E9.");
+      delivery = 1;
+      drawPost(checkbox.checked ? "The broker accepted E9. The ledger kept neither receipt nor credit. The relay crashed before marking E9 sent." :
+        "The ledger committed both rows. The relay crashed after broker acceptance. Its own database still says pending.");
+    } else {
+      delivery++;
+      sent = true;
+      if (delivery === 1 && checkbox.checked) {
+        // Restart without the initial crash still needs broker redelivery after rollback.
+        delivery++;
+        drawPost("The restarted relay published once and marked E9 sent. The first ledger transaction rolled back. The broker redelivered E9 and the second attempt committed both rows.");
+      } else if (delivery === 1) drawPost("The restarted relay found E9, published once and marked it sent. The first ledger delivery committed both rows.");
+      else drawPost(checkbox.checked ? "The first rollback left no receipt. The second publication can commit the receipt and credit together." :
+        "Two publications, one credit. Copy 2 hits the unique receipt. The ledger acknowledges the repeat without moving any money.");
+    }
+  }));
+}
+
+const audit = document.getElementById("async-audit");
+if (audit) {
+  let winner = "", attempts = 0;
+  const live = audit.querySelector("[aria-live]");
+  const log = audit.querySelector("[data-log]");
+  const original = live.textContent, before = log.textContent;
+  const remarks = {
+    amount: "The dashed pair would settle P2 with someone else’s P3 payment. Equal amounts are a lead, never proof of identity.",
+    ref: "Only P1 agrees. The short bars mark two separate exceptions. P2 has no provider row and P3 has no local row. Keep both.",
+    reset: original
+  };
+  let mode = "reset";
+  for (const button of audit.querySelectorAll("button")) {
+    button.addEventListener("click", () => {
+      const event = button.dataset.audit;
+      if (event in remarks) {
+        mode = event;
+        if (mode === "reset") { winner = ""; attempts = 0; log.textContent = before; }
+        audit.querySelectorAll("[aria-pressed]").forEach(b => b.setAttribute("aria-pressed", b === button));
+        live.textContent = remarks[mode];
+        audit.querySelector("[data-match]").toggleAttribute("hidden", mode === "reset");
+        audit.querySelector("[data-gaps]").toggleAttribute("hidden", mode !== "ref");
+        audit.querySelector("[data-bad]").toggleAttribute("hidden", mode !== "amount");
+        audit.querySelector("[data-repair]").hidden = mode !== "ref";
+        audit.querySelectorAll("[data-ref]").forEach(r => r.setAttribute("class",
+          mode === "reset" ? "row" : (r.dataset.ref === "P1" ? "win" : "wait")));
+      } else {
+        const actor = event === "callback" ? "Callback" : "Report S8 repair";
+        attempts++;
+        const action = winner ? actor + " rereads v7. " + winner + " already saved success and reserved REFUND-1. No new refund." :
+          actor + " wins at v6. Save verified success and the one refund obligation together.";
+        if (!winner) winner = actor;
+        log.textContent = "Attempt " + attempts + " · " + action + " P1 confirmed · v7 · 1 refund pending.";
+      }
+      const state = winner ? "Confirmed" : "Pending";
+      audit.querySelector("[data-state]").textContent = state;
+      audit.querySelector("svg text").textContent = "LOCAL · " + (winner ? "v7" : "v6");
+      audit.querySelector("svg").setAttribute("aria-label", "Local P1 RM100 " + state + " and P2 RM75 pending. Report S8 lists P3 RM75 and P1 RM100 settled. " + remarks[mode]);
+    });
+  }
+}
+})();
+</script>
+</body>
+</html>

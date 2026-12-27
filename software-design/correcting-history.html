@@ -210,6 +210,28 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <h3>Make the original calculation reproducible</h3>
 <p>Retain R1 and append R2 with its recording time and complete effective schedule. For a given contract, select the latest recorded revision at or before the requested cutoff. Within that revision, find the unique interval covering the service date. Reject overlaps and expose gaps. Never silently use a later price to fill a missing interval.</p>
 <p>Record the revision actually used on each invoice as well. An invoice generator could read a delayed copy. Reconstructing what was in the primary database cannot prove which revision that generator saw.</p>
+<h3>Keep one date fixed while a second correction arrives</h3>
+<p>Imagine a separate follow-up. On 9 May the courier records R3. From 20 April onward the agreed rate was £9. Someone calls this “the latest price”. Draw three columns for collections on 11, 15 and 20 April. Write one row of prices as known on 30 April, another on 6 May and a third on 9 May. Which prices change, and what does C7 cost now?</p>
+<details><summary>Compare your three rows</summary>
+<div class="study-pair">
+<svg class="study-plot" viewBox="0 0 344 200" role="img" aria-label="As known on 30 April the rate was £10 throughout. On 6 May the rate from 12 April became £8. On 9 May only work from 20 April changed to £9. The April 15 column stays at £8 for both later revisions.">
+<g fill="#193852" font-size="14" text-anchor="middle">
+<text x="215" y="18">Date of collection in April</text>
+<text x="48" y="45">As known</text><text x="134" y="45">11th</text><text x="218" y="45">15th · C7</text><text x="302" y="45">20th</text>
+<path d="M92 55h251v42H92zM92 99h83v86H92z" fill="#edf1f6"/>
+<path d="M176 99h167v42H176zM176 143h83v42H176z" fill="#dcf2eb"/>
+<rect x="260" y="143" width="83" height="42" fill="#ffebdf"/>
+<rect x="177" y="54" width="81" height="132" fill="none" stroke="#285c90" stroke-width="2"/>
+<text x="48" y="81">30 Apr · R1</text><text x="48" y="125">6 May · R2</text><text x="48" y="169">9 May · R3</text>
+<g font-size="16">
+<text x="134" y="81">£10</text><text x="218" y="81">£10</text><text x="302" y="81">£10</text>
+<text x="134" y="125">£10</text><text x="218" y="125">£8</text><text x="302" y="125">£8</text>
+<text x="134" y="169">£10</text><text x="218" y="169">£8</text><text x="302" y="169">£9</text>
+</g></g></svg>
+<div><p>Trace the outlined column down. C7 first falls from £30 to £24, then stays at £24. Read across the last row. A different three-collection order on 20 April now costs £27. Applying the latest number to every past order would invent a £3 increase on C7.</p>
+<p>At the desk, ask “Which day’s work are we pricing, and which revision should I use to answer?” The correction date alone supplies just one coordinate.</p></div>
+</div>
+</details>
 <details><summary>A pay rise entered on Friday applies from Monday. A payroll run finished Wednesday. How would you answer “What was Tuesday’s rate?”</summary><p>Keep Tuesday as the effective date. Use Wednesday’s recorded history to explain that payroll run, checking the actual stored calculation inputs. Use Friday’s history to calculate the corrected entitlement. The difference can feed an adjustment without erasing Wednesday’s payslip.</p></details>
 </section>
 
@@ -257,6 +279,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <figcaption>Follow a pickup to its arrival. In A and B the two marks nearly coincide. All four batches refer to 15 April. A second delivery of B carries exactly the same ID and payload. The close excludes arrivals at or after noon.</figcaption>
 </figure>
 <p><strong>Usable for what?</strong> A dispatcher can plan staffing from a provisional count. A partner who has already paid against a closed statement needs stable figures and explicit adjustments. Closing is a policy about revisions. A quiet inbox cannot establish that all pickups have arrived.</p>
+<p><b>Test the instant the report closes.</b> Suppose C arrived exactly at noon instead of 09:00. Revision 1 already held four pickups. The close excludes C, so the closed total stays four. C adds an adjustment of two. Once D arrives, another adjustment adds one. Four is still the published total and seven is now the best known count. Moving C by three hours changed where two pickups were recorded, even though nobody collected an extra parcel.</p>
 <p>Give each publication the day, revision number, status, total and intake cutoff. Deliver a replacement with a higher revision and a link to the earlier result. A consumer stores the highest revision per day and replaces its prior total. Adding both totals would count early pickups twice. Keep post-close adjustments separately keyed so retries are harmless.</p>
 <details><summary>A subscriber has closed revision 3, then receives provisional revision 2 and the same adjustment twice. What should its records contain?</summary><p>Keep revision 3 as the frozen report. Ignore the older replacement. Apply the adjustment once using its stable identity and keep the reference to the original day. A revision that repeats an ID with different content needs investigation.</p></details>
 </section>
@@ -295,7 +318,8 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <p>Trace dependencies by business ID. A replacement calculation is safe for a disposable draft. An issued invoice already has a reader outside your system. Keep the original and issue a linked credit. A credit reduces the amount owed. If the customer already paid, track the refund or agreed account credit separately through confirmation.</p>
 <p>Use one identity per correction, order and affected output. Record the identity and its adjustment atomically. If the payout system is external, preserve the outgoing request identity and reconcile an uncertain reply before trying again. A local “sent” flag alone cannot establish whether money moved.</p>
 <p>Reconcile the open revenue report from the resulting net entries. Replacing £30 with £24 and then subtracting another £6 would produce £18. Choose one source for the net effect and show its derivation.</p>
-<details><summary>A later revision changes the rate again to £9. Is the next credit £3?</summary><p>The target is now £27. If the earlier credit was applied, the recognised amount is £24, so the next change is a £3 increase. Compare with the amount already recognised. Record a new correction identity and reconcile any unsettled external action before issuing another.</p></details>
+<details><summary>The driver has already been paid. The customer’s £6 credit posts, then the payout service stops responding. Is the correction complete? Which part can you retry?</summary><p>Keep the customer credit and the £24 revenue calculation. The driver’s corrected entitlement is £12 against £15 already paid. Check the original adjustment reference. A lost reply is consistent with both acceptance and non-delivery. Resume that £3 adjustment under the same identity if the service supports safe retries. Otherwise reconcile with its operator before resubmitting. Track approval separately from a deduction on the next statement.</p></details>
+<details><summary>In a separate case a later revision changes the rate for 15 April to £9. Is the next credit £3?</summary><p>The target is now £27. If the earlier credit was applied, the recognised amount is £24, so the next change is a £3 increase. Compare with the amount already recognised. Record a new correction identity and reconcile any unsettled external action before issuing another.</p></details>
 </section>
 
 <section id="topic-207">
@@ -333,6 +357,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <figcaption>Every run holds the other £5 fixed. The simulation never approves an actual order. Only the top-left decision cell uses both historical inputs and historical policy.</figcaption>
 </figure>
 <p>For a historical explanation, recover the exact policy artefact, evaluated facts, time, relevant settings and any human override. Use the original decision’s input references, including values obtained from other services. Reading today’s account balance silently changes the question.</p>
+<p>Use the grid to test two claims that sound similar. “Would the new rule alone have stopped automatic approval?” Move one column from Q9 under P3. “Would we approve the corrected order today?” Now move one row too. If someone changes both at once, you can get the original verdict back while missing the effect of the tighter limit.</p>
 <p>Compare the reproduced outcome <em>and reasoning</em> with the recorded decision. The same verdict can result from different thresholds and amounts. A fresh evaluation may guide a new action. It cannot establish what the reviewer knew on 15 April. If the record is incomplete, state which parts can only be inferred.</p>
 <details><summary>A customer qualified for expedited delivery. The address service now returns a different zone. Can rerunning the old code prove the first decision was wrong?</summary><p>No. The old code with a new zone tests a different input. Recover the zone response or a reliable versioned lookup from the original decision time. If neither exists, explain that the original decision cannot be fully reproduced.</p></details>
 </section>
@@ -371,6 +396,7 @@ svg.study-plot{display:block;width:min(100%,356px);height:auto;margin:14px auto;
 <p>Recompute from current facts, repeat the guard and limit retries. If the pricing rule lives in a different record, also validate that revision within the write transaction or use an equivalent consistency mechanism. A row version cannot protect a change it never sees.</p>
 <h3>Prove that every intended key was handled</h3>
 <p>Freeze the eligible IDs and input revisions at a cutoff. Keep the run ID, intended rule, per-key outcome and evidence for each skip. Compare the manifest with verified outcomes by ID. Three successes could be three attempts on the same order. Check for missing IDs and unexpected writes, then verify the resulting amounts.</p>
+<details><summary>Another worker queries the live list of rows still needing repair, ordered by ID. With C7, C8 and C9 waiting, it fixes C7 and C8, then skips two rows for the next page. Which order can vanish?</summary><p>C9. Once C7 and C8 stop matching the query, the eligible list shrinks to just C9. Skipping two skips the only remaining row. A frozen list of intended keys survives those writes. If materialising it is expensive, scan by immutable increasing key against a stable snapshot and keep a durable record of conflicts and restarts. A high key alone cannot catch an older row that newly became eligible behind the cursor.</p></details>
 <p>Handle orders arriving after the cutoff through the corrected live path or an explicit catch-up scan. A process can finish its last page while unresolved conflicts remain. Report those separately and resume from the manifest.</p>
 <details><summary>The worker crashed after updating C7 but before marking the manifest. Is it safe to run the original write again?</summary><p>Check the current row and its pricing revision first. A stale version guard should prevent a second blind write. If the intended value and provenance are present, record it as verified. Otherwise recompute under a fresh guard. If the repair can issue credits, also reconcile the original correction identity before producing any new financial effect.</p></details>
 </section>

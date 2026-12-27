@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State machines and business workflows</title>
+<style>
+body.standalone{margin:0 auto;padding:0 4% 8rem;max-width:920px}
+.saga-studio{--ink:#172e45;--sea:#096657;--rust:#9c3e24;--line:#cddbdc;--sand:#fff2e6;color:var(--ink);font:17px/1.62 system-ui,sans-serif;margin:2.8rem 0 4rem;overflow-wrap:anywhere}
+.saga-studio *{box-sizing:border-box}
+.saga-studio .standalone-title{display:none}
+body.standalone .saga-studio .standalone-title{display:block;margin:0 0 2rem;background:var(--ink);color:white;padding:1.1rem 1.4rem;font:600 15px/1.5 system-ui,sans-serif;letter-spacing:.055em}
+.saga-studio h2,.saga-studio h3{color:var(--ink);font:normal clamp(32px,5vw,45px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:0 0 .5em}
+.saga-studio h3{font-size:clamp(25px,3vw,31px);margin-top:1.3em}
+.saga-studio p{margin:.75em 0;max-width:74ch}
+.saga-studio h2+p{font-size:1.12em;line-height:1.5}
+.saga-studio figure{margin:1.45rem 0;text-align:left;padding:clamp(12px,2.8vw,26px);border:1px solid var(--line);border-top:4px solid var(--sea);border-radius:6px;background:#f5f9f8}
+.saga-studio figcaption{font:600 16px/1.5 system-ui,sans-serif;margin-bottom:.85rem;color:#203e50}
+.saga-studio .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;align-items:center}
+.saga-studio .pair>*{min-width:0}
+.saga-studio svg{width:100%;max-width:395px;height:auto;display:block;margin:auto;font:600 14px system-ui,sans-serif;fill:var(--ink);text-anchor:middle;overflow:visible}
+.saga-studio .line{fill:none;stroke:#859ba5;stroke-width:1.6}
+.saga-studio .track{stroke:#b8c9d0;stroke-dasharray:3 4;fill:none}
+.saga-studio .row{fill:white;stroke:var(--line)}
+.saga-studio .win{fill:#d9eee6;stroke:#388377}
+.saga-studio .wait{fill:var(--sand);stroke:#c67c59}
+.saga-studio .warn{fill:var(--rust)}
+.saga-studio .good{fill:var(--sea)}
+.saga-studio .small{font-size:12px;letter-spacing:.025em}
+.saga-studio .buttons{display:flex;flex-wrap:wrap;gap:7px;margin:.9em 0}
+.saga-studio button{font:600 14px/1.3 system-ui,sans-serif;min-height:43px;padding:.55rem .8rem;border:1px solid #819ba4;color:var(--ink);background:white;cursor:pointer;border-radius:6px;white-space:normal}
+.saga-studio button:hover{border-color:var(--sea);background:#e4f3ee}
+.saga-studio button[aria-pressed=true],.saga-studio button.go{color:white;border-color:var(--sea);background:var(--sea)}
+.saga-studio button.reset{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:.25em}
+.saga-studio :focus-visible{outline:3px solid #9d4326;outline-offset:3px}
+.saga-studio [aria-live]{background:white;border-left:.22rem solid var(--sea);font-size:16px;padding:.75em .95em;margin:1em 0 0;max-width:none}
+.saga-studio .pair p{font-size:16px}
+.saga-studio .test{margin:2rem 0 0;padding:1.2rem 0 .5rem;border-top:1px solid var(--line)}
+.saga-studio .test h3{margin:0}
+.saga-studio details{border:0;padding:0;background:transparent;margin:1em 0}
+.saga-studio summary{color:var(--sea);cursor:pointer;font:650 1rem/1.5 system-ui,sans-serif}
+.saga-studio input[type=range]{width:100%;accent-color:var(--sea);margin:1em 0;min-height:24px}
+.saga-studio [hidden]{display:none!important}
+@media(max-width:730px){.saga-studio .pair{grid-template-columns:1fr;gap:.5em}.saga-studio{font-size:16px}.saga-studio figcaption{font-size:15px}.saga-studio .pair p{margin:.5em 0}.saga-studio button{padding:.55rem .66rem}}
+</style>
+</head>
+<body class="standalone">
+<section data-lesson="73" class="saga-studio">
+<h1 class="standalone-title">State machines and business workflows</h1>
+<h2>73 · Saga and compensation</h2>
+<p>A keyboard is on hold. The customer cancels just as confirmation of the RM100 charge arrives. If cancellation wins, can you restore yesterday’s records and call it done?</p>
+<p>Each participant controls a local transaction. Inventory can commit a hold, the bank can debit the account and the order service can still be waiting for a reply. Others can see those changes between steps. A <strong>saga</strong> ties the steps together and specifies what to do when the original goal becomes impossible.</p>
+<h3>Put the competing decisions in order</h3>
+<p>In this shop, simple cancellation is available while the order awaits payment. A confirmed payment on an eligible order schedules dispatch. Both handlers read order version 8. They must each check that version <em>when writing</em>.</p>
+<figure id="saga-race">
+<figcaption>Choose which decision commits first. Then deliver the other input. Which record can still change after the order stops moving?</figcaption>
+<div class="pair">
+<svg role="img" aria-label="Order awaiting payment at version 8. Charge unconfirmed. Stock held. No refund." viewBox="0 0 318 316">
+<text x="75" y="19" class="small">INITIAL FACTS</text><text x="235" y="19" class="small">LATEST RECORDS</text>
+<g transform="translate(0 31)">
+<rect x="2" y="0" width="136" height="55" class="row" rx="6"/>
+<text x="70" y="20" class="small">ORDER-1</text><text x="70" y="41">Awaiting · v8</text>
+<path class="line" d="M138 28H157l-6 -5m6 5l-6 5"/>
+<rect x="160" y="0" width="156" height="55" class="row" rx="6" data-box="0"/>
+<text x="238" y="20" class="small">ORDER-1</text><text x="238" y="41" data-latest="0">Awaiting · v8</text>
+</g>
+<g transform="translate(0 100)">
+<rect x="2" y="0" width="136" height="55" class="row" rx="6"/>
+<text x="70" y="20" class="small">PAYMENT-1</text><text x="70" y="41">Unconfirmed</text>
+<path class="line" d="M138 28H157l-6 -5m6 5l-6 5"/>
+<rect x="160" y="0" width="156" height="55" class="row" rx="6" data-box="1"/>
+<text x="238" y="20" class="small">PAYMENT-1</text><text x="238" y="41" data-latest="1">Unconfirmed</text>
+</g>
+<g transform="translate(0 169)">
+<rect x="2" y="0" width="136" height="55" class="row" rx="6"/>
+<text x="70" y="20" class="small">HOLD-1</text><text x="70" y="41">Held</text>
+<path class="line" d="M138 28H157l-6 -5m6 5l-6 5"/>
+<rect x="160" y="0" width="156" height="55" class="row" rx="6" data-box="2"/>
+<text x="238" y="20" class="small">HOLD-1</text><text x="238" y="41" data-latest="2">Held</text>
+</g>
+<g transform="translate(0 238)">
+<rect x="2" y="0" width="136" height="55" class="row" rx="6"/>
+<text x="70" y="20" class="small">REFUND-1</text><text x="70" y="41">None</text>
+<path class="line" d="M138 28H157l-6 -5m6 5l-6 5"/>
+<rect x="160" y="0" width="156" height="55" class="row" rx="6" data-box="3"/>
+<text x="238" y="20" class="small">REFUND-1</text><text x="238" y="41" data-latest="3">None</text>
+</g>
+<text x="159" y="312" class="small">Read across each row for changes</text>
+</svg>
+<div><div class="buttons">
+<button type="button" data-saga="cancel">Request cancellation</button>
+<button type="button" data-saga="paid">Confirm charge</button>
+<button type="button" data-saga="timeout">Lose refund reply</button>
+<button type="button" data-saga="settle">Verify refund</button>
+<button type="button" class="reset" data-saga="reset">Reset</button>
+</div>
+<p aria-live="polite">The order service knows only that PAYMENT-1 was requested. Cancellation and charge confirmation have both read version 8. Which should win the write?</p></div></div>
+</figure>
+<p>The first guarded order write advances its version. A stale writer must reload and decide again. A request to cancel can be refused. Verified evidence of a matching charge still belongs in the record, even if shipping is now forbidden.</p>
+<h3>Which steps can you reverse?</h3>
+<p>A rollback can discard an uncommitted local change. A <strong>compensation</strong> is a new action addressing an earlier commitment. In the cancellation branch the warehouse can release the still-held keyboard. The bank must make a separate credit. The debit remains part of the account history.</p>
+<figure id="saga-parcel">
+<figcaption>Suppose support accepts a return after payment. Keep the refund fixed at RM100. Move the parcel and predict when the shop can promise that unit to another customer.</figcaption>
+<div class="pair">
+<svg role="img" aria-label="One held unit at the shop. Release its hold after verifying it remains there." viewBox="0 0 314 190">
+<path d="M51 82H263" class="line"/><path d="M92 76l8 6 -8 6m106 -12l8 6 -8 6" class="line"/>
+<g class="small"><text x="51" y="23">WAREHOUSE</text><text x="157" y="23">CARRIER</text><text x="263" y="23">RETURNS</text></g>
+<circle cx="51" cy="82" r="31" fill="#fff" stroke="#a9bcc2" stroke-dasharray="4 3"/><circle cx="157" cy="82" r="31" fill="#fff" stroke="#a9bcc2" stroke-dasharray="4 3"/><circle cx="263" cy="82" r="31" fill="#fff" stroke="#a9bcc2" stroke-dasharray="4 3"/>
+<g data-parcel=""><path d="M29 69l22 -12 22 12v25l-22 13 -22 -13Z" fill="#d9eee6" stroke="#096657" stroke-width="2"/><path class="line" d="M29 69l22 12 22 -12M51 81v26M40 63l22 12v10"/></g>
+<text x="157" y="145" data-location="">Still held · HOLD-1</text>
+<text x="157" y="173" class="good">Credit verified · RM100</text>
+</svg>
+<div>
+<div class="buttons">
+<button type="button" data-move="0" aria-pressed="true">Still held</button>
+<button type="button" data-move="1" aria-pressed="false">Dispatched</button>
+<button type="button" data-move="2" aria-pressed="false">Returned</button>
+<button type="button" data-move="3" aria-pressed="false">Inspection passed</button>
+<button type="button" data-move="0" class="reset">Reset</button></div>
+<p aria-live="polite">Inventory must verify HOLD-1 still controls the unit and release it once. A refund alone cannot increase stock.</p>
+</div></div>
+</figure>
+<h3>Who will notice a missing step?</h3>
+<p>With <strong>orchestration</strong>, a coordinator saves ORDER-1, the step identities, evidence, next action and deadlines. It can list overdue releases and refunds together. Every participant still guards its own effects.</p>
+<p>With <strong>choreography</strong>, named subscribers react to facts. Inventory owns release. A refund subscriber retains cancellation and charge evidence by order and payment. It checks on either arrival and creates REFUND-1 once when both facts are present. A scanner must still find overdue obligations after a restart.</p>
+<div class="test"><h3>Reverse delivery order</h3>
+<p>A theatre cancels a paid performance. Its refund subscriber hears about the ticket sale first, restarts, then receives the cancellation twice. What must survive the restart? What should a second cancellation change?</p>
+<details><summary>Trace the obligations</summary>
+<p>Keep the verified sale with its performance, ticket and charge identities. The cancellation must find that sale even after restart. Save the refund obligation under a stable identity with the decision. A repeat can find unfinished work without issuing a second refund. A receipt keyed only by cancellation message ID can miss a duplicate sent with a different ID.</p>
+<p>If the theatre must also relocate customers by a common deadline, a coordinator can track that commitment alongside refunds. A successful credit alone says nothing about a replacement seat.</p></details></div>
+</section>
+<script>
+(() => {
+"use strict";
+const race = document.getElementById("saga-race");
+if (race) {
+  const live = race.querySelector("[aria-live]");
+  const intro = live.textContent;
+  let cancelled = false, charged = false, refund = "None";
+  function drawSaga(note) {
+    const records = [
+      cancelled ? "Cancelled · v9" : charged ? "Ready · v9" : "Awaiting · v8",
+      charged ? "Debited RM100" : "Unconfirmed",
+      cancelled ? "Release due" : "Held",
+      refund
+    ];
+    race.querySelectorAll("[data-latest]").forEach((item,i) => {
+      item.textContent = records[i];
+      const changed = [cancelled || charged, charged, cancelled, refund !== "None"][i];
+      const pending = i === 2 || (i === 3 && refund !== "Credited RM100");
+      race.querySelector('[data-box="'+i+'"]').setAttribute("class", changed ? (pending ? "wait" : "win") : "row");
+    });
+    race.querySelector("svg").setAttribute("aria-label", ["Order", "Payment", "Stock", "Refund"].map((k,i) => k + " " + records[i]).join(". "));
+    live.textContent = note;
+  }
+  function stepSaga(event) {
+    if (event === "reset") {
+      cancelled = charged = false;
+      refund = "None";
+      return intro;
+    }
+    if (event === "cancel") {
+      if (cancelled) return "Cancellation was accepted already. The existing release instruction still belongs to HOLD-1.";
+      if (charged) return "The write at version 8 fails. Reloading shows dispatch already scheduled. Refuse simple cancellation under this policy and route a return request separately.";
+      cancelled = true;
+      return "Cancellation commits first. Stop dispatch and request release of HOLD-1. Payment remains unresolved. Now deliver charge confirmation.";
+    }
+    if (event === "paid") {
+      if (charged) return "The same verified debit adds no new charge. Reuse the existing decision. It supplies no evidence about a refund.";
+      charged = true;
+      if (!cancelled) return "Confirmation wins. Schedule dispatch once and retain the stock. Try the cancellation based on the earlier version.";
+      refund = "Requested";
+      return "The write at version 8 fails. On reload, the order is cancelled. Save verified debit and REFUND-1 together without changing the order. Now lose the refund reply.";
+    }
+    if (refund === "None") return "No refund exists yet. Try cancellation first, then confirm the charge. Only a known debit on a cancelled order creates this obligation.";
+    if (refund === "Credited RM100") return "Verified credit stands. A late timeout or repeated confirmation cannot reopen the refund.";
+    if (event === "timeout") {
+      refund = "Unconfirmed";
+      return "The provider may have credited the customer. Keep REFUND-1 open and check its reference. Another charge confirmation cannot resolve a refund.";
+    }
+    refund = "Credited RM100";
+    return "Matching provider evidence confirms REFUND-1. The two money movements now offset. Inventory must still confirm the separate release.";
+  }
+  race.querySelectorAll("button").forEach(b => b.addEventListener("click", () => drawSaga(stepSaga(b.dataset.saga))));
+}
+const parcel = document.getElementById("saga-parcel");
+if (parcel) {
+  const live = parcel.querySelector("[aria-live]");
+  const readings = [
+    ["Still held · HOLD-1", live.textContent],
+    ["In transit", "The carrier has the keyboard. A release would offer missing stock for sale. Record dispatch, request interception or return, and keep the unit unavailable."],
+    ["Received · awaiting inspection", "The returns desk has the unit. It may be damaged. Keep it out of saleable stock until inspection."],
+    ["Received · inspection passed", "Inventory can now restore this unit once against its return record. A repeated inspection event must not add another keyboard."]
+  ];
+  parcel.querySelectorAll("button").forEach(button => button.addEventListener("click", () => {
+    const n = Number(button.dataset.move);
+    const [stage, message] = readings[n];
+    parcel.querySelector("[data-parcel]").setAttribute("transform", "translate(" + Math.min(2,n)*106 + " 0)");
+    parcel.querySelector("[data-location]").textContent = stage;
+    parcel.querySelectorAll("[aria-pressed]").forEach(b => b.setAttribute("aria-pressed", b.dataset.move === button.dataset.move));
+    parcel.querySelector("svg").setAttribute("aria-label", stage + ". Credit verified RM100. " + message);
+    live.textContent = message;
+  }));
+}
+})();
+</script>
+</body>
+</html>

@@ -131,10 +131,32 @@ figure h3{margin-top:16px}
 <div class="controls" id="searchModes"><button>Before withdrawal</button><button>Index behind</button><button>Index caught up</button></div>
 <label><input id="dimension" type="checkbox" checked>Require an exact 8 mm diameter</label>
 <div id="results" aria-live="polite"></div>
-<p>Illustrative ranking gives three points for “drill bit” in the title, two for the exact diameter and one for an in-stock item. Higher scores rank first, then lower product ID. The diagnostic view below the controls is for an authorised operator.</p>
+<p>Illustrative ranking gives three points for “drill bit” in the title, two for the exact diameter and one for an in-stock item. Higher scores rank first, then lower product ID. The candidate list above is for an authorised operator. Only the final line describes the buyer’s results.</p>
 </figure>
 <p>Normalise “8mm” and “8 mm” to the same structured dimension. A diameter chosen in a filter is mandatory. A number typed into free text might instead influence ranking. Judge the distinction with representative queries and labelled relevant results. Track whether the first few hits answer the question, how many relevant items never appear and how frequently the buyer reformulates.</p>
-<p>Apply tenant and access filters during candidate selection, then load authoritative visibility and price before returning any names, snippets or counts that could disclose restricted data. Fetch enough candidates to replace removals. If the authority is unavailable, omit restricted results. A late new item may still be absent until indexing catches up.</p>
+<p>Apply tenant and access filters during candidate selection, then load authoritative visibility and price before returning any names, snippets or counts that could disclose restricted data. If the authority is unavailable, withhold any item whose visibility you cannot establish. A late new item may still be absent until indexing catches up.</p>
+<h3>Where does the next lookup start?</h3>
+<p>Select <em>Index behind</em> and require exactly 8 mm. Suppose the app asks for two visible items and the index returns at most two candidates per lookup. Draw the first lookup and cross out every rejected candidate. Which values must the app remember to fill the page without repeating a result?</p>
+<details><summary>Follow the last candidate examined</summary>
+<svg class="case-sketch" style="max-width:390px" viewBox="0 0 300 182" role="img" aria-label="First lookup examines 42 and 43. Item 42 fails visibility. A second lookup after 43 finds 45. Buyers see 43 and 45.">
+<g font-size="15" fill="#18383b">
+<text x="5" y="18">First lookup</text><text x="290" y="18" text-anchor="end">Second</text>
+<path d="M5 32V26H191V32M206 32V26H294V32" stroke="#526575" fill="none"/>
+<g text-anchor="middle">
+<rect x="5" y="39" width="88" height="36" fill="#ffebdc" rx="6"/><text x="49" y="62">42 · 6 pts</text>
+<rect x="103" y="39" width="88" height="36" fill="#e5efff" rx="6"/><text x="147" y="62">43 · 5 pts</text>
+<rect x="206" y="39" width="88" height="36" fill="#e5efff" rx="6"/><text x="250" y="62">45 · 3 pts</text>
+<path d="M49 75V89M42 89L56 103M42 103L56 89" stroke="#a63613" stroke-width="2"/>
+<text x="49" y="123" fill="#a63613">Withdrawn</text>
+<path d="M147 75V100M250 75V100M140 93L147 100L154 93M243 93L250 100L257 93" stroke="#006960" stroke-width="2" fill="none"/>
+<text x="198" y="119">Show to buyer</text>
+<rect x="103" y="131" width="88" height="36" fill="#dcf2eb" rx="6"/><text x="147" y="154">43</text>
+<rect x="206" y="131" width="88" height="36" fill="#dcf2eb" rx="6"/><text x="250" y="154">45</text>
+</g></g></svg>
+<p>Item 43 is out of stock but visible under these rules. Continue after its score and ID in the same ranked snapshot. The next candidate is 45. Using the number displayed as an offset would skip just one candidate, returning 43 again.</p>
+<p>Now require stock too. Neither candidate in the first pair can be shown, yet 45 qualifies. Track the last examined position even when nothing was displayed. Bound the extra lookups to meet the latency target. When that budget expires, distinguish a partial page from an exhaustive search and avoid exposing raw candidate counts.</p>
+</details>
+<p class="small">For a frequently changing catalogue, test page boundaries after an edit as well as on a stable <a href="../database/database-design-and-sql-optimization-native.html#pages">keyset page</a>.</p>
 <h3>Rebuild without losing a deletion</h3>
 <figure>
 <figcaption>Rebuild index B while index A serves reads</figcaption>
@@ -202,6 +224,7 @@ figure h3{margin-top:16px}
 <div><h3>Project the feed</h3><p>Generate a short, tenant-scoped activity view. Group repeated updates or omit sensitive details. Recheck current viewer permissions. The feed can lag or be rebuilt without changing the underlying evidence.</p></div>
 </div>
 <p>Separate application writes from audit administration. Restrict modification, record investigator access and preserve independent copies when tamper resistance is required. Append corrections that identify the original event. A restricted append-only store helps preserve what it received. It cannot prove that every source emitted a truthful event.</p>
+<p><strong>Challenge the authority behind £45.</strong> Suppose G4 allowed U7 to change merchant B’s prices until 09:02. The grant was valid at 09:00 for item 42 and its terms allow existing prices to stand after expiry. The order at 09:03 can still rely on the change. If G4 covered only merchant A, the same timestamps and amounts would trace an unauthorised change. Keep the scope and effective dates of the grant as it was then. Today’s role directory cannot settle that dispute.</p>
 <p>Choose retention by purpose. Store the employee identity mapping separately where policy permits. Remove unnecessary personal details from payloads, exports and logs. A stable actor ID can still identify someone through other systems. Confirm retention duties and active holds before deleting the mapping. See <a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html">OWASP logging guidance</a>.</p>
 <div class="prompt"><p>The audit store is offline for an hour. Should the catalogue reject every price change?</p><details><summary>Evaluate the evidence requirement</summary><p>If policy accepts a durable local evidence record committed with each change, pause export, monitor oldest unsent age and reconcile after recovery. If independent receipt is mandatory before activation, keep the price pending until receipt is confirmed. Silently skipping the evidence violates both policies.</p></details></div>
 </section>

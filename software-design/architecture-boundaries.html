@@ -195,6 +195,7 @@ footer{border-top:1px solid var(--line);border-bottom:0}
 <h3>Find the work that gives a layer its purpose</h3>
 <p>Suppose an extra <code>RenewalManager</code> copies the request, calls a service and copies the response without adding checks or translating meaning. Remove it on a sketch. If every caller retains the same contract and every test still has a clear owner, the extra step buys little. A short method that starts and ends a transaction, on the other hand, controls whether an error can leave a partial result.</p>
 <p>Layers describe logical responsibilities. A single library process can contain all four. They can also be grouped inside one feature so a policy change stays near its tests. In the example the coordinator loads facts, calls a policy and then saves the change. The policy has no need to call the database.</p>
+<p>A common shortcut is to calculate the date in the screen and let the service accept it. Run the desk and the automated batch separately on 1 June. Give each a fresh request ID and an identical copy of loan L30 at version 7. Did both renewals end on 17 June? A 15 June result suggests one caller counted from today. Compare the dates sent by each caller, then move the calculation into the shared rule and repeat. Reusing an ID could return a saved result and hide the disagreement.</p>
 <p>To test this split, feed the rule the same dates, member status and queue state without running a web server. Then race two real transactions against one copy. A rule test proves the calculation for the given facts. Only the storage test can expose a missing guard between reads and writes. <a href="separation-of-concerns-coupling-and-cohesion.md#topic-37">Trace another rule change through its owners</a>.</p>
 <div class="review"><div class="eyebrow">Draw the return path</div>
 <p>Two screens show the right due date. A new phone app displays it a day early. Which boundary should you inspect first?</p>
@@ -255,6 +256,17 @@ footer{border-top:1px solid var(--line);border-bottom:0}
 <div class="review"><div class="eyebrow">Try a new entry point</div>
 <p>The library wants a nightly renewal batch. Can it call the same use case as a staffed desk?</p>
 <details><summary>Show answer</summary><p>Yes, if it can establish the same authority and obtain the required facts. A batch adapter supplies a delegated identity, a stable operation ID per loan and the policy date. If automatic renewal requires opt-in, enforce that requirement in application policy so another caller cannot skip it. Reuse the membership mapping and loan rules where they still apply.</p></details></div>
+<h3>When does a timeout count as a refusal?</h3>
+<p>Sketch the result the membership port should return in three cases. The provider confirms Sam’s membership, confirms it ended yesterday, or never answers. A colleague proposes one Boolean because the desk can issue an extension only in the first case. What capability would that lose?</p><details><summary>Rebuild the result from the next action</summary>
+<svg role="img" aria-label="Valid leads to a policy check. Expired calls for renewal of membership. When evidence is missing, retry verification." style="display:block;width:100%;max-width:430px;height:auto;margin:1em auto" viewBox="0 0 340 178">
+<rect x="0" y="0" width="340" height="178" rx="12" fill="#f4f7fb"/>
+<rect x="9" y="14" width="106" height="39" rx="6" fill="#e3ecfa"/><text x="62" y="39" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Valid</text><path d="M119 33H147m-7 -5 7 5 -7 5" stroke="#08695d" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="152" y="14" width="179" height="39" rx="6" fill="#d5eee4"/><text x="241" y="39" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Check loan rules</text>
+<rect x="9" y="69" width="106" height="39" rx="6" fill="#e3ecfa"/><text x="62" y="94" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Expired</text><path d="M119 88H147m-7 -5 7 5 -7 5" stroke="#08695d" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="152" y="69" width="179" height="39" rx="6" fill="#fce9df"/><text x="241" y="94" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Renew membership</text>
+<rect x="9" y="124" width="106" height="39" rx="6" fill="#e3ecfa"/><text x="62" y="149" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:middle">No evidence</text><path d="M119 143H147m-7 -5 7 5 -7 5" stroke="#08695d" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><rect x="152" y="124" width="179" height="39" rx="6" fill="#fff"/><text x="241" y="149" style="font: 600 14px system-ui,sans-serif;fill:#192e46;text-anchor:middle">Retry verification</text>
+</svg>
+<p>Both the second and third cases stop the extension now. Only one supports telling Sam the membership expired. Represent “unavailable” separately in the port, or make it a distinct operational error. Test an outage through each adapter and verify the reason shown at the desk and recorded in the audit log.</p>
+<p>If an internal predicate runs <em>after</em> verification succeeds and answers only whether the verified interval includes 1 June, a Boolean is enough there. Place the distinction where a caller needs it.</p>
+</details>
 </section>
 
 <section id="topic-42">
@@ -301,6 +313,7 @@ footer{border-top:1px solid var(--line);border-bottom:0}
 <tr><th scope="row">Replace the email vendor</th><td>Circulation needs a new vendor status value to decide whether the loan is renewed.</td></tr>
 </tbody>
 </table>
+<p>To find a hidden reader, imagine moving notification preferences to a different schema. Which part of Circulation needs a migration? If renewal only emits <em>LoanRenewed</em>, the answer should be none. A failing renewal query names the boundary you still need to repair.</p>
 <p>Use package visibility and dependency checks to catch imports. Inspect query dependencies too. An import rule cannot see every SQL string. A shared database credential may allow writes that the architecture forbids. Module-specific database permissions can enforce the restriction where the risk warrants the operational work.</p>
 <div class="review"><div class="eyebrow">Decide what stays inside</div>
 <p>Analytics needs yesterday’s renewal count. Should it import the loan repository or make a network call per loan?</p>

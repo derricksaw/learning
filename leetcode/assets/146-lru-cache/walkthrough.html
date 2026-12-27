@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Least recently used cache</title>
+<style>
+body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-ui,sans-serif}
+.standalone .wl{width:min(92%,970px);margin:42px auto 65px}
+.standalone .wl + .wl{padding-top:36px;border-top:1px solid #ccd6de}
+.wl{--ink:#152b43;--blue:#214c9c;--teal:#006653;--fire:#9d3c15;--line:#ccd9dc;color:var(--ink);line-height:1.6;text-wrap:pretty}
+.wl *{box-sizing:border-box}
+.wl h1{font:bold .8rem/1.4 system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin:0 0 12px}
+.wl h2{font:500 clamp(2.05rem,4.4vw,3.4rem)/1.07 Georgia,serif;letter-spacing:-.034em;max-width:25ch;margin:.16em 0 .38em}
+.wl h3{font:700 1.18rem/1.24 system-ui,sans-serif;letter-spacing:-.01em;margin:1.1em 0 .5em}
+.wl p{max-width:75ch;margin:.7em 0 1em}
+.wl .lead{font-size:1.13em;line-height:1.5;max-width:68ch}
+.wl .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(22px,4vw,54px);margin:1.45em 0;align-items:start}
+.wl .grid>*{min-width:0}
+.wl .grid>div>h3:first-child{margin-top:0}
+.wl figure{padding:clamp(10px,1.5vw,18px);background:#eff5f4;border:1px solid #cadbd8;border-radius:14px;text-align:left;margin:0}
+.wl figure>strong{font-size:.95em}
+.wl figcaption{color:#365365;text-align:left;font-size:.87em;line-height:1.52;margin:8px 0 1px}
+.wl svg{display:block;width:100%;max-width:500px;margin:12px auto;height:auto;font-family:system-ui,sans-serif}
+.wl .bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.wl button{font:630 .86rem/1.25 system-ui,sans-serif;border:1px solid #92a8b6;border-radius:8px;background:white;color:var(--ink);cursor:pointer;padding:9px 11px;min-height:42px}
+.wl button:hover{border-color:var(--blue);background:#e7efff}
+.wl button[aria-pressed="true"]{background:var(--ink);color:white;border-color:var(--ink)}
+.wl :focus-visible{outline:3px solid #b5420a;outline-offset:3px}
+.wl .output{border-left:3px solid var(--teal);padding:2px 0 2px 13px;color:#144d49;margin:14px 0 4px;font:560 .96rem/1.5 system-ui}
+.wl details{background:white;border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin:12px 0}
+.wl summary{color:var(--blue);cursor:pointer;line-height:1.45;font-weight:650}
+.wl details p:last-child{margin-bottom:0}
+.wl .try{font:500 1.32rem/1.33 Georgia,serif;letter-spacing:-.01em;margin-top:.6em}
+.wl .st{font:680 .81rem/1.2 system-ui;color:var(--teal);text-transform:uppercase;letter-spacing:.09em}
+.wl code{font-size:.91em;overflow-wrap:anywhere}
+@media(max-width:740px){.wl .grid{grid-template-columns:1fr;gap:18px;margin-top:16px}.wl .grid figure{padding:11px}.wl .lead{font-size:1.03em}.wl button{font-size:.86rem}.wl .bar{gap:5px}.wl details{padding:11px 13px}.wl h2{font-size:2.03rem}}
+</style>
+</head>
+<body class="standalone">
+<section class="wl">
+<h1 class="standalone-title">Least recently used cache</h1>
+<div class="st">Data structures</div>
+<h2>Which key loses its place?</h2>
+<p class="lead">The cache holds three entries. The oldest is A, followed by B, then C. A caller reads A, misses on Z, changes B and inserts D. Draw the order after each operation. Which key will a fourth entry displace?</p>
+<div class="grid">
+<figure>
+<strong>Replay a prefix of the operation log</strong>
+<div class="bar" role="group" aria-label="Replay a prefix of the operation log" id="cache-keys">
+<button type="button">Initial</button><button type="button">1 · get A</button><button type="button">2 · get Z</button><button type="button">3 · put B</button><button type="button">4 · put D</button>
+</div>
+<svg role="img" aria-label="Replay a prefix of the operation log" id="cache-drawing" viewBox="0 0 340 255"></svg>
+<p id="cache-note" class="output" aria-live="polite"></p>
+<figcaption>Each button shows the history up to that operation. The nodes are the same objects even when their positions change. The map labels point to the current positions of those nodes. It stores node references, so a move needs no position updates.</figcaption>
+</figure>
+<div>
+<h3>Two questions, two paths</h3>
+<p>The <b>map</b> answers “where is B?” The <b>doubly linked list</b> answers “which entry was used least recently?” Its oldest end is the eviction candidate. Keep a reference to the actual list node in each map entry.</p>
+<p>Reading A moves it past C. A miss has no node to move. Updating B changes its value to 90 and moves that same node to the recent end. At capacity, an update still fits. A new key requires removing the oldest node from <em>both</em> structures.</p>
+<h3>Why carry the reverse pointer?</h3>
+<p>At step two, B is oldest and C is in the middle. To move C, connect B directly to A and A back to B. C already points to both neighbours. With only a next pointer, knowing where C lives would still leave you searching for its predecessor.</p>
+</div>
+</div>
+<p class="try">Start again from A, B, C. Replace the first successful read of A with a miss. Keep every later operation. Which key leaves now?</p>
+<details><summary>Rebuild the three positions</summary>
+<p>Both misses leave A, B, C unchanged. Updating B gives A, C, B. Inserting D now evicts A and leaves C, B, D. A cache that looks up values correctly but forgets to refresh on reads will fail exactly this comparison.</p>
+</details>
+<h3>Check more than the returned value</h3>
+<p>Read the list forwards and backwards. Each map key should reach exactly one live node and the counts should agree. At capacity two, insert A, insert B, then change B’s value. Check that A is still present before adding another key. Code that evicts the oldest entry before checking whether B exists will already have lost A.</p>
+<details><summary>Where does the constant-time claim come from?</summary><p>With direct references, unlinking and appending change a bounded number of pointers. A hash map usually gives expected constant-time lookup, with occasional resizing and possible collisions. Searching a LinkedList by value on every hit makes the overall operation linear instead.</p></details>
+</section>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const ink='#132d47',muted='#415a6e',blue='#204b96',teal='#006653',rust='#9c3d1a';
+function t(x,y,value,c=ink,size=15,anchor='start',wt=620) {
+ return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+wt+'" fill="'+c+'">'+value+'</text>';
+}
+function box(x,y,w,h,c,r=5){
+ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+}
+function line(d,c=muted,dashed=false) {
+ return '<path d="'+d+'" stroke="'+c+'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"'+(dashed?' stroke-dasharray="4 4"':'')+'/>';
+}
+function paint(id,shapes,description,explanation) {
+ const el=$(id+'-drawing');
+ el.innerHTML=shapes;
+ el.setAttribute('aria-label',description);
+ $(id+'-note').textContent=explanation;
+}
+function choices(id,draw) {
+ const buttons=[...$(id+'-keys').querySelectorAll('button')];
+ function set(n){buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));draw(n)}
+ buttons.forEach((b,i)=>b.addEventListener('click',()=>set(i)));
+ set(0);
+}
+
+choices('cache',i=>{
+ const order=['ABC','BCA','BCA','CAB','ABD'][i];
+ const data={A:10,B:i<3?20:90,C:30,D:40};
+ let d=t(8,24,'Oldest',rust,16)+t(331,24,'Most recent',teal,16,'end');
+ [...order].forEach((k,j)=>{
+  const x=6+j*121;
+  d+=box(x,44,85,74,['#fde4d1','#fff','#cceade'][j])+t(x+42,75,k,ink,21,'middle')+t(x+42,101,'value '+data[k],muted,15,'middle');
+  if(j<2)d+=line('M'+(x+89)+' 72h27m-6 -5 6 5 -6 5',blue)+line('M'+(x+116)+' 89h-27m6 -5 -6 5 6 5',teal);
+ });
+ d+=t(7,151,'Map · node references',ink,15);
+ [...order].sort().forEach((k,j)=>{
+  const x=7+j*113;
+  d+=box(x,165,103,42,'#d9e7fc')+t(x+51,191,k+' → '+['left','centre','right'][order.indexOf(k)],blue,14,'middle');
+ });
+ d+=t(7,240,['3 entries','A returns 10','Z returns −1','B now holds 90','D enters · C evicted'][i],ink,16);
+ const story=['With no more accesses, inserting a new key would evict A.','A is now the newest. B becomes the next candidate for eviction.','Z is missing. The failed read does not reorder anything.','B moves to the end without consuming a slot. C is now oldest.','Remove C from the list and map. Append D at the recent end.'][i];
+ paint('cache',d,'Oldest to newest '+[...order].map(k=>k+' holds '+data[k]).join(', ')+'. '+story,story);
+});
+
+})();
+</script>
+</body>
+</html>

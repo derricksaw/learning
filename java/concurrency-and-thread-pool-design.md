@@ -1,5 +1,7 @@
 # Concurrency and thread pool design
 
+[**Run a burst through a bounded thread pool →**](assets/concurrency-and-thread-pool-design/walkthrough.html)
+
 Concurrency means multiple tasks make progress during overlapping periods. Parallelism means tasks actually execute at the same time. One CPU core can interleave concurrent tasks; multiple cores can run tasks in parallel.
 
 A useful analogy is a service desk: tasks are requests, workers are threads, and the queue is the waiting area. More desks help only while the next dependency can handle more work. Unlike physical desks, threads share process memory, so they can corrupt shared state unless access is coordinated.
@@ -291,7 +293,7 @@ Frequent conflicts make optimistic retries expensive, especially when each attem
 
 For example, with 100 callers competing for stock 3, CAS or version checks can generate many losing attempts, while a row lock can generate many waiters. Neither creates more stock or dependency capacity. Apply admission limits and finite wait/retry budgets rather than allowing an unbounded backlog.
 
-Across service instances, a shared coordination lock or lease needs an explicit failure protocol. A lease may expire while its old holder is paused; a new holder can start before the old one resumes. **A lease alone cannot stop the stale holder's later write.** The protected resource must reject stale ownership, for example by checking a monotonically increasing fencing token, or by a conditional generation/version check. Every relevant write must participate. See the existing [leases and generations explanation](../software-design/reliable-asynchronous-operations.md).
+Across service instances, a shared coordination lock or lease needs an explicit failure protocol. A lease may expire while its old holder is paused; a new holder can start before the old one resumes. **A lease alone cannot stop the stale holder's later write.** The protected resource must reject stale ownership, for example by checking a monotonically increasing fencing token, or by a conditional generation/version check. Every relevant write must participate. See the existing [store rejecting a stale owner](../software-design/distributed-concurrency.md#topic-74).
 
 Verify scope as well as arithmetic: run competing operations through separate service instances for a database rule. For local CAS, coordinate many callers against the same object and assert the accepted total never exceeds capacity. A passing stress run is evidence, not a proof of every interleaving; inspect the atomic decision and retry path too.
 
@@ -315,7 +317,7 @@ This diagram assumes worker creation succeeds and omits shutdown races. Cruciall
 
 ### Worked burst: core 2, maximum 4, queue capacity 2
 
-Assume every task stays blocked while all seven submissions occur, with no completions or shutdown.
+Start with an empty pool. Each task waits at a gate until the producer has submitted all seven. Assume the default rejection policy throws, the producer catches it and then opens the gate. Before reading down the table, predict the first task to bypass the waiting queue after both core workers are busy.
 
 | Submission | Outcome | Running | Queued |
 | --- | --- | --- | --- |
@@ -384,6 +386,17 @@ A bounded executor's normal submission path does not wait for queue space. A ful
 | `CallerRunsPolicy` | Runs the task on the submitting thread unless shut down | Can slow producers, but can block request threads, event loops, or lock holders; shutdown discards the task |
 | `DiscardPolicy` | Silently drops the task | Unsafe when completion matters |
 | `DiscardOldestPolicy` | Drops a queued task and retries admission | Can lose earlier accepted work; avoid assuming queue order always means oldest |
+
+**Change only the rejection policy in the seven-task burst.** The producer uses `execute` and opens the gate only after the final submission returns. With `CallerRunsPolicy`, who runs T7? Draw the dependency that decides whether any task finishes.
+
+<details>
+<summary>Show answer</summary>
+
+The four workers hold T1, T2, T5 and T6. Two queue slots hold T3 and T4. The producer now runs T7 synchronously inside `execute`. T7 waits for the gate. The gate waits for the producer to return from T7. With no other way to open the gate, the entire burst stalls.
+
+In a thread dump, look for the producer waiting inside the task below the rejection handler on its call stack. Queue depth alone would look the same as with `AbortPolicy`. A producer that can report a failed submission and release the gate can use explicit rejection. If tasks are independent and the producer can safely spend time executing them, caller execution can slow intake. Count that extra execution against dependency limits.
+
+</details>
 
 Silent discard with `submit()` can leave the returned future incomplete because its wrapper never executes or gets cancelled. Backpressure requires the upstream producer to actually slow down or stop admitting work; merely bounding a queue does not ensure that.
 
@@ -644,7 +657,7 @@ Use a virtual thread per task rather than pooling virtual threads. Limit access 
 
 Record queue depth **and oldest-task age**, active workers, completions/second, rejections, failures, cancellations, queue wait, execution time, and end-to-end latency. Include dependency latency and connection/semaphore waits. A small queue can still contain one very old task.
 
-Exercise normal traffic, bursts, sustained overload, slow dependencies, failed tasks, and shutdown. Check that memory stabilizes, overload becomes visible, deadlines are honored, and the system recovers when dependencies recover. Connect pool measurements to [request lifecycle telemetry](../production/production-request-lifecycle.md).
+Exercise normal traffic, bursts, sustained overload, slow dependencies, failed tasks, and shutdown. Check that memory stabilizes, overload becomes visible, deadlines are honored, and the system recovers when dependencies recover. Connect pool measurements to [the wait and service intervals of one request](../production/production-request-lifecycle.md#account-for-a-connection-pool-wait).
 
 ## Check your understanding
 
@@ -662,7 +675,7 @@ Exercise normal traffic, bursts, sustained overload, slow dependencies, failed t
    <details>
    <summary>Show answer</summary>
 
-   First inspect connection holding time, database capacity, and other users of those connections. Extra workers may only add waiters. Shorten connection ownership where appropriate and align admission with the dependency budget. Other independent task phases may benefit from concurrency, so measure the actual critical path before choosing a count.
+   Identify who holds the two connections. If the pool is shared with another service path, more workers can add waiters. If these eight tasks are the only users, why are all eight waiting? Two might already hold an outer transaction’s connection and be requesting a second one for [independent transactions](database-transactions-and-spring-transactional.md#propagation-and-rollback). Compare active borrowers with thread stacks and connection wait times before adding workers.
 
    </details>
 
