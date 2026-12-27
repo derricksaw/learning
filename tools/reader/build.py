@@ -135,6 +135,19 @@ def catalog():
             "Practice map and requirements index differ")
 
     attach_practice(topics, labs)
+    cards = json.loads(asset("recall.json"))
+    require(set(cards) == {str(num) for num in topics}, "Check recall prompts against available topics")
+    seen = set()
+    for num, topic in topics.items():
+        card = cards[str(num)]
+        require(isinstance(card, list) and len(card) == 2 and all(
+            isinstance(value, str) and value.strip() and len(value.encode("utf-16-le")) <= limit * 2
+            for value, limit in zip(card, (240, 500))
+        ), f"Check question and correction for topic {num}")
+        cue = card[0].strip().casefold()
+        require(cue not in seen, f"Repeated recall prompt for topic {num}")
+        seen.add(cue)
+        topic["recall"] = card
     next_id = len(topics) + 1
     outline = heading("planned-paths").xpath("following-sibling::ul[1]/li")
     for section in heading("planned-paths").itersiblings():
@@ -329,7 +342,7 @@ def build(mermaid_js):
     print(f"{len(data['topics'])} topics in {len(pages)} lessons, {len(data['labs'])} exercises, "
           f"{sum(len(p['items']) for p in data['plans'])} proposals")
     parts = {"style": asset("reader.css"), "code": asset("reader.js"), "progress": asset("progress.js"),
-             "catalog": as_json(data), "pages": as_json(pages)}
+             "recall": asset("recall.js"), "catalog": as_json(data), "pages": as_json(pages)}
     template = asset("reader.html")
     require(sorted(re.findall(r"@@(\w+)@@", template)) == sorted(parts), "Check reader template markers")
     return re.sub(r"@@(\w+)@@", lambda match: parts[match[1]], template)

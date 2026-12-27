@@ -4,7 +4,7 @@ Visual notes on software engineering, system design and technical decisions. Bro
 
 ## [Software engineering learning path](learning-path.md)
 
-**[220 available topics](learning-path.md)** span 46 lessons. To read them offline, open the [HTML reader](learning-path.html), choose **Download raw file** on GitHub and open the saved file in a browser. Choose **Show all 8** to see the [short routes](learning-path.md#short-routes) or search by topic number. Each route gives you something to draw or decide. At the last topic, choose **Follow-up** and try answering before revealing a sample reply.
+**[220 available topics](learning-path.md)** span 46 lessons. To read them offline, open the [HTML reader](learning-path.html), choose **Download raw file** on GitHub and open the saved file in a browser. Choose **Show all 10** to see the [short routes](learning-path.md#short-routes) or search by topic number. Each route gives you something to draw or decide. At the last topic, choose **Follow-up** and try answering before revealing a sample reply.
 
 **Try this in ten minutes.** Open **Recover the thread** and try topic **165**. When the interruption arrives, name the last fact you trust, the branch still open and the decision you owe. Later, use **214** to practise drawing from scratch or **220** to close a meeting with a confirmed handoff.
 
@@ -12,7 +12,7 @@ Visual notes on software engineering, system design and technical decisions. Bro
 
 **Track your learning.** Choose **In progress**, **Review** or **Done** beside a topic or exercise. The numbered selector inside a lesson updates that topic. Use **Progress** to find your next review, filter by subject and see separate totals for topics and Order Lab. Only your choices count. Future outlines are excluded.
 
-Progress stays in this browser. Use **Progress → Export progress** before replacing the file or moving devices, then **Import** in the new copy. The backup keeps the most recent status per item. Bookmarks and answers stay out of the backup.
+Progress stays in this browser. Use **Progress → Export progress** before replacing the file or moving devices, then **Import** in the new copy. Backups include personal recall cards and their schedules. Keep them private. Bookmarks, scratch answers and chats stay out of the backup.
 
 **Practise from a note.** Click a numbered **Order Lab** link under the introduction. In the reader, **Practice** in the toolbar also opens the exercises for the selected topic. Try the prompt, expand **Check your reasoning**, then choose **Full brief** or the linked worksheet or source file. Close the panel to continue with your work intact. The prompt works offline. The external files open on GitHub.
 
@@ -28,6 +28,8 @@ Use **Saved** for bookmarks. On the **Practice** tab, search `026` for an exerci
 | Explain a disputed outcome at a whiteboard | [Draw the evidence](learning-path.md#explaining-evidence-at-a-whiteboard) | 172 → 178 → 209 → 210 → 214 |
 | Decide whether rollout evidence is enough | [Test a rollout](learning-path.md#choosing-which-risks-to-cover) | 185 → 187 → 194 → 198 → 202 |
 | Work through disagreement without losing the decision | [Handle pushback](learning-path.md#working-through-disagreement) | 215 → 216 → 217 → 218 → 220 |
+| Reconstruct a diagram when a rule changes | [Rebuild a model](learning-path.md#technical-modelling-fundamentals) | 04 → 09 → 19 → 160 |
+| Respond to a surprise question in a review | [Defend a decision](learning-path.md#technical-communication-and-real-time-reasoning) | 151 → 146 → 115 → 147 → 165 |
 
 ### [16 planned topics](learning-path.md#planned-paths)
 
@@ -36,10 +38,44 @@ The **Planned** tab contains outlines for testing arguments, explaining data vis
 ### Extend a lesson
 
 - `/learn path 09` requests a refinement of the diagram fundamentals lesson.
+- `/learn-local path 09` refines the lesson locally and leaves the changes unstaged.
 - `/learn path 115 — focus on when manual recovery is enough` narrows the decision to study.
 - `/learn-deep path 16` uses NotebookLM to research sequence diagrams and build an interactive site.
 
 See [how to capture a topic](#capture-a-topic) or the [learning queue](#learning-queue) for other work. After editing a numbered lesson or the path, [rebuild the reader](tools/reader/README.md) and run `python3 tools/reader/build.py --check` to catch stale content and broken links.
+
+### Remember a correction
+
+Open **Recall** in any topic or exercise. Answer the question without looking back, then choose **Check my answer**. Identify what you can do unaided, from recognising an idea to defending a decision. **I remembered** schedules another attempt after 1, 3, 7, 14 and then 30 days with successive successes. **Try again tomorrow** restarts the sequence. Your completion status stays separate.
+
+To keep feedback from a mock interview, choose **Add my own correction** on the relevant topic. Copy the cue and correction from the debrief. For example, a cue might ask “If one export in 10,000 stalls, when would I block the release?” A useful correction is “Check whether one affected customer could miss a hard deadline, even if the average workload is small.” Use **Progress → Review schedule** to revisit saved cards. The reader shows what is due when you return. It cannot read your chats or send reminders.
+
+### Choose a practice command
+
+In **Recall → Practise this in Codex**, pick what you want to practise and copy the command. Paste it in Codex with this repository open. The command includes the topic number or exercise title. Personal corrections stay in the reader unless you choose to share them.
+
+| When you get stuck | Try in Codex |
+|---|---|
+| I lose the real question in a long explanation. | [`/drill path 151`](.agents/skills/drill/SKILL.md) |
+| I can read the diagram but cannot draw it. | [`/draw path 04`](.agents/skills/draw/SKILL.md) |
+| I need to defend a decision about a small risk. | [`/challenge path 115`](.agents/skills/challenge/SKILL.md) |
+| I want to rehearse an incident or design meeting. | [`/simulate a delayed payment callback`](.agents/skills/simulate/SKILL.md) |
+| I want to recall an earlier correction in a new case. | [`$review path 67`](.agents/skills/review/SKILL.md) |
+| I want an independent critique of a lesson. | [`/learn-review path 04`](.agents/skills/learn-review/SKILL.md) |
+
+Use `$review` for learning recall if your client reserves `/review` for code. In a short session, try a due card, work through one new case and close by repeating the correction in your own words.
+
+### Try a mock interview
+
+Use [`/interview`](.agents/skills/interview/SKILL.md) in Codex to practise a decision under questioning. A short round follows one case through three answers. Each follow-up depends on your last answer. You can ask for missing facts, sketch your design with arrows or revise a decision as the evidence changes.
+
+```text
+/interview path 115
+/interview senior backend system design — let me draw the payment flow first
+$interview behavioural — a production incident I handled
+```
+
+Say **hint** for a small cue or **debrief** to end the round and review your reasoning. Ask for **coaching** to get feedback after each answer. The interview stays in chat and leaves your progress unchanged.
 
 ## Practice workspace
 
@@ -142,9 +178,18 @@ You can include what you learned, questions, examples, or source links:
 /learn Docker networking — add an explanation of bridge networks and container DNS
 ```
 
-The workflow searches existing notes first and improves a matching note with new information. For a new topic, it creates the note directly in an appropriate category with a descriptive filename. Include a preferred location or ask for a preview if desired. Each learning update prepares or refines the note and understanding questions, then validates, commits, and pushes the learning changes. This also applies to follow-up note refinements without another `/learn`. Exercise changes and learner solutions stay local unless you explicitly request publication. You can request local-only work or review before publication.
+The workflow searches existing notes first and improves a matching note with new information. For a new topic, it creates the note directly in an appropriate category with a descriptive filename. Include a preferred location or ask for a preview if desired. By default, `/learn` prepares the note and understanding questions, validates them, then commits and pushes the learning changes. This also applies to follow-up note refinements without another `/learn`. Exercise changes and learner solutions stay local unless you explicitly request publication. You can request local-only work or review before publication.
 
 Categories are created as needed, for example `devops/docker-networking.md` or `programming/python-generators.md`. No category structure is imposed in advance.
+
+For a visual HTML lesson you can open offline, use the [learn-local skill](.agents/skills/learn-local/SKILL.md). It works from local material and keeps the lesson, related index edits and follow-ups in your checkout. It skips NotebookLM, staging, commits and pushes. Open the resulting HTML file directly in a browser.
+
+```text
+/learn-local backpressure — show what happens as a slow consumer falls behind
+$learn-local path 115 — change the impact while keeping the failure rate fixed
+```
+
+`/learn --local` and `$learn --local` select the same workflow.
 
 For a deeper research pass using Gemini Notebook (`notebooklm-mcp-cli`) that runs Deep Research, uses **"Build a site"** to create interactive learning material, and downloads the site locally into a category folder (without creating a separate Markdown note), use `/learn-deep`:
 
@@ -152,6 +197,4 @@ For a deeper research pass using Gemini Notebook (`notebooklm-mcp-cli`) that run
 /learn-deep Docker networking — focus on bridge vs overlay failure modes and build an interactive packet-flow walkthrough
 ```
 
-Codex discovers the repository-local [learn skill](.agents/skills/learn/SKILL.md), [learn-deep skill](.agents/skills/learn-deep/SKILL.md), and [exercise skill](.agents/skills/exercise/SKILL.md).
-
-Invoke a skill with `$learn <topic>`, `$learn-deep <topic>`, or `$exercise [topic]`, or select it through `/skills` in Codex. If it does not appear, restart Codex. The [repository instructions](AGENTS.md) also recognize the `/learn`, `/learn-deep`, and `/exercise` prompt conventions.
+Codex discovers these repository skills including [learn](.agents/skills/learn/SKILL.md), [learn-local](.agents/skills/learn-local/SKILL.md), [learn-deep](.agents/skills/learn-deep/SKILL.md) and [exercise](.agents/skills/exercise/SKILL.md). Use the full command or select a skill through `/skills`. If a new skill does not appear, restart Codex. See the [repository instructions](AGENTS.md) for how each command works.

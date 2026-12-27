@@ -186,6 +186,7 @@ function meter(name, label, keys) {
 }
 
 function updateOverview() {
+  recall.updateQueue()
   const showing = view === 'progress'
   el('temporary').hidden = !study.memoryOnly
   el('overview').hidden = el('progress-filter').hidden = !showing
@@ -418,7 +419,8 @@ function progressEntry(key) {
   const tag = isTopic ? `data-num="${id}"` : `data-lab="${id}"`
   return `<article class="entry" ${tag}>
     <div><small>${label}${date ? ' · ' + updatedDate.format(date) : ''}</small>
-      <h3><button class="go">${escapeText(name)} →</button></h3></div>
+      <h3><button class="go">${escapeText(name)} →</button></h3>
+      <button class="recall-link" data-recall="${key}" aria-label="Recall ${label}">Recall</button></div>
     ${statusPicker(key, label)}
   </article>`
 }
@@ -660,6 +662,8 @@ el('reset').onclick = () => {
 }
 el('collection').onclick = (e) => {
   if (e.target.closest('select')) return
+  const cardButton = e.target.closest('[data-recall]')
+  if (cardButton) return recall.openCard(cardButton.dataset.recall)
   const start = e.target.closest('[data-start]')
   if (start) return openTasks(labs.filter((lab) => lab.id === start.dataset.start))
   const lab = e.target.closest('[data-lab]')
@@ -769,6 +773,7 @@ function jump() {
 }
 
 function fromHash() {
+  if (recall.dialog.open) recall.dialog.close()
   if (taskDialog.open) taskDialog.close()
   const hit = location.hash.match(/^#lesson-(\d+)(?:\/(.+))?$/)
   active = hit ? Number(hit[1]) : 0
@@ -903,8 +908,9 @@ el('library').onclick = () => {
 el('prior').onclick = () => routeTo(steps[steps.indexOf(active) - 1])
 el('later').onclick = () => routeTo(steps[steps.indexOf(active) + 1])
 window.addEventListener('keydown', (e) => {
-  if (active && !taskDialog.open && e.key === 'Escape') routeTo(0)
+  if (active && !taskDialog.open && !recall.dialog.open && e.key === 'Escape') routeTo(0)
 })
 window.addEventListener('hashchange', fromHash)
+const recall = setupRecall()
 refresh()
 if (location.hash) fromHash()

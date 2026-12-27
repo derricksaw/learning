@@ -19,6 +19,7 @@
         <div><h1>Software engineering<br><em>&amp; system design</em></h1>
           <p id="volume"></p>
           <button id="resume" hidden></button>
+          <button id="due-now" hidden></button>
         </div>
         <div class="route-list">
           <div class="route-head">
@@ -57,11 +58,21 @@
           </div>
           <p id="backup-result" role="status"></p>
           <div id="meters"></div>
+          <section id="recall-queue" aria-labelledby="queue-title">
+            <div class="eyebrow">Recall practice</div>
+            <h3 id="queue-title"></h3>
+            <p id="queue-summary"></p>
+            <button id="start-review" class="recall-primary"></button>
+            <details id="card-list" hidden>
+              <summary>Review schedule</summary>
+              <div id="upcoming"></div>
+            </details>
+          </section>
           <p class="study-tip">Set your own status. Choose <b>Review</b> for a second attempt and <b>Done</b> when you can explain, draw or solve a new case unaided.</p>
           <details>
             <summary>Where is my progress saved?</summary>
             <p>Progress stays in this browser when storage is available. Opening a lesson or bookmarking it leaves your status unchanged. Exercise marks are personal and independent of Order Lab’s review records.</p>
-            <p>Export before changing devices, replacing the reader or clearing browser data. Import keeps the newest status for each item, including a change back to Not started. The backup contains only item IDs, statuses and update times.</p>
+            <p>Export before changing devices, replacing the reader or clearing browser data. Your backup includes any personal recall questions and corrections. Keep it private. Import keeps the most recent status and recall card independently, including resets.</p>
           </details>
         </div>
         <div class="tools">
@@ -93,6 +104,7 @@
     <button id="library">← Topics</button>
     <div id="context"><span id="position"></span><strong id="trail"></strong></div>
     <button id="lesson-practice" aria-haspopup="dialog" aria-controls="task" hidden>Practice</button>
+    <button id="lesson-recall" aria-haspopup="dialog" aria-controls="recall">Recall</button>
     <select id="topic-progress" class="study-status" aria-label="Topic progress"></select>
     <button id="save" aria-pressed="false">Save</button>
     <button id="prior" aria-label="Previous topic">←</button>
@@ -124,12 +136,87 @@
     <label class="task-progress"><strong>Exercise progress</strong>
       <select id="task-status" class="study-status"></select>
     </label>
+    <button id="task-recall" class="recall-link" aria-haspopup="dialog" aria-controls="recall">Recall this exercise</button>
     <small id="task-warning" hidden>Progress lasts only on this page. Export a backup from Progress before leaving.</small>
+  </div>
+</dialog>
+<dialog id="recall" aria-labelledby="recall-title">
+  <div class="task-top">
+    <strong id="card-label"></strong>
+    <button id="close-card" autofocus>Close ✕</button>
+  </div>
+  <div class="task-body">
+    <h2 id="recall-title" tabindex="-1"></h2>
+    <p id="card-schedule"></p>
+    <div id="card-test">
+      <div class="recall-prompt">
+        <div class="eyebrow">From memory</div>
+        <p id="card-question"></p>
+      </div>
+      <p id="recall-tip">Say or sketch your answer before checking it.</p>
+      <details id="scratch">
+        <summary>Write a quick answer</summary>
+        <textarea aria-label="My attempt" id="card-attempt" rows="3" placeholder="Use your own words. This clears when you close the card."></textarea>
+      </details>
+      <button class="recall-primary" id="reveal-card">Check my answer</button>
+      <div id="card-result" hidden>
+        <div class="eyebrow">Compare your reasoning</div>
+        <p id="card-answer" tabindex="-1"></p>
+        <label for="card-level">What can you do on your own?</label>
+        <select id="card-level"></select>
+        <div class="rating">
+          <button id="card-again">Try again tomorrow</button>
+          <button id="card-good" class="recall-primary">I remembered</button>
+        </div>
+        <small>Remembering extends the gap to 1, 3, 7, 14 and then 30 days. A miss restarts it at one day. Completion stays separate.</small>
+      </div>
+      <button class="recall-link" id="edit-card">Add my own correction</button>
+      <details id="practice-command">
+        <summary>Practise this in Codex</summary>
+        <label for="practice-mode">What do you want to practise?</label>
+        <select id="practice-mode">
+          <option value="interview">Answer interview questions</option>
+          <option value="drill">Find the real question</option>
+          <option value="draw">Draw it from memory</option>
+          <option value="challenge">Defend a decision</option>
+          <option value="simulate">Rehearse a real situation</option>
+          <option value="review">Recall the idea in a new case</option>
+          <option value="learn-review">Check the lesson for gaps</option>
+        </select>
+        <div class="command-line">
+          <input id="command-text" aria-label="Codex command" readonly>
+          <button id="copy-command" class="recall-primary">Copy</button>
+        </div>
+        <small id="copy-result" role="status"></small>
+      </details>
+    </div>
+    <form id="card-form" hidden>
+      <p>Keep one lesson from a mistake or interview. Leave both fields blank to use the built-in question and answer.</p>
+      <label for="card-cue">My question</label>
+      <textarea id="card-cue" rows="2" maxlength="240" placeholder="Which assumption did I miss?"></textarea>
+      <label for="card-correction">Rule to remember</label>
+      <textarea id="card-correction" rows="3" maxlength="500" placeholder="Give one rule and a concrete way to check it."></textarea>
+      <label for="edit-level">Current mastery</label>
+      <select id="edit-level"></select>
+      <small>Saved in this browser and included in exports. Leave out sensitive details.</small>
+      <div class="rating">
+        <button class="recall-primary" type="submit">Save card</button>
+        <button type="button" id="cancel-card">Cancel</button>
+      </div>
+    </form>
+    <div id="card-finish" hidden>
+      <p id="card-feedback" tabindex="-1"></p>
+      <button class="recall-primary" id="card-next"></button>
+    </div>
+    <p id="card-error" role="alert" hidden></p>
+    <small id="card-warning" hidden>Storage unavailable. Export progress before leaving this page.</small>
+    <button class="recall-link" id="remove-card" hidden>Remove from schedule</button>
   </div>
 </dialog>
 <script id="catalog" type="application/json">@@catalog@@</script>
 <script id="pages" type="application/json">@@pages@@</script>
 <script>@@progress@@</script>
+<script>@@recall@@</script>
 <script>@@code@@</script>
 </body>
 </html>

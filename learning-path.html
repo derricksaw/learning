@@ -688,7 +688,8 @@ iframe {
   --review: #a14c0c;
   --progress: #5066dc;
 }
-#resume {
+#resume,
+#due-now {
   margin-top: 14px;
   background: var(--lime);
   color: var(--navy);
@@ -1027,7 +1028,8 @@ iframe {
   margin-right: 12px;
   font-weight: 650;
 }
-#task {
+#task,
+#recall {
   color: var(--ink);
   width: min(600px, 95vw);
   max-width: none;
@@ -1039,7 +1041,8 @@ iframe {
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
 }
-#task::backdrop {
+#task::backdrop,
+#recall::backdrop {
   background: #0b1435a6;
 }
 .task-top,
@@ -1059,7 +1062,8 @@ iframe {
   font-size: 14px;
   padding: 11px 5%;
 }
-#close-task {
+#close-task,
+#close-card {
   font-size: 14px;
   color: white;
   padding: 6px 9px;
@@ -1069,7 +1073,8 @@ iframe {
 .task-body {
   padding: 4% 5%;
 }
-#task h2 {
+#task h2,
+#recall h2 {
   margin: 0;
   font-size: clamp(21px, 4vw, 28px);
   line-height: 1.2;
@@ -1161,6 +1166,166 @@ iframe {
     font-size: 15px;
   }
 }
+
+/* Recall stays separate from completion and bookmarks. */
+#due-now {
+  color: white;
+  background: #31456f;
+  border: 1px solid #91a5d2;
+}
+#recall-queue {
+  background: #edf2ff;
+  border: 1px solid #c2cfee;
+  margin-top: 18px;
+  border-radius: 14px;
+  padding: clamp(14px, 3vw, 24px);
+}
+#recall-queue h3 {
+  margin: 8px 0;
+  font: 400 26px/1.15 Georgia, serif;
+}
+#recall-queue p {
+  margin-bottom: 12px;
+}
+#overview #card-list {
+  margin: 12px 0 0;
+  border-top: 1px solid #c6d1eb;
+  padding-top: 8px;
+}
+#upcoming {
+  max-height: 320px;
+  overflow-y: auto;
+}
+#upcoming button {
+  display: block;
+  width: 100%;
+  color: var(--ink);
+  padding: 10px;
+  text-align: left;
+  border-radius: 8px;
+}
+#upcoming span {
+  display: block;
+  color: var(--muted);
+}
+#upcoming button:hover, #upcoming button:focus-visible {
+  background: white;
+  outline-offset: -3px;
+}
+.recall-link {
+  font-weight: 600;
+  color: var(--blue);
+  padding: 7px 0;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+.rating button, .recall-primary {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.rating .recall-primary, .recall-primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+}
+.recall-primary:hover {
+  background: #283e99;
+}
+#recall .task-top { z-index: 1 }
+#recall p { margin: 12px 0 }
+#scratch { margin-bottom: 14px }
+#recall summary { color: var(--blue); cursor: pointer }
+#practice-command {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.command-line {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+#command-text {
+  font: 14px var(--mono);
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+}
+#recall label, #recall small, #recall .recall-link {
+  display: block;
+  margin-top: 12px;
+}
+#recall label { font-weight: 600 }
+#card-schedule, #recall small {
+  color: var(--muted);
+  font-size: 14px;
+}
+#recall select, #recall textarea {
+  font: inherit;
+  color: var(--ink);
+  background: white;
+  width: 100%;
+  border: 1px solid #aab8d0;
+  border-radius: 7px;
+  padding: 10px;
+  margin-top: 5px;
+}
+#recall textarea { resize: vertical }
+#recall select {
+  appearance: none;
+  background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23172442' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;
+  padding-right: 32px;
+}
+.recall-prompt, #card-result {
+  margin: 18px 0;
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+#card-result {
+  border: 1px solid #a2cdbf;
+  background: #f1fbf7;
+}
+#card-result .eyebrow { color: #0c6257 }
+#recall #card-question {
+  white-space: pre-line;
+  font: 400 clamp(20px, 4vw, 25px)/1.35 Georgia, serif;
+  margin-bottom: 0;
+}
+#card-answer { white-space: pre-line; scroll-margin-top: 90px }
+#recall #card-error, #recall #card-warning, #recall #remove-card { color: #983a13 }
+@media (max-width: 730px) {
+  #toolbar #lesson-recall {
+    grid-row: 1;
+    grid-column: 2;
+    padding: 6px;
+    justify-self: end;
+  }
+  #toolbar #context, #toolbar:has(#lesson-practice:not([hidden])) #context {
+    grid-column: 1;
+    justify-self: stretch;
+    width: auto;
+    margin-inline: 107px 0;
+    text-align: left;
+  }
+}
+@media (max-width: 440px) {
+  #recall select, #recall .rating button { font-size: 14px }
+  .recall-prompt, #card-result { padding: 14px }
+  #toolbar button { padding-inline: 8px }
+}
 </style>
 </head>
 <body>
@@ -1175,6 +1340,7 @@ iframe {
         <div><h1>Software engineering<br><em>&amp; system design</em></h1>
           <p id="volume"></p>
           <button id="resume" hidden></button>
+          <button id="due-now" hidden></button>
         </div>
         <div class="route-list">
           <div class="route-head">
@@ -1213,11 +1379,21 @@ iframe {
           </div>
           <p id="backup-result" role="status"></p>
           <div id="meters"></div>
+          <section id="recall-queue" aria-labelledby="queue-title">
+            <div class="eyebrow">Recall practice</div>
+            <h3 id="queue-title"></h3>
+            <p id="queue-summary"></p>
+            <button id="start-review" class="recall-primary"></button>
+            <details id="card-list" hidden>
+              <summary>Review schedule</summary>
+              <div id="upcoming"></div>
+            </details>
+          </section>
           <p class="study-tip">Set your own status. Choose <b>Review</b> for a second attempt and <b>Done</b> when you can explain, draw or solve a new case unaided.</p>
           <details>
             <summary>Where is my progress saved?</summary>
             <p>Progress stays in this browser when storage is available. Opening a lesson or bookmarking it leaves your status unchanged. Exercise marks are personal and independent of Order Lab’s review records.</p>
-            <p>Export before changing devices, replacing the reader or clearing browser data. Import keeps the newest status for each item, including a change back to Not started. The backup contains only item IDs, statuses and update times.</p>
+            <p>Export before changing devices, replacing the reader or clearing browser data. Your backup includes any personal recall questions and corrections. Keep it private. Import keeps the most recent status and recall card independently, including resets.</p>
           </details>
         </div>
         <div class="tools">
@@ -1249,6 +1425,7 @@ iframe {
     <button id="library">← Topics</button>
     <div id="context"><span id="position"></span><strong id="trail"></strong></div>
     <button id="lesson-practice" aria-haspopup="dialog" aria-controls="task" hidden>Practice</button>
+    <button id="lesson-recall" aria-haspopup="dialog" aria-controls="recall">Recall</button>
     <select id="topic-progress" class="study-status" aria-label="Topic progress"></select>
     <button id="save" aria-pressed="false">Save</button>
     <button id="prior" aria-label="Previous topic">←</button>
@@ -1280,7 +1457,81 @@ iframe {
     <label class="task-progress"><strong>Exercise progress</strong>
       <select id="task-status" class="study-status"></select>
     </label>
+    <button id="task-recall" class="recall-link" aria-haspopup="dialog" aria-controls="recall">Recall this exercise</button>
     <small id="task-warning" hidden>Progress lasts only on this page. Export a backup from Progress before leaving.</small>
+  </div>
+</dialog>
+<dialog id="recall" aria-labelledby="recall-title">
+  <div class="task-top">
+    <strong id="card-label"></strong>
+    <button id="close-card" autofocus>Close ✕</button>
+  </div>
+  <div class="task-body">
+    <h2 id="recall-title" tabindex="-1"></h2>
+    <p id="card-schedule"></p>
+    <div id="card-test">
+      <div class="recall-prompt">
+        <div class="eyebrow">From memory</div>
+        <p id="card-question"></p>
+      </div>
+      <p id="recall-tip">Say or sketch your answer before checking it.</p>
+      <details id="scratch">
+        <summary>Write a quick answer</summary>
+        <textarea aria-label="My attempt" id="card-attempt" rows="3" placeholder="Use your own words. This clears when you close the card."></textarea>
+      </details>
+      <button class="recall-primary" id="reveal-card">Check my answer</button>
+      <div id="card-result" hidden>
+        <div class="eyebrow">Compare your reasoning</div>
+        <p id="card-answer" tabindex="-1"></p>
+        <label for="card-level">What can you do on your own?</label>
+        <select id="card-level"></select>
+        <div class="rating">
+          <button id="card-again">Try again tomorrow</button>
+          <button id="card-good" class="recall-primary">I remembered</button>
+        </div>
+        <small>Remembering extends the gap to 1, 3, 7, 14 and then 30 days. A miss restarts it at one day. Completion stays separate.</small>
+      </div>
+      <button class="recall-link" id="edit-card">Add my own correction</button>
+      <details id="practice-command">
+        <summary>Practise this in Codex</summary>
+        <label for="practice-mode">What do you want to practise?</label>
+        <select id="practice-mode">
+          <option value="interview">Answer interview questions</option>
+          <option value="drill">Find the real question</option>
+          <option value="draw">Draw it from memory</option>
+          <option value="challenge">Defend a decision</option>
+          <option value="simulate">Rehearse a real situation</option>
+          <option value="review">Recall the idea in a new case</option>
+          <option value="learn-review">Check the lesson for gaps</option>
+        </select>
+        <div class="command-line">
+          <input id="command-text" aria-label="Codex command" readonly>
+          <button id="copy-command" class="recall-primary">Copy</button>
+        </div>
+        <small id="copy-result" role="status"></small>
+      </details>
+    </div>
+    <form id="card-form" hidden>
+      <p>Keep one lesson from a mistake or interview. Leave both fields blank to use the built-in question and answer.</p>
+      <label for="card-cue">My question</label>
+      <textarea id="card-cue" rows="2" maxlength="240" placeholder="Which assumption did I miss?"></textarea>
+      <label for="card-correction">Rule to remember</label>
+      <textarea id="card-correction" rows="3" maxlength="500" placeholder="Give one rule and a concrete way to check it."></textarea>
+      <label for="edit-level">Current mastery</label>
+      <select id="edit-level"></select>
+      <small>Saved in this browser and included in exports. Leave out sensitive details.</small>
+      <div class="rating">
+        <button class="recall-primary" type="submit">Save card</button>
+        <button type="button" id="cancel-card">Cancel</button>
+      </div>
+    </form>
+    <div id="card-finish" hidden>
+      <p id="card-feedback" tabindex="-1"></p>
+      <button class="recall-primary" id="card-next"></button>
+    </div>
+    <p id="card-error" role="alert" hidden></p>
+    <small id="card-warning" hidden>Storage unavailable. Export progress before leaving this page.</small>
+    <button class="recall-link" id="remove-card" hidden>Remove from schedule</button>
   </div>
 </dialog>
 <script id="catalog" type="application/json">{
@@ -1664,1102 +1915,1982 @@ iframe {
 "1": {
 "title": "Systems thinking",
 "goal": "Trace how parts influence one another. Explain how slower responses can trigger retries that slow the system further.",
-"href": "software-design/technical-modelling-fundamentals.html#topic-01"
+"href": "software-design/technical-modelling-fundamentals.html#topic-01",
+"recall": [
+"A kiosk receives 80 new requests per second. During a slowdown a quarter of requests are retried once. Capacity recovers to 90 per second. Why could the queue keep growing?",
+"Retries add 20 requests per second while the delay persists. With 100 arriving and 90 served, the queue grows by 10 each second, keeping waits long enough to trigger more retries."
+]
 },
 "2": {
 "title": "Abstraction",
 "goal": "Choose what a reader needs to know. Show the same operation first as a promise, then as the steps behind it.",
-"href": "software-design/technical-modelling-fundamentals.html#topic-02"
+"href": "software-design/technical-modelling-fundamentals.html#topic-02",
+"recall": [
+"A parcel locker acknowledges a reservation before the door opens. What promise should the app display, and which details can it hide?",
+"Display the reserved locker and expiry. The app can hide how the slot was allocated. Claiming access succeeded needs separate evidence from the door."
+]
 },
 "3": {
 "title": "Decomposition",
 "goal": "Split a large requirement into responsibilities. Test the split by tracing a change that touches several parts.",
-"href": "software-design/technical-modelling-fundamentals.html#topic-03"
+"href": "software-design/technical-modelling-fundamentals.html#topic-03",
+"recall": [
+"A cinema adds free previews for members. Split the decisions so the new price rule cannot accidentally bypass seat allocation.",
+"Eligibility checks the membership, pricing uses that result to quote zero, and inventory still claims the seat. The booking records the confirmed seat and price together."
+]
 },
 "4": {
 "title": "Domain modelling",
 "goal": "Draw a booking and a visit from the word “session”. Read a relationship both ways and revise its counts for a no-show or a return visit.",
-"href": "software-design/technical-modelling-fundamentals.html#topic-04"
+"href": "software-design/technical-modelling-fundamentals.html#topic-04",
+"recall": [
+"A gym reserves each court for one hour. Customers can stay away or re-enter as often as they like. Draw the link between a reservation and an entry if each entry requires one reservation.",
+"One reservation has zero or more entries, and each entry refers to exactly one reservation. A no-show keeps the reservation with zero entries. Re-entry adds a record without creating a second reservation."
+]
 },
 "5": {
 "title": "Responsibility assignment",
 "goal": "Decide who calculates, validates and records an outcome. Identify which component has enough information to enforce the rule.",
-"href": "software-design/technical-modelling-fundamentals.html#topic-05"
+"href": "software-design/technical-modelling-fundamentals.html#topic-05",
+"recall": [
+"Two kiosks both see one free bicycle. Which component should decide who gets it, and what should the losing kiosk see?",
+"The inventory owner must claim the bicycle atomically while it is still free. One claim succeeds. The other kiosk receives an unavailable result and can offer another bicycle."
+]
 },
 "6": {
 "title": "System boundaries",
 "goal": "Draw what the team controls and what it depends on. Separate ownership, trust and deployment boundaries.",
-"href": "software-design/technical-modelling-fundamentals.html#topic-06"
+"href": "software-design/technical-modelling-fundamentals.html#topic-06",
+"recall": [
+"Your team ships the ticket scanner app and the admission API. Where would you draw the trust boundary for a request to admit someone?",
+"Draw the boundary at the API, where data from the device enters the service. The team owns both components, but a device request can be altered. The API checks the ticket and scanner permissions."
+]
 },
 "7": {
 "title": "Dependency modelling",
 "goal": "Follow calls, shared data and assumptions about timing. Predict which consumers could break when a provider changes.",
-"href": "software-design/technical-modelling-fundamentals.html#topic-07"
+"href": "software-design/technical-modelling-fundamentals.html#topic-07",
+"recall": [
+"Parcel references change from 1234 to P-1234. A printer displays the reference, a sorter extracts the first digit and a report stores it as an integer. Which contracts need attention?",
+"The sorter assumes position carries meaning and the report assumes a numeric type. Give the sorter an explicit routing field and the report a text reference. Check the printer’s available width too."
+]
 },
 "8": {
 "title": "Mental models",
 "goal": "Build a small explanation of an unfamiliar system, predict a result and revise the model when observations disagree.",
-"href": "software-design/technical-modelling-fundamentals.html#topic-08"
+"href": "software-design/technical-modelling-fundamentals.html#topic-08",
+"recall": [
+"An app shows an expired offer. The API either returned stale data or the app reused an old screen. What single observation would distinguish the two?",
+"Inspect the network trace for this display. No request suggests local reuse. If the response carries the current offer, check rendering. An expired offer on the wire points upstream."
+]
 },
 "9": {
 "title": "Diagram fundamentals",
 "goal": "Before revealing the bike return diagram, draw one arrow. Name its sender, action and receiver, then add the boundary that matters to the question.",
-"href": "software-design/drawing-systems.html#topic-09"
+"href": "software-design/drawing-systems.html#topic-09",
+"recall": [
+"A gate opens after a badge check. Draw a labelled arrow that would tell a reviewer who actually asks for access and what evidence travels.",
+"Draw Reader → Access service, labelled “Validate badge ID for gate G2”. This records who initiates the call and what the service needs. A separate reply can carry the decision."
+]
 },
 "10": {
 "title": "Visual hierarchy and layout",
 "goal": "Arrange one request so the eye can follow it. Redraw a crowded diagram using alignment, grouping and a second view.",
-"href": "software-design/drawing-systems.html#topic-10"
+"href": "software-design/drawing-systems.html#topic-10",
+"recall": [
+"A checkout sketch has two crossing flows for card authorisation and email receipts. How could you make the payment path easy to follow without hiding the receipt dependency?",
+"Align client, checkout and payment provider on one reading axis. Put receipt delivery on a separate branch from the confirmed payment and label the trigger. The branch point shows when email can start."
+]
 },
 "11": {
 "title": "Choosing the right diagram",
 "goal": "Match the question to structure, order, state, data or physical placement. Recognise what each view leaves unanswered.",
-"href": "software-design/drawing-systems.html#topic-11"
+"href": "software-design/drawing-systems.html#topic-11",
+"recall": [
+"Operations asks whether two retries overlapped. The team shows a component map. What view would you add, and which evidence would you need?",
+"Add a timing diagram with a lane for each attempt and start and finish times on a common time base. The overlap of the intervals answers the question. Component ownership alone leaves timing open."
+]
 },
 "12": {
 "title": "C4 model",
 "goal": "Zoom from system context to containers, components and code. Keep names consistent and stop when the question is answered.",
-"href": "software-design/c4-system-views.html#topic-12"
+"href": "software-design/c4-system-views.html#topic-12",
+"recall": [
+"A reviewer zooms from the context of an online clinic into its containers. Which parts of the drawing should change and which should stay recognisable?",
+"Keep the patient and external pharmacy visible where relevant. Open the clinic boundary to show the web app, API and data store, preserving which system serves the patient and contacts the pharmacy."
+]
 },
 "13": {
 "title": "System context diagrams",
 "goal": "Place a system among its users and external dependencies. Show who initiates each interaction and what they need.",
-"href": "software-design/c4-system-views.html#topic-13"
+"href": "software-design/c4-system-views.html#topic-13",
+"recall": [
+"Draw the context of a payroll product where managers approve pay and an external bank moves money. Where does a payroll database belong?",
+"Draw Manager → Payroll for approval and Payroll → Bank for transfer instructions. The internal database belongs inside Payroll and can be shown when zooming into containers."
+]
 },
 "14": {
 "title": "Container diagrams",
 "goal": "Open the system boundary. Place applications and stores, label protocols, and show which process owns each write.",
-"href": "software-design/c4-system-views.html#topic-14"
+"href": "software-design/c4-system-views.html#topic-14",
+"recall": [
+"A web app calls a job API. A separate worker reads jobs from a shared database and saves the results. Sketch the containers and identify who writes the result.",
+"Draw Web app → Job API → Database for submission, then Worker → Database for polling and saving the outcome. The worker runs independently and owns the result write."
+]
 },
 "15": {
 "title": "Component diagrams",
 "goal": "Zoom into one application. Trace how its internal components collaborate and where a dependency can be replaced.",
-"href": "software-design/c4-system-views.html#topic-15"
+"href": "software-design/c4-system-views.html#topic-15",
+"recall": [
+"Inside a single booking API, a format change breaks eligibility rules. Which two responsibilities should a component diagram distinguish?",
+"Separate request parsing from eligibility. Draw the parser passing a validated booking request to the policy component. A format change then affects the translation while the decision uses stable business facts."
+]
 },
 "16": {
 "title": "Sequence diagrams",
 "goal": "Draw a successful request, then lose its reply. Show calls, returns, alternatives and what each participant knows when a retry arrives.",
-"href": "software-design/behaviour-diagrams.html#topic-16"
+"href": "software-design/behaviour-diagrams.html#topic-16",
+"recall": [
+"A service saves a seat hold but the confirmation reply disappears. Sketch what each participant knows when the client times out.",
+"Draw the client request, the service’s committed hold and a reply that stops short of the client. The service knows the seat is held. The client only knows that confirmation failed to arrive."
+]
 },
 "17": {
 "title": "Activity diagrams",
 "goal": "Draw decisions, loops, parallel work and joins. Check which paths can finish and which can wait forever.",
-"href": "software-design/behaviour-diagrams.html#topic-17"
+"href": "software-design/behaviour-diagrams.html#topic-17",
+"recall": [
+"A parcel must pass both safety and address checks. They run in parallel. Sketch how to prevent one passing check from dispatching it too early.",
+"Fork into both checks, join after both finish, then test both results. Dispatch only if both pass. Route any failure to review or rejection."
+]
 },
 "18": {
 "title": "State machine diagrams",
 "goal": "Draw the lifecycle of one entity. Label transitions with events and guards, then try an invalid transition.",
-"href": "software-design/behaviour-diagrams.html#topic-18"
+"href": "software-design/behaviour-diagrams.html#topic-18",
+"recall": [
+"Draw the transition for paying a pending invoice. A duplicate payment notification arrives after the invoice is already paid. What should happen?",
+"A verified payment moves Pending → Paid. Receiving the same event again keeps the invoice Paid and must leave the credited amount unchanged. Use the event or operation identity to recognise the replay."
+]
 },
 "19": {
 "title": "Entity relationship diagrams",
 "goal": "Derive entities, keys, cardinality and optionality from sample records. Test whether the model preserves history.",
-"href": "software-design/data-deployment-process-diagrams.html#topic-19"
+"href": "software-design/data-deployment-process-diagrams.html#topic-19",
+"recall": [
+"A student can enrol in many courses and repeat a course in a later term. Many students take each course. What relationship should the database remember to preserve both attempts?",
+"Use an enrolment record referencing one student and one course, with the term and an attempt identifier where needed. Each side can have many enrolments. A unique student–course pair alone would block a repeat."
+]
 },
 "20": {
 "title": "Data flow diagrams",
 "goal": "Follow one field through transformations, stores and external recipients. Mark where sensitive information crosses a trust boundary.",
-"href": "software-design/data-deployment-process-diagrams.html#topic-20"
+"href": "software-design/data-deployment-process-diagrams.html#topic-20",
+"recall": [
+"An app sends a courier a delivery address and stores the original order. Sketch where to check that a customer’s private order notes stay inside the business.",
+"Draw Order store → Dispatch transformation → Courier, marking the external boundary. Label the outgoing address fields. Inspect the transformed payload so private notes cannot cross with the address."
+]
 },
 "21": {
 "title": "Deployment diagrams",
 "goal": "Place running instances on hosts, networks and zones. Remove a shared dependency and trace which paths survive.",
-"href": "software-design/data-deployment-process-diagrams.html#topic-21"
+"href": "software-design/data-deployment-process-diagrams.html#topic-21",
+"recall": [
+"Two API instances run in different zones but both need a single database in zone A. What survives loss of zone A on your deployment sketch?",
+"Cross out the first instance and the database. The instance in zone B still runs, but requests that require that database fail until a reachable copy can take over."
+]
 },
 "22": {
 "title": "Timing and concurrency diagrams",
 "goal": "Align two timelines to reveal overlap, ordering and contention. Mark the exact point where a race changes the outcome.",
-"href": "software-design/behaviour-diagrams.html#topic-22"
+"href": "software-design/behaviour-diagrams.html#topic-22",
+"recall": [
+"Two sessions read a free parking bay. Each can then insert a reservation without rechecking or facing a uniqueness constraint. Draw the shortest interleaving that exposes the race.",
+"A reads free, B reads free, A reserves, then B reserves. The reads overlap the window before a claim is protected. One atomic claim or a uniqueness rule must reject the second reservation."
+]
 },
 "23": {
 "title": "Business process modelling",
 "goal": "Use swimlanes and Business Process Model and Notation (BPMN) to show handoffs, human tasks, messages and deadlines.",
-"href": "software-design/data-deployment-process-diagrams.html#topic-23"
+"href": "software-design/data-deployment-process-diagrams.html#topic-23",
+"recall": [
+"An expense claim needs approval by a manager before Finance pays it. Sketch who acts after a rejection and where a corrected claim goes.",
+"Use employee, manager and Finance lanes. A rejection returns the claim to the employee for correction and then to the manager for a fresh decision. Only the approval path reaches Finance."
+]
 },
 "24": {
 "title": "Architecture diagram review",
 "goal": "Check a drawing against a concrete request. Find missing actors, ambiguous arrows, mixed levels and assumptions presented as facts.",
-"href": "software-design/drawing-systems.html#topic-24"
+"href": "software-design/drawing-systems.html#topic-24",
+"recall": [
+"A diagram shows a double-headed arrow labelled “sync” between Stock and Shop. What would you redraw to answer who can change availability?",
+"Show which system accepts stock changes and name each message. If Stock owns availability, draw Shop requesting a reservation and Stock returning the result. Label any separate updates to the shop’s copy."
+]
 },
 "25": {
 "title": "Reverse engineering diagrams",
 "goal": "Reconstruct a bike return from routes, traces and stored records. The same rider sees a stale fare in two scenarios. Find where each trace first shows the wrong version.",
-"href": "software-design/drawing-systems.html#topic-25"
+"href": "software-design/drawing-systems.html#topic-25",
+"recall": [
+"The database records parcel status v9. A matching trace shows v9 leaving the API, v8 leaving the gateway and v8 on screen. Where should you investigate first?",
+"The first observed mismatch is between the API response and gateway output. Inspect cache selection and response transformation for that request before investigating the screen."
+]
 },
 "26": {
 "title": "Requirement analysis",
 "goal": "Turn a request such as “add a cache” into a problem statement. Identify the affected user and the observation that would demonstrate improvement.",
-"href": "software-design/requirements-to-contracts.html#topic-26"
+"href": "software-design/requirements-to-contracts.html#topic-26",
+"recall": [
+"A warehouse supervisor asks you to add a cache because pickers wait after each scan. What problem would you define before choosing a fix?",
+"Measure how long pickers wait from scanning to seeing the next bin during busy shifts. Check the slow part of that path and how fresh the bin location must be before deciding whether caching helps."
+]
 },
 "27": {
 "title": "Functional requirements",
 "goal": "Describe a behaviour through inputs, preconditions, observable outputs and changes to stored state.",
-"href": "software-design/requirements-to-contracts.html#topic-27"
+"href": "software-design/requirements-to-contracts.html#topic-27",
+"recall": [
+"Write a testable rule for cancelling an unshipped order. A shipped order cannot be cancelled.",
+"Given an unshipped, active order and an authorised cancellation, record Cancelled and return confirmation. For a shipped order, return a refusal and preserve its shipped state."
+]
 },
 "28": {
 "title": "Non-functional requirements",
 "goal": "Turn “fast” or “reliable” into a measurable target with a workload, observation window and acceptable failure rate.",
-"href": "software-design/requirements-to-contracts.html#topic-28"
+"href": "software-design/requirements-to-contracts.html#topic-28",
+"recall": [
+"A team promises a “fast” ticket search. Give one target that a load test could actually disprove.",
+"For example, at 100 searches per second over 30 minutes, at least 99% of submitted searches must return valid results within 800 ms as measured by the client. Count errors and timeouts as misses."
+]
 },
 "29": {
 "title": "Constraints and assumptions",
 "goal": "Separate hard limits from estimates. Identify the uncertain fact most likely to reverse a design decision.",
-"href": "software-design/requirements-to-contracts.html#topic-29"
+"href": "software-design/requirements-to-contracts.html#topic-29",
+"recall": [
+"By contract, payroll must finish within 20 minutes. One worker processes 100 records per minute. The team expects 1,800 records. Which fact could reverse the one-worker decision?",
+"The deadline is fixed and the volume is an estimate. With no overhead a worker handles 2,000 records in 20 minutes. Check peak batch size and overhead before relying on the 200-record margin."
+]
 },
 "30": {
 "title": "Use cases and scenarios",
 "goal": "Follow a user's goal through the main path, alternatives, interruptions and recovery. Specify what the user sees at each exit.",
-"href": "software-design/requirements-to-contracts.html#topic-30"
+"href": "software-design/requirements-to-contracts.html#topic-30",
+"recall": [
+"A traveller submits a visa application and the browser closes. What recovery paths let them finish without submitting a second application accidentally?",
+"On return, look up the original application. Show a receipt if accepted, show pending while unresolved, or allow editing and resubmission once the draft is confirmed unsubmitted."
+]
 },
 "31": {
 "title": "Edge case discovery",
 "goal": "Vary boundaries, identity, timing, order and repetition to discover cases a single successful example misses.",
-"href": "software-design/requirements-to-contracts.html#topic-31"
+"href": "software-design/requirements-to-contracts.html#topic-31",
+"recall": [
+"A discount belongs to one account, expires at noon and can be used once. Which small set of variations could expose hidden boundary bugs?",
+"Try just before, exactly at and just after noon. Then change only the account, replay the same use and race two distinct purchases. Check the agreed cutoff and that only one purchase gets the benefit."
+]
 },
 "32": {
 "title": "Business rules and invariants",
 "goal": "Express a condition that must always hold. Find every writer capable of breaking it and locate the enforcement point.",
-"href": "software-design/requirements-to-contracts.html#topic-32"
+"href": "software-design/requirements-to-contracts.html#topic-32",
+"recall": [
+"A library member may borrow at most five books. A desk app and a night import can both issue loans. Where should the rule be enforced?",
+"Every writer must pass through the same protected loan decision. Serialise changes for that member and check the current count with the new loan in one transaction so two writers cannot both take the fifth slot."
+]
 },
 "33": {
 "title": "Decision tables",
 "goal": "Map combinations of conditions to outcomes. Find gaps, contradictory rules and cases that can safely share an outcome.",
-"href": "software-design/requirements-to-contracts.html#topic-33"
+"href": "software-design/requirements-to-contracts.html#topic-33",
+"recall": [
+"A policy says “members enter free” and “everyone pays on weekends”. Draw the conflicting row. Which other row is still unspecified?",
+"A member on a weekend matches both rules, so the owner must choose precedence or an exception. A non-member on a weekday matches neither rule and needs an explicit default."
+]
 },
 "34": {
 "title": "API contract design",
 "goal": "Specify requests, responses, errors and retry semantics. Work through what a client can safely assume after a timeout.",
-"href": "software-design/requirements-to-contracts.html#topic-34"
+"href": "software-design/requirements-to-contracts.html#topic-34",
+"recall": [
+"A client times out while creating a shipping label. Which contract terms let it recover without buying a second label?",
+"Define an operation key scoped to the caller, the replay window, and a way to retrieve the original result. Reuse the key with the same request during that window. Reject conflicting payloads and reconcile uncertain results."
+]
 },
 "35": {
 "title": "Technical design documents",
 "goal": "Combine scope, diagrams, constraints and decisions into a proposal from which another engineer can implement and test a change.",
-"href": "software-design/requirements-to-contracts.html#topic-35"
+"href": "software-design/requirements-to-contracts.html#topic-35",
+"recall": [
+"A proposal says “move photo uploads to a worker”. What would you add so a second engineer can test what happens when the worker crashes?",
+"Specify where the upload and job become durable, the status shown to the user and who retries. Draw a crash after storing the photo but before completion. Test that recovery produces one visible photo and a final outcome."
+]
 },
 "36": {
 "title": "Cohesion and coupling",
 "goal": "Examine what changes together and which dependencies force unrelated components to change together.",
-"href": "software-design/separation-of-concerns-coupling-and-cohesion.md#topic-36"
+"href": "software-design/separation-of-concerns-coupling-and-cohesion.md#topic-36",
+"recall": [
+"A tax change requires edits in checkout and PDF generation. A font change also requires a checkout release. What boundary would reduce both kinds of coupling?",
+"Keep the tax calculation and its rounding rules together. Give the PDF formatter the recorded line totals through a stable receipt model. The formatter owns fonts and consumes the tax result without recalculating it."
+]
 },
 "37": {
 "title": "Separation of concerns",
 "goal": "Separate policy, coordination and infrastructure in one feature. Follow a rule change to see which responsibilities still leak.",
-"href": "software-design/separation-of-concerns-coupling-and-cohesion.md#topic-37"
+"href": "software-design/separation-of-concerns-coupling-and-cohesion.md#topic-37",
+"recall": [
+"A handler parses HTTP, decides whether a waiver applies and sends a vendor refund. What should change when the waiver threshold moves?",
+"The threshold belongs in the waiver policy. The handler translates the request, the application coordinates the decision and refund, and a vendor adapter sends it. Test the new threshold directly against the policy."
+]
 },
 "38": {
 "title": "Information hiding",
 "goal": "Choose what an interface promises and which implementation decisions can change without affecting its callers.",
-"href": "software-design/separation-of-concerns-coupling-and-cohesion.md#topic-38"
+"href": "software-design/separation-of-concerns-coupling-and-cohesion.md#topic-38",
+"recall": [
+"A file store may move from local disk to object storage. Clients currently open absolute disk paths. What stable promise could hide that choice?",
+"Return an opaque document ID and expose a read operation with defined access checks and missing-file behaviour. Each storage implementation translates the ID internally, so callers can use the same operation after migration."
+]
 },
 "39": {
 "title": "Dependency management",
 "goal": "Compare runtime calls with source dependencies. Break a cycle while keeping ownership of the business rule clear.",
-"href": "software-design/separation-of-concerns-coupling-and-cohesion.md#topic-39"
+"href": "software-design/separation-of-concerns-coupling-and-cohesion.md#topic-39",
+"recall": [
+"A pricing module imports a vendor tax client which also imports pricing types. How can pricing still ask for a quote without the import cycle?",
+"Define a tax quote interface and the required data types in the pricing core. Have the vendor adapter implement it and wire them together outside both. The runtime call goes outward while the adapter depends on the core interface."
+]
 },
 "40": {
 "title": "Layered architecture",
 "goal": "Trace a request across presentation, application, domain and persistence responsibilities. Identify layers that add no useful behaviour.",
-"href": "software-design/architecture-boundaries.html#topic-40"
+"href": "software-design/architecture-boundaries.html#topic-40",
+"recall": [
+"Trace a request to extend a loan through presentation, application, domain and storage. Which layer owns the maximum extension rule?",
+"The endpoint parses the request. The use case loads the loan and coordinates the update, the domain checks the extension limit and the repository saves the allowed result. A layer that only forwards calls deserves scrutiny."
+]
 },
 "41": {
 "title": "Hexagonal and clean architecture",
 "goal": "Use ports and adapters to isolate business rules. Test whether an external provider can change without rewriting policy.",
-"href": "software-design/architecture-boundaries.html#topic-41"
+"href": "software-design/architecture-boundaries.html#topic-41",
+"recall": [
+"A lending application checks identity through a supplier. How would you replace the supplier without rewriting the lending rule?",
+"Define an identity-check port using outcomes the lending rule understands. An adapter maps each supplier’s responses and errors into those outcomes. Test that both handle an inconclusive check according to the same contract."
+]
 },
 "42": {
 "title": "Modular monoliths",
 "goal": "Give modules explicit contracts inside a shared deployment. Detect shortcuts through another module's tables or internals.",
-"href": "software-design/architecture-boundaries.html#topic-42"
+"href": "software-design/architecture-boundaries.html#topic-42",
+"recall": [
+"Checkout reads a private warehouse table in the same deployed application. How could a modular monolith preserve inventory ownership?",
+"Give Warehouse a public availability query and reservation operation. Checkout calls these contracts in process. Warehouse keeps its own tables private and can change their layout without rewriting Checkout."
+]
 },
 "43": {
 "title": "Microservices architecture",
 "goal": "Weigh independent deployment against network failure, consistency and operating costs. Recognise a distributed monolith.",
-"href": "software-design/architecture-boundaries.html#topic-43"
+"href": "software-design/architecture-boundaries.html#topic-43",
+"recall": [
+"Three services share tables, require coordinated releases and call one another on every checkout. What evidence would justify keeping a separate network boundary?",
+"Look for a capability that owns its data and can release, scale or fail independently. The shared tables and release coupling suggest a distributed monolith. A separate deployment needs enough independence to justify its operational cost."
+]
 },
 "44": {
 "title": "Domain-driven design",
 "goal": "Compare what Sales, Fulfillment and Billing each know about one order. Use bounded contexts to separate meanings and aggregates to protect rules. See a worked fulfilment example.",
-"href": "software-design/domain-driven-design.md#domain-driven-design-in-fulfillment"
+"href": "software-design/domain-driven-design.md#domain-driven-design-in-fulfillment",
+"recall": [
+"An order for four items is paid, but only two items have shipped. How can you model both facts and prevent a fifth item from being dispatched?",
+"Billing tracks settlement and Fulfillment tracks quantities for the same order ID. The fulfillment aggregate enforces that dispatched quantity cannot exceed the authorised quantity when it accepts another shipment."
+]
 },
 "45": {
 "title": "Service boundary design",
 "goal": "Compare two ways to split a workflow using data ownership, change frequency, failure isolation and team capacity.",
-"href": "software-design/architecture-evolution.html#topic-45"
+"href": "software-design/architecture-evolution.html#topic-45",
+"recall": [
+"A team of three must keep sold seats within venue capacity while scaling email delivery separately. Where would you draw a service boundary?",
+"Keep seat allocation and the capacity check under one transactional owner. Email can consume confirmed reservations independently. A separately scaled worker may give the team enough isolation without another public service."
+]
 },
 "46": {
 "title": "Event-driven architecture",
 "goal": "Distinguish facts from commands. Trace a business event through independent consumers and identify hidden ordering assumptions.",
-"href": "software-design/architecture-evolution.html#topic-46"
+"href": "software-design/architecture-evolution.html#topic-46",
+"recall": [
+"An event called SendReceipt is broadcast after a sale. How would you express the completed business fact and avoid relying on the stock consumer finishing first?",
+"Publish SaleConfirmed with the sale ID. Receipt and stock consumers can react independently. If the receipt needs a stock result, make that dependency explicit and wait for the relevant outcome."
+]
 },
 "47": {
 "title": "Design patterns and applicability",
 "goal": "Start with a recurring design problem. Compare a direct implementation with a pattern and identify the change that justifies the extra structure.",
-"href": "software-design/architecture-evolution.html#topic-47"
+"href": "software-design/architecture-evolution.html#topic-47",
+"recall": [
+"A postage function has one flat rate. A second carrier will price by weight and change its rate monthly. When would a strategy interface earn its cost?",
+"A single fixed price can stay a simple function. Once carriers need independent pricing rules, a common quote operation with separate strategies lets each vary and be tested without changing dispatch."
+]
 },
 "48": {
 "title": "Extensibility and maintainability",
 "goal": "Test a design against two credible future changes. Identify the smallest interface that keeps both affordable.",
-"href": "software-design/architecture-evolution.html#topic-48"
+"href": "software-design/architecture-evolution.html#topic-48",
+"recall": [
+"A report currently writes CSV to disk. Teams expect JSON next month and cloud storage later. Which two changes should stay independent?",
+"Separate rendering rows into bytes from delivering those bytes to a destination. JSON adds a renderer and cloud storage adds a destination. Either can reuse the existing implementation of the other."
+]
 },
 "49": {
 "title": "Evolutionary architecture",
 "goal": "Plan incremental moves between architectural designs while old and new components coexist.",
-"href": "software-design/architecture-evolution.html#topic-49"
+"href": "software-design/architecture-evolution.html#topic-49",
+"recall": [
+"A new search service must replace the old one without a cutover outage. What would you compare before routing real results to users?",
+"Keep the old service serving users while replaying representative read requests against the new one. Compare correctness, freshness and latency. Shift traffic gradually and keep the old index current until rollback is no longer needed."
+]
 },
 "50": {
 "title": "Architecture anti-patterns",
 "goal": "Recognise shared ownership, excessive indirection and coordinated releases. Find the pressure that created each problem before proposing a fix.",
-"href": "software-design/architecture-evolution.html#topic-50"
+"href": "software-design/architecture-evolution.html#topic-50",
+"recall": [
+"Every database column rename forces four teams to release together after they began querying one table directly for convenience. What caused the pattern and how would you unwind it?",
+"Direct access saved integration time but made the physical schema a shared contract. Assign one owner, introduce a stable query interface and migrate each reader before retiring the old column."
+]
 },
 "51": {
 "title": "Data modelling",
 "goal": "Translate business facts into a logical model, then choose a physical representation. Test update anomalies and historical queries.",
-"href": "database/database-design-and-sql-optimization-native.html#schema"
+"href": "database/database-design-and-sql-optimization-native.html#schema",
+"recall": [
+"A customer changes address. Future deliveries should use the new address, while last year’s invoices must still show the original. Which facts should the model store?",
+"Keep the current address on the customer and capture the billing address used when each invoice was issued, either as a snapshot or an immutable version reference. A join to today’s address would rewrite history."
+]
 },
 "52": {
 "title": "Data ownership",
 "goal": "Decide which system can settle conflicting values. Define who may write, who holds a copy and how discrepancies are corrected.",
-"href": "database/choosing-and-operating-storage.html#topic-52"
+"href": "database/choosing-and-operating-storage.html#topic-52",
+"recall": [
+"The loyalty ledger shows 90 points while the dashboard shows 120. Only the ledger may apply credits. How should support resolve this disagreement?",
+"Verify the member’s ledger entries and last processed version on the dashboard. Rebuild or advance the dashboard copy from the authoritative ledger. A missing credit requires a validated ledger adjustment."
+]
 },
 "53": {
 "title": "Database selection",
 "goal": "Compare relational, document, key-value and graph stores against the same access patterns, constraints and operational costs.",
-"href": "database/choosing-and-operating-storage.html#topic-53"
+"href": "database/choosing-and-operating-storage.html#topic-53",
+"recall": [
+"A small team needs unique seat claims, atomic updates to sale and seat records, and reports joining shows to sales. Which database model would you try first and why?",
+"Start with a relational store. A unique seat claim per show and local transactions fit the write rules, and joins serve the reports. A key-value design would need explicit plans for those cross-record operations."
+]
 },
 "54": {
 "title": "Database internals",
 "goal": "Trace a lookup through pages, buffers and a B-tree index. Follow a write through persistence and recovery.",
-"href": "database/choosing-and-operating-storage.html#topic-54"
+"href": "database/choosing-and-operating-storage.html#topic-54",
+"recall": [
+"A database uses a B-tree and write-ahead logging. A lookup is warm, then a committed update survives a crash before its data page reaches disk. Explain both observations.",
+"Cached index and data pages can satisfy the read in memory. With durable commits, the database has flushed the required log records and can redo the update during recovery even if the stored data page was behind."
+]
 },
 "55": {
 "title": "Data access patterns",
 "goal": "Design queries and indexes around real filters, joins and ordering. Compare execution plans as the data distribution changes.",
-"href": "database/database-design-and-sql-optimization-native.html#indexes"
+"href": "database/database-design-and-sql-optimization-native.html#indexes",
+"recall": [
+"A screen shows the latest 20 orders for one shop, breaking timestamp ties by descending order ID. What index order would you test first?",
+"Try a B-tree on shop ID, creation time descending, then order ID descending. The shop equality narrows the range and the next keys match the sort. Check rows scanned and sorting in the actual plan for busy and quiet shops."
+]
 },
 "56": {
 "title": "Transactions and ACID",
 "goal": "Trace a commit, rollback and crash. Distinguish the database guarantees from the business rules the application must enforce.",
-"href": "java/database-transactions-and-spring-transactional.md#2-acid-from-guarantees-to-production-mechanisms"
+"href": "java/database-transactions-and-spring-transactional.md#2-acid-from-guarantees-to-production-mechanisms",
+"recall": [
+"An atomic transfer debits £40 and credits £30 with no fees. Both writes commit. Which rule did the transaction fail to protect?",
+"Both writes committed together, satisfying atomicity. Conservation failed because £10 disappeared. Enforce matching amounts in the transfer logic or an appropriate constraint and test that a failed transfer rolls back both entries."
+]
 },
 "57": {
 "title": "Isolation and concurrency anomalies",
 "goal": "Interleave two transactions to reproduce lost updates, dirty reads and write skew. Check which behaviours the chosen database permits.",
-"href": "database/consistency-and-recovery.html#topic-57"
+"href": "database/consistency-and-recovery.html#topic-57",
+"recall": [
+"Two doctors each read that both are on call. Each independently removes their own row under snapshot isolation. How can the rota end up empty?",
+"Both snapshots show cover and the transactions change different rows. If the database allows both commits, the combined result violates the minimum staffing rule. This is write skew."
+]
 },
 "58": {
 "title": "Locking and concurrency control",
 "goal": "Compare conditional updates, version checks and locks under contention. Describe what the losing writer should do.",
-"href": "database/consistency-and-recovery.html#topic-58"
+"href": "database/consistency-and-recovery.html#topic-58",
+"recall": [
+"Two editors load article version 7. The first saves version 8. How can the second detect a conflict without holding a lock while typing?",
+"Save only where the article ID and expected version 7 still match, incrementing the version atomically. Zero changed rows signals a conflict or deletion. Reload and reconcile before attempting another save."
+]
 },
 "59": {
 "title": "Consistency models",
 "goal": "Express what a reader may observe after a write. Distinguish read-your-writes, eventual consistency and linearizability with timelines.",
-"href": "database/consistency-and-recovery.html#topic-59"
+"href": "database/consistency-and-recovery.html#topic-59",
+"recall": [
+"After Ada saves a new display name she sees it immediately. A friend starts a read after the save completes and sees the old name. There were no other writes. Which guarantees fit?",
+"Ada’s experience is consistent with read-your-writes. With no intervening change, the friend’s later stale read rules out linearizability for that name. Eventual convergence would still allow temporary staleness."
+]
 },
 "60": {
 "title": "Replication and partitioning",
 "goal": "Draw copies and partitions separately. Predict the impact of lag, a hot key, node loss and rebalancing.",
-"href": "database/consistency-and-recovery.html#topic-60"
+"href": "database/consistency-and-recovery.html#topic-60",
+"recall": [
+"A database divides accounts by customer ID and keeps three copies of each partition. A single customer now dominates writes. Why might adding a partition fail to help?",
+"That customer’s writes still land on one partition unless the key or routing changes. Replicas keep copies of the same writes. Splitting a hot customer requires a partitioning scheme that preserves the required ordering and rules."
+]
 },
 "61": {
 "title": "Distributed transactions",
 "goal": "Compare atomic commitment with workflows that expose intermediate states. Identify where compensation can restore a business outcome.",
-"href": "database/consistency-and-recovery.html#topic-61"
+"href": "database/consistency-and-recovery.html#topic-61",
+"recall": [
+"An airline and a hotel cannot join one transaction. The flight is reserved but the room fails. What must the booking service expose and recover?",
+"Show a pending or partially reserved trip until the workflow settles. Try another room if allowed or cancel the flight under its terms. Record the outcome and surface unresolved cancellation for follow-up."
+]
 },
 "62": {
 "title": "Data lifecycle management",
 "goal": "Follow a record through retention, archival and deletion, including replicas, derived copies and restoration from backups.",
-"href": "database/choosing-and-operating-storage.html#topic-62"
+"href": "database/choosing-and-operating-storage.html#topic-62",
+"recall": [
+"A deleted profile reappears after yesterday’s backup is restored. What must a recovery plan do before making the restored system available?",
+"Reapply the authoritative deletion records newer than the backup and verify replicas, caches and derived indexes. Keep restored data isolated until checks pass and retire backup copies under the retention policy."
+]
 },
 "63": {
 "title": "Schema evolution and migration",
 "goal": "Expand a schema, migrate existing rows, verify readers and retire the old shape. Locate the last safe rollback point.",
-"href": "database/choosing-and-operating-storage.html#topic-63"
+"href": "database/choosing-and-operating-storage.html#topic-63",
+"recall": [
+"You are replacing a price in whole dollars with a cents column. Old binaries can only read dollars. When does rolling back to them become unsafe?",
+"Backfill and verify cents while keeping both representations equivalent. The first fractional-dollar value breaks that equivalence because an old reader loses precision. Retire old readers or block fractional writes until the rollback window closes."
+]
 },
 "64": {
 "title": "Networking fundamentals",
 "goal": "Follow DNS resolution, connection establishment and an HTTP exchange. Distinguish connection failures from slow responses.",
-"href": "production/network-requests-and-retries.html#topic-64"
+"href": "production/network-requests-and-retries.html#topic-64",
+"recall": [
+"A fresh HTTPS request resolves its host quickly. TCP connects in 20 ms and TLS finishes in 40 ms. Most of the delay comes after the request is sent. What would you inspect next?",
+"Measure time to first response byte and correlate the request with proxy and server traces. Server queueing, downstream work or network delay could explain the wait. The early connection phases account for little of it."
+]
 },
 "65": {
 "title": "Request lifecycle",
 "goal": "Trace a request across process boundaries. Reconcile browser time, server time, pool waits and overlapping downstream calls.",
-"href": "production/production-request-lifecycle.md#topic-65"
+"href": "production/production-request-lifecycle.md#topic-65",
+"recall": [
+"An API waits 25 ms for a connection, then starts two calls together lasting 80 and 120 ms. Both must finish. A final write takes 15 ms. What is the shortest elapsed time?",
+"The parallel stage takes 120 ms because the slower call determines when the write can start. Adding the 25 ms wait and 15 ms write gives 160 ms before any additional overhead."
+]
 },
 "66": {
 "title": "Synchronous vs asynchronous communication",
 "goal": "Decide which result a caller needs immediately, where work can wait and how completion becomes visible.",
-"href": "production/network-requests-and-retries.html#topic-66"
+"href": "production/network-requests-and-retries.html#topic-66",
+"recall": [
+"A video upload finishes in seconds but conversion takes ten minutes. What can the API honestly promise on the first response, and how will the user see completion?",
+"Once the upload and conversion request are durable, return an accepted job ID. Expose a status lookup or notify the user after conversion. A playable link belongs in the successful result."
+]
 },
 "67": {
 "title": "Partial failures",
 "goal": "Compare a request that never arrived with one that committed and lost its reply. Determine what the caller can prove.",
-"href": "software-design/reliable-asynchronous-operations.md#topic-67"
+"href": "software-design/reliable-asynchronous-operations.md#topic-67",
+"recall": [
+"A vending machine sends a dispense request and receives no reply. Sketch two histories that fit the same timeout. Why would a second request be risky?",
+"The request may have been lost, or the machine may have dispensed the item before its reply vanished. A second request could dispense twice. Check the operation record or use a verified replay protocol."
+]
 },
 "68": {
 "title": "Idempotency",
 "goal": "Give a business operation a stable identity. Handle simultaneous retries, conflicting inputs and expired records.",
-"href": "software-design/reliable-asynchronous-operations.md#topic-68"
+"href": "software-design/reliable-asynchronous-operations.md#topic-68",
+"recall": [
+"Two clients on one account submit identical £20 refunds simultaneously with one key in the same idempotency scope. Later a £30 refund arrives with that key. What should the service do?",
+"Atomically claim the key in its caller’s scope and bind it to the request. A matching duplicate sees the original status or result. Reject the conflicting amount and preserve the original operation identity on any downstream retry."
+]
 },
 "69": {
 "title": "Retry strategies",
 "goal": "Allocate a timeout and attempt budget across layers. Calculate retry amplification and compare backoff with and without jitter.",
-"href": "production/network-requests-and-retries.html#topic-69"
+"href": "production/network-requests-and-retries.html#topic-69",
+"recall": [
+"Three nested layers each make up to three attempts per call. If every attempt fails, how many times could the deepest dependency be called? How would you reduce the surge?",
+"Each outer attempt can trigger three middle attempts and each of those three inner attempts, giving 27 calls. Give one layer the retry budget, respect the deadline and use backoff with jitter where replay is safe."
+]
 },
 "70": {
 "title": "Message queues and brokers",
 "goal": "Trace publication, buffering, delivery and acknowledgement. Pause a consumer and estimate how long recovery takes.",
-"href": "production/message-queues-and-delivery.html#topic-70"
+"href": "production/message-queues-and-delivery.html#topic-70",
+"recall": [
+"A queue starts empty, then its consumer pauses for 30 seconds while 40 messages arrive each second. After restart it processes 100 per second. How long to drain while arrivals continue?",
+"The pause adds 1,200 messages. Processing exceeds arrivals by 60 per second, so the backlog clears in 20 seconds if both rates hold and there are no retries."
+]
 },
 "71": {
 "title": "Delivery guarantees",
 "goal": "Crash a consumer on either side of an effect and its acknowledgement. Separate delivery guarantees from guarantees about business effects.",
-"href": "production/message-queues-and-delivery.html#topic-71"
+"href": "production/message-queues-and-delivery.html#topic-71",
+"recall": [
+"A worker prints a shipping label and crashes before acknowledging its message. What could redelivery do, and what changes if it acknowledges before printing?",
+"Redelivery can print a second label unless the printer recognises the job identity. Acknowledging first risks losing the print when the worker crashes after acknowledgement. The broker alone cannot verify the physical effect."
+]
 },
 "72": {
 "title": "Transactional outbox and inbox",
 "goal": "Couple intent to a database commit. Trace duplicate publication and show where a receiving transaction can suppress a repeat.",
-"href": "software-design/reliable-asynchronous-operations.md#topic-72"
+"href": "software-design/reliable-asynchronous-operations.md#topic-72",
+"recall": [
+"A worker publishes a confirmed order from an outbox and crashes before marking it sent. How can the receiving warehouse avoid reserving stock twice?",
+"Reuse the stable event ID when the outbox republishes. In the warehouse, insert a unique inbox receipt and reserve stock in one local transaction. A repeated ID skips the stock change."
+]
 },
 "73": {
 "title": "Saga and compensation",
 "goal": "Model a multi-step operation with local commits. Decide what can be undone, what needs correction and who tracks progress.",
-"href": "software-design/state-machines-and-business-workflows.md#topic-73"
+"href": "software-design/state-machines-and-business-workflows.md#topic-73",
+"recall": [
+"A florist charges a customer and sends an order confirmation. The supplier then rejects the order. Which effects can the recovery workflow reverse?",
+"Track a refund against the original charge. The email may already have arrived and cannot reliably be recalled. Send a correction. Record each step and escalate a failed refund until resolved."
+]
 },
 "74": {
 "title": "Distributed coordination",
 "goal": "Explore leases, leader election and stale owners. Show why a resource may need to reject an old writer after takeover.",
-"href": "software-design/distributed-concurrency.md#topic-74"
+"href": "software-design/distributed-concurrency.md#topic-74",
+"recall": [
+"A lease holder pauses, loses its lease and resumes after a new owner takes over. How can the shared store prevent an old write from overwriting the new owner’s result?",
+"Give each owner an increasing fencing token. Have the store register the new token and atomically reject writes with older tokens. A paused worker may still believe it owns the lease."
+]
 },
 "75": {
 "title": "Time and ordering",
 "goal": "Compare wall clocks, sequence numbers and causal order. Reconstruct what can be known from conflicting timestamps.",
-"href": "production/operating-through-failures.html#topic-75"
+"href": "production/operating-through-failures.html#topic-75",
+"recall": [
+"A receiver’s clock puts a message’s arrival one minute before the sending service’s dispatch timestamp. The trace confirms the same message. What order can you establish, and what remains unknown?",
+"The send caused the receipt, so it occurred first. Clock skew can invert the logged times. Those two wall-clock readings alone cannot establish the network delay."
+]
 },
 "76": {
 "title": "Circuit breakers and bulkheads",
 "goal": "Limit the damage caused by a slow dependency. Compare stopping calls with isolating capacity and test recovery.",
-"href": "production/operating-through-failures.html#topic-76"
+"href": "production/operating-through-failures.html#topic-76",
+"recall": [
+"A slow tax service consumes every checkout worker before the first timeout. Draw two protections and explain how calls can resume.",
+"Reserve capacity for other work. Bound concurrent tax calls and reject or defer excess requests without blocking checkout workers. Open a circuit after sustained failures. Admit a few probes and restore traffic only if they succeed."
+]
 },
 "77": {
 "title": "Graceful degradation",
 "goal": "Identify what users can still do when a dependency fails. Decide which results can be stale and which operations must stop.",
-"href": "production/operating-through-failures.html#topic-77"
+"href": "production/operating-through-failures.html#topic-77",
+"recall": [
+"A bike rental kiosk loses contact with the fleet service. Can it show yesterday’s map and unlock a bike for a new rental?",
+"Label the map with its age and let people browse. Keep new rentals closed until the kiosk can verify current availability and obtain an exclusive grant, since a stale map can show a bike already rented."
+]
 },
 "78": {
 "title": "Failure recovery and reconciliation",
 "goal": "Find incomplete work, compare independent records and design a repeatable repair with an audit trail.",
-"href": "software-design/reliable-asynchronous-operations.md#topic-78"
+"href": "software-design/reliable-asynchronous-operations.md#topic-78",
+"recall": [
+"The carrier billed us for shipment S8, yet our dispatch row still says pending. How would you repair it safely if the repair job can run twice?",
+"A bill might only cover a label. Verify dispatch with the carrier against the original reference and destination. Keep ambiguous cases pending for investigation. On confirmation, record evidence and conditionally update the pending row in one transaction. A repeat run must skip completed rows."
+]
 },
 "79": {
 "title": "Disaster recovery",
 "goal": "Translate tolerable downtime and data loss into recovery targets. Validate the plan by restoring data and checking application behaviour.",
-"href": "production/operating-through-failures.html#topic-79"
+"href": "production/operating-through-failures.html#topic-79",
+"recall": [
+"A service may lose 10 minutes of data and must resume within 45 minutes. A restore reaches data from 8 minutes before failure, but the first successful checkout takes 52 minutes. Which targets passed?",
+"The 8-minute gap meets the 10-minute recovery point objective. Checkout missed the recovery time objective by 7 minutes because recovery includes the steps needed for customers to complete a purchase."
+]
 },
 "80": {
 "title": "Capacity estimation",
 "goal": "Estimate requests, bytes, storage growth and concurrent work. State units and assumptions, then compare peak demand with the daily average.",
-"href": "production/performance-and-capacity.html#topic-80"
+"href": "production/performance-and-capacity.html#topic-80",
+"recall": [
+"A sensor network sends 864,000 reports per day at 2 KB each, with 6,000 in its busiest minute. Estimate daily raw storage and compare average arrival rates.",
+"Using decimal units and one stored copy, 864,000 × 2 KB gives 1.728 GB per day. The daily mean is 10 reports per second and the busiest minute averages 100 per second, with potentially sharper bursts inside it."
+]
 },
 "81": {
 "title": "Latency and throughput",
 "goal": "Relate response times, completions and concurrent requests. Explain why a good average can hide a painful tail.",
-"href": "production/performance-and-capacity.html#topic-81"
+"href": "production/performance-and-capacity.html#topic-81",
+"recall": [
+"A search service completes 200 requests per second. Of every 100 searches, 98 take 50 ms and two take 5 seconds. What would the mean and p99 tell you?",
+"The mean is 149 ms, while the nearest-rank p99 is 5 seconds because rank 99 falls in the slow group. At that mix about four searches per second take five seconds each, even with steady throughput."
+]
 },
 "82": {
 "title": "Queueing theory",
 "goal": "Apply Little's Law over a stable interval with one consistent boundary. Explore how variability and saturation affect waiting time.",
-"href": "production/performance-and-capacity.html#topic-82"
+"href": "production/performance-and-capacity.html#topic-82",
+"recall": [
+"A stable workshop finishes 12 repairs per hour. Repairs average 30 minutes waiting and 15 minutes on the bench. How many repairs are present on average, and how many are waiting?",
+"Apply Little’s Law at each boundary. The whole shop averages 12 × 0.75 = 9 repairs, of which 12 × 0.5 = 6 are waiting and 3 are on the bench."
+]
 },
 "83": {
 "title": "Bottleneck analysis",
 "goal": "Identify the resource limiting throughput. Predict where the limit will move after one specific optimisation.",
-"href": "production/performance-and-capacity.html#topic-83"
+"href": "production/performance-and-capacity.html#topic-83",
+"recall": [
+"Each video needs one decode, one resize and one write. These independent stages sustain 80, 35 and 50 videos per second. What changes if you double resize capacity?",
+"Resize initially limits the pipeline to 35 videos per second. At 70 resizes per second the write stage becomes the bottleneck, capping steady output at 50 if demand is sufficient."
+]
 },
 "84": {
 "title": "Resource management",
 "goal": "Trace competition for CPU, memory, disk, connections and worker threads. Find which resource a blocked task still holds.",
-"href": "production/performance-and-capacity.html#topic-84"
+"href": "production/performance-and-capacity.html#topic-84",
+"recall": [
+"Four workers each hold a database connection while waiting for a remote PDF. The pool contains four connections and CPU is idle. Why can a simple account lookup stall?",
+"The lookup waits for a connection held by a sleeping worker. Check pool wait time and, where consistency permits, release the connection before fetching the PDF and recheck the relevant version on return."
+]
 },
 "85": {
 "title": "Vertical and horizontal scaling",
 "goal": "Compare a larger machine with more instances. Check which work can run in parallel and which shared dependency limits growth.",
-"href": "production/performance-and-capacity.html#topic-85"
+"href": "production/performance-and-capacity.html#topic-85",
+"recall": [
+"One API instance handles 80 writes per second and all instances share a store capped at 120. Compare doubling the instance’s speed with adding a second identical instance.",
+"Both changes provide up to 160 writes per second at the API layer if work can run in parallel. The store caps both at 120, so investigate that limit before buying more API capacity."
+]
 },
 "86": {
 "title": "Load balancing",
 "goal": "Route traffic using health, load and affinity. Account for slow instances and long-lived connections when traffic is uneven.",
-"href": "production/performance-and-capacity.html#topic-86"
+"href": "production/performance-and-capacity.html#topic-86",
+"recall": [
+"A proxy alternates new connections between two servers. One keeps 500 busy long-lived connections while the other keeps 20. How could you rebalance safely?",
+"Route new sessions toward the healthy server with more measured headroom and drain the busier one gradually. Existing connections stay attached, so changing the routing rule alone may take time to help."
+]
 },
 "87": {
 "title": "Caching strategies",
 "goal": "Connect locality and hit rate to cost. Follow eviction, a stale fill and an outage to choose freshness and fallback policies.",
-"href": "production/performance-in-practice.html#topic-87"
+"href": "production/performance-in-practice.html#topic-87",
+"recall": [
+"A cache miss reads price revision 7. Before the fill completes, a writer commits revision 8 and invalidates the cache. Sketch how revision 7 can return and one way to prevent it.",
+"The delayed reader can refill the now-empty key with revision 7. Retain a revision floor of 8 through invalidation and atomically reject older fills while any earlier read could still finish."
+]
 },
 "88": {
 "title": "Rate limiting and backpressure",
 "goal": "Compare rejecting, delaying and slowing incoming work. Decide how to protect shared capacity and signal overload to callers.",
-"href": "production/performance-in-practice.html#topic-88"
+"href": "production/performance-in-practice.html#topic-88",
+"recall": [
+"Workers handle 60 jobs per second. For ten seconds, clients offer 100 per second and an empty queue has room for 120. How much demand must stay outside the queue?",
+"The excess is 40 jobs per second, so the queue fills in three seconds and 280 excess jobs remain over the burst. Pause cooperative producers or reject surplus requests with retry guidance before memory grows without bound."
+]
 },
 "89": {
 "title": "Batch and stream processing",
 "goal": "Compare bounded inputs with continuous events. Work through late arrivals, checkpoints, reprocessing and freshness requirements.",
-"href": "production/performance-in-practice.html#topic-89"
+"href": "production/performance-in-practice.html#topic-89",
+"recall": [
+"A meter sends a reading at midnight for energy used the previous evening. Yesterday’s hourly totals have already been published. How would you count it without double counting a replay?",
+"Assign the reading by measurement time and deduplicate by its stable ID. Publish a corrected revision for the affected hour or include it in a documented reconciliation batch, keeping the original published revision identifiable."
+]
 },
 "90": {
 "title": "Performance investigation",
 "goal": "Form competing explanations for a slow endpoint. Use traces, profiles and query plans to choose the next measurement.",
-"href": "production/performance-in-practice.html#topic-90"
+"href": "production/performance-in-practice.html#topic-90",
+"recall": [
+"A product page now takes 900 ms. Database execution still averages 20 ms. Which measurement separates a pool shortage from expensive page rendering?",
+"Time connection acquisition, query execution and rendering separately on the same slow requests. Long acquisition alongside a full pool supports contention, while time concentrated after results arrive points toward rendering."
+]
 },
 "91": {
 "title": "Load and stress testing",
 "goal": "Reproduce realistic traffic, skew and bursts. Define a baseline, a stop condition and the evidence that shows recovery.",
-"href": "production/performance-in-practice.html#topic-91"
+"href": "production/performance-in-practice.html#topic-91",
+"recall": [
+"A sale draws bursts of requests for one product. A test loops through random products and waits for each reply before sending more. How would you expose hidden overload?",
+"Replay the hot product mix at a scheduled arrival rate, including bursts, and compare offered traffic with completions. Set a queue-age stop threshold before the run and verify the backlog drains and latency returns to baseline afterward."
+]
 },
 "92": {
 "title": "Infrastructure cost modelling",
 "goal": "Estimate cost per successful operation, including idle resources, storage, transfer and retries. Find the workload where the cheaper design changes.",
-"href": "production/performance-in-practice.html#topic-92"
+"href": "production/performance-in-practice.html#topic-92",
+"recall": [
+"A reserved service costs $120 per month. Another costs $0.01 per attempt and averages 1.2 attempts per success. With equal service quality and no other charges, where do costs cross?",
+"The metered service costs $0.012 per success, so $120 buys 10,000 successful operations. Below that volume metering costs less, and above it the fixed service wins while it can still handle demand."
+]
 },
 "93": {
 "title": "Observability",
 "goal": "Connect logs, metrics and traces to a user action. Identify what missing spans and sampling prevent you from concluding.",
-"href": "production/production-request-lifecycle.md#logs-metrics-and-traces"
+"href": "production/production-request-lifecycle.md#logs-metrics-and-traces",
+"recall": [
+"A checkout trace has no billing span, yet daily counters show billing calls. What evidence could tell you whether this particular checkout reached billing?",
+"Match the checkout’s operation ID to billing ingress logs or a durable billing record. Aggregate counters lack request identity, and missing instrumentation or sampling can leave a real call absent from the trace."
+]
 },
 "94": {
 "title": "Monitoring and alerting",
 "goal": "Turn a user-visible failure into an actionable signal. Set a window and threshold, identify an owner and check for false alarms.",
-"href": "production/alerts-and-incidents.html#topic-94"
+"href": "production/alerts-and-incidents.html#topic-94",
+"recall": [
+"A report service returns Accepted for every job, yet customers sometimes wait over ten minutes. Design a page the on-call engineer can act on.",
+"For example, page the report owner when over 5% of at least 100 jobs whose ten-minute deadlines fell in the last 15 minutes missed them. Count unfinished jobs, check telemetry freshness and link the page to the oldest queued jobs and recovery steps."
+]
 },
 "95": {
 "title": "SLI, SLO and SLA",
 "goal": "Distinguish the measured indicator, internal objective and external agreement. Calculate an error budget for one user journey.",
-"href": "production/alerts-and-incidents.html#topic-95"
+"href": "production/alerts-and-incidents.html#topic-95",
+"recall": [
+"Of 20,000 eligible deliveries, 30 were late. The internal target is 99.9% on time and the customer agreement promises 99.5% on the same basis. What happened to each?",
+"The measured on-time indicator is 99.85%. The team exceeded the internal budget of 20 late deliveries by 10, while the external agreement allowed 100 misses and was met."
+]
 },
 "96": {
 "title": "Production troubleshooting",
 "goal": "Build a timeline from incomplete evidence. Separate observations from hypotheses and choose a low-risk way to narrow the cause.",
-"href": "production/alerts-and-incidents.html#topic-96"
+"href": "production/alerts-and-incidents.html#topic-96",
+"recall": [
+"Scans started failing after an app rollout and a network change at two depots. How could you narrow the cause before rolling back either change?",
+"Build a timeline by depot, app version and network. Compare old and new app versions on the same network, then the same version on both networks, and use a controlled test if those combinations are missing."
+]
 },
 "97": {
 "title": "Root cause analysis",
 "goal": "Reconstruct a documented incident. Separate the trigger from conditions that amplified it and propose a verifiable prevention measure.",
-"href": "production/alerts-and-incidents.html#topic-97"
+"href": "production/alerts-and-incidents.html#topic-97",
+"recall": [
+"A router failed for 20 seconds, but jobs took three hours to catch up because every client retried at once. Separate the trigger from the amplifier and propose a test.",
+"The outage triggered failures and synchronised retries prolonged overload. Recreate the short outage under representative load with bounded, jittered retries and measure peak attempts and time until the backlog clears."
+]
 },
 "98": {
 "title": "Deployment strategies",
 "goal": "Walk through rolling, blue-green and canary releases. Track traffic, mixed versions and shared state when a release goes wrong.",
-"href": "production/release-safety.html#topic-98"
+"href": "production/release-safety.html#topic-98",
+"recall": [
+"Two complete environments share a database. You route 5% of traffic to the new version, which writes a status the old version cannot read. Can a traffic switch alone recover service?",
+"The parallel environments support a blue-green switch and the small trial is a canary. Routing everyone back still exposes old code to the new rows, so make readers compatible before the first new write or plan a data repair."
+]
 },
 "99": {
 "title": "Backward compatibility",
 "goal": "Test old and new clients against changed fields, defaults, status values and error semantics. Identify a change that parses but alters behaviour.",
-"href": "production/release-safety.html#topic-99"
+"href": "production/release-safety.html#topic-99",
+"recall": [
+"An older shipping client treats any unfamiliar status as available for dispatch. A new response adds “under inspection”. What compatibility test would reveal the risk?",
+"Feed the old client a parcel under inspection and observe whether it enables dispatch. The payload can parse correctly while triggering a prohibited action, so keep the old contract safe and enforce the hold at dispatch too."
+]
 },
 "100": {
 "title": "Versioning and change control",
 "goal": "Coordinate API, schema and configuration changes across independent releases. Define the evidence needed to advance or reverse each stage.",
-"href": "production/release-safety.html#topic-100"
+"href": "production/release-safety.html#topic-100",
+"recall": [
+"A service must replace a single address field with structured fields while old writers remain deployed. In what order would you change readers, writers and stored data?",
+"Add the new fields, keep readers compatible with both shapes and synchronise old and new writes during migration. Backfill with version checks, verify agreement and retire the old field only after legacy traffic and rollback dependencies have ended."
+]
 },
 "101": {
 "title": "Feature flags and progressive delivery",
 "goal": "Separate deployment from exposure. Choose cohorts, monitor outcomes and plan removal of the flag and obsolete code.",
-"href": "production/release-safety.html#topic-101"
+"href": "production/release-safety.html#topic-101",
+"recall": [
+"A new approval workflow starts for 10% of customers. The flag turns off while some requests are halfway through. Which route should those requests follow?",
+"Assign a stable cohort when creating each request and store its workflow version. Disable new admissions to the trial while existing requests finish under their recorded rules, or explicitly migrate them if the old rules are unsafe."
+]
 },
 "102": {
 "title": "Rollback and recovery planning",
 "goal": "Distinguish reversing a binary from repairing changed data or external effects. Determine when a forward fix is safer.",
-"href": "production/release-safety.html#topic-102"
+"href": "production/release-safety.html#topic-102",
+"recall": [
+"A release sends duplicate gift vouchers before the team rolls back. What recovery work is still needed?",
+"Pause further sends and match issued voucher IDs and redemptions to each intended award. Revoke unused duplicates where permitted and route redeemed duplicates for reconciliation because the prior binary cannot undo issued value."
+]
 },
 "103": {
 "title": "Security architecture",
 "goal": "Draw trust boundaries, identify callers and place authorisation checks at the resources they protect. Limit privileges across services.",
-"href": "production/operational-readiness.html#topic-103"
+"href": "production/operational-readiness.html#topic-103",
+"recall": [
+"A signed-in employee requests a private HR document by ID. Draw the minimum trust boundaries on the route to object storage.",
+"Draw browser → HR API → private storage. The API verifies the session and the employee’s current right to that document, then retrieves only the authorised object using a narrowly scoped service identity."
+]
 },
 "104": {
 "title": "Data protection and privacy",
 "goal": "Follow sensitive data through collection, logs, exports, retention and deletion. Minimise exposure and document who can access each copy.",
-"href": "production/operational-readiness.html#topic-104"
+"href": "production/operational-readiness.html#topic-104",
+"recall": [
+"A courier needs a recipient’s address, but the dispatch event also carries date of birth and payment history. How would you reduce exposure across copies?",
+"Send only the delivery fields the courier needs and keep sensitive payloads out of routine logs. Inspect retries, dead-letter queues and exports for copies, and set access limits and deletion periods for each."
+]
 },
 "105": {
 "title": "Testing strategy",
 "goal": "Match a failure risk to the smallest test that can reveal it. Compare unit, integration, contract and end-to-end coverage.",
-"href": "production/operational-readiness.html#topic-105"
+"href": "production/operational-readiness.html#topic-105",
+"recall": [
+"A correct access policy exists, yet an endpoint may skip it. What small test would reveal that failure?",
+"Call the actual endpoint as a user from another tenant against a known protected record. Verify denial and absence of returned data, since testing the policy function alone never exercises the route that must call it."
+]
 },
 "106": {
 "title": "Operational readiness",
 "goal": "Review a release with the person who will support it. Verify detection, safe intervention, recovery and ownership under realistic constraints.",
-"href": "production/operational-readiness.html#topic-106"
+"href": "production/operational-readiness.html#topic-106",
+"recall": [
+"A new overnight import has a restart button and one support engineer on shift. What demonstration would justify relying on manual recovery?",
+"Have the scheduled responder detect a deliberately interrupted import using normal alerts, resume it with their own permissions and verify the final records. Check for missing or duplicate rows, elapsed time against the deadline and a working escalation path."
+]
 },
 "107": {
 "title": "Problem framing",
 "goal": "Separate the symptom, proposed solution and decision due today. Identify which answer would change the next action.",
-"href": "software-design/engineering-reasoning.html#topic-107"
+"href": "software-design/engineering-reasoning.html#topic-107",
+"recall": [
+"A manager says “Buy a larger server before the sale because customers wait for receipts.” Reframe the decision and identify a fact that could change it.",
+"The decision is how to meet the receipt deadline during the sale. Measure where late orders spend time, since saturated rendering capacity could justify more compute while a mail provider quota calls for a different response."
+]
 },
 "108": {
 "title": "First-principles reasoning",
 "goal": "Derive a design from required guarantees and physical constraints. Remove a familiar component and see what still needs solving.",
-"href": "software-design/engineering-reasoning.html#topic-108"
+"href": "software-design/engineering-reasoning.html#topic-108",
+"recall": [
+"A customer may close the browser once a scan request is accepted. The service must survive a worker crash. Sketch a minimal implementation without a broker.",
+"Commit a job and operation ID before acknowledgement. Claim pending or expired jobs atomically. Require the current claim token to complete a job. Use the stable operation ID to deduplicate external effects in case a worker crashes after performing them."
+]
 },
 "109": {
 "title": "Structured logical reasoning",
 "goal": "Connect premises to a conclusion. Find an unstated assumption and construct a counterexample that tests it.",
-"href": "software-design/engineering-reasoning.html#topic-109"
+"href": "software-design/engineering-reasoning.html#topic-109",
+"recall": [
+"Every released package has passed inspection. Box 4 passed inspection, so can you infer that it was released? Give a counterexample.",
+"Inspection is necessary for release, but another condition may still block it. Box 4 could have passed inspection while awaiting customs clearance, satisfying the original rule and remaining unreleased."
+]
 },
 "110": {
 "title": "Critical thinking",
 "goal": "Check the source, denominator and selection of evidence. Distinguish a plausible story from a supported causal claim.",
-"href": "software-design/engineering-reasoning.html#topic-110"
+"href": "software-design/engineering-reasoning.html#topic-110",
+"recall": [
+"A report says the new uploader is faster because completed uploads took half as long. More users abandoned uploads during the trial. What should you check?",
+"Compare all starts in similar file-size and network groups, including failures, abandoned sessions and time to completion. Dropping slow attempts from the measured group can improve its average while users fare worse."
+]
 },
 "111": {
 "title": "Hypothesis-driven investigation",
 "goal": "List competing explanations, predict what each implies and select a measurement that distinguishes them.",
-"href": "software-design/engineering-reasoning.html#topic-111"
+"href": "software-design/engineering-reasoning.html#topic-111",
+"recall": [
+"Customers see stale prices. One engineer blames delayed replica updates and another blames a browser cache. What observation separates them?",
+"Compare the same price revision at the primary, the serving replica, the API response and the browser. A stale replica supports lag, while a fresh response followed by an old displayed value puts the next investigation in the client."
+]
 },
 "112": {
 "title": "Second-order thinking",
 "goal": "Follow a change past its immediate benefit. Predict how users, downstream demand and operational work might respond.",
-"href": "software-design/engineering-reasoning.html#topic-112"
+"href": "software-design/engineering-reasoning.html#topic-112",
+"recall": [
+"A dashboard cuts its refresh interval from 20 seconds to 2 for 600 active users. Predict the downstream effect and one check before rollout.",
+"With one request per refresh and steady usage, average traffic rises from 30 to 300 requests per second. Measure queueing and data age in a small rollout because a saturated backend can make the faster refresh display older information."
+]
 },
 "113": {
 "title": "Probabilistic thinking",
 "goal": "Estimate how many jobs will fail at a given rate. Group failures into incidents and predict how that changes the incident count and minutes of support work.",
-"href": "software-design/engineering-reasoning.html#topic-113"
+"href": "software-design/engineering-reasoning.html#topic-113",
+"recall": [
+"At a fault rate of one in 2,000, what do you expect over 40,000 jobs? Compare support effort if the failures arrive singly or in groups of five, with six minutes of work per incident.",
+"Expect 20 affected jobs. At that count, isolated failures take 20 incidents or 120 minutes, while five per incident take four incidents or 24 minutes, assuming one intervention fixes each group."
+]
 },
 "114": {
 "title": "Risk assessment",
 "goal": "Combine exposure, severity, detectability and reversibility. Compare a delayed report with a duplicate payout at the same failure rate.",
-"href": "software-design/operational-risk.html#topic-114"
+"href": "software-design/operational-risk.html#topic-114",
+"recall": [
+"At the same volume and fault rate, one fault delays a receipt and another sends a private invoice to the wrong customer. Which deserves stronger prevention, and why?",
+"The invoice disclosure warrants stronger prevention because the recipient can keep a copy before detection. A delayed receipt can usually be detected and resent, so equal frequency leaves very different residual harm."
+]
 },
 "115": {
 "title": "Edge case prioritisation",
 "goal": "Decide whether one stalled export per 10,000 warrants a release delay. Test a traffic spike, slower support and an unverified restart against the same deadline.",
-"href": "software-design/operational-risk.html#topic-115"
+"href": "software-design/operational-risk.html#topic-115",
+"recall": [
+"One job in 5,000 stalls. At 500 jobs a day for 30 days, each safe restart takes 8 minutes, and support starts after 7 minutes. Is a 60-minute monthly budget enough to protect a 12-minute customer deadline?",
+"Expected work is three restarts or 24 minutes, within the monthly budget. Each affected customer waits 15 minutes, so shorten the response or recovery time before offering that deadline."
+]
 },
 "116": {
 "title": "Failure mode and effects analysis",
 "goal": "Walk through each step of a workflow. Connect failure modes to local effects, user impact, existing controls and missing safeguards.",
-"href": "software-design/operational-risk.html#topic-116"
+"href": "software-design/operational-risk.html#topic-116",
+"recall": [
+"A packing station prints a shipping label, then crashes before recording the tracking ID. What failure chain and safeguard would you put in a risk review?",
+"The unrecorded label makes the parcel appear unprocessed, so a retry could purchase a second label. Record a durable shipment reference before purchase, then reconcile it with the carrier before permitting another purchase."
+]
 },
 "117": {
 "title": "Blast radius analysis",
 "goal": "Follow a blocked worker to the shared connection pool. Decide which tenants lose service and where isolation would stop the failure spreading.",
-"href": "software-design/operational-risk.html#topic-117"
+"href": "software-design/operational-risk.html#topic-117",
+"recall": [
+"Each tenant has dedicated workers, but every worker uses a shared pool of 12 database connections. Tenant A can run 12 jobs that each hold a connection while waiting. Who can be affected?",
+"Every tenant that needs the pool can stall, even with idle workers of its own. Release connections before remote waits where safe or cap A’s usage and reserve capacity for the other tenants."
+]
 },
 "118": {
 "title": "Trade-off analysis",
 "goal": "Compare two credible options against the same constraints. Identify the assumption under which the other option wins.",
-"href": "software-design/engineering-decisions.html#topic-118"
+"href": "software-design/engineering-decisions.html#topic-118",
+"recall": [
+"A kiosk can sell tickets offline with a fixed seat allocation or consult a central register for every sale. Which would you choose if the link fails often and overselling is forbidden?",
+"Preallocate disjoint seat blocks and let each kiosk sell only from its own durable inventory while offline. A reliable link and frequent demand imbalances would favour a central register because any kiosk could sell the remaining seats."
+]
 },
 "119": {
 "title": "Cost-benefit analysis",
 "goal": "Weigh build time and ongoing maintenance against avoided incidents, saved effort and customer impact. Make uncertainty visible.",
-"href": "software-design/engineering-decisions.html#topic-119"
+"href": "software-design/engineering-decisions.html#topic-119",
+"recall": [
+"A tool takes 36 hours to build and two hours per month to maintain. It should save five hours of manual work per month. How does first-year net benefit change if it saves only four hours each month?",
+"At five hours saved per month the first year breaks even after 60 hours of savings and 60 hours of total effort. At four hours the saving falls to 48 hours, leaving a net cost of 12 hours."
+]
 },
 "120": {
 "title": "Opportunity cost",
 "goal": "Identify the feature, safeguard or investigation a proposed fix would displace. Compare the consequences of delaying each.",
-"href": "software-design/engineering-decisions.html#topic-120"
+"href": "software-design/engineering-decisions.html#topic-120",
+"recall": [
+"You have one day before a conference. Automating badge cleanup saves two staff hours tomorrow, while repairing the entry scanner avoids a projected six staff hours of manual checks. What does choosing automation give up?",
+"It gives up the six hours the scanner repair could save, assuming both tasks require the full day and there is no other way to do them. The net difference is four hours in favour of repairing the scanner."
+]
 },
 "121": {
 "title": "Reversible and irreversible decisions",
 "goal": "Locate the point of commitment. Choose how much evidence to gather based on the cost and feasibility of changing course.",
-"href": "software-design/engineering-decisions.html#topic-121"
+"href": "software-design/engineering-decisions.html#topic-121",
+"recall": [
+"A campaign can be disabled instantly. Which step deserves the strongest check when the system drafts, queues and then sends discount codes?",
+"Find the first point after which delivery cannot reliably be cancelled, which may be handing a batch to an external sender. Verify recipients and code values before that point because disabling the campaign leaves delivered messages in customers’ hands."
+]
 },
 "122": {
 "title": "Overengineering vs underengineering",
 "goal": "Compare a manual recovery, a small guard and full automation. Identify the simplest option that still meets the required guarantees.",
-"href": "software-design/engineering-decisions.html#topic-122"
+"href": "software-design/engineering-decisions.html#topic-122",
+"recall": [
+"A weekly import occasionally repeats a row. Every row has a stable source ID, repeating a row must never create another invoice, and staff can investigate conflicts tomorrow. What is the smallest credible guard?",
+"Enforce a unique source ID for each invoice within its source scope and handle conflicts in the write transaction. Route inconsistent duplicates for manual review because the immediate guarantee is preventing a second invoice."
+]
 },
 "123": {
 "title": "Future-proofing",
 "goal": "Distinguish observed growth from conjecture. Decide which future change needs a seam today and which can wait for evidence.",
-"href": "software-design/engineering-decisions.html#topic-123"
+"href": "software-design/engineering-decisions.html#topic-123",
+"recall": [
+"A shop is about to add its second courier. Someone proposes building a universal logistics platform for 30 future partners. What flexibility is worth buying now?",
+"Isolate the two observed provider contracts behind a small delivery interface and test their different units and failure terms. Revisit shared routing machinery when onboarding evidence shows repeated work or a concrete need for more carriers."
+]
 },
 "124": {
 "title": "Technical debt management",
 "goal": "Compare the remaining cost of a manual workaround with the time to fix it. Change the retirement date and find when the fix would pay for itself.",
-"href": "software-design/engineering-decisions.html#topic-124"
+"href": "software-design/engineering-decisions.html#topic-124",
+"recall": [
+"A workaround consumes three staff hours a week. A permanent fix costs 24 equivalent hours and removes all manual work. How does retirement in six weeks versus twelve affect the decision?",
+"The break-even point is eight weeks. Six weeks of workaround cost 18 hours, making the fix six hours costlier, while twelve weeks cost 36 hours and leave a 12-hour saving from the fix."
+]
 },
 "125": {
 "title": "Decision-making under uncertainty",
 "goal": "Make a provisional choice by a deadline. Name the missing fact, its possible effect and the cheapest way to check it.",
-"href": "software-design/engineering-decisions.html#topic-125"
+"href": "software-design/engineering-decisions.html#topic-125",
+"recall": [
+"A partner requires a file by Friday, but you lack evidence that their parser accepts accented names. What provisional plan buys useful information today?",
+"Send a small synthetic file with representative names through the partner’s test parser today and agree on a decision deadline. Proceed with the new format only on a verified round trip, otherwise use a previously validated compatible route if available."
+]
 },
 "126": {
 "title": "Cognitive biases",
 "goal": "Find anchoring, confirmation bias, availability bias and sunk-cost reasoning in a design review. Seek evidence against the favoured option.",
-"href": "software-design/engineering-decisions.html#topic-126"
+"href": "software-design/engineering-decisions.html#topic-126",
+"recall": [
+"After spending two months on a new cache, the team shows only its three fastest runs as the reason to finish. What biases might be influencing the decision, and how can you test it?",
+"Past investment may encourage sunk-cost reasoning, and selecting favourable runs suggests confirmation bias. Compare remaining work and all representative runs against the current system, including cold starts and outages."
+]
 },
 "127": {
 "title": "Decision records and retrospective analysis",
 "goal": "Compare a past choice with what was knowable at the time. Separate a sound decision from a lucky outcome.",
-"href": "software-design/engineering-decisions.html#topic-127"
+"href": "software-design/engineering-decisions.html#topic-127",
+"recall": [
+"An engineer skipped a recovery drill and the launch had no incidents. What would you inspect before judging the original decision?",
+"Reconstruct the known risks, alternatives, recovery evidence and cost of delay at the time of approval. A successful launch supplies no evidence about whether recovery would have worked during a failure."
+]
 },
 "128": {
 "title": "File upload and export system",
 "goal": "Design a private file workflow. Recover when upload succeeds but the worker crashes before marking the job complete.",
-"href": "software-design/transactional-system-design.html#topic-128"
+"href": "software-design/transactional-system-design.html#topic-128",
+"recall": [
+"A worker writes a private archive and crashes before recording completion. A retry sees an object at the expected path. What must it check before offering the download?",
+"Match the object’s identity and integrity to the job’s approved input manifest and atomically mark the matching job complete. Recheck the requester’s current access at download time because a stored file alone leaves both correctness and permission uncertain."
+]
 },
 "129": {
 "title": "Appointment booking system",
 "goal": "Protect the last slot when two clients book together. Handle expired holds, late confirmations and time-zone changes.",
-"href": "software-design/transactional-system-design.html#topic-129"
+"href": "software-design/transactional-system-design.html#topic-129",
+"recall": [
+"A customer's appointment hold expires. Another customer obtains a fresh hold for that slot before the original confirmation arrives. What must the booking service verify?",
+"Confirm only if the authoritative slot still carries the original customer’s exact hold token and that hold remains live at the time of the atomic update. A replacement token makes the first request stale even if both clients once saw the slot as free."
+]
 },
 "130": {
 "title": "Inventory management system",
 "goal": "Distinguish available, reserved and sold stock. Reconcile a cancelled reservation with a delayed fulfilment event.",
-"href": "software-design/transactional-system-design.html#topic-130"
+"href": "software-design/transactional-system-design.html#topic-130",
+"recall": [
+"A store has three lamps available, one reserved and two sold. A cancellation and a delayed dispatch report arrive for the reservation. How would you reconcile the counts if the lamp really shipped?",
+"Confirm dispatch against the warehouse’s record and apply the shipment once, leaving three available, zero reserved and three sold. If cancellation already released the unit, reverse that release or record a shortage if someone has since claimed it."
+]
 },
 "131": {
 "title": "Payment and refund system",
 "goal": "Track business operations across provider timeouts, duplicate callbacks and partial refunds. Reconcile amounts against an independent record.",
-"href": "software-design/transactional-system-design.html#topic-131"
+"href": "software-design/transactional-system-design.html#topic-131",
+"recall": [
+"A £90 payment has a confirmed £20 refund and a £45 refund with a lost reply. What can you safely offer as a new refund, and how do you handle two later confirmations for the £45?",
+"Reserve the uncertain amount, leaving £25 available. Match both callbacks to the same provider refund, reconcile its amount and move £45 from pending to confirmed once."
+]
 },
 "132": {
 "title": "Notification system",
 "goal": "Coordinate preferences, channels and retry limits. Decide how to handle an ambiguous delivery outcome for different message types.",
-"href": "software-design/transactional-system-design.html#topic-132"
+"href": "software-design/transactional-system-design.html#topic-132",
+"recall": [
+"A customer opts out of promotional texts while a retry is queued after a timeout. Should the worker retry, and what evidence should it keep?",
+"Recheck current consent at send time and suppress the retry. Preserve the first attempt’s reference and uncertain result for reconciliation because the provider might already have accepted it."
+]
 },
 "133": {
 "title": "Reporting and analytics system",
 "goal": "Provide a fresh dashboard and a reproducible financial export while source data keeps changing. Define the unit each result counts.",
-"href": "software-design/transactional-system-design.html#topic-133"
+"href": "software-design/transactional-system-design.html#topic-133",
+"recall": [
+"A dashboard counts orders and a month-end report totals captures. One order has two captures and three item rows. How do you avoid inflated totals and reproduce the signed report later?",
+"Count distinct order IDs and sum each capture once before any item join, which otherwise repeats each capture three times. Record a consistent source snapshot, cutoff and calculation version for the signed report while the dashboard continues to refresh."
+]
 },
 "134": {
 "title": "Workflow approval system",
 "goal": "Model delegated approval, changing rules and concurrent decisions. Preserve the policy and evidence behind a historical approval.",
-"href": "software-design/transactional-system-design.html#topic-134"
+"href": "software-design/transactional-system-design.html#topic-134",
+"recall": [
+"A delegated reviewer approves a purchase just as the approval limit changes. What evidence must survive for an auditor to decide whether the approval was valid?",
+"Identify which policy applies at the defined decision point and verify the delegation’s scope, amount and expiry there. Atomically store the decision against the request version with the actor, delegator, effective policy version, time and supporting evidence."
+]
 },
 "135": {
 "title": "Search system",
 "goal": "Connect the authoritative store to a search index. Handle relevance, delayed updates, deleted records and a live rebuild.",
-"href": "software-design/platform-system-design.html#topic-135"
+"href": "software-design/platform-system-design.html#topic-135",
+"recall": [
+"A search index still lists a withdrawn listing during a rebuild. Draw where visibility should be enforced and how to stop a late update from resurrecting the listing.",
+"Draw query → index candidates → current visibility check → returned results. Preserve the withdrawal version during rebuild and reject older updates so a delayed event cannot overwrite the deletion."
+]
 },
 "136": {
 "title": "Multi-tenant SaaS platform",
 "goal": "Compare shared and isolated resources. Prevent cross-tenant access and limit the impact of one unusually busy customer.",
-"href": "software-design/platform-system-design.html#topic-136"
+"href": "software-design/platform-system-design.html#topic-136",
+"recall": [
+"Two shops both own product 17. A shared cache uses the product number alone and one shop floods the API. What two boundaries are missing?",
+"Verify tenant membership and include that authorised tenant in cache keys and data lookups to prevent cross-shop reads. Apply a per-tenant concurrency budget or reserved capacity so one shop cannot occupy every worker."
+]
 },
 "137": {
 "title": "Third-party integration platform",
 "goal": "Isolate provider-specific contracts. Keep useful service during rate limits, outages and staggered API upgrades.",
-"href": "software-design/platform-system-design.html#topic-137"
+"href": "software-design/platform-system-design.html#topic-137",
+"recall": [
+"A carrier moves from kilograms to grams one merchant at a time. How should your service send a 1.5 kg parcel while the new API is rate-limited?",
+"Select the adapter by merchant contract and pass 1.5 kg or 1,500 g as required. Honour the provider’s retry window and isolate its queue so unaffected carriers keep working, using another eligible service only where the customer’s terms allow it."
+]
 },
 "138": {
 "title": "Audit and activity history system",
 "goal": "Reconstruct who changed what and when. Decide how to preserve evidence while respecting access and retention limits.",
-"href": "software-design/platform-system-design.html#topic-138"
+"href": "software-design/platform-system-design.html#topic-138",
+"recall": [
+"A disputed order shows a price of £36. An activity feed says “product edited” and today’s price is £40. Which records would let you reconstruct what the buyer agreed to?",
+"Link the order to its accepted quote, amount, currency and price revision. Retain a restricted audit trail of the actor, authority, effective time and change for that revision under the applicable retention rules."
+]
 },
 "139": {
 "title": "Legacy system modernisation",
 "goal": "Map an undocumented dependency, migrate one capability and compare old and new results before retiring the original path.",
-"href": "software-design/platform-system-design.html#topic-139"
+"href": "software-design/platform-system-design.html#topic-139",
+"recall": [
+"The old and new billing engines disagree by one penny on multi-item purchases. How would you investigate before migrating live charges?",
+"Run the new calculator without charging against the same inputs and rule versions, comparing line-level and invoice-level rounding. Check downstream invoices and refunds before shifting a small cohort to one authoritative writer with a recovery plan."
+]
 },
 "140": {
 "title": "Structured technical explanation",
 "goal": "Build a short explanation around a claim, its mechanism and a concrete example. Remove details that obscure the decision.",
-"href": "software-design/technical-writing.html#topic-140"
+"href": "software-design/technical-writing.html#topic-140",
+"recall": [
+"A colleague asks why a deleted photo still appears in search for a few seconds. The index updates asynchronously. Explain the mechanism and what should happen if the photo is private.",
+"Search can briefly find an old index entry because the removal event is still in transit. For a private photo, check current visibility before returning the result so the stale entry cannot disclose it."
+]
 },
 "141": {
 "title": "Architecture walkthrough",
 "goal": "Begin with scope, follow a request and zoom into the uncertain part. Switch diagrams when the audience asks a different question.",
-"href": "software-design/technical-writing.html#topic-141"
+"href": "software-design/technical-writing.html#topic-141",
+"recall": [
+"You are explaining a customer’s missing receipt. Your component diagram shows checkout, a queue and a mailer. Someone asks whether the receipt was queued before payment committed. What would you draw next?",
+"Switch to a sequence diagram for that payment ID with separate lines for checkout, payment storage, the queue and the mailer. Mark the commit and enqueue using evidence from the same request, leaving their order open where the evidence is incomplete."
+]
 },
 "142": {
 "title": "Technical writing",
 "goal": "Write precise guarantees, examples and exceptions. Check whether two independent readers would implement the same behaviour.",
-"href": "software-design/technical-writing.html#topic-142"
+"href": "software-design/technical-writing.html#topic-142",
+"recall": [
+"Rewrite “expire the download after an hour” so two teams agree on the clock, start event and exact boundary for starting a new download.",
+"One precise rule is to accept a new download only while server UTC time is earlier than the recorded link issue time plus 3,600 seconds. A request at 3,599 seconds passes the time check and one at exactly 3,600 seconds fails it."
+]
 },
 "143": {
 "title": "Architecture decision records",
 "goal": "Capture context, alternatives, the decision and its consequences. State what change would warrant reopening it.",
-"href": "software-design/technical-writing.html#topic-143"
+"href": "software-design/technical-writing.html#topic-143",
+"recall": [
+"An internal dashboard tolerates five minutes of lag. A snapshot refreshes every minute and saves database work. Write a short decision record that includes a reason to revisit the choice.",
+"Use minute snapshots for this dashboard because the five-minute freshness target permits batching and direct live queries add load. Show the last successful refresh, alert on excessive age and reopen the choice if customers require updates within seconds."
+]
 },
 "144": {
 "title": "Real-time problem decomposition",
 "goal": "Break an unexpected question into the decision, known facts and one missing fact. Find a useful first sentence before solving the entire problem.",
-"href": "software-design/design-review-practice.html#topic-144"
+"href": "software-design/design-review-practice.html#topic-144",
+"recall": [
+"Someone interrupts a rollout review with “We saw one duplicate receipt yesterday. Are we really blocking launch?” Give a first sentence that names the decision and the fact you need.",
+"“To decide whether we can launch, I need to know whether the duplicate receipt reflects a second charge or just a second email.” The distinction changes the potential harm and the safeguards needed before release."
+]
 },
 "145": {
 "title": "Thinking aloud",
 "goal": "Trace one export across two worker attempts. Say what each new record tells you and revise your hypothesis about the stalled job.",
-"href": "software-design/design-review-practice.html#topic-145"
+"href": "software-design/design-review-practice.html#topic-145",
+"recall": [
+"An export page says waiting. Attempt A logged a timeout, attempt B recorded completion, and storage contains a file under the job ID. Talk through which evidence changes your view.",
+"“A’s timeout made me suspect a stalled export. B’s completion and the file make a stale status page plausible, so I’d match B’s output version to the file and compare the durable job record with the page response.”"
+]
 },
 "146": {
 "title": "Clarifying questions",
 "goal": "Ask one question whose possible answers lead to different actions. Explain why that question comes first.",
-"href": "software-design/design-review-practice.html#topic-146"
+"href": "software-design/design-review-practice.html#topic-146",
+"recall": [
+"A colleague wants to retry a failed bank submission immediately. Which first question could change the next action, and how?",
+"“Do we have a definitive rejection from the bank, or did the response go missing?” A confirmed rejection lets us address its cause, while an unknown outcome calls for checking the existing transfer before any new submission."
+]
 },
 "147": {
 "title": "Defending technical decisions",
 "goal": "Explain the chosen trade-off, make the strongest case for the alternative and identify what would change your mind.",
-"href": "software-design/design-review-practice.html#topic-147"
+"href": "software-design/design-review-practice.html#topic-147",
+"recall": [
+"A daily aggregate takes three minutes to rebuild and readers tolerate ten minutes of staleness. Defend periodic rebuilds against a proposal for continuous updates, including when you would switch.",
+"With starts every five minutes and three-minute builds, the previous snapshot reaches eight minutes of age just as its replacement arrives if runs stay on schedule and inputs are current. Continuous updates would reduce lag, so I’d revisit them if measured age approaches ten minutes or readers need fresher results."
+]
 },
 "148": {
 "title": "Challenging technical proposals",
 "goal": "Crash an export worker at three points and compare what survives. Find the exact event that would break a promise to a customer.",
-"href": "software-design/design-review-practice.html#topic-148"
+"href": "software-design/design-review-practice.html#topic-148",
+"recall": [
+"A worker promises never to lose an accepted print job. It acknowledges the request, saves it to a database, then sends it to a printer. Where would you inject a crash to challenge the promise?",
+"Crash immediately after the acknowledgement reaches the caller and before the database commit. If a restart finds no durable request to resume, the promise fails, so persist the job before acknowledging it."
+]
 },
 "149": {
 "title": "Handling uncertainty",
 "goal": "State what remains unknown, how it affects the recommendation and when the team can expect evidence.",
-"href": "software-design/design-review-practice.html#topic-149"
+"href": "software-design/design-review-practice.html#topic-149",
+"recall": [
+"A pilot had no failures in 30 orders. The manager asks for nationwide rollout tomorrow. Give a useful response with a concrete evidence deadline.",
+"“Thirty successful orders leave rare failures and peak load uncertain, so I’d keep the pilot limited. By noon tomorrow I’ll report a peak-load rehearsal and recovery check, then we can decide whether to expand.”"
+]
 },
 "150": {
 "title": "Design review simulation",
 "goal": "Track a drill across two depots. Draw the relationship that supports each handover decision and challenge it with a lost reply or a change of authority.",
-"href": "software-design/design-review-practice.html#topic-150"
+"href": "software-design/design-review-practice.html#topic-150",
+"recall": [
+"A tool belongs to the north depot but is physically at the south depot. Only a central register can grant a loan, and its reply to the south depot was lost. Sketch the relationships and decide whether staff can hand it over.",
+"Draw separate links for home depot, current custody and the register’s loan grant to a borrower. Keep the tool at the south desk until staff verify an active grant for this request in the register, since custody and a lost reply leave permission unresolved."
+]
 },
 "151": {
 "title": "Hear the question inside the story",
 "goal": "Turn a rushed conversation into one sentence about who needs to decide what, by when. Separate the request from a tempting explanation of the problem.",
-"href": "software-design/finding-the-question.html#topic-151"
+"href": "software-design/finding-the-question.html#topic-151",
+"recall": [
+"“The van broke down last week. Someone forgot to book a spare. Lee, the venue needs a headcount by noon and the coach company wants your go-ahead by ten.” State the first decision in one sentence.",
+"Lee needs to decide by ten whether to book the coach. The venue deadline comes later, and investigating last week’s breakdown can wait."
+]
 },
 "152": {
 "title": "Pin each fact to a subject and time",
 "goal": "Reconstruct a room booking before and after a projector swap. Work out which test result still applies to the rehearsal.",
-"href": "software-design/finding-the-question.html#topic-152"
+"href": "software-design/finding-the-question.html#topic-152",
+"recall": [
+"At nine, camera C passed inspection on tripod A. At noon C moved to tripod B and camera D took its place. Trace the inspection result after the swap.",
+"The pass belongs to camera C, now on B. Camera D needs its own result, and the camera check says nothing about either tripod."
+]
 },
 "153": {
 "title": "Answer only as far as the evidence goes",
 "goal": "Distinguish a failed check from a missing result. Decide what you can do now and name the smallest check that could change your answer.",
-"href": "software-design/finding-the-question.html#topic-153"
+"href": "software-design/finding-the-question.html#topic-153",
+"recall": [
+"A batch needs a confirmed purity pass before release. The test portal shows a blank row for batch 8. What can the dispatcher conclude and do?",
+"Hold batch 8 because release requires proof. The test outcome is unknown, so check the lab’s original result for that batch before ordering a retest."
+]
 },
 "154": {
 "title": "Follow the same object",
 "goal": "Follow one print through an art fair. Catch a claim built by combining true facts about two different prints.",
-"href": "software-design/relationship-reasoning.html#topic-154"
+"href": "software-design/relationship-reasoning.html#topic-154",
+"recall": [
+"The repair shop replaced the battery in phone 41. Phone 14 was collected by Jo, and phone 41 by Rae. Who collected the phone with a new battery? Show the link.",
+"Battery replacement → phone 41 → Rae. Joining the repair and collection by phone ID rules out the similar number 14."
+]
 },
 "155": {
 "title": "Direction and inverse relationships",
 "goal": "Read an arrow aloud in both directions. Work out which verb changes when you swap the two people and which further link would require a new rule.",
-"href": "software-design/relationship-reasoning.html#topic-155"
+"href": "software-design/relationship-reasoning.html#topic-155",
+"recall": [
+"Pia lends a bike to Sol. Sol lends a tent to Uma. Read the first link backwards and decide whether Uma owes Pia an item.",
+"Sol borrows the bike from Pia. The second loan covers a different item and creates an obligation to Sol, so neither link establishes a debt from Uma to Pia."
+]
 },
 "156": {
 "title": "Some, all and none",
 "goal": "Find an example that supports a claim or a counterexample that defeats it. Check whether two conditions hold for the same object.",
-"href": "software-design/relationship-reasoning.html#topic-156"
+"href": "software-design/relationship-reasoning.html#topic-156",
+"recall": [
+"At least one file has a signature and at least one has a checksum. Must some file have both? Sketch the smallest counterexample if you can.",
+"Two files suffice. Give A only a signature and B only a checksum, and both existence claims hold with no shared file."
+]
 },
 "157": {
 "title": "Necessary and sufficient conditions",
 "goal": "Distinguish a required check from a guarantee. Change one exception and see exactly which requirements still apply.",
-"href": "software-design/relationship-reasoning.html#topic-157"
+"href": "software-design/relationship-reasoning.html#topic-157",
+"recall": [
+"The only conditions for entry are a ticket and photo ID. Under-12s may skip ID. Can a ten-year-old enter with ID alone? Give a sufficient set of evidence.",
+"The ticket is still required. A valid ticket and confirmation that the child is under 12 establish eligibility."
+]
 },
 "158": {
 "title": "Ordering constraints",
 "goal": "Trace which steps must precede others. Try a different sequence to see whether the original order was required or merely possible.",
-"href": "software-design/relationship-reasoning.html#topic-158"
+"href": "software-design/relationship-reasoning.html#topic-158",
+"recall": [
+"Mix before pouring and before setting the oven temperature. Bake after pouring and setting the temperature. Must pouring happen first among those two steps?",
+"No. Mix → set temperature → pour → bake satisfies every rule, as does swapping the two middle steps."
+]
 },
 "159": {
 "title": "Find the decision in a conversation",
 "goal": "Practise six short conversations. Pick the question that unblocks the next action and explain why another reasonable question can wait.",
-"href": "software-design/real-time-reasoning-drills.html#topic-159"
+"href": "software-design/real-time-reasoning-drills.html#topic-159",
+"recall": [
+"“We can send the old price list right away. Finance is checking the new one. The buyer needs a quote today.” Which single question would help you decide whether to send now?",
+"Ask whether finance still authorises quotes at the old prices today. A yes permits that option while a no rules it out, even if the reason for the delay remains unknown."
+]
 },
 "160": {
 "title": "Track a changing set of facts",
 "goal": "Work through six changes to a relationship or rule. Identify which conclusion changes and which facts you can keep.",
-"href": "software-design/real-time-reasoning-drills.html#topic-160"
+"href": "software-design/real-time-reasoning-drills.html#topic-160",
+"recall": [
+"A badge is inside a folder in cabinet A. You move the folder intact to cabinet B, then move only the badge to a desk. Which links survive the second move?",
+"The folder stays in cabinet B. Remove badge → folder and add badge → desk, so the badge’s indirect link to cabinet B also disappears."
+]
 },
 "161": {
 "title": "Hidden premises",
 "goal": "Hear “Why did the retry charge them twice?” and identify what would establish two settled charges before looking for a cause.",
-"href": "software-design/changing-questions.html#topic-161"
+"href": "software-design/changing-questions.html#topic-161",
+"recall": [
+"“Why did the deployment delete our reports?” Users see an empty list. Which claim needs testing before you explain the cause?",
+"First establish whether the reports were deleted. Check the same report IDs in the authoritative store because a changed filter or lost permission could also hide them."
+]
 },
 "162": {
 "title": "Questions inside questions",
 "goal": "Separate “Can we ship, and if we do, can we undo it?” into decisions. Identify which answer the other depends on.",
-"href": "software-design/changing-questions.html#topic-162"
+"href": "software-design/changing-questions.html#topic-162",
+"recall": [
+"“Can we publish the dataset, and can recipients see only their own records?” Our release policy requires tested isolation. Which part should you resolve first?",
+"Test recipient isolation first. A failed or missing check blocks publication, while a pass lets you evaluate the remaining release conditions."
+]
 },
 "163": {
 "title": "Missing comparisons",
 "goal": "Turn “Is this slower?” into a precise comparison by naming the baseline, workload and part of the request the speaker cares about.",
-"href": "software-design/changing-questions.html#topic-163"
+"href": "software-design/changing-questions.html#topic-163",
+"recall": [
+"A colleague says “The search feels worse.” Turn that into a measurable comparison for shoppers waiting for results.",
+"For the same set of queries on comparable phones and networks, compare the old and new versions’ 95th percentile time from tapping Search to seeing usable results."
+]
 },
 "164": {
 "title": "Switching the question midstream",
 "goal": "Notice when a discussion moves from whether a failure is possible to whether it warrants a fix. Keep the relevant evidence and identify what the new decision needs.",
-"href": "software-design/changing-questions.html#topic-164"
+"href": "software-design/changing-questions.html#topic-164",
+"recall": [
+"A test proves two couriers can claim one job. The lead switches from “Can it happen?” to “Should we delay launch?” What carries over and what else matters?",
+"The test establishes a possible double claim. The release decision also needs realistic exposure, customer harm, any mandatory safeguards and evidence that staff can recover in time."
+]
 },
 "165": {
 "title": "Recovering after an interruption",
 "goal": "Reconstruct the last agreed fact, the branch still under discussion and the pending decision from a short scratch note. Resume without replaying the whole story.",
-"href": "software-design/changing-questions.html#topic-165"
+"href": "software-design/changing-questions.html#topic-165",
+"recall": [
+"Before an interruption you wrote “Truck T cleared. Driver D hours unknown. Dispatch owes a yes or no by six.” Resume the discussion in one short reply.",
+"“Truck T is cleared. Can we check driver D’s remaining hours so dispatch can decide by six whether to send it?”"
+]
 },
 "166": {
 "title": "Scope of a condition",
 "goal": "Compare “each invoice needs an approver” with “one approver must approve every invoice”. Draw the smallest batch where the outcomes differ.",
-"href": "software-design/combining-rules.html#topic-166"
+"href": "software-design/combining-rules.html#topic-166",
+"recall": [
+"Every shift has a trained first aider. Does one trained first aider cover every shift? Sketch the smallest rota that separates those claims.",
+"Put Jo alone on mornings and Kim alone on evenings, both trained. Each shift has coverage and no individual covers both."
+]
 },
 "167": {
 "title": "Nested exceptions",
 "goal": "Parse a refund rule with a deadline, an extension and an exclusion from that extension. Identify exactly which condition each exception changes.",
-"href": "software-design/combining-rules.html#topic-167"
+"href": "software-design/combining-rules.html#topic-167",
+"recall": [
+"A pass lasts seven days. Storm closures extend it to fourteen days except for guest passes. A guest affected by a closure comes on day six and again on day nine. Which visit is covered?",
+"Day six is covered by the normal seven days. Guests are excluded from the extension, so day nine falls outside their window."
+]
 },
 "168": {
 "title": "Rule precedence",
 "goal": "A regional policy permits a refund while an account hold blocks it. Identify the unresolved combination and who can decide which rule wins.",
-"href": "software-design/combining-rules.html#topic-168"
+"href": "software-design/combining-rules.html#topic-168",
+"recall": [
+"Team policy says grant editors immediate access. A legal hold policy says deny all access to a held project. A new editor requests a held project. How would you resolve the conflict?",
+"Keep access pending and ask the policy owners for the governing precedence or an explicit exception. Swapping the order of two checks would silently choose a policy."
+]
 },
 "169": {
 "title": "Constraint propagation",
 "goal": "Assign reviewers to cases with expertise, independence and availability requirements. Trace how one absence changes the remaining assignments.",
-"href": "software-design/combining-rules.html#topic-169"
+"href": "software-design/combining-rules.html#topic-169",
+"recall": [
+"Each person can cover one station. Gate accepts Ana or Bo, Desk accepts Bo or Cy, and Dock accepts Cy or Di. Di is absent. Which assignments follow?",
+"Only Cy remains at Dock. That leaves Bo for Desk and forces Ana to Gate."
+]
 },
 "170": {
 "title": "Minimal conflicts",
 "goal": "When no assignment works, isolate a set of requirements that cannot all hold together. Test whether removing any one of them resolves that conflict.",
-"href": "software-design/combining-rules.html#topic-170"
+"href": "software-design/combining-rules.html#topic-170",
+"recall": [
+"Two independent jobs each need the only test bench for an uninterrupted hour. Both are due one hour from now. A spare laptop is available. Isolate the conflict and test its minimality.",
+"The two jobs need two bench-hours, and the single bench offers one before the deadline. Dropping a job, adding a bench or extending the window by an hour would each remove the conflict."
+]
 },
 "171": {
 "title": "Restoring feasibility",
 "goal": "Compare relaxing a requirement, adding capacity and changing a deadline. Identify which changes make a workable assignment possible and what each one costs.",
-"href": "software-design/combining-rules.html#topic-171"
+"href": "software-design/combining-rules.html#topic-171",
+"recall": [
+"Two calls each require a qualified interpreter for 30 minutes. Only one is available from noon to one. Both calls must finish by half past noon. Offer two workable changes without relaxing qualifications.",
+"Hire another qualified interpreter for the first half hour, or secure permission to finish one call at one and run them in sequence. The first adds cost and the second delays service."
+]
 },
 "172": {
 "title": "Sketching a dependency chain live",
 "goal": "Start from one blocked outcome and work backwards. Use named arrows to distinguish “needs approval from”, “reads from” and “must finish before”.",
-"href": "software-design/dependency-diagrams.html#topic-172"
+"href": "software-design/dependency-diagrams.html#topic-172",
+"recall": [
+"A launch needs finance approval. Finance reads a forecast that depends on a completed import. Draw the chain from the blocked launch back to the import, naming each dependency.",
+"Launch → needs approval from Finance → reads Forecast → requires completed Import. The import finishing clears one prerequisite while the approval is still a separate act."
+]
 },
 "173": {
 "title": "Dependency matrices",
 "goal": "Replace a tangle of arrows with rows and columns. Read across for prerequisites and down for affected consumers, using an explicit direction convention.",
-"href": "software-design/dependency-diagrams.html#topic-173"
+"href": "software-design/dependency-diagrams.html#topic-173",
+"recall": [
+"A matrix marks direct requirements with consumers as rows and providers as columns. Checkout needs Tax and Stock. Returns needs Stock. What do the Checkout row and Stock column show?",
+"The Checkout row marks Tax and Stock as prerequisites. The Stock column marks Checkout and Returns as affected consumers."
+]
 },
 "174": {
 "title": "Cycles and release groups",
 "goal": "Find components that each require another component to upgrade first. Collapse each cycle into one group and draw where a compatibility change could break it.",
-"href": "software-design/dependency-diagrams.html#topic-174"
+"href": "software-design/dependency-diagrams.html#topic-174",
+"recall": [
+"Planner v2 requires Map v2. Map v2 requires Planner v2. Alerts v2 needs Map v2. Draw the upgrade groups and give one change that permits separate releases.",
+"Group Planner and Map together, then upgrade Alerts. If Map v2 supports both Planner versions, release Map first and its two dependants can follow independently."
+]
 },
 "175": {
 "title": "Critical paths and slack",
 "goal": "Draw parallel tasks with durations and work backwards from a deadline. Find how much one task can slip before the finish date moves.",
-"href": "software-design/dependency-diagrams.html#topic-175"
+"href": "software-design/dependency-diagrams.html#topic-175",
+"recall": [
+"Testing takes six hours and translation takes four. They start together and the release takes one more hour after both finish. How late can translation start without delaying the earliest release?",
+"The critical path is six hours of testing plus one hour to release. Translation must finish by hour six, so it can start two hours late."
+]
 },
 "176": {
 "title": "Shared resource constraints",
 "goal": "Two tasks can run in parallel on paper but need the same operator. Redraw the schedule and identify which delay additional staff could remove.",
-"href": "software-design/dependency-diagrams.html#topic-176"
+"href": "software-design/dependency-diagrams.html#topic-176",
+"recall": [
+"Fitting takes 45 minutes and calibration of another unit takes 30. Both require the same specialist throughout. Packing then takes 15 minutes after both finish. How much time would a second specialist save?",
+"One specialist takes 45 + 30 + 15 = 90 minutes. Parallel work takes 45 + 15 = 60 minutes, saving 30."
+]
 },
 "177": {
 "title": "Fault trees",
 "goal": "Start with “neither recovery path works”. Use AND and OR branches to identify the smallest combinations of failures, including one dependency shared by both paths.",
-"href": "software-design/dependency-diagrams.html#topic-177"
+"href": "software-design/dependency-diagrams.html#topic-177",
+"recall": [
+"Two pumps can each supply all the water. Both use one power feed. Assuming only motor or feed failures, sketch the smallest failure sets that stop delivery.",
+"Delivery stops if the shared feed fails OR if both motors fail. The feed alone is one minimal set, and the pair of motors is the other."
+]
 },
 "178": {
 "title": "Consistency across diagrams",
 "goal": "Follow one request ID across a sequence diagram, a state machine and a deployment view. Locate a promised transition that no deployed component can perform.",
-"href": "software-design/dependency-diagrams.html#topic-178"
+"href": "software-design/dependency-diagrams.html#topic-178",
+"recall": [
+"For upload U7 the sequence shows a worker scanning the file. The state diagram needs a scan result to leave Pending. The deployment contains only the API and storage. Where does the promise break?",
+"No deployed worker can produce U7’s scan result. Add the scanner and its path back to the state owner, or revise the sequence and promised transition."
+]
 },
 "179": {
 "title": "Safety and liveness",
 "goal": "Separate “a seat is never sold twice” from “every paid customer eventually gets a seat or a refund”. State the conditions each promise needs.",
-"href": "software-design/testing-guarantees.html#topic-179"
+"href": "software-design/testing-guarantees.html#topic-179",
+"recall": [
+"A dispenser promises never to issue two parcels on one code and eventually to release or cancel every accepted request. Which promise can a permanent shutdown preserve, and what does the other need?",
+"A shutdown can preserve the safety rule against duplicates. Eventual resolution needs workers to recover, take each pending request and reach a working release or cancellation path."
+]
 },
 "180": {
 "title": "Reachable states",
 "goal": "Model two buyers, one seat and a payment timeout. Separate combinations the system can reach from combinations that merely fit the data fields.",
-"href": "software-design/testing-guarantees.html#topic-180"
+"href": "software-design/testing-guarantees.html#topic-180",
+"recall": [
+"A parcel starts Packed. Only Packed → Sent and Sent → Delivered are allowed, and each step writes its time. Can a record have a delivery time and no send time? Justify from the start state.",
+"That combination is unreachable under these rules. Every path into Delivered goes through Sent and no step erases the send time."
+]
 },
 "181": {
 "title": "Checking every transition",
 "goal": "Start from a valid state and examine each operation that can change it. Find which transition could first violate the seat guarantee.",
-"href": "software-design/testing-guarantees.html#topic-181"
+"href": "software-design/testing-guarantees.html#topic-181",
+"recall": [
+"A pass starts with one credit and must never go negative. Normal entry subtracts one only when credit is positive. An offline import always subtracts one. Which transition can first violate the rule?",
+"Normal entry can leave zero. Importing a later use from zero takes the balance to minus one, so the import path also needs a guard or explicit conflict handling."
+]
 },
 "182": {
 "title": "Interleavings and counterexamples",
 "goal": "Interleave two valid booking histories and shorten a failing trace until only the steps needed to reproduce the violation remain.",
-"href": "software-design/testing-guarantees.html#topic-182"
+"href": "software-design/testing-guarantees.html#topic-182",
+"recall": [
+"Two agents each read a shared counter and write back the value plus one. It starts at zero. Show the shortest interleaving that loses one increment.",
+"A reads 0, B reads 0, A writes 1, B writes 1. Both writes derive from the same old value, leaving 1 after two increments."
+]
 },
 "183": {
 "title": "Starvation and fairness",
 "goal": "Explain how the queue can keep moving while one booking waits forever. Identify the scheduling assumption that would allow that booking to progress.",
-"href": "software-design/testing-guarantees.html#topic-183"
+"href": "software-design/testing-guarantees.html#topic-183",
+"recall": [
+"A worker always serves the newest waiting message. A fresh message arrives before each turn. Can an old message wait forever even as throughput stays high? Give a remedy.",
+"Yes. Each new arrival wins the next turn, so reserve every fifth turn for the oldest waiting message to ensure eventual service when each job finishes and only finitely many are ahead."
+]
 },
 "184": {
 "title": "Checking the model against reality",
 "goal": "Compare the model with a production trace that includes a manual override or a late callback. Decide whether the implementation broke a rule or the model omitted a permitted action.",
-"href": "software-design/testing-guarantees.html#topic-184"
+"href": "software-design/testing-guarantees.html#topic-184",
+"recall": [
+"Your parcel model allows rerouting only before pickup. A trace shows pickup, then a dispatcher reroute on the same parcel. How do you tell a model gap from an implementation breach?",
+"Verify committed event order and consult the policy in force for dispatchers. A permitted override belongs in the model, while a prohibited reroute points to missing enforcement."
+]
 },
 "185": {
 "title": "Base rates and false alarms",
 "goal": "Count true and false alerts in a fixed population. Distinguish the fraction of incidents detected from the fraction of alerts that represent incidents.",
-"href": "software-design/quantitative-judgement.html#topic-185"
+"href": "software-design/quantitative-judgement.html#topic-185",
+"recall": [
+"Of 1,000 orders, 10 are fraudulent. A check catches eight and also flags 32 honest orders. What fractions of frauds are caught and of alerts are genuine?",
+"Detection is 8 out of 10, or 80%. Only 8 of the 40 alerts represent fraud, so an alert has a 20% chance of being genuine in this batch."
+]
 },
 "186": {
 "title": "Updating a belief with evidence",
 "goal": "Start with a plausible incident rate and update it after a second check. Trace whether the check provides independent evidence or repeats the first signal.",
-"href": "software-design/quantitative-judgement.html#topic-186"
+"href": "software-design/quantitative-judgement.html#topic-186",
+"recall": [
+"Among 100 initial alerts, 20 represent faults. A separate probe confirms 15 of those faults and five of the false alerts. How credible is a double alert, and what if the probe simply repeats the first flag?",
+"Of the 20 double alerts, 15 are genuine, giving 75%. A copied flag would pass all 100 original alerts through and leave the fraction at 20%."
+]
 },
 "187": {
 "title": "Evidence for a rare-event target",
 "goal": "Work backwards from a one-in-10,000 reliability target. Ask what a clean pilot of a given size can establish and when repeated trials share the same blind spot.",
-"href": "software-design/quantitative-judgement.html#topic-187"
+"href": "software-design/quantitative-judgement.html#topic-187",
+"recall": [
+"A pilot reports zero losses in 1,000 independent transfers. Would this be surprising if the true loss rate were one in 10,000? What can the team claim?",
+"The chance of zero losses at that rate is 0.9999 raised to 1,000, about 90.5%. A clean pilot is common at the limit and gives little evidence that the rate is below it."
+]
 },
 "188": {
 "title": "Risk over repeated exposure",
 "goal": "Translate a per-request rate into the chance that a frequent customer encounters at least one failure. Test how the estimate changes when failures occur in bursts.",
-"href": "software-design/quantitative-judgement.html#topic-188"
+"href": "software-design/quantitative-judgement.html#topic-188",
+"recall": [
+"Each of 100 requests has a 1% failure probability. How likely is at least one failure with independent requests? What if they all succeed or fail together?",
+"Independent requests give 1 − (0.99)^100, about 63.4%. Perfectly shared outcomes give just 1%, with all 100 failures arriving together when they happen."
+]
 },
 "189": {
 "title": "Ranges and sensitivity",
 "goal": "Estimate recovery effort using plausible ranges for volume, frequency and handling time. Find which uncertain input could reverse the staffing decision.",
-"href": "software-design/quantitative-judgement.html#topic-189"
+"href": "software-design/quantitative-judgement.html#topic-189",
+"recall": [
+"Support has 90 minutes per day. Of 2,000 daily uploads, between one and three in every 1,000 need a 20-minute repair. Does the staffing decision depend on the rate?",
+"The range is two to six repairs, or 40 to 120 minutes per day. The budget covers four full repairs, so reaching five would require more capacity or faster handling."
+]
 },
 "190": {
 "title": "Decision thresholds",
 "goal": "Compare the costs of missing a genuine incident and intervening unnecessarily. Find when a noisy warning warrants automatic action, manual review or observation.",
-"href": "software-design/quantitative-judgement.html#topic-190"
+"href": "software-design/quantitative-judgement.html#topic-190",
+"recall": [
+"An alert has a 10% chance of being real. Ignoring a real fault costs £500. Stopping a healthy service costs £40. Correct actions cost nothing. An immediate perfect check costs £15. Which option minimises expected loss?",
+"Ignoring costs £50 in expectation and stopping costs £36. Check for £15 and act on the result, provided the check really is immediate and accurate."
+]
 },
 "191": {
 "title": "Counterfactuals",
 "goal": "Specify what you want to know about the same traffic had a release never shipped. Identify the closest observable comparison and where it falls short.",
-"href": "software-design/causal-reasoning.html#topic-191"
+"href": "software-design/causal-reasoning.html#topic-191",
+"recall": [
+"A new checkout launched during a sale and average wait fell. What comparison would isolate its effect, and how could you approximate that comparison?",
+"Ask how the same sale traffic would have fared on the old checkout. Randomly route comparable shoppers to both versions at the same time and check for interference through shared resources."
+]
 },
 "192": {
 "title": "Common causes",
 "goal": "Draw how customer size could influence both rollout order and latency. Decide which groups would make a fair comparison.",
-"href": "software-design/causal-reasoning.html#topic-192"
+"href": "software-design/causal-reasoning.html#topic-192",
+"recall": [
+"Large stores get a stock update first and also process bigger baskets that take longer. Sketch the shared cause and propose a fairer latency comparison.",
+"Draw store size → rollout order and store size → basket size → latency. Compare upgraded and older versions among similar stores handling similar baskets where both versions are represented."
+]
 },
 "193": {
 "title": "Mediators",
 "goal": "A release changes queue wait, which changes response time. Decide when holding queue wait constant would hide part of the effect you want to measure.",
-"href": "software-design/causal-reasoning.html#topic-193"
+"href": "software-design/causal-reasoning.html#topic-193",
+"recall": [
+"A packing change reduces walking distance, which shortens delivery preparation. Should you compare only orders with identical walking distances to estimate the total benefit?",
+"No. Matching on distance removes the very route by which the change saves time. Compare similar incoming orders and allow the change to affect how far staff walk."
+]
 },
 "194": {
 "title": "Selection effects",
 "goal": "A dashboard measures only completed jobs. Trace how a release that causes slow jobs to time out could appear to improve latency.",
-"href": "software-design/causal-reasoning.html#topic-194"
+"href": "software-design/causal-reasoning.html#topic-194",
+"recall": [
+"The same three jobs used to finish in 2, 4 and 12 seconds. Now the first two take 2 and 4 seconds and the third times out. What happened to the completed-job average and what does it conceal?",
+"It fell from six seconds to three because the slowest job disappeared from the denominator. Include all attempts and report the timeout alongside completion times."
+]
 },
 "195": {
 "title": "Rollouts without random assignment",
 "goal": "Compare the before-and-after changes at upgraded and unchanged sites. Check whether their earlier trends support using one group to estimate what would have happened to the other.",
-"href": "software-design/causal-reasoning.html#topic-195"
+"href": "software-design/causal-reasoning.html#topic-195",
+"recall": [
+"After an upgrade, East’s wait drops from 12 to 7 minutes. An unchanged West drops from 10 to 8. Estimate the upgrade’s effect and name a reason to doubt it.",
+"East improved by five minutes and West by two, suggesting three minutes saved. The estimate needs comparable trends without the upgrade, so check earlier trends and changes unique to East."
+]
 },
 "196": {
 "title": "Spillover between groups",
 "goal": "A faster client increases pressure on a database shared with the comparison group. Choose an experiment boundary that makes this interference visible.",
-"href": "software-design/causal-reasoning.html#topic-196"
+"href": "software-design/causal-reasoning.html#topic-196",
+"recall": [
+"New clients send half as many requests to a shared cache. Old clients in the comparison group also speed up. Why could the measured gap understate the benefit, and how could you test it?",
+"The new clients free cache capacity for both groups. Randomise the rollout across comparable independent cache pools and compare outcomes for all clients in each pool."
+]
 },
 "197": {
 "title": "Mandatory safeguards",
 "goal": "Separate cases where policy or irreversible harm sets a minimum protection level from cases where cost and frequency can guide prioritisation.",
-"href": "software-design/choosing-safeguards.html#topic-197"
+"href": "software-design/choosing-safeguards.html#topic-197",
+"recall": [
+"Policy requires two approvals before a payout. Missing the second check affects one payout a year. A slow receipt affects 200. What should the launch gate protect?",
+"Require both approvals for every payout and block unverified ones. Frequency can guide the receipt improvement once the mandatory control is in place."
+]
 },
 "198": {
 "title": "Overlapping safeguards",
 "goal": "Map candidate fixes to the incident IDs each would have prevented. Count the additional cases covered by a second fix when the first is already in place.",
-"href": "software-design/choosing-safeguards.html#topic-198"
+"href": "software-design/choosing-safeguards.html#topic-198",
+"recall": [
+"Fix A covers outages 1, 2, 4 and 6. Fix B covers 2, 3, 4 and 5. With A installed, what does B add and how many distinct outages would both cover?",
+"B adds outages 3 and 5. Outages 2 and 4 overlap, so the union contains six distinct outages."
+]
 },
 "199": {
 "title": "Recovery before a deadline",
 "goal": "Draw the time spent waiting for detection, a responder, repair and verification. Identify the last moment a manual recovery can still protect the customer.",
-"href": "software-design/choosing-safeguards.html#topic-199"
+"href": "software-design/choosing-safeguards.html#topic-199",
+"recall": [
+"A stalled job must be verified within 30 minutes. Detection takes eight minutes, repair takes twelve and verification takes four. How long can the job wait for an operator after detection?",
+"Six minutes remain for the queue because 30 − 8 − 12 − 4 = 6. Repair must begin no later than minute 14 after the stall."
+]
 },
 "200": {
 "title": "Value of more information",
 "goal": "Compare making the decision now with spending half a day on a targeted check. Identify which possible results would change the choice and what waiting costs.",
-"href": "software-design/choosing-safeguards.html#topic-200"
+"href": "software-design/choosing-safeguards.html#topic-200",
+"recall": [
+"Launching costs £1,000 if a defect exists and zero otherwise. The defect chance is 20%. Restricting launch costs £120 in either case. Is a perfect prelaunch check worth £50 including delay?",
+"Without testing, restrict for £120 because launching has an expected cost of £200. Testing lets you restrict only on defects, costing £50 + 0.2 × £120 = £74 on average and saving £46."
+]
 },
 "201": {
 "title": "Regret across scenarios",
 "goal": "Compare ship, restrict and delay under several plausible futures. Measure how far each choice falls behind the best choice in each future when probabilities are unreliable.",
-"href": "software-design/choosing-safeguards.html#topic-201"
+"href": "software-design/choosing-safeguards.html#topic-201",
+"recall": [
+"In a quiet or busy week respectively, launching costs £0 or £100, limiting costs £20 or £50, and waiting costs £60 or £30. With uncertain odds, which choice minimises worst regret?",
+"The best costs are £0 in a quiet week and £30 in a busy one. The worst regrets for launching, limiting and waiting are £70, £20 and £60 respectively, so limit the launch."
+]
 },
 "202": {
 "title": "Choosing a set of fixes on a budget",
 "goal": "With two engineering days available, weigh combinations of prevention, detection and recovery. Account for overlapping coverage, implementation dependencies and the risks left exposed.",
-"href": "software-design/choosing-safeguards.html#topic-202"
+"href": "software-design/choosing-safeguards.html#topic-202",
+"recall": [
+"You have two days. Alerting takes one and covers cases A and B. Recovery takes one more, requires alerting and adds C and D. A separate fix takes two days and covers A, C and E. Maximise distinct cases covered.",
+"Choose alerting plus recovery for A, B, C and D, leaving E exposed. The separate fix covers three, and recovery alone lacks its prerequisite."
+]
 },
 "203": {
 "title": "When to reopen a decision",
 "goal": "Compare a single severe event with a gradual rise in routine failures. Choose a trigger for each and decide how much evidence would justify lifting a temporary restriction.",
-"href": "software-design/choosing-safeguards.html#topic-203"
+"href": "software-design/choosing-safeguards.html#topic-203",
+"recall": [
+"A pilot sometimes delays invoices and could expose an invoice to the wrong account. Give a separate trigger for each risk and a condition for resuming after exposure.",
+"For example, review staffing after three delays in a shift. Pause affected access on one confirmed disclosure and resume only after containment, verified isolation across accounts and approval by the responsible owner."
+]
 },
 "204": {
 "title": "Effective time and recorded time",
 "goal": "Draw two timelines for a contract correction. Distinguish what was valid on the billing date from what the system knew when it issued the invoice.",
-"href": "software-design/correcting-history.html#topic-204"
+"href": "software-design/correcting-history.html#topic-204",
+"recall": [
+"On 10 June the system records a rate of £7 effective from 1 June, replacing £9. What did it know when it billed on 5 June, and which rate now applies to that service date?",
+"The bill used £9 because the correction was recorded later. A corrected view uses £7 from 1 June, so retain both effective and recorded dates."
+]
 },
 "205": {
 "title": "Late events and closing a reporting period",
 "goal": "Define when a daily total becomes usable, which late arrivals can revise it and how readers learn that the total changed.",
-"href": "software-design/correcting-history.html#topic-205"
+"href": "software-design/correcting-history.html#topic-205",
+"recall": [
+"Monday’s draft count at midnight is 19 sales. One previously uncounted Monday sale arrives Tuesday at 1 am, before the report freezes at 2 am. How should the count change and how will earlier readers know?",
+"Count the sale on Monday, revise the total to 20 and publish a new version with the revision time. Mark the earlier draft as superseded and tell its readers which version to use."
+]
 },
 "206": {
 "title": "Corrections across dependent records",
 "goal": "Follow one corrected price into invoices, reports and payouts. Decide which results can be recomputed and which need an explicit adjustment.",
-"href": "software-design/correcting-history.html#topic-206"
+"href": "software-design/correcting-history.html#topic-206",
+"recall": [
+"A fare falls from £40 to £32 after payment and receipt. The driver received their 50% share and the contract permits adjustments. How should the correction affect the dashboard, customer and driver?",
+"Recompute the dashboard, issue a linked £8 credit and reduce the driver’s next statement by £4. Preserve the original receipt and payout for audit."
+]
 },
 "207": {
 "title": "Replaying historical decisions",
 "goal": "Reconstruct why an order was approved using the policy version and inputs available then. Compare that result with a fresh evaluation under today’s rules.",
-"href": "software-design/correcting-history.html#topic-207"
+"href": "software-design/correcting-history.html#topic-207",
+"recall": [
+"A purchase of £45 was approved under a £50 limit. Today the limit is £40 and an import corrected the purchase to £42. What inputs reproduce the approval, and how does today’s evaluation differ?",
+"Replay the £45 recorded at decision time under the original £50 limit to reproduce approval. The corrected £42 exceeds today’s £40 limit and fails a fresh evaluation."
+]
 },
 "208": {
 "title": "Backfills alongside live changes",
 "goal": "Draw where a historical repair and a live correction can touch the same record. Decide how to protect newer facts and demonstrate that the repair covered the intended population.",
-"href": "software-design/correcting-history.html#topic-208"
+"href": "software-design/correcting-history.html#topic-208",
+"recall": [
+"A repair reads row K at version 7. A live edit saves version 8 before the repair writes. How can the repair protect the live edit and still account for K?",
+"Write only if the version is still 7. On a conflict, reread K, recompute or document why it is already correct, then reconcile the repaired and resolved IDs against the target list."
+]
 },
 "209": {
 "title": "Operational definitions",
 "goal": "Replace “successful” with claims that different records can support. Distinguish accepting an open command from observing the door move.",
-"href": "software-design/whiteboard-evidence.html#topic-209"
+"href": "software-design/whiteboard-evidence.html#topic-209",
+"recall": [
+"A kiosk records “ticket issued” as soon as a printer accepts a request. What claim does that record support, and what evidence would show that paper emerged?",
+"The record supports “print request accepted.” Require an output sensor event tied to that job or a direct observation to claim that a ticket emerged."
+]
 },
 "210": {
 "title": "Knowledge at each hop",
 "goal": "Draw the request and the evidence returning to the app. Lose one message while holding the physical outcome fixed.",
-"href": "software-design/whiteboard-evidence.html#topic-210"
+"href": "software-design/whiteboard-evidence.html#topic-210",
+"recall": [
+"An app sends a watering command through a hub. The valve opens and reports that to the hub. The hub’s reply to the app is lost. Draw what each side knows.",
+"App → Hub → Valve carries the command. Valve → Hub confirms opening, then Hub → App is lost, so the hub can confirm the opening while the app has an unknown result."
+]
 },
 "211": {
 "title": "Ordering uncertain timestamps",
 "goal": "Draw ranges around two recorded times. Calculate the clock error at which the order of an opening and a cancellation becomes ambiguous.",
-"href": "software-design/whiteboard-evidence.html#topic-211"
+"href": "software-design/whiteboard-evidence.html#topic-211",
+"recall": [
+"Two clocks record a dispatch at second 20 and a cancellation at second 26. Each can be wrong by up to three seconds in either direction. Can you prove dispatch happened strictly first?",
+"Dispatch lies in seconds 17–23 and cancellation in 23–29. The ranges touch at 23, so a tie is possible and strict order needs a smaller error bound or other evidence."
+]
 },
 "212": {
 "title": "Distinguishing possible histories",
 "goal": "Use a table of predictions to separate a jam, a rejected command and a lost report. Identify which histories still look identical.",
-"href": "software-design/whiteboard-evidence.html#topic-212"
+"href": "software-design/whiteboard-evidence.html#topic-212",
+"recall": [
+"A parcel locker gives no receipt. Possible histories are a rejected command, a jam after acceptance or a successful opening with a lost report. Which histories would a durable acceptance record leave possible?",
+"Acceptance rules out rejection. Both a jam and an opening fit, so seek an independent door sensor record tied to that command."
+]
 },
 "213": {
 "title": "Drawing a design change",
 "goal": "Keep the same boxes while adding durable reporting. Show a lost acknowledgement and name the obligation that moves to the receiver.",
-"href": "software-design/whiteboard-evidence.html#topic-213"
+"href": "software-design/whiteboard-evidence.html#topic-213",
+"recall": [
+"A meter sends readings to a server. Redraw the exchange so a lost acknowledgement can be retried without counting a reading twice. Which responsibility belongs at the server?",
+"Meter retains reading R until acknowledged and resends the same R after a timeout. Server stores R’s ID and its effect atomically, then acknowledges repeats without applying them again."
+]
 },
 "214": {
 "title": "Whiteboard rehearsal",
 "goal": "Construct a printer sequence from observed messages, check each arrow and explain the risk of a duplicate before proposing a reprint.",
-"href": "software-design/whiteboard-evidence.html#topic-214"
+"href": "software-design/whiteboard-evidence.html#topic-214",
+"recall": [
+"A venue terminal sends badge request B7 to a queue. The queue confirms acceptance, forwards B7 to the machine and hears nothing. Sketch the evidence before issuing a second badge.",
+"Terminal → Queue carries B7, Queue → Terminal confirms acceptance, and Queue → Machine forwards B7. Mark issuance unknown and check the machine’s B7 record before a retry that could create a duplicate."
+]
 },
 "215": {
 "title": "Listening for the interest behind a position",
 "goal": "Ask what a Friday launch must achieve. Reflect the answer back and leave room for the other person to correct it.",
-"href": "software-design/working-through-disagreement.html#topic-215"
+"href": "software-design/working-through-disagreement.html#topic-215",
+"recall": [
+"A manager says “Move everyone to the new dashboard today. The board meets tomorrow.” Offer a reply that tests the underlying need without assuming a full rollout is required.",
+"“It sounds like the board needs reliable figures for tomorrow. Would a verified report meet that need, or does the board need live access for everyone?”"
+]
 },
 "216": {
 "title": "Making it easier to disagree",
 "goal": "Compare three ways to invite objections. Find a missing operational fact without putting a quiet colleague on the spot.",
-"href": "software-design/working-through-disagreement.html#topic-216"
+"href": "software-design/working-through-disagreement.html#topic-216",
+"recall": [
+"A senior colleague declares the rota covered. Someone from the night shift goes quiet. How could you invite evidence about a gap without singling them out?",
+"“Let’s each check one shift against the rota and add any uncovered hours to this sheet before we sign off. You can also message me privately.” This gives everyone a concrete check and a low-pressure way to raise concerns."
+]
 },
 "217": {
 "title": "Disagreeing with a senior decision maker",
 "goal": "Change your reply to a sponsor when a cost becomes an unknown or a binding policy. Identify who can accept each trade-off.",
-"href": "software-design/working-through-disagreement.html#topic-217"
+"href": "software-design/working-through-disagreement.html#topic-217",
+"recall": [
+"A director offers to accept the risk of bypassing a required finance sign-off. Only finance may grant an exception. How would you respond?",
+"“I understand the deadline matters. Only finance can waive this check, so I’ll request their decision now and hold the release until we have sign-off or a documented exception.”"
+]
 },
 "218": {
 "title": "Negotiating scope and workload",
 "goal": "Fit a pilot and its follow-up into a real support rota. Change the shift or the scope and state exactly what you can offer.",
-"href": "software-design/working-through-disagreement.html#topic-218"
+"href": "software-design/working-through-disagreement.html#topic-218",
+"recall": [
+"One qualified operator has 90 uninterrupted minutes free. Each pilot needs 30 minutes live and 15 minutes of follow-up by the same person. A partner asks for three pilots today. Make an offer that fits.",
+"“We can cover two complete pilots today. For a third we need another 45 minutes of qualified cover or a later slot.” Each pilot occupies 45 minutes including follow-up."
+]
 },
 "219": {
 "title": "Correcting a mistake and giving feedback",
 "goal": "Repair a forwarded message about staffing, then practise a private conversation about the misunderstanding.",
-"href": "software-design/working-through-disagreement.html#topic-219"
+"href": "software-design/working-through-disagreement.html#topic-219",
+"recall": [
+"You told a client that all devices shipped. A colleague had confirmed only that labels were ready. Your message was forwarded. What needs correcting publicly and what belongs in private?",
+"Send a correction through the same channels, own the error and promise an update after checking carrier acceptance. Privately agree with the colleague on separate labels for prepared and shipped."
+]
 },
 "220": {
 "title": "Confirmed handoffs",
 "goal": "Distinguish a request, a read-back and a verified result. Close a release meeting with an owner, a deadline and a fallback.",
-"href": "software-design/working-through-disagreement.html#topic-220"
+"href": "software-design/working-through-disagreement.html#topic-220",
+"recall": [
+"You ask Sam to switch traffic back by noon. Sam replies “OK.” What would you ask for now and what would count as completion?",
+"Ask Sam to confirm the target, deadline and whom to call if blocked. Close the handoff only after checking routing evidence that traffic is reaching the intended destination."
+]
 }
 },
 "routes": [
@@ -2864,6 +3995,31 @@ iframe {
 "result": "Run a short meeting. Find the real commitment, make an offer and get the recovery owner to repeat it back.",
 "change": "Only Jo covers the noon session and the required hour of follow-up. Jo now has to leave at 13:00. Which part of the agreement changes?",
 "reply": "“The noon commitment still matters. Jo can no longer complete the required check. I’ll ask for a replacement who can take both hours and keep the session paused until they confirm.” Simply handing over the second hour would violate the same-operator rule."
+},
+{
+"title": "Rebuild a model",
+"ids": [
+4,
+9,
+19,
+160
+],
+"result": "Draw a real example, derive a relationship, then test it when one rule changes.",
+"change": "One pass can admit a member twice. An unused pass still expires. What goes on each end of the line between Pass and Entry?",
+"reply": "Each entry consumes one pass in this example. One pass permits zero, one or two entries. Put 1 by Pass and 0..2 by Entry. Expiry does not create an entry."
+},
+{
+"title": "Defend a decision",
+"ids": [
+151,
+146,
+115,
+147,
+165
+],
+"result": "Name the decision, ask for the fact that matters and revise your recommendation under questioning.",
+"change": "You approved a manual restart for late exports. A colleague interrupts to say support is unavailable overnight. How do you resume?",
+"reply": "“We were deciding whether manual recovery protects the deadline. Overnight coverage was an assumption. I would limit the launch to staffed hours until we can recover an overnight failure within the promised time.”"
 }
 ],
 "labs": [
@@ -3711,11 +4867,16 @@ iframe {
 
 function createStudyLog(validKeys, onExternalChange) {
   const keys = new Set(validKeys)
-  const records = new Map()
-  const prefix = 'visual-notes.progress.v1.'
+  const progress = { prefix: 'visual-notes.progress.v1.', records: new Map(), valid: validStatus }
+  const recalls = { prefix: 'visual-notes.recall.v1.', records: new Map(), valid: validRecall }
   const format = 'visual-notes-progress'
   const states = ['new', 'learning', 'review', 'done']
+  const levels = ['explored', 'understood', 'reconstructed', 'applied', 'defended']
+  const days = [1, 3, 7, 14, 30]
   const maxTime = 8640000000000000 // Last epoch millisecond representable by Date.
+  const validTime = (n) => Number.isSafeInteger(n) && n > 0 && n <= maxTime
+  const count = (n) => Number.isSafeInteger(n) && n >= 0
+
   let storage
   try {
     storage = window.localStorage
@@ -3731,107 +4892,399 @@ function createStudyLog(validKeys, onExternalChange) {
     }
   }
 
-  function valid(record, fields) {
+  function validStatus(record) {
     return (
       states.includes(record?.status) &&
-      Number.isSafeInteger(record.changedAt) &&
-      record.changedAt > 0 &&
-      record.changedAt <= maxTime &&
-      Object.keys(record).length === fields
+      validTime(record.changedAt) &&
+      Object.keys(record).length === 2
     )
   }
 
-  function read(key) {
+  // Even a full set of cards must fit in the reader's 1 MB JSON backup.
+  // Unpaired surrogates and non-text controls can expand to six-byte escapes.
+  const validText = (value, limit) =>
+    typeof value === 'string' &&
+    value.length <= limit &&
+    !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff]/u.test(value)
+
+  function validRecall(record) {
+    if (!validTime(record?.changedAt)) return false
+    if (record.deleted === true) return Object.keys(record).length === 2
+    return (
+      Object.keys(record).length === 7 &&
+      levels.includes(record.level) &&
+      validText(record.cue, 240) &&
+      validText(record.correction, 500) &&
+      validTime(record.dueAt) &&
+      count(record.step) &&
+      record.step <= days.length &&
+      count(record.lapses)
+    )
+  }
+
+  function read(log, key) {
     if (!storage) return
     try {
-      const record = parse(storage.getItem(prefix + key))
-      if (valid(record, 2)) records.set(key, record)
-      else records.delete(key)
+      const record = parse(storage.getItem(log.prefix + key))
+      if (log.valid(record)) log.records.set(key, record)
+      else log.records.delete(key)
     } catch {
       storage = null
     }
   }
 
-  function write(key, status, changedAt) {
-    // Keep explicit resets so an older backup cannot bring back cleared progress.
-    const record = { status, changedAt }
-    records.set(key, record)
+  function write(log, key, record) {
+    log.records.set(key, record)
     try {
-      storage?.setItem(prefix + key, JSON.stringify(record))
+      storage?.setItem(log.prefix + key, JSON.stringify(record))
     } catch {
       // After a failed write, preserve this session's changes for export.
       storage = null
     }
   }
 
-  keys.forEach(read)
+  function reload() {
+    for (const key of keys) {
+      read(progress, key)
+      read(recalls, key)
+    }
+  }
+  reload()
   if (storage) {
     window.addEventListener('storage', (event) => {
       if (!storage || (event.storageArea && event.storageArea !== storage)) return
-      if (event.key === null) keys.forEach(read)
+      if (event.key === null) reload()
       else {
-        if (!event.key.startsWith(prefix)) return
-        const key = event.key.slice(prefix.length)
+        const log = [progress, recalls].find((item) => event.key.startsWith(item.prefix))
+        if (!log) return
+        const key = event.key.slice(log.prefix.length)
         if (!keys.has(key)) return
-        read(key)
+        read(log, key)
       }
       onExternalChange?.()
     })
   }
 
-  const changedAt = (key) => records.get(key)?.changedAt ?? 0
+  function update(log, key, makeRecord) {
+    if (!keys.has(key)) throw new Error('Unknown study item.')
+    read(log, key)
+    const prior = log.records.get(key)
+    const next = makeRecord(prior)
+    if (next === prior) return
+    const changedAt = Math.min(maxTime, Math.max(Date.now(), (prior?.changedAt ?? 0) + 1))
+    const record = { ...next, changedAt }
+    if (!log.valid(record)) throw new Error('Invalid progress update.')
+    write(log, key, record)
+  }
+
+  const entries = (log) => Array.from(log.records, ([key, record]) => ({ key, ...record }))
   return {
-    status: (key) => records.get(key)?.status ?? 'new',
-    changedAt,
+    status: (key) => progress.records.get(key)?.status ?? 'new',
+    changedAt: (key) => progress.records.get(key)?.changedAt ?? 0,
     get memoryOnly() {
       return !storage
     },
     mark(key, status) {
-      if (!keys.has(key) || !states.includes(status)) throw new Error('Invalid progress update.')
-      read(key)
-      const time = Math.max(Date.now(), changedAt(key) + 1)
-      write(key, status, Math.min(time, maxTime))
+      update(progress, key, () => ({ status }))
+    },
+    recall(key, fresh = false) {
+      // A storage event from another tab may still be waiting when a form is submitted.
+      if (fresh && keys.has(key)) read(recalls, key)
+      const card = recalls.records.get(key)
+      return card && !card.deleted ? { ...card } : null
+    },
+    saveRecall(key, changes) {
+      update(recalls, key, (prior) => {
+        const { level, cue = prior?.cue ?? '', correction = prior?.correction ?? '' } = changes
+        if (prior?.cue === cue && prior?.correction === correction) return { ...prior, level }
+        // A different prompt or answer needs its own first recall.
+        return { level, cue, correction, dueAt: Date.now(), step: 0, lapses: 0 }
+      })
+    },
+    rateRecall(key, rating) {
+      update(recalls, key, (card) => {
+        if (!card || card.deleted || !['again', 'good'].includes(rating))
+          throw new Error('Invalid recall rating.')
+        const now = Date.now()
+        if (rating === 'good' && now < card.dueAt) return card
+        const step = rating === 'again' ? 0 : Math.min(card.step + 1, days.length)
+        const interval = days[Math.max(step - 1, 0)]
+        return {
+          ...card,
+          step,
+          lapses: card.lapses + (rating === 'again' ? 1 : 0),
+          dueAt: Math.min(maxTime, now + interval * 86400000),
+        }
+      })
+    },
+    clearRecall(key) {
+      // Keep a timestamp, without personal text, so old backups cannot undo the reset.
+      update(recalls, key, () => ({ deleted: true }))
     },
     backup() {
-      const entries = Array.from(records, ([key, record]) => ({ key, ...record }))
-      return JSON.stringify({ format, version: 1, entries }, null, 2)
+      const data = { format, version: 1, entries: entries(progress) }
+      if (recalls.records.size) {
+        data.version = 2
+        data.recalls = entries(recalls)
+      }
+      return JSON.stringify(data, null, 2)
     },
     restore(text) {
-      const invalid = new Error('Choose a valid Visual Notes progress backup (version 1).')
+      const invalid = new Error('Choose a valid Visual Notes progress backup (version 1 or 2).')
       if (typeof text !== 'string' || text.length > 1024 * 1024) throw invalid
       const data = parse(text)
       if (
         data?.format !== format ||
-        data.version !== 1 ||
-        !Array.isArray(data.entries) ||
-        Object.keys(data).length !== 3
+        ![1, 2].includes(data.version) ||
+        Object.keys(data).length !== (data.version === 1 ? 3 : 4)
       )
         throw invalid
 
-      // Validate the whole file, including unknown items, before touching any progress.
-      const seen = new Set()
-      for (const entry of data.entries) {
-        if (
-          !valid(entry, 3) ||
-          typeof entry.key !== 'string' ||
-          !/^(topic:[1-9]\d*|exercise:(?!000)\d{3}|exercise:[1-9]\d{3,})$/.test(entry.key) ||
-          seen.has(entry.key)
-        )
-          throw invalid
-        seen.add(entry.key)
+      // Validate every entry, including unknown items, before touching either log.
+      const pending = []
+      function validate(log, items) {
+        if (!Array.isArray(items)) throw invalid
+        const seen = new Set()
+        for (const item of items) {
+          if (typeof item?.key !== 'string') throw invalid
+          const { key, ...record } = item
+          if (
+            !/^(topic:[1-9]\d*|exercise:(?!000)\d{3}|exercise:[1-9]\d{3,})$/.test(key) ||
+            seen.has(key) ||
+            !log.valid(record)
+          )
+            throw invalid
+          seen.add(key)
+          pending.push({ log, key, record })
+        }
       }
+      validate(progress, data.entries)
+      if (data.version === 2) validate(recalls, data.recalls)
 
       let updated = 0
-      for (const { key, status, changedAt: time } of data.entries) {
+      for (const { log, key, record } of pending) {
         if (!keys.has(key)) continue
-        read(key)
-        if (time <= changedAt(key)) continue
-        write(key, status, time)
+        read(log, key)
+        if (record.changedAt <= (log.records.get(key)?.changedAt ?? 0)) continue
+        write(log, key, record)
         updated++
       }
-      return { updated, skipped: data.entries.length - updated }
+      return { updated, skipped: pending.length - updated }
     },
   }
+}
+</script>
+<script>'use strict'
+
+// The card is independent of progress. Reading and revealing never schedule anything.
+function setupRecall() {
+  const dialog = el('recall')
+  const levels = {
+    explored: 'Explored · I recognise it',
+    understood: 'Understood · I can explain it',
+    reconstructed: 'Reconstructed · I can recreate it',
+    applied: 'Applied · I can solve a new case',
+    defended: 'Defended · I can justify my choice',
+  }
+  const when = new Intl.DateTimeFormat(undefined, {
+    day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
+  })
+  let key, original, answer
+  for (const menu of [el('card-level'), el('edit-level')]) {
+    for (const [id, label] of Object.entries(levels)) menu.add(new Option(label, id))
+  }
+
+  function item(k) {
+    const [kind, id] = k.split(':')
+    if (kind === 'topic') {
+      const topic = topics[id]
+      return { label: 'Topic ' + number(id), title: topic.title, pair: topic.recall }
+    }
+    const lab = labs.find((entry) => entry.id === id)
+    return { label: 'Order Lab ' + id, title: lab.title, pair: [lab.before + ' ' + lab.task, lab.check] }
+  }
+
+  const queue = () => trackKeys
+    .map((id) => ({ id, card: study.recall(id) }))
+    .filter((row) => row.card)
+    .sort((a, b) => a.card.dueAt - b.card.dueAt || b.card.lapses - a.card.lapses)
+  const isDue = ({ card }) => card.dueAt <= Date.now()
+  function summary(card) {
+    if (!card) return 'Try it once or save your own question.'
+    const stage = levels[card.level].split(' · ')[0]
+    const due = card.dueAt <= Date.now() ? 'Due now' : 'Next ' + when.format(card.dueAt)
+    return [stage, due, card.lapses ? card.lapses + (card.lapses === 1 ? ' miss' : ' misses') : '']
+      .filter(Boolean).join(' · ')
+  }
+
+  function updateQueue() {
+    const all = queue()
+    const due = all.filter(isDue)
+    const quick = el('due-now')
+    quick.hidden = !due.length
+    quick.textContent = 'Recall · ' + due.length + ' due'
+    const first = due[0] || all[0]
+    el('queue-title').textContent = !first ? 'What can you still do tomorrow?'
+      : due.length ? due.length + ' due now' : 'All caught up'
+    el('queue-summary').textContent = !first
+      ? 'Answer a question from memory. Rate the attempt to schedule another try, or bring a correction from an interview.'
+      : all.length + (all.length === 1 ? ' card' : ' cards') + ' scheduled. ' +
+        (due.length ? 'Start with ' + item(first.id).title + '.' : 'Next review ' + when.format(first.card.dueAt) + '.')
+    const begin = el('start-review')
+    begin.hidden = !!first && !due.length
+    begin.textContent = first ? 'Review now' : 'Try domain modelling'
+    quick.onclick = begin.onclick = () => openCard(first?.id ?? topicKey(4))
+    el('card-list').hidden = !all.length
+    el('upcoming').innerHTML = all.map(({ id, card }) => {
+      const { label, title } = item(id)
+      return '<button data-recall="' + id + '"><strong>' + label + ' · ' + escapeText(title) +
+        '</strong><span>' + escapeText(summary(card)) + '</span></button>'
+    }).join('')
+  }
+
+  function show(panel) {
+    for (const id of ['card-test', 'card-form', 'card-finish']) el(id).hidden = panel !== id
+    el('card-error').hidden = true
+    el('card-warning').hidden = !study.memoryOnly
+    el('remove-card').hidden = !original || panel !== 'card-form'
+    el('remove-card').textContent = 'Remove from schedule'
+    dialog.scrollTop = 0
+  }
+
+  function openCard(id) {
+    key = id
+    el('practice-command').open = false
+    el('practice-mode').value = 'interview'
+    el('practice-mode').querySelector('[value="learn-review"]').disabled = key.startsWith('exercise:')
+    command()
+    el('card-attempt').value = ''
+    el('scratch').open = false
+    original = study.recall(id)
+    const { label, title, pair } = item(id)
+    el('card-label').textContent = label + ' · Recall'
+    el('recall-title').textContent = title
+    el('card-schedule').textContent = summary(original)
+    el('card-question').textContent = original?.cue || pair[0]
+    answer = original?.correction || pair[1]
+    el('card-answer').textContent = ''
+    el('card-level').value = original?.level || 'explored'
+    el('card-result').hidden = true
+    el('recall-tip').hidden = el('reveal-card').hidden = false
+    el('edit-card').textContent = original ? 'Edit card or mastery' : 'Add my own correction'
+    show('card-test')
+    if (!dialog.open) dialog.showModal()
+    el('recall-title').focus({ preventScroll: true })
+  }
+
+  function error(message) {
+    el('card-error').textContent = message
+    el('card-error').hidden = false
+    el('card-error').scrollIntoView({ block: 'nearest' })
+  }
+
+  // Only public topic or exercise metadata goes into the command.
+  function command() {
+    const [kind, id] = key.split(':')
+    const target = kind === 'topic' ? 'path ' + number(id) : 'Order Lab exercise ' + id + ' · ' + item(key).title
+    el('command-text').value = '$' + el('practice-mode').value + ' ' + target
+    el('copy-result').textContent = 'Paste this command in Codex with the learning repository open.'
+  }
+  el('practice-mode').onchange = command
+  el('command-text').onclick = (e) => e.target.select()
+  el('copy-command').onclick = async () => {
+    const input = el('command-text')
+    try {
+      await navigator.clipboard.writeText(input.value)
+      el('copy-result').textContent = 'Copied. Paste in Codex with the learning repository open.'
+    } catch {
+      input.focus()
+      input.select()
+      el('copy-result').textContent = 'Copy the selected command and paste it in Codex.'
+    }
+  }
+
+  function unchanged() {
+    if (study.recall(key, true)?.changedAt === original?.changedAt) return true
+    error('This card changed in another tab. Reopen it to see the latest version.')
+    return false
+  }
+
+  el('reveal-card').onclick = () => {
+    el('card-answer').textContent = answer
+    el('card-result').hidden = false
+    el('recall-tip').hidden = el('reveal-card').hidden = true
+    el('card-answer').focus()
+  }
+  el('edit-card').onclick = () => {
+    show('card-form')
+    el('card-cue').value = original?.cue || ''
+    el('card-correction').value = original?.correction || ''
+    el('edit-level').value = el('card-level').value
+    el('card-cue').focus()
+  }
+  el('cancel-card').onclick = () => openCard(key)
+  el('card-form').onsubmit = (event) => {
+    event.preventDefault()
+    if (!unchanged()) return
+    const cue = el('card-cue').value.trim()
+    const correction = el('card-correction').value.trim()
+    if (!!cue !== !!correction) return error('Enter both your question and its answer, or clear both for the built-in pair.')
+    try {
+      study.saveRecall(key, { cue, correction, level: el('edit-level').value })
+    } catch {
+      return error('Use plain text up to 240 characters for the question and 500 for the answer.')
+    }
+    progressChanged()
+    openCard(key)
+  }
+  el('remove-card').onclick = (event) => {
+    if (!unchanged()) return
+    if (event.target.textContent === 'Remove from schedule') {
+      event.target.textContent = 'Confirm removal of card and review history'
+      return
+    }
+    study.clearRecall(key)
+    dialog.close()
+    progressChanged()
+  }
+
+  function rate(rating) {
+    if (!unchanged()) return
+    const early = rating === 'good' && original?.dueAt > Date.now()
+    const level = el('card-level').value
+    if (!original || original.level !== level) study.saveRecall(key, { ...original, level })
+    study.rateRecall(key, rating)
+    progressChanged()
+    const current = study.recall(key)
+    el('card-schedule').textContent = summary(current)
+    show('card-finish')
+    el('card-feedback').textContent = rating === 'again'
+      ? 'Hide the answer and repeat the missing step once. Try it again tomorrow.'
+      : early ? 'You practised early. The next review date stays the same.'
+      : 'Next time, change one assumption and check whether your answer still holds.'
+    el('card-feedback').focus()
+    const next = queue().find(isDue)
+    el('card-next').textContent = next ? 'Next due card' : 'Finish review'
+    el('card-next').onclick = () => next ? openCard(next.id) : dialog.close()
+  }
+  el('card-again').onclick = () => rate('again')
+  el('card-good').onclick = () => rate('good')
+  el('close-card').onclick = () => dialog.close()
+  dialog.onclose = () => {
+    el('card-attempt').value = ''
+    el('card-form').reset()
+  }
+  el('lesson-recall').onclick = () => openCard(topicKey(active))
+  el('task-recall').onclick = () => openCard(exerciseKey(taskDialog.dataset.id))
+
+  // A tab can stay open overnight. Refresh dates without replacing focused controls.
+  const refreshDates = () => {
+    if (!active && !document.hidden && !dialog.open && !el('upcoming').contains(document.activeElement))
+      updateQueue()
+  }
+  window.addEventListener('focus', refreshDates)
+  setInterval(refreshDates, 60000)
+  return { openCard, updateQueue, dialog }
 }
 </script>
 <script>'use strict'
@@ -4022,6 +5475,7 @@ function meter(name, label, keys) {
 }
 
 function updateOverview() {
+  recall.updateQueue()
   const showing = view === 'progress'
   el('temporary').hidden = !study.memoryOnly
   el('overview').hidden = el('progress-filter').hidden = !showing
@@ -4254,7 +5708,8 @@ function progressEntry(key) {
   const tag = isTopic ? `data-num="${id}"` : `data-lab="${id}"`
   return `<article class="entry" ${tag}>
     <div><small>${label}${date ? ' · ' + updatedDate.format(date) : ''}</small>
-      <h3><button class="go">${escapeText(name)} →</button></h3></div>
+      <h3><button class="go">${escapeText(name)} →</button></h3>
+      <button class="recall-link" data-recall="${key}" aria-label="Recall ${label}">Recall</button></div>
     ${statusPicker(key, label)}
   </article>`
 }
@@ -4496,6 +5951,8 @@ el('reset').onclick = () => {
 }
 el('collection').onclick = (e) => {
   if (e.target.closest('select')) return
+  const cardButton = e.target.closest('[data-recall]')
+  if (cardButton) return recall.openCard(cardButton.dataset.recall)
   const start = e.target.closest('[data-start]')
   if (start) return openTasks(labs.filter((lab) => lab.id === start.dataset.start))
   const lab = e.target.closest('[data-lab]')
@@ -4605,6 +6062,7 @@ function jump() {
 }
 
 function fromHash() {
+  if (recall.dialog.open) recall.dialog.close()
   if (taskDialog.open) taskDialog.close()
   const hit = location.hash.match(/^#lesson-(\d+)(?:\/(.+))?$/)
   active = hit ? Number(hit[1]) : 0
@@ -4739,9 +6197,10 @@ el('library').onclick = () => {
 el('prior').onclick = () => routeTo(steps[steps.indexOf(active) - 1])
 el('later').onclick = () => routeTo(steps[steps.indexOf(active) + 1])
 window.addEventListener('keydown', (e) => {
-  if (active && !taskDialog.open && e.key === 'Escape') routeTo(0)
+  if (active && !taskDialog.open && !recall.dialog.open && e.key === 'Escape') routeTo(0)
 })
 window.addEventListener('hashchange', fromHash)
+const recall = setupRecall()
 refresh()
 if (location.hash) fromHash()
 </script>

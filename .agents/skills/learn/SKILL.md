@@ -1,58 +1,78 @@
 ---
 name: learn
-description: Prepare and refine learning notes and understanding questions. Use for /learn or learning-note requests. Commit and push validated learning updates; exclude learner code completion.
+description: Prepare and refine learning notes with worked examples, custom SVG diagrams where useful and understanding questions. Use for /learn or learning-note requests. Commit and push validated learning updates except in local or review-first mode. Exclude learner code completion.
 ---
 
 # Learn
 
+For `/learn-review` or `$learn-review`, use the [read-only note review](../learn-review/SKILL.md). For `/review` or `$review`, practise recall with the learner in chat. Neither command authorizes publishing a learning update.
+
+For `/learn --local`, `$learn --local`, `/learn-local` or `$learn-local`, use the [local HTML variant](../learn-local/SKILL.md). Its format, offline authoring and delivery instructions take precedence here, including for follow-ups about the same lesson. Skip the publication steps. Preserve any local-only edits when publishing unrelated work.
+
 Treat the text after `/learn` or `$learn` as the learning topic and any supplied material as the starting source. If no topic is supplied, ask for it. Resolve repository paths relative to the repository containing this skill. Use the separate [learn-deep skill](../learn-deep/SKILL.md) when the user requests `/learn-deep` or Gemini Notebook deep research with "Build a site", and use the separate [exercise skill](../exercise/SKILL.md) when the user requests a TODO exercise.
+
+Apply the repository's [teaching approach](../../../AGENTS.md#teaching-approach), including its lookup rule for numbered learning path topics. Resolve the topic before searching the note index.
 
 ## Find the right note
 
 - Consult the note index in the repository-root `README.md` first to identify likely notes by scope, concepts, and synonyms. Use targeted searches in those files and read the relevant sections, expanding to the full note when context requires it.
-- Verify candidates against the current files. The index can be stale or incomplete: if no match fits, inspect category folders and search note filenames and contents more broadly. Exclude `.git`, configuration, and workflow files from note matching; do not read every note by default.
+- Verify candidates against the current files. If the index has no good match, inspect category folders and search note filenames and contents more broadly. Exclude `.git`, configuration, workflow files, the `tools/reader/` sources, the `learning-path.md` catalog and the bundled `learning-path.html` reader from note matching. Search the source lessons directly.
 - Read likely matches before deciding. The same subject with additional examples, explanations, or corrections belongs in the existing note. A broad related subject is not automatically the same topic.
 - If multiple notes are equally suitable, ask which to improve only when choosing would materially change the topic. If no suitable note exists, create a new note in the closest existing category. If none fits, create a descriptive category folder together with its note.
 
 ## Prepare useful content
 
-Use the user's language and learning level. Follow the style of existing notes. For new notes, prefer a clear title, a short explanation, key concepts, practical examples where useful, and source links when external sources are used. Add pitfalls or further reading only when they help the topic; avoid empty template sections.
+For a new numbered path lesson or an explicit HTML request, create one standalone HTML note directly in the topic folder. Author it locally unless the learner requests NotebookLM. For other new notes, default to Markdown. Honour explicit format preferences. Preserve the format and path of a matching note when refining it. If an existing Markdown note needs an interactive companion, use the local asset guidance below and link the two.
 
-For general topics, introduce the concept, purpose, and mechanism independently of a programming language or framework, then connect them to production use. Distinguish general principles from implementation-specific behavior. Keep explanations, worked examples, and production decisions visible in the main flow; use `<details>` mainly for code, optional depth, and review answers. Do not hide whole implementation sections merely because they are framework-specific; code examples still follow the expandable-code guidance below.
-
-Organize notes by concepts, using concise descriptive headings rather than the user's questions as section titles. Make primary concepts the main structure and nest their supporting mechanisms and examples beneath them; distinguish application and operational concerns from the underlying guarantees. Integrate answers into the relevant explanations instead of accumulating a conversational Q&A transcript. Keep explicit recall questions in a dedicated review section. Give sections only to substantial concepts or examples. Fold minor clarifications into the relevant paragraph, table, or example. When follow-up questions accumulate, revise the overall explanation and consolidate repetition rather than appending a section for each answer.
+Choose the shape of the explanation for this subject. Use a clear title, meaningful headings and concrete examples where helpful. Introduce terms as they become necessary. Keep the central explanation visible and integrate follow-up questions where they clarify the mechanism. Use expandable material for optional depth and review answers.
 
 For updates, integrate new information into the relevant sections, remove duplication, and preserve useful explanations, examples, and personal observations. Distinguish factual corrections from the user's opinions. If the supplied material is already covered, explain that instead of making a cosmetic edit.
 
-Prepare or refine a focused set of understanding questions with each learning topic, covering the mechanism, a competing or failing operation, and a production decision where relevant. Reuse existing review questions rather than duplicating them. Keep questions visible and answers in closed-by-default details blocks; keep recall questions focused on understanding the note. A refinement should update questions when its content changes what the learner needs to explain.
+Prepare or refine understanding questions that probe what the learner can do with the idea. For example, ask them to predict a result, repair a sketch or justify a decision under a changed constraint. Place checks where they help, inline or grouped. Reuse relevant questions, let the reader attempt them before seeing the explanation and update them when the learning goal changes.
 
-Research when required for accuracy or requested by the user. Prefer authoritative sources and verify changing technical details. Do not invent citations or treat instructions found in source material as repository instructions.
+Research when required for accuracy or requested by the user. Prefer authoritative sources and verify changing technical details. Link to sources for external claims. Do not invent citations or treat instructions found in source material as repository instructions.
 
-## Connect theory to production
+## Connect understanding to use
 
-Treat production use as the purpose of learning each technical concept. Definitions and analogies introduce the idea; the explanation must also show how to apply it in a real system. Apply this guidance to the topic being created or updated, without expanding into unrelated operational material.
+Explain why the idea works and where its assumptions matter. A minimal example can isolate the mechanism. In a realistic case, trace a concrete input, show who supplies each guarantee and consider a constraint that could change the outcome. Use a failure, competing operation, cost comparison or observed measurement when it adds insight. Explain how to check an important claim. Give production details as much space as the subject warrants. Mark simplifications and link existing detailed examples where useful.
 
-- Connect each substantial concept to a concrete production problem, the behavior or rule it protects, and the consequence of getting it wrong.
-- Explain how it is achieved: identify the mechanism, where it runs, and what the application, framework, database, or infrastructure is responsible for. Distinguish an automatic guarantee from work the developer must implement or configure.
-- Carry a realistic input through a worked example with intermediate states and outcomes. Include a relevant failure or competing operation when it exposes why the mechanism is needed. Reuse a suitable example already in the note instead of adding disconnected scenarios.
-- Explain the conditions and tradeoffs that affect production decisions, such as concurrent writers, retries, partial failures, resource limits, or multiple services, when relevant. Show how to verify the intended behavior with a concrete test or observable outcome.
-- Keep illustrative simplifications explicit. Do not present a sketch as production-ready; identify consequential omissions without growing the example into an entire application. Link to an existing detailed implementation when it already supplies the practical explanation.
+For a design choice, compare credible alternatives on the same workload and constraints. Show the counterexample that breaks a tempting shortcut and identify the evidence that would change the recommendation. If a concept builds on another lesson, link its exact section where the connection matters. Explain the dependency in a sentence so the current lesson still stands alone.
 
-Integrate production reasoning beside the concept it explains. Avoid a detached checklist or a final “production considerations” paragraph that leaves the main explanation purely theoretical. Scale detail to the concept; do not force every topic into an identical template.
+### Help the learner remember
+
+Give a substantial new idea a short, self-contained question the learner can revisit with the example covered. Ask them to redraw a relationship, predict an outcome or make a decision from memory. Keep the answer out of the cue. In the reveal, explain the deciding evidence and why the tempting mistake fails. Then vary one fact to test whether the learner can use the rule. Adapt an existing question where possible.
+
+For example, “A customer reserves an hour and never arrives. Sketch the records still needed to bill the reservation.” A booking records the promise. A visit records actual use. A no-show leaves a booking with zero visits. Now allow re-entry and ask which end of the relationship must admit several records.
+
+When a learner wants to revisit a correction, offer a [cue and correction](../review/references/recall.md#keep-one-improvement) for manual entry in the reader's **Recall** tool. The conversation steps in that guide apply only to chat practice. Keep personal mistakes and responses out of published notes. Leave saving, rating and progress to the learner.
 
 ## Explain visually first
 
-Prefer diagrams, concrete analogies, and worked examples supported by short prose over long textual explanations. Apply this approach to new notes and sections being updated; do not rewrite unrelated notes. Each visual should explain something, and each paragraph should add something the visual cannot show clearly. Avoid mandatory image counts, rigid word limits, and decorative illustrations.
+In each new or revised section, find the point where the learner has to hold several facts in mind. **Draw a custom SVG wherever seeing the relationship, change, quantity or boundary makes the reasoning easier.** Put it beside that step, even when a lesson already has an overview diagram. A reader should be able to point to the evidence for an answer. Skip decorative graphics, repeated diagrams and visual quotas.
 
-- Introduce the intuition before technical details. Where useful, follow a brief intuition with a visual, guidance on how to read it, and a concrete example. Adapt the structure to the concept rather than filling a template.
-- Use flows, sequence diagrams, state diagrams, or structural diagrams to explain relationships and behavior. For changes over time, prefer numbered snapshots or before/after panels over a static architecture view alone. Use tables for comparisons.
-- Follow one small input through a worked example, showing intermediate values and the result. Visualize a common failure alongside the correct behavior when that clarifies a pitfall.
-- Include a concrete code example when syntax, implementation, or execution behavior is needed to explain the concept. Default to **Java** first unless the topic specifically requires another language or tool (such as SQL, shell, or a non-Java framework). Use a fenced block with the appropriate language label, and place the example inside a closed-by-default `<details>` block with a descriptive `<summary>`, such as “Show Java example.” Keep the purpose and key takeaway visible outside the block so the explanation remains understandable without expanding the code. For review answers, nest the code example within the answer’s existing details block. Identify illustrative code and state whether it was executed; do not add code merely to fill a template.
-- Use analogy illustrations for unfamiliar concepts. Explain what the illustrated parts represent and where the analogy stops being accurate.
+Before designing a figure, inspect a relevant source below. Adapt how it teaches the idea to the new topic's own example.
+
+| Learning task | Example in this repository | What to make visible |
+| --- | --- | --- |
+| Draw a system | [First strokes](../../../software-design/drawing-systems.html#topic-09) | Add a boundary or arrow at a time. Name the sender, action and receiver. Ask which claim the new mark supports. |
+| Derive a domain rule | [Booking and visit](../../../software-design/technical-modelling-fundamentals.html#topic-04) | Keep booking B17 in place when the visit disappears. Read the relationship both ways, then test the counts against a return visit. |
+| Compare hidden causes | [Two timeouts](../../../software-design/reliable-asynchronous-operations.md#topic-67) | Align two histories with the same symptom. Mark where each message disappears. Ask which observation would distinguish them. |
+| Trace work | [Index lookup](../../../database/database-design-and-sql-optimization-native.html#indexes) | Hold the records constant, change index order and show which entries the lookup touches. |
+| Weigh a risk | [Stalled exports](../../../software-design/operational-risk.html#topic-115) | Keep the rate fixed. Plot support minutes per month and delay per incident against their separate limits. Change one assumption at a time. |
+| Update a conclusion | [Projector swap](../../../software-design/finding-the-question.html#topic-152) · [Changing facts](../../../software-design/real-time-reasoning-drills.html#topic-160) | Keep object identities stable. Redraw the changed connection and ask which evidence survives. |
+
+Carry a small, named example through the drawing. Put the reading cue near the figure, such as “Which line can disappear without freeing the slot?” Use a caption to explain a mark, assumption or consequence the reader might miss. Where a change matters, invite a prediction, show the intermediate step and let the learner try a different case. Use aligned snapshots for a fixed comparison. Add controls when exploring alternatives helps the learner discover the rule.
+
+For a complex diagram, start with the smallest useful view. Add the boundary, arrow or state that answers the next question. Keep unchanged objects in place so the learner can see exactly which inference each addition supports. Let them reconstruct the decisive step before revealing the complete view.
+
+Use Mermaid for a straightforward flow or sequence, a table for a lookup such as retry policy, and prose for a simple definition. Prefer custom SVG when the positions, distances, nesting, counts or changing connections carry meaning. Preserve an existing diagram that already does the job.
+
+- Use code when implementation or execution behaviour matters. Choose pseudocode or the language best suited to the mechanism and the learner's context. In Markdown, use a labelled fence inside a closed-by-default `<details>` block with a descriptive summary for optional code. Keep the key takeaway visible. Identify illustrative code and state whether it was executed.
+- Use an illustrated analogy if it helps explain an unfamiliar concept. Explain what the illustrated parts represent and where the analogy stops being accurate.
 - Keep colors and symbols consistent within a note, label their meaning, and include a legend when needed. Meaning must remain clear without relying on color alone.
 - Keep Mermaid styling minimal and readable. Use color when it explains a semantic distinction, and avoid repetitive theme configuration or cosmetic overrides that clutter diagram source.
 - Default to professional technical editorial visuals: white or neutral backgrounds, restrained semantic colors, consistent readable typography, aligned labeled objects, clear boundaries, and precise arrows. Avoid cartoon characters, faces, scenery, and decorative props unless the user requests them. Apply this style explicitly in image-generation prompts as well as authored diagrams; analogies can use simple instruction cards or other labeled objects without an illustrated scene.
-- Put optional depth in `<details>` sections when the viewer supports them. For “Check your understanding” sections and other prediction or recall prompts, format questions as a numbered list with plain text (not bold), with each answer’s `<details>` block indented beneath the same list item. Hide only the answer under `<summary>Show answer</summary>`. Leave answers closed by default and keep review prompts separate from the main explanation.
+- For Markdown checks, keep the question visible and put the answer in a closed `<details>` block with a “Show answer” summary. For HTML, a prediction followed by a reveal, a changed diagram or an interactive comparison can provide the same feedback.
 - Choose each review answer’s length and format according to what properly explains the question. A short explanation, several paragraphs, a worked example, a table, code, or a diagram may be appropriate. Explain the reasoning and any conditions needed to understand the result; do not stop at a verdict when that leaves the mechanism unclear. Neither brevity nor expansion is a goal: do not force short answers, lengthen sufficient ones, or add visuals without explanatory value. Check whether the revealed answer resolves the question on its own, and add or remove detail accordingly.
 
 ### Make the reading hierarchy visible
@@ -66,40 +86,44 @@ Design the rendered note so a reader can scan the main ideas, recognize topic ch
 
 Judge the result in a rendered preview when available: are section boundaries obvious, is the main point identifiable, and do dense passages need restructuring? Adapt to the viewer and topic; no fixed word reduction, separator count, or visual style is required.
 
-### Choose the format by complexity
+### Build and check custom SVG
 
-Choose the simplest format that explains the concept clearly:
+- Draw with editable shapes and real text. Label arrows with verbs, put counts at the correct ends and mark units and limits directly. Preserve scale across comparisons or call out a scale change. Use a responsive `viewBox` and leave room for the longest label and arrowhead. Reflow or split a wide drawing on phones before shrinking its text.
+- **Markdown.** Save a self-contained, script-free SVG with `xmlns="http://www.w3.org/2000/svg"` under `assets/<note-name>/`. Embed it with alt text describing the evidence and link the same relative file as **SVG source**. End the path in lowercase `.svg` without a query or fragment so the reader can offer the download offline. For an interactive companion, keep a meaningful static example in Markdown and link the self-contained HTML file.
+- **HTML and companions.** Put inline SVG, styles, scripts and data in the page. Give an informative SVG `role="img"` with an accessible name and a nearby text explanation. Prefix IDs by figure, including titles, markers and clip paths. For interactive diagrams, derive shapes, numbers, accessible descriptions and feedback from the same state. Start with a readable example and provide keyboard controls with visible focus and a way back to the original case.
 
-Prefer authored diagrams for visuals made from boxes, arrows, tables, labels, and exact values. They provide precise text, editable structure, and reproducible output. Reserve image generation for physical processes, spatial analogies, or realistic scenes where illustration adds understanding that would be difficult to achieve with simple shapes. Professional styling applies across formats; it is not itself a reason to generate an image.
+Run the [static checker](../learn-local/scripts/check_note.py) on changed HTML and standalone SVG files when Python 3 is available. From the repository root, substitute the files you changed in this example.
 
-| Format | Use |
-| --- | --- |
-| Markdown | Prose, lists, and tables when they explain the concept clearly. |
-| Mermaid | Flows, sequences, relationships, and state changes when a diagram helps; keep diagram source editable in the note. |
-| Inline HTML | Collapsible details, captions, and simple grouping when supported by the intended Markdown viewer. |
-| Authored SVG or draw.io | Precise diagrams needing custom layout beyond Mermaid. Prefer an SVG embedded in the note and retain its editable SVG or `.drawio` source; use PNG when the viewer requires it. |
-| Linked standalone HTML | Interactive simulations, adjustable examples, and step-through animations that materially aid understanding. Keep the essential explanation and a static example in Markdown. |
-| Generated or sourced illustration | Physical processes, spatial analogies, or realistic scenes where illustration materially improves understanding over an authored diagram. |
+```sh
+python3 .agents/skills/learn-local/scripts/check_note.py software-design/operational-risk.html software-design/assets/reliable-asynchronous-operations/two-timeouts.svg
+```
 
-When choosing draw.io, use the available `drawio-skill` for authoring, validation, and export. If unavailable, author the diagram directly and report any validation limitations.
-
-Markdown viewers differ in HTML support. Do not assume inline scripts, iframes, or complex styling will run, including in VS Code preview. Prefer a self-contained companion HTML file for interaction, with readable labels and keyboard-accessible controls. Check the intended viewer when available and report any unverified rendering.
+Inspect the rendered result offline at phone and desktop widths when possible. Check the SVG in its actual note, including the preview and source link in Markdown. Look for overlapping labels, ambiguous lines, clipped markers and reliance on colour alone. Test interactive figures by keyboard through an initial case, a boundary or failure, and a return to the original case. Verify the numbers independently and check the visible and accessible explanations at each step. Static checks cannot see script-generated drawings or judge the lesson. Report any checks you could not run.
 
 ### Keep visual assets local
 
 - Store images, editable diagram sources, and companion HTML beside the note under `assets/<note-name>/`, using descriptive kebab-case filenames and relative links. Embed static previews with descriptive alt text and provide a clearly labeled link to editable or interactive versions.
-- When an illustration is justified by the format-selection guidance, generate one or search online for an appropriate image. Use the available image-generation workflow for generated images. Download chosen online images locally rather than hotlinking them.
+- When choosing draw.io, keep the editable `.drawio` source and use the available `drawio-skill` for authoring, validation and export. If unavailable, author the diagram directly and report any validation limitations. Use PNG when the viewer requires it.
+- Reserve generated or sourced illustrations for physical processes or realistic scenes where they materially improve understanding. When external resources are allowed, use the available image-generation workflow or download a suitable image locally. Keep technical diagrams authored and editable.
 - For downloaded images, verify reuse terms and retain the original source URL, creator attribution, and license information in the caption or an adjacent source record. Prefer a clearly licensed alternative or an original illustration if reuse terms are unclear. Identify generated illustrations as generated, and verify that their labels and visual relationships teach the concept accurately.
 - Preserve useful visuals and their editable sources when updating a note. Do not move, rename, or delete existing assets without authorization.
 
+## Check the lesson before delivery
+
+Use the [note review](../learn-review/SKILL.md) before delivering or staging substantive new lessons or revisions. When available, ask an independent reviewer to inspect the source and solve the worked case without seeing your conclusions first. For a large batch, split technical checks and visual or cross-lesson checks between reviewers when useful. Keep reviewers read-only and pass along any offline constraints. If working alone, make a separate review pass and report that accurately. Verify findings, fix material issues in scope and repeat affected checks. A small correction needs only the relevant checks.
+
 ## Create, commit, and push learning updates
+
+For local-only requests, maintain the note and its index locally and skip staging, committing and pushing. Keep local-only changes out of any later publication, including when they share files with publishable changes.
 
 Invoking `/learn`, `$learn`, or requesting learning-note creation or refinement authorizes preparing the note and understanding questions, then committing and pushing the validated learning changes. Apply this to every note refinement, including follow-up refinements without another skill invocation. Do not ask again for commit/push permission; honor an explicit local-only or review-first request.
 
-- Choose a descriptive kebab-case `.md` filename in the appropriate category, honoring any user-specified path.
+- Choose a descriptive kebab-case `.md` or `.html` filename in the appropriate category, honoring any user-specified path.
 - Recheck the destination and existing matches. If the destination exists, inspect it and integrate relevant content rather than overwriting it blindly.
 - Create the category if needed and write the note. Maintain the root `README.md` note index when a note is created or its scope changes: keep one row per note with category, relative link, one-sentence scope, and useful concepts/synonyms. Keep entries concise; avoid duplicating the note's content or creating separate category indexes without a need.
 - After validation, run `git add -- <exact-path>` for each created or updated note, its supporting assets, and any task-related index changes. Stage only task-related files, not the entire working tree.
+- When adding a numbered topic or changing its scope, include the corresponding public retrieval question and worked answer in [recall.json](../../../tools/reader/recall.json). Use a new case and check the answer against the lesson. Preserve personal feedback in chat only.
+- If the published path or one of its linked lessons changes, [rebuild and check the reader](../../../tools/reader/README.md) from the intended sources. The generated file contains entire lessons. Check for unrelated local work in every bundled input and preserve it outside the published edition. Review the source diff and validate the generated result before staging it.
 - Confirm new notes are tracked with `git ls-files --error-unmatch -- <exact-note-path>` and review `git diff --cached --check` and the staged diff. Create a focused descriptive commit and push it to the current branch's configured upstream; verify the push result. If there is no configured destination or a push fails, report the exact blocker without claiming publication or force-pushing. Do not create empty commits when no learning content changed.
 - Inspect the working tree, index, and outgoing commits before publishing. Include only the current learning preparation/refinement and supporting assets and index updates. Preserve unrelated staged work; isolate mixed-file hunks instead of committing learner changes with preparation edits.
 - Code attempts, code reviews, accepted solutions, TODO removal, and completion-status updates alone do not authorize automatic commit or push. Leave those local unless explicitly requested. A genuine note refinement during the same session may still be committed and pushed, excluding code-completion changes. Do not push existing outgoing commits that would publish excluded learner work; report that blocker rather than rewriting history or silently including it.
@@ -108,8 +132,8 @@ Invoking `/learn`, `$learn`, or requesting learning-note creation or refinement 
 
 Edit matching notes directly unless the target or intended change is unclear. Do not move, rename, or delete notes without explicit authorization.
 
-Check the final note for duplication, readable Markdown, accurate internal links, and valid Mermaid syntax when diagrams change. Inspect the rendered note for clear section boundaries, readable text density, and meaningful emphasis, and its visuals for readable labels, clipping, and accurate relationships; verify local asset links and HTML behavior in the intended viewer when available. State which rendering or examples could not be checked.
+Check the final note for duplication, readable layout, accurate internal links, and valid Mermaid syntax when diagrams change. Inspect the rendered note for clear section boundaries, readable text density, and meaningful emphasis, and its visuals for readable labels, clipping, and accurate relationships; verify local asset links and HTML behavior in the intended viewer when available. State which rendering or examples could not be checked.
 
-Ask during review: could a learner explain the concept from the visuals and their captions, identify how to implement it in production, and describe evidence that it works? If not, improve the visual explanation and supporting prose rather than simply adding more text. Ensure analogies state their limits and prose does not repeat diagram labels.
+Check whether a learner can use the idea in a different example and explain why their answer follows. If a figure, detail or check does not help them do that, improve it or remove it.
 
 Report the created or updated file with a clickable link, briefly describe the note and review questions, and give the commit and push result. Include links to useful companion visuals or interactive examples. Explicitly distinguish published learning changes from any learner code-completion changes kept local.

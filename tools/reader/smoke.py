@@ -142,6 +142,75 @@ def check_progress(new_context, home, catalog):
         expect(find("#trail")).to_contain_text("13 ·")
 
 
+def check_recall(new_context, home, catalog):
+    with new_context() as context:
+        page = context.new_page()
+        page.goto(home + "#lesson-4")
+        find = page.locator
+        for width in (320, 390, 760, 1280):
+            page.set_viewport_size({"width": width, "height": 830})
+            assert find("#toolbar").evaluate("bar => bar.scrollWidth <= innerWidth")
+            find("#lesson-recall").click()
+            expect(find("#card-question")).to_have_text(catalog["topics"]["4"]["recall"][0])
+            expect(find("#card-answer")).to_be_empty()
+            find("#practice-command summary").click()
+            expect(find("#command-text")).to_have_value("$interview path 04")
+            find("#practice-mode").select_option("draw")
+            expect(find("#command-text")).to_have_value("$draw path 04")
+            find("#practice-command summary").click()
+            find("#scratch summary").click()
+            find("#card-attempt").fill("Scratch response")
+            find("#reveal-card").press("Enter")
+            expect(find("#card-answer")).to_have_text(catalog["topics"]["4"]["recall"][1])
+            assert find("#recall").evaluate("box => box.scrollWidth <= box.clientWidth")
+            page.keyboard.press("Escape")
+            expect(find("#recall")).not_to_be_visible()
+            expect(find("#reader")).to_be_visible()
+            expect(find("#card-attempt")).to_have_value("")
+        find("#lesson-recall").click()
+        find("#edit-card").click()
+        find("#card-cue").fill("What changes?")
+        find("#card-correction").fill("Keep <b>both</b> IDs.")
+        find("#edit-level").select_option("reconstructed")
+        find("#card-form button[type=submit]").click()
+        expect(find("#card-question")).to_have_text("What changes?")
+        find("#close-card").click()
+        find("#lesson-practice").click()
+        find("#task-recall").click()
+        find("#reveal-card").click()
+        find("#card-good").click()
+        find("#close-card").click()
+        expect(find("#task-status")).to_have_value("new")
+        find("#close-task").click()
+        expect(find("#topic-progress")).to_have_value("new")
+        find("#library").click()
+        page.reload()
+        expect(find("#due-now")).to_contain_text("1 due")
+        find("#due-now").click()
+        expect(find("#card-question")).to_have_text("What changes?")
+        find("#reveal-card").click()
+        expect(find("#card-answer")).to_have_text("Keep <b>both</b> IDs.")
+        expect(find("#card-level")).to_have_value("reconstructed")
+        find("#card-again").click()
+        expect(find("#card-schedule")).to_contain_text("1 miss")
+        find("#card-next").click()
+        find("[data-view=progress]").click()
+        expect(find("#queue-title")).to_have_text("All caught up")
+        find("#card-list summary").click()
+        expect(find("#upcoming button")).to_have_count(2)
+        with page.expect_download() as saved:
+            find("#export-progress").click()
+        data = json.loads(saved.value.path().read_bytes())
+        assert data["version"] == 2 and len(data["recalls"]) == 2 and not data["entries"]
+        assert "Scratch response" not in str(data)
+        find('#upcoming [data-recall="topic:4"]').click()
+        find("#edit-card").click()
+        find("#remove-card").click()
+        find("#remove-card").click()
+        expect(find("#upcoming button")).to_have_count(1)
+        print("Recall, custom corrections, ratings, scheduling and removal passed.")
+
+
 def check_exercises(reader, catalog, arrived):
     find = reader.locator
     frame = reader.frame_locator("iframe")
@@ -222,6 +291,7 @@ def run(browser):
     catalog = json.loads(find("#catalog").text_content())
     topics = catalog["topics"]
     check_progress(new_context, home, catalog)
+    check_recall(new_context, home, catalog)
 
     def arrived(n):
         section = topics[str(n)]["href"].split("#")[1]

@@ -681,7 +681,8 @@ iframe {
   --review: #a14c0c;
   --progress: #5066dc;
 }
-#resume {
+#resume,
+#due-now {
   margin-top: 14px;
   background: var(--lime);
   color: var(--navy);
@@ -1020,7 +1021,8 @@ iframe {
   margin-right: 12px;
   font-weight: 650;
 }
-#task {
+#task,
+#recall {
   color: var(--ink);
   width: min(600px, 95vw);
   max-width: none;
@@ -1032,7 +1034,8 @@ iframe {
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
 }
-#task::backdrop {
+#task::backdrop,
+#recall::backdrop {
   background: #0b1435a6;
 }
 .task-top,
@@ -1052,7 +1055,8 @@ iframe {
   font-size: 14px;
   padding: 11px 5%;
 }
-#close-task {
+#close-task,
+#close-card {
   font-size: 14px;
   color: white;
   padding: 6px 9px;
@@ -1062,7 +1066,8 @@ iframe {
 .task-body {
   padding: 4% 5%;
 }
-#task h2 {
+#task h2,
+#recall h2 {
   margin: 0;
   font-size: clamp(21px, 4vw, 28px);
   line-height: 1.2;
@@ -1153,4 +1158,164 @@ iframe {
   #task {
     font-size: 15px;
   }
+}
+
+/* Recall stays separate from completion and bookmarks. */
+#due-now {
+  color: white;
+  background: #31456f;
+  border: 1px solid #91a5d2;
+}
+#recall-queue {
+  background: #edf2ff;
+  border: 1px solid #c2cfee;
+  margin-top: 18px;
+  border-radius: 14px;
+  padding: clamp(14px, 3vw, 24px);
+}
+#recall-queue h3 {
+  margin: 8px 0;
+  font: 400 26px/1.15 Georgia, serif;
+}
+#recall-queue p {
+  margin-bottom: 12px;
+}
+#overview #card-list {
+  margin: 12px 0 0;
+  border-top: 1px solid #c6d1eb;
+  padding-top: 8px;
+}
+#upcoming {
+  max-height: 320px;
+  overflow-y: auto;
+}
+#upcoming button {
+  display: block;
+  width: 100%;
+  color: var(--ink);
+  padding: 10px;
+  text-align: left;
+  border-radius: 8px;
+}
+#upcoming span {
+  display: block;
+  color: var(--muted);
+}
+#upcoming button:hover, #upcoming button:focus-visible {
+  background: white;
+  outline-offset: -3px;
+}
+.recall-link {
+  font-weight: 600;
+  color: var(--blue);
+  padding: 7px 0;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+.rating button, .recall-primary {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.rating .recall-primary, .recall-primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+}
+.recall-primary:hover {
+  background: #283e99;
+}
+#recall .task-top { z-index: 1 }
+#recall p { margin: 12px 0 }
+#scratch { margin-bottom: 14px }
+#recall summary { color: var(--blue); cursor: pointer }
+#practice-command {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.command-line {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+#command-text {
+  font: 14px var(--mono);
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+}
+#recall label, #recall small, #recall .recall-link {
+  display: block;
+  margin-top: 12px;
+}
+#recall label { font-weight: 600 }
+#card-schedule, #recall small {
+  color: var(--muted);
+  font-size: 14px;
+}
+#recall select, #recall textarea {
+  font: inherit;
+  color: var(--ink);
+  background: white;
+  width: 100%;
+  border: 1px solid #aab8d0;
+  border-radius: 7px;
+  padding: 10px;
+  margin-top: 5px;
+}
+#recall textarea { resize: vertical }
+#recall select {
+  appearance: none;
+  background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23172442' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;
+  padding-right: 32px;
+}
+.recall-prompt, #card-result {
+  margin: 18px 0;
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+#card-result {
+  border: 1px solid #a2cdbf;
+  background: #f1fbf7;
+}
+#card-result .eyebrow { color: #0c6257 }
+#recall #card-question {
+  white-space: pre-line;
+  font: 400 clamp(20px, 4vw, 25px)/1.35 Georgia, serif;
+  margin-bottom: 0;
+}
+#card-answer { white-space: pre-line; scroll-margin-top: 90px }
+#recall #card-error, #recall #card-warning, #recall #remove-card { color: #983a13 }
+@media (max-width: 730px) {
+  #toolbar #lesson-recall {
+    grid-row: 1;
+    grid-column: 2;
+    padding: 6px;
+    justify-self: end;
+  }
+  #toolbar #context, #toolbar:has(#lesson-practice:not([hidden])) #context {
+    grid-column: 1;
+    justify-self: stretch;
+    width: auto;
+    margin-inline: 107px 0;
+    text-align: left;
+  }
+}
+@media (max-width: 440px) {
+  #recall select, #recall .rating button { font-size: 14px }
+  .recall-prompt, #card-result { padding: 14px }
+  #toolbar button { padding-inline: 8px }
 }
