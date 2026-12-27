@@ -1,6 +1,6 @@
 # Database transactions and Spring @Transactional
 
-[**Crash a purchase on either side of commit →**](assets/database-transactions-and-spring-transactional/walkthrough.html)
+[**Move RM100, race two buyers and recover a lost reply →**](assets/database-transactions-and-spring-transactional/walkthrough.html)
 
 A **transaction** groups database work into one unit. **ACID** describes its guarantees. **`@Transactional`** lets Spring coordinate that unit from application code.
 
@@ -39,7 +39,7 @@ Use `ROLLBACK` instead of committing when the operation cannot complete. This sk
 
 </details>
 
-[Editable diagram](assets/database-transactions-and-spring-transactional/transaction-atomicity.drawio).
+[SVG source](assets/database-transactions-and-spring-transactional/transaction-atomicity.svg) · [Original draw.io diagram](assets/database-transactions-and-spring-transactional/transaction-atomicity.drawio).
 
 ---
 

@@ -41,13 +41,65 @@ body.standalone .ddd .ddd-book {display:block; background:var(--ink); color:whit
   .ddd figure [role=group] {margin-bottom:.55em}
   .ddd button {font-size:14px}
 }
+
+/* Reading layout and annotated figures */
+body.standalone{background:#fbfaf6;padding-inline:0;width:min(92%,860px);margin:auto}
+section.ddd{--ink:#192f30;--line:#cad6d3;--sea:#006a61;color:var(--ink);margin-block:2.2rem 4rem;container-type:inline-size}
+section.ddd + section.ddd{border-top:1px solid var(--line);padding-top:2.4rem}
+body.standalone section.ddd>h1[class]{background:none;border-bottom:1px solid var(--line);font:700 .82rem/1.45 ui-monospace,monospace;letter-spacing:.075em;color:var(--sea);padding:0 0 1rem;margin:0 0 2.1rem;text-transform:uppercase}
+section.ddd h2{font:500 clamp(2.2rem,5.4vw,3.45rem)/1.065 Georgia,serif;letter-spacing:-.035em;text-wrap:balance;margin:.25em 0}
+section.ddd>h3{font:600 clamp(1.25rem,2.8vw,1.58rem)/1.24 system-ui,sans-serif;letter-spacing:-.022em;text-wrap:balance;margin:2.15rem 0 .65rem}
+.ddd h3[id],.ddd figure[id],.ddd h2[id]{scroll-margin-top:1.5rem}
+section.ddd>p{max-width:72ch}
+section.ddd>p:first-of-type{max-width:66ch;font-size:1.13em;line-height:1.52;color:#364e4d}
+section.ddd a{color:var(--sea);text-underline-offset:.23em}
+section.ddd nav{display:flex;flex-wrap:wrap;gap:.3em 1.15em;align-items:baseline;border-block:1px solid var(--line);padding:.75em 0;margin:1.5rem 0;font-size:.91em}
+.ddd nav a{font-weight:640;padding:.12em 0}
+section.ddd :focus-visible{outline:3px solid #a43a19;outline-offset:4px}
+section.ddd figure{background:#fffefa;box-shadow:0 3px 0 #19303009;border:1px solid var(--line);border-radius:.72rem;padding:clamp(.72rem,2.6cqw,1.45rem);margin:1.55rem 0}
+section.ddd figure>h3{font-size:1.17em;margin:.1em 0 .95em}
+section.ddd figure [aria-live]{background:#eef6f2;padding:.85em 1em;border-left:3px solid var(--sea);margin:1rem 0 0;font:normal .97rem/1.52 system-ui,sans-serif}
+section.ddd button{min-height:44px}
+section.ddd details{border:0;border-left:3px solid #b55a35;background:transparent;padding:.1em 0 .1em 1em;margin:1.25em 0}
+section.ddd summary{display:list-item;min-height:44px;padding:.5em 0;font:650 1rem/1.5 system-ui,sans-serif;color:var(--sea)}
+.ddd code,.ddd pre{font:normal .91em/1.55 ui-monospace,Consolas,monospace}
+.ddd code{background:#e9eeeb;padding:.12em .28em}
+.ddd pre{white-space:pre-wrap;padding:1em;background:#163938;color:white;border-radius:.48em;overflow-wrap:anywhere}
+.ddd .annotated{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:1.45em}
+.ddd .annotated>div{font-size:.96em}
+.ddd .annotated svg{max-width:382px;background:transparent;border:none}
+.ddd .annotated svg text{font:600 14px system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
+.ddd svg .panel{fill:#eef2f1;stroke:#a3b7b4}
+.ddd svg .stable{fill:#dcf0e9;stroke:var(--sea)}
+.ddd svg .caution{fill:#ffebd9;stroke:#a43a19}
+.ddd svg .wire{fill:none;stroke:#406360;stroke-width:1.6}
+section.ddd figure .legend{margin:.9em 0 0;color:#49615d;font:normal .9rem/1.45 system-ui,sans-serif;border:0;padding:0}
+.ddd table{width:100%;font-size:.92em;line-height:1.47;border-collapse:collapse;margin:1.35em 0;text-align:left}
+.ddd th,.ddd td{border:0;border-bottom:1px solid var(--line);padding:.72em .55em;vertical-align:top;text-align:left}
+.ddd thead th{background:#e8efeb}
+.ddd th[scope=row]{width:30%;font-weight:650}
+.ddd .evidence{border-left:3px solid var(--sea);padding:.5em 1em;background:#edf4f0}
+section.ddd .next{font-size:.91em;margin-top:2em;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75em}
+@container (max-width:660px){
+  .ddd .annotated,.ddd .pair{grid-template-columns:1fr;gap:.65em}
+  .ddd th,.ddd td{padding:.55em .3em}
+  .ddd nav{gap:.38em .8em}
+  .ddd .annotated>div p{margin:.38em 0}
+}
 </style>
 </head>
 <body class="standalone">
 <section data-lesson="44" class="ddd">
 <h1 class="ddd-book">One order, three decisions</h1>
-<h2>Domain-driven design</h2>
+<h2 id="guide-44">Domain-driven design</h2>
 <p>“Order 42 is complete.” The packer expects to say yes after the last scan. The billing clerk still wants payment. Before you change a status field, ask what each person can actually certify.</p>
+<nav aria-label="Explore lesson 44">
+<a href="#ddd-map">Three meanings</a>
+<a href="#tactical-patterns">Packing rules</a>
+<a href="#ports-and-adapters-in-the-packing-module">Code boundaries</a>
+<a href="#ddd-race">Race two reports</a>
+<a href="#repository-and-runtime-boundaries">Order Lab</a>
+</nav>
 <figure id="ddd-map">
 <h3>What can the order screen claim?</h3>
 <div class="ddd-grid">
@@ -90,13 +142,61 @@ body.standalone .ddd .ddd-book {display:block; background:var(--ink); color:whit
 </div>
 <figcaption aria-live="polite">Compare possible snapshots of order 42. The arrows carry facts from Sales. Each square is one ordered unit.</figcaption>
 </figure>
-<h3>Give “complete” a subject</h3>
+<h3 id="strategic-design">Give “complete” a subject</h3>
+<p><strong>Domain-driven design</strong> starts with the people who make a decision. Interview a packer and a billing clerk separately. Each can describe a valid example that breaks the other person’s definition of “complete”. The disagreement tells us where to draw the first boundary.</p>
 <p>A <strong>bounded context</strong> is where a model and its words have one agreed meaning. Sales accepts a quantity. Fulfillment translates it into a packing target. Billing uses the agreed charges to issue an invoice. All three can share an order number, a database and a deployment.</p>
 <p>Try payment first, then packing first. In this example either sequence is allowed. A single status that each team overwrites loses the earlier result. A screen can instead read the three records and show them together. That combined view is a <strong>projection</strong>. Writing “complete” on it would still leave you guessing whether a carrier collected the package.</p>
 <p>Ask the packer to finish the sentence “Record two means …”. Here it means <strong>the order now has two packed units in total</strong>. Use the same words in the scanner, the command and its tests. The difference between “record two” and “add two” determines what a retry does.</p>
-<h3>Decide what must stay true together</h3>
+<p>This shared vocabulary is the <strong>ubiquitous language</strong> of a context. The drawing above is a context map. An arrow names what the receiver may rely on. It does not give Billing permission to change Sales quantities.</p>
+<details><summary>Who owns the translation if Sales introduces cartons?</summary>
+<p>Sales and Fulfillment can agree a published language including unit of measure, carton size and when quantities become final. If Fulfillment depends on those fields, include its needs in Sales planning. DDD calls this a customer–supplier relationship.</p>
+<p>A Fulfillment adapter can translate two cartons of six into twelve individual units and reject quantities without a known conversion. This translation boundary is an anti-corruption layer. Letting the foreign field <code>quantity = 2</code> silently set a two-unit packing target would change a business rule.</p>
+<p>Packing as a business problem is a <strong>subdomain</strong>. It may be core for a warehouse automation vendor, supporting for a retailer, or generic enough to buy. That assessment guides investment. A bounded context is the model boundary chosen in the software. See <a href="https://www.domainlanguage.com/ddd/reference/">Eric Evans’s DDD Reference</a>.</p>
+</details>
+<h3 id="tactical-patterns">Decide what must stay true together</h3>
 <p>For a fixed target of three, Fulfillment accepts a new total from the current total through three, inclusive. Equal totals leave progress unchanged. Lower totals require a separate correction process. These rules are <strong>invariants</strong> for ordinary packing updates.</p>
 <p>The packing order groups the target, current count and decision into an <strong>aggregate</strong>. Its root is the entry point that checks a proposed total. It needs neither invoice state nor the packing count for order 43. Keep those outside so they can change independently.</p>
+<figure id="follow-an-order-across-the-approaches">
+<h3>Replay the scanner log</h3>
+<div class="annotated">
+<svg role="img" viewBox="0 0 320 231" aria-label="Reports 2, 2, 3, 2 leave packed totals 2, 2, 3, 3. A completed packing event occurs once.">
+<text x="45" y="23">Report</text><text x="149" y="23">Stored</text><text x="261" y="23">Decision</text>
+<path d="M9 33H311" class="wire"/>
+<text x="45" y="62">2</text><text x="45" y="102">2</text><text x="45" y="142">3</text><text x="45" y="182">2</text>
+<path stroke="#087366" stroke-width="20" d="M98 57h68M98 97h68M98 137h102M98 177h102"/>
+<path stroke="#d2dedb" stroke-width="20" d="M166 57h34M166 97h34"/>
+<path stroke="white" stroke-width="3" d="M132 42V190M166 42V190"/>
+<text x="261" y="62">Advance</text><text x="261" y="102">Repeat</text><text x="261" y="142">Complete</text><text x="261" y="182">Reject</text>
+<text x="160" y="219">One block per unit · target 3</text>
+</svg>
+<div><p>Cover the bottom half. Start at zero. After the repeat, how many more units are needed?</p>
+<p>One. The second report repeats a total. At three, the root can record <strong>Packing Completed</strong>, a domain event describing a past fact. The delayed two cannot undo it.</p></div>
+</div>
+<figcaption class="legend">If another context depends on completion, store the event with the change in an outbox. Allow repeated delivery and guard the consumer’s effect.</figcaption>
+</figure>
+<p>Order 42 is an <strong>entity</strong>. Its identity survives a move from two to three. A quantity is a <strong>value object</strong>. Two quantities of three individual units are interchangeable. A factory can open the packing order with the accepted target and zero progress. A decision across products, such as which items may share a box, might deserve a domain service if no one item owns it.</p>
+<h3 id="ports-and-adapters-in-the-packing-module">From the scanner to the database</h3>
+<figure><div class="annotated">
+<svg viewBox="0 0 320 261" role="img" aria-label="The HTTP controller calls the use case, which names the root and the repository port. The JDBC adapter implements the port.">
+<rect x="65" y="6" width="190" height="34" rx="6" class="panel"/>
+<text x="160" y="28">HTTP controller</text>
+<path class="wire" d="M160 40v20l-5 -6m5 6 5 -6"/>
+<rect x="65" y="62" width="190" height="44" rx="6" class="stable"/>
+<text x="160" y="89">Record packed total</text>
+<path d="M160 106v15H76v17l-5 -6m5 6 5 -6M160 121h79v17l-5 -6m5 6 5 -6" class="wire"/>
+<rect x="4" y="140" width="144" height="44" rx="6" class="stable"/>
+<text x="76" y="167">Packing root</text>
+<rect x="162" y="140" width="154" height="44" rx="6" class="stable"/>
+<text x="239" y="167">Repository port</text>
+<path d="M239 218v-32l-5 6m5 -6 5 6" class="wire"/>
+<text x="180" y="206">implements</text>
+<rect x="162" y="219" width="154" height="35" rx="6" class="panel"/>
+<text x="239" y="242">JDBC adapter</text>
+</svg>
+<div><p><strong>Read arrows as source dependencies.</strong> The use case needs an operation to load and save a root. It declares that repository contract in the application. JDBC implements it.</p>
+<p>At runtime, wiring supplies the adapter. The call goes down into JDBC even though the implementation arrow points up. Keep SQL errors and row mapping outside the root.</p></div>
+</div><figcaption class="legend">The controller translates a request. The use case owns the transaction. The root decides. The adapter persists the decision. See <a href="https://alistair.cockburn.us/hexagonal-architecture">Cockburn on ports and adapters</a>.</figcaption></figure>
+<h3 id="follow-a-packing-command-under-contention">Two decisions that are each legal alone</h3>
 <p>Try a store that creates the packing record as soon as it accepts the target. The record starts at version 1, written v1. Every successful change advances that number. Two workers now read v1 before either saves.</p>
 <figure id="ddd-race">
 <h3>Rewind to the first two reports</h3>
@@ -139,11 +239,43 @@ body.standalone .ddd .ddd-book {display:block; background:var(--ink); color:whit
 <h3>Who enforces the rule?</h3>
 <p>The root can reject a drop from three to two only if it sees the three. In this versioned store, a write succeeds only if the stored version still matches the version read. Storage checks and updates it atomically. A mismatch means the decision is stale. The use case must reload and ask the root again.</p>
 <p>Reverse the order and check the version again. The second request can still be legal. Rejecting every conflict as an invalid packing command would lose a valid update. Another design locks a stable row for order 42 before reading progress and keeps the lock until commit. Every writer must follow the same protocol.</p>
+<h3 id="repository-and-runtime-boundaries">Order Lab has no packing row yet</h3>
+<p>Trace the same first update through both API instances. Each Java process has its own locks. Both reach the same PostgreSQL database. A query to lock a missing progress row would lock no row. The lab instead locks the existing Sales order first.</p>
+<figure>
+<div class="annotated">
+<svg role="img" viewBox="0 0 320 278" aria-label="API A locks order 42. API B waits until A commits three. B obtains the lock, then reads three in a new statement.">
+<text x="78" y="20">API A · 3</text><text x="242" y="20">API B · 2</text>
+<rect x="5" y="34" width="146" height="122" rx="6" class="stable"/>
+<text x="78" y="60">Lock order 42</text><text x="78" y="88">Read 0</text><text x="78" y="115">Write 3</text><text x="78" y="142">Commit</text>
+<rect x="169" y="64" width="146" height="92" rx="6" class="caution"/>
+<text x="242" y="90">Ask for lock</text><text x="242" y="125">Wait</text>
+<path d="M10 166H310" class="wire" stroke-dasharray="4 4"/>
+<rect x="169" y="176" width="146" height="96" rx="6" class="stable"/>
+<text x="242" y="200">Acquire lock</text><text x="242" y="229">Read 3</text><text x="242" y="256">Reject 2</text>
+<text x="78" y="222">New statement</text><path class="wire" d="M119 229h47l-6 -5m6 5 -6 5"/>
+</svg>
+<div><p>The detail that matters is the line <strong>after</strong> the wait. Under PostgreSQL Read Committed, the next statement gets a fresh snapshot. Read packing progress there.</p>
+<p>Reading before the lock and reusing that result can still give B zero. A transaction-wide snapshot can also miss a new progress row. Keep the lock until commit and use this protocol on every packing write.</p></div>
+</div>
+<figcaption class="legend">Locking the Sales row also delays competing Sales updates. Creating a dedicated versioned packing row up front avoids that shared lock at the cost of an extra creation step. See <a href="https://www.postgresql.org/docs/17/transaction-iso.html">PostgreSQL isolation levels</a>.</figcaption>
+</figure>
+<h3 id="design-approaches-in-order-lab">Choose evidence for each boundary</h3>
+<p>The React console can route through a proxy to either API. For order placement, verify that reserving stock and inserting the order commit together. For packing, use <strong>Exercise 014 · Model packing progress</strong>. Until you implement the transition in <code>PackingOrder.java</code>, a valid update for an existing order returns <code>501 PACKING_UNFINISHED</code>.</p>
+<p>After completing the exercise, start with an unpacked order for three units. Submit totals 2, 2, 3, 2. The first three updates succeed. The last returns <code>409 PACKING_REJECTED</code>. Read back the total to check that it stayed at three.</p>
+<details><summary>Race 2 and 3 through different API instances. Which response depends on lock order?</summary>
+<p>Use a fresh three-unit order at zero for each race. If 2 acquires the lock first, both updates succeed. If 3 acquires it first, the worker proposing 2 reads three after the wait and returns 409. Both races finish at three. Reusing the order from the previous test would make 2 fail even if it acquired the lock first.</p></details>
+<p>For history across 100 orders, use a bounded read query that returns exactly the fields on screen. A display change belongs in that projection. Loading 100 aggregates adds little when there is no decision. A carrier protocol change belongs in its adapter. These features can share a deployment. Separate services would need network contracts and a plan for partial failures.</p>
+<details><summary>Each API admits two carrier calls. Can the fleet admit four?</summary>
+<p>Yes. Two counters in two JVMs grant two slots each. Sharing PostgreSQL for orders and Redis for invoice rendering does nothing for a counter kept locally. A fleet limit of two needs a common budget, an allocation per process summing to two, or an upstream limit.</p></details>
+<h3 id="check-your-understanding">Two stations both say “one packed”</h3>
+<details><summary>Can a lock determine the right count?</summary><p>A retry of one order-wide total means one. Two separate physical units mean two. Both histories produce the same two messages. Serialising them cannot restore missing information. In the second warehouse, identify the units and guard membership and the order limit in one transaction.</p></details>
 <h3>A different warehouse allows corrections</h3>
 <p>Pack tagged unit U7 with command A. Unpack it for inspection with B. A delayed copy of A arrives. Finally a worker packs U7 again with a new command C. Draw the packed count after each message. Start at zero.</p>
 <details><summary>Which identity belongs to which rule?</summary>
 <p>The counts are <strong>1, 0, 0, 1</strong>. U7 identifies a unit in the box. A identifies an instruction that already ran. The replay cannot reverse B. C is a new decision about the same unit. Check its current membership and the order limit before accepting it.</p>
 <p>Keep the applied command IDs and current membership together in a guarded update. A permanent “seen U7” flag would hide a genuine repack. Deleting all history on unpack would let a delayed A put it back. If messages can first arrive out of order, require the expected revision or a trusted sequence as well.</p></details>
+
+<p class="next"><a href="#guide-44">↑ Back to 44</a></p>
 </section>
 <script>
 (() => {

@@ -134,38 +134,6 @@ figure img.zoom {
   cursor: zoom-out;
 }
 
-/* Hand-drawn lessons lead into the complete technical reference. */
-body > section[data-lesson] {
-  scroll-margin-top: 10px;
-  margin-bottom: 3rem;
-}
-body > section[data-lesson] + section[data-lesson],
-body > section[data-lesson] + .reference {
-  border-top: 1px solid #c1d3dc;
-  padding-top: 2.3rem;
-}
-body > section[data-lesson] .order-lab {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .15rem .5rem;
-  padding: .65rem .9rem;
-  font-size: .9rem;
-  max-width: none;
-  margin: 1em 0;
-  background: #eef5fc;
-  color: #233f67;
-  border-radius: 7px;
-}
-body > section[data-lesson] .order-lab a {
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-.read-reference {
-  display: inline-block;
-  font-weight: 650;
-  margin: 1rem 0 0;
-}
 .reference h2 {
   padding-top: .65em;
   border-top: 1px solid #d6dce8;

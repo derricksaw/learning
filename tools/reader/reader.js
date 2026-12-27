@@ -920,7 +920,8 @@ window.addEventListener('message', (e) => {
   if (!related.length) return hint('Additional material · ' + file, file)
   const exact = related.find((id) => topics[id].href === file + '#' + section)
   if (exact || !section) return routeTo(exact || related[0])
-  routeTo(file === currentFile ? active : related[0], section)
+  const owner = related.find((id) => topics[id].sections?.includes(section))
+  routeTo(owner || (file === currentFile ? active : related[0]), section)
 })
 el('save').onclick = () => toggleSaved(active)
 el('library').onclick = () => {

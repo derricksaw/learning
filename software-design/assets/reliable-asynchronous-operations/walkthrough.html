@@ -42,13 +42,64 @@ body.standalone .async-studio .standalone-title{display:block;margin:0 0 2rem;ba
 .async-studio input[type=range]{width:100%;accent-color:var(--sea);margin:1em 0;min-height:24px}
 .async-studio [hidden]{display:none!important}
 @media(max-width:730px){.async-studio .pair{grid-template-columns:1fr;gap:.5em}.async-studio{font-size:16px}.async-studio figcaption{font-size:15px}.async-studio .pair p{margin:.5em 0}.async-studio button{padding:.55rem .66rem}}
+
+/* Reading layout and annotated figures */
+body.standalone{background:#fbfaf6;padding-inline:0;width:min(92%,860px);margin:auto}
+section.async-studio{--ink:#192f30;--line:#cad6d3;--sea:#006a61;color:var(--ink);margin-block:2.2rem 4rem;container-type:inline-size}
+section.async-studio + section.async-studio{border-top:1px solid var(--line);padding-top:2.4rem}
+body.standalone section.async-studio>h1[class]{background:none;border-bottom:1px solid var(--line);font:700 .82rem/1.45 ui-monospace,monospace;letter-spacing:.075em;color:var(--sea);padding:0 0 1rem;margin:0 0 2.1rem;text-transform:uppercase}
+section.async-studio h2{font:500 clamp(2.2rem,5.4vw,3.45rem)/1.065 Georgia,serif;letter-spacing:-.035em;text-wrap:balance;margin:.25em 0}
+section.async-studio>h3{font:600 clamp(1.25rem,2.8vw,1.58rem)/1.24 system-ui,sans-serif;letter-spacing:-.022em;text-wrap:balance;margin:2.15rem 0 .65rem}
+.async-studio h3[id],.async-studio figure[id],.async-studio h2[id]{scroll-margin-top:1.5rem}
+section.async-studio>p{max-width:72ch}
+section.async-studio>p:first-of-type{max-width:66ch;font-size:1.13em;line-height:1.52;color:#364e4d}
+section.async-studio a{color:var(--sea);text-underline-offset:.23em}
+section.async-studio nav{display:flex;flex-wrap:wrap;gap:.3em 1.15em;align-items:baseline;border-block:1px solid var(--line);padding:.75em 0;margin:1.5rem 0;font-size:.91em}
+.async-studio nav a{font-weight:640;padding:.12em 0}
+section.async-studio :focus-visible{outline:3px solid #a43a19;outline-offset:4px}
+section.async-studio figure{background:#fffefa;box-shadow:0 3px 0 #19303009;border:1px solid var(--line);border-radius:.72rem;padding:clamp(.72rem,2.6cqw,1.45rem);margin:1.55rem 0}
+section.async-studio figure>h3{font-size:1.17em;margin:.1em 0 .95em}
+section.async-studio figure [aria-live]{background:#eef6f2;padding:.85em 1em;border-left:3px solid var(--sea);margin:1rem 0 0;font:normal .97rem/1.52 system-ui,sans-serif}
+section.async-studio button{min-height:44px}
+section.async-studio details{border:0;border-left:3px solid #b55a35;background:transparent;padding:.1em 0 .1em 1em;margin:1.25em 0}
+section.async-studio summary{display:list-item;min-height:44px;padding:.5em 0;font:650 1rem/1.5 system-ui,sans-serif;color:var(--sea)}
+.async-studio code,.async-studio pre{font:normal .91em/1.55 ui-monospace,Consolas,monospace}
+.async-studio code{background:#e9eeeb;padding:.12em .28em}
+.async-studio pre{white-space:pre-wrap;padding:1em;background:#163938;color:white;border-radius:.48em;overflow-wrap:anywhere}
+.async-studio .annotated{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:1.45em}
+.async-studio .annotated>div{font-size:.96em}
+.async-studio .annotated svg{max-width:382px;background:transparent;border:none}
+.async-studio .annotated svg text{font:600 14px system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
+.async-studio svg .panel{fill:#eef2f1;stroke:#a3b7b4}
+.async-studio svg .stable{fill:#dcf0e9;stroke:var(--sea)}
+.async-studio svg .caution{fill:#ffebd9;stroke:#a43a19}
+.async-studio svg .wire{fill:none;stroke:#406360;stroke-width:1.6}
+section.async-studio figure .legend{margin:.9em 0 0;color:#49615d;font:normal .9rem/1.45 system-ui,sans-serif;border:0;padding:0}
+.async-studio table{width:100%;font-size:.92em;line-height:1.47;border-collapse:collapse;margin:1.35em 0;text-align:left}
+.async-studio th,.async-studio td{border:0;border-bottom:1px solid var(--line);padding:.72em .55em;vertical-align:top;text-align:left}
+.async-studio thead th{background:#e8efeb}
+.async-studio th[scope=row]{width:30%;font-weight:650}
+.async-studio .evidence{border-left:3px solid var(--sea);padding:.5em 1em;background:#edf4f0}
+section.async-studio .next{font-size:.91em;margin-top:2em;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75em}
+@container (max-width:660px){
+  .async-studio .annotated,.async-studio .pair{grid-template-columns:1fr;gap:.65em}
+  .async-studio th,.async-studio td{padding:.55em .3em}
+  .async-studio nav{gap:.38em .8em}
+  .async-studio .annotated>div p{margin:.38em 0}
+}
 </style>
 </head>
 <body class="standalone">
 <section data-lesson="67" class="async-studio">
 <h1 class="standalone-title">Reliable asynchronous operations</h1>
-<h2>67 · Partial failures</h2>
+<h2 id="guide-67">67 · Partial failures</h2>
 <p>The till sent a request to collect RM100 for a keyboard. Two seconds later it still has no answer. A customer offers to tap again. What can you prove from the till alone?</p>
+<nav aria-label="Explore lesson 67">
+<a href="#async-loss">Compare timeouts</a>
+<a href="#record-intent-and-arrange-waiting">Save a way back</a>
+<a href="#unknown-outcomes-and-safe-repetition">Resolve uncertainty</a>
+<a href="#recovery-when-there-is-no-status-query">Lose the query</a>
+</nav>
 <figure id="async-loss">
 <figcaption>Read down each timeline. Both tills saved PAYMENT-1 before calling. Predict two places a message could disappear, then uncover the network.</figcaption>
 <div class="buttons">
@@ -93,10 +144,47 @@ body.standalone .async-studio .standalone-title{display:block;margin:0 0 2rem;ba
 </div>
 <p aria-live="polite">Each caller recorded one send and no reply by its deadline. What would a second collection risk?</p>
 </figure>
-<h3>Why another timestamp won’t decide it</h3>
+<h3 id="the-boundary-no-local-marker-can-remove">Why another timestamp won’t decide it</h3>
 <p>A <strong>partial failure</strong> leaves one participant able to finish while another loses contact. Separate the effect at the provider from evidence that reached the till. The till can stop waiting after two seconds. The original request can still be running.</p>
 <p>Try writing “sent” just before the call. A crash on the next instruction could leave that mark without a debit. Move the mark after the call and a crash just before saving it can leave a debit without the mark. Neither placement joins the provider’s commit to yours.</p>
 <p>Keep PAYMENT-1 discoverable, show “Awaiting confirmation” and block a second collection. Seek an authenticated result for that reference. A missing row in a delayed report leaves the question open. If no lookup or protected replay exists, give the unresolved case to someone who can investigate it.</p>
+<h3 id="record-intent-and-arrange-waiting">Rebuild the till after a crash</h3>
+<p id="one-payment-across-several-attempts">ORDER-1 names the keyboard purchase. PAYMENT-1 names one authorised RM100 collection. Attempt 1 is just one network call. If another process resumes the operation tomorrow it still needs the exact reference and inputs used today.</p>
+<figure id="record-intent-before-external-work">
+<div class="annotated">
+<svg viewBox="0 0 320 282" role="img" aria-label="First commit intent, send permission and a recovery deadline. Call the bank outside the transaction. A second transaction applies evidence and saves the next action.">
+<rect x="7" y="5" width="306" height="82" rx="6" class="stable"/>
+<text x="160" y="28">Commit 1 · till database</text>
+<text x="160" y="51">PAYMENT-1 · RM100 · sender A</text>
+<text x="160" y="73">Check by 09:05</text>
+<path d="M160 88v26l-5 -6m5 6 5 -6M160 163v27l-5 -6m5 6 5 -6" class="wire"/>
+<rect x="7" y="116" width="306" height="46" rx="6" class="caution"/>
+<text x="160" y="144">Bank call · outcome may be hidden</text>
+<rect x="7" y="192" width="306" height="84" rx="6" class="stable"/>
+<text x="160" y="216">Commit 2 · till database</text>
+<text x="160" y="239">Check current evidence</text>
+<text x="160" y="262">Save decision and next action</text>
+</svg>
+<div><p><strong>Stop at either arrow.</strong> The first crash may precede a call. The second may follow a debit. In both cases a scanner knows where to look at 09:05.</p>
+<p>Move creation of that reminder into the error handler. Crash while waiting for a reply and the reminder vanishes from both histories.</p></div>
+</div>
+<figcaption class="legend">The bank has its own commit. No till transaction spans the call. A saved deadline arranges discovery only if something actually scans due work.</figcaption></figure>
+<p id="register-recovery-before-the-first-call">In the first transaction check eligibility, record the provider reference, key and parameters, then commit a sender claim or queue work for a worker to claim. The customer may hear “accepted, awaiting confirmation”. A queued operation cannot be sent until its claim commits. This lets cancellation stop untouched work by winning the same atomic decision.</p>
+<h3 id="make-waiting-resumable">What wakes the payment?</h3>
+<p>The immediate reply is the fast path. A provider can also <strong>push</strong> a signed event to a registered endpoint. Verify and correlate it. Some events supply only a reference for a lookup. A scheduled worker can <strong>pull</strong> status instead. Polling trades more requests for earlier detection. Pair events with checks for overdue work to cover gaps.</p>
+<p id="apply-one-result-policy-across-every-delivery-path">Suppose the callback confirms PAYMENT-1 at 09:00:01. The request times out a second later. Route both through one guarded handler. It reloads the latest record, so the timeout cannot erase success. The 09:05 scanner can skip the completed work even if cancelling the external timer failed.</p>
+<h3 id="unknown-outcomes-and-safe-repetition">Which observation ends the wait?</h3>
+<table id="leaving-uncertainty-safely"><thead><tr><th>New evidence</th><th>Permitted action</th></tr></thead><tbody>
+<tr><th scope="row">Processing</th><td>Retain the observation and time. Stop sending collection requests. Keep a deadline for the missing final result.</td></tr>
+<tr><th scope="row">Customer action required</th><td>Stop unattended execution. Arrange a supported authenticated continuation. A background worker cannot use a closed checkout screen.</td></tr>
+<tr><th scope="row">No record found</th><td>Check whether the request could still arrive or the record could be delayed. An absence settles the question only if the contract rules both out.</td></tr>
+<tr><th scope="row">Final failure or effective cancellation</th><td>Close this operation when later execution is ruled out. Only a still-eligible order can authorise a new collection.</td></tr>
+<tr><th scope="row">Verified success</th><td>Record the charge and dispatch once if permitted. If the order was cancelled, retain the charge and create a separate refund obligation.</td></tr>
+</tbody></table>
+<p>These are illustrative states. Compare a real provider’s <a href="https://docs.stripe.com/payments/paymentintents/lifecycle">payment lifecycle</a> and <a href="https://docs.stripe.com/webhooks">webhook delivery</a>.</p>
+<h3 id="recovery-when-there-is-no-status-query">The provider sends events only</h3>
+<p>The 09:05 check now reads the local record. It can detect silence, but it learns nothing new from the bank. Check dead letters, request event replay where available or use an authoritative report. Keep the original deadline when duplicate “processing” events arrive.</p>
+<p>If no query, guaranteed replay or authoritative record exists, automatic resolution may be impossible. Preserve the uncertainty, assign an investigation and keep accepting late evidence. Waiting risks a missed collection. Blindly sending again risks two. A business can accept the first risk for money and choose differently for a harmless reminder.</p>
 <div class="test">
 <h3>What would change your answer?</h3>
 <p>A printer produces numbered admission tickets. The till got no reply after sending ticket 413. The printer’s queue is now empty. Can you print another valid ticket?</p>
@@ -104,12 +192,20 @@ body.standalone .async-studio .standalone-title{display:block;margin:0 0 2rem;ba
 <p>An empty queue is consistent with a missing request and with a finished print. A completed-job record keyed by 413 could tell them apart. Until you can rule out an existing valid ticket, a second valid ticket risks admitting two people.</p>
 <p>Change the rule so the entrance scanner atomically admits ticket 413 once across all gates. A reprint with that same number can now preserve the admission limit even if two pieces of paper exist. You still need to decide who may obtain a copy.</p></details>
 </div>
+
+<p class="next"><a href="#guide-67">↑ Back to 67</a><a href="#guide-68">68 · Idempotency →</a></p>
 </section>
 
 <section data-lesson="68" class="async-studio">
-<h2>68 · Idempotency</h2>
+<h2 id="guide-68">68 · Idempotency</h2>
 <p>The phone and the till both try to collect payment for the same keyboard. Even if each saw an empty order a moment ago, the merchant wants one collection. Which decision must they share?</p>
-<h3>Race two submissions</h3>
+<nav aria-label="Explore lesson 68">
+<a href="#two-submissions-at-the-same-instant">Race submissions</a>
+<a href="#operation-identities-and-worker-generations">Replace a worker</a>
+<a href="#retry-without-creating-another-charge">Judge a replay</a>
+<a href="#async-clock">Check expiry</a>
+</nav>
+<h3 id="two-submissions-at-the-same-instant">Race two submissions</h3>
 <p>Give both authorised clients the same key, K7. The database permits one binding for this merchant, operation type and key. Let the till reach that unique insert first. The phone arrives while the till’s transaction is open.</p>
 <figure id="async-key">
 <figcaption>What can the phone safely return? Finish the till’s transaction, then change just the amount the phone submits.</figcaption>
@@ -140,6 +236,42 @@ body.standalone .async-studio .standalone-title{display:block;margin:0 0 2rem;ba
 </figure>
 <p><strong>Idempotency</strong> means that repeating the same operation preserves its intended effect. The first reply can be “pending” and a later reply “paid”. Both point to PAYMENT-1. Save the key, canonical inputs, operation and outgoing work together. A competing caller that cannot wait for the winner can check back under K7.</p>
 <p>What if the phone loses K7? A new key passes the uniqueness check. Also guard ORDER-1 against another active or successful collection in the same transaction. Recheck authorisation before returning a stored result.</p>
+<p>Compare all canonical business inputs after the winning transaction commits. “100” in a different currency is a conflict too. Expiring a client key can remove a convenient lookup. Keep a durable payment history so a missing key cannot silently grant new permission.</p>
+<h3 id="operation-identities-and-worker-generations">Replace the worker. Keep the collection.</h3>
+<p>A local worker pauses while its request may still be travelling. Its claim expires. The replacement atomically advances the generation on the same task. Predict which identifier the bank should see in a permitted replay.</p>
+<figure id="a-stale-worker-after-takeover">
+<div class="annotated">
+<svg viewBox="0 0 320 256" role="img" aria-label="Worker A has generation 4. B takes over with generation 5. Both refer to PAYMENT-1. The task rejects A’s old completion.">
+<rect x="6" y="5" width="308" height="59" class="stable" rx="6"/>
+<text x="160" y="28">Bank · one operation</text><text x="160" y="51">collect:PAYMENT-1 · RM100</text>
+<path class="wire" d="M78 102V66l-5 6m5 -6 5 6M242 102V66l-5 6m5 -6 5 6"/>
+<text x="160" y="89">Same key</text>
+<rect class="panel" x="6" y="104" width="144" height="41" rx="6"/>
+<rect class="panel" x="170" y="104" width="144" height="41" rx="6"/>
+<text x="78" y="130">A · claim 4</text><text x="242" y="130">B · claim 5</text>
+<path class="wire" d="M78 145V168M242 145V193l-5 -6m5 6 5 -6"/>
+<path d="M72 168l12 12m0 -12 -12 12" stroke="#a43a19" stroke-width="3"/>
+<text x="160" y="179">4 rejected</text>
+<rect class="stable" x="6" y="195" width="308" height="55" rx="6"/>
+<text x="160" y="217">Local task · current claim 5</text><text x="160" y="239">Check claim and finish together</text>
+</svg>
+<div><p>Keep <code>collect:PAYMENT-1</code> and the original parameters. A key containing the worker generation could make the replacement look like a new collection.</p>
+<p>The bottom check stops A finishing B’s task. It cannot stop A’s request at the bank. Preserve authentic late evidence for the normal result handler even when the stale task update fails.</p></div>
+</div>
+<figcaption class="legend">The upper arrows show how to identify an authorised send. Whether B may send at all depends on the provider contract and current order.</figcaption>
+</figure>
+<p>The order version protects a competing business decision such as cancellation. An event ID protects against redelivery of that event. Distinct events can report the same debit. Deduplicate fulfillment by the business operation too.</p>
+<h3 id="retry-without-creating-another-charge">Which action would you repeat?</h3>
+<p>A connection reset can be both temporary and ambiguous. Communications may recover while the original debit remains unknown. Before repeating a request, check that waiting could help, repetition is protected, the action is still permitted and the retry budget remains.</p>
+<table><thead><tr><th>Observation</th><th>Next attempt</th></tr></thead><tbody>
+<tr><th scope="row">Processing</th><td>Query status later. A query asks what happened. A replay might collect for the first time.</td></tr>
+<tr><th scope="row">Rate limit</th><td>Respect documented retry hints. Reuse the same inputs and key if the request is safe and still allowed. Reclassify every response.</td></tr>
+<tr><th scope="row">Server error</th><td>Inspect provider guidance. A side effect may exist and a repeated key may return a cached error. Neither the status code nor a different key fixes uncertainty.</td></tr>
+<tr><th scope="row">Invalid input or permission</th><td>Correct the cause first. Do not silently change the amount under a bound key.</td></tr>
+<tr><th scope="row">Deadlock in the result transaction</th><td>Retry the local transaction with fresh state and the same evidence. Leave the provider call out of that retry.</td></tr>
+<tr><th scope="row">Cancelled while waiting</th><td>Check what happened without authorising a fresh debit. A protected replay could be the first request to reach the bank.</td></tr>
+</tbody></table>
+<p>Use a bounded retry policy in one layer. Three attempts at each of three nested layers can produce 27 calls. Increase delays up to a cap, add jitter to spread retries and save the next due time. See <a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS retry guidance</a> and <a href="https://docs.stripe.com/error-low-level">Stripe error handling</a>.</p>
 <h3>Where does protection end?</h3>
 <p>Our example provider keeps a separate key for PAYMENT-1 until 09:00 UTC on Tuesday. It checks on arrival. Assume synchronised clocks and a firm five-minute delivery bound. Predict the last whole minute on Tuesday that guarantees arrival <em>before</em> expiry.</p>
 <figure id="async-clock">
@@ -161,18 +293,27 @@ body.standalone .async-studio .standalone-title{display:block;margin:0 0 2rem;ba
 </div></div>
 </figure>
 <details><summary>Check the last safe minute</summary><p>08:54 plus five minutes gives 08:59. At 08:55 the latest arrival is exactly 09:00, outside the guarantee. If five minutes were only the caller’s timeout, this calculation would give no arrival guarantee even at 08:54.</p></details>
+<p>Actual retention depends on the provider and API version. For example, <a href="https://docs.stripe.com/api/idempotent_requests">Stripe’s idempotent request documentation</a> describes key pruning and comparison of parameters. Saving K7 for thirty days locally cannot extend an external guarantee.</p>
 <div class="test">
 <h3>Recover an expired key</h3>
 <p>Your store still remembers a meal voucher redemption from last month. Its outcome is unknown. The partner forgets keys after a week. A new worker takes over. Which identity changes, and can the worker resend?</p>
 <details><summary>Compare a recovery plan</summary>
 <p>Change the worker’s claim generation so the previous worker cannot complete the local job. Keep the original redemption reference. Even that same key might now redeem twice. Query the partner’s history or investigate before sending. A fresh worker and a longer local retention period cannot extend the partner’s guarantee.</p>
 </details></div>
+
+<p class="next"><a href="#guide-68">↑ Back to 68</a><a href="#guide-72">72 · Transactional outbox and inbox →</a></p>
 </section>
 
 <section data-lesson="72" class="async-studio">
-<h2>72 · Transactional outbox and inbox</h2>
+<h2 id="guide-72">72 · Transactional outbox and inbox</h2>
 <p>A cancelled keyboard order needs an RM100 credit in the merchant’s ledger. If the orders service crashes after approving the credit, how will the ledger ever hear about it?</p>
-<h3>Locate the two commits</h3>
+<nav aria-label="Explore lesson 72">
+<a href="#recover-durable-work-after-a-crash">Locate commits</a>
+<a href="#async-post">Repeat publication</a>
+<a href="#acknowledgement">Choose when to acknowledge</a>
+<a href="#refund-chain">Return money</a>
+</nav>
+<h3 id="recover-durable-work-after-a-crash">Locate the two commits</h3>
 <p>A direct send after approval leaves a gap. A crash in that gap loses the instruction. Sending first opens a different gap. The ledger could act on an approval that later rolls back.</p>
 <p>Instead, commit approval and an outgoing instruction E9 in the orders database together. This <strong>outbox</strong> gives a relay something durable to publish. The ledger keeps its own <strong>inbox</strong> of processed event IDs. Each database controls its own commit.</p>
 <figure id="async-post">
@@ -206,18 +347,52 @@ body.standalone .async-studio .standalone-title{display:block;margin:0 0 2rem;ba
 </div></div>
 </figure>
 <p>The ledger atomically inserts the unique pair (ledger, E9) and applies the credit only when that insert wins. Acknowledge after commit. If the ledger saved “seen” separately and died before crediting, a repeat would quietly skip RM100.</p>
-<p>Try a rollback on copy 1. After a relay crash, copy 2 comes from another publication. Restart straight from approval instead and the broker supplies copy 2 by redelivering the unacknowledged message. Every copy faces the same check.</p>
+<p id="follow-a-repeated-publication">Try a rollback on copy 1. After a relay crash, copy 2 comes from another publication. Restart straight from approval instead and the broker supplies copy 2 by redelivering the unacknowledged message. Every copy faces the same check.</p>
+<h3 id="acknowledgement">A ten-second deadline and a forty-second lock</h3>
+<p>The broker redelivers after ten seconds. Posting a credit can wait forty seconds for a ledger lock. If the receiver acknowledges immediately, what survives a crash at second six?</p>
+<figure><div class="annotated">
+<svg viewBox="0 0 320 248" role="img" aria-label="One transaction waiting forty seconds cannot acknowledge within ten. A separate pending inbox commit can acknowledge at two seconds and leave a worker to finish.">
+<text x="160" y="21">Time since delivery · seconds</text>
+<path d="M22 53H298M22 48v10m60 -10v10m180 -10v10" class="wire"/>
+<text x="22" y="43">0</text><text x="82" y="43">10</text><text x="262" y="43">40</text>
+<text x="161" y="81">One transaction</text>
+<rect x="22" y="92" width="252" height="29" class="caution"/>
+<text x="167" y="112">Wait, post, commit</text>
+<text x="160" y="151">Two transactions</text>
+<rect x="22" y="162" width="12" height="29" class="stable"/>
+<rect x="34" y="162" width="252" height="29" class="panel"/>
+<text x="172" y="182">Worker posts later</text>
+<path d="M82 59V199" class="wire" stroke-dasharray="4 4"/>
+<path d="M34 191v26h25" class="wire"/>
+<text x="171" y="222">2 s · pending E9 durable</text>
+</svg>
+<div><p><strong>One commit.</strong> Acknowledge only after receipt and credit commit. A longer broker deadline may suffice if supported. Otherwise expect repeats during the wait.</p>
+<p><strong>Two commits.</strong> Save a unique pending E9 with the data needed to resume, then acknowledge. A scanner claims pending work. Commit the credit and completion marker together.</p></div>
+</div>
+<figcaption class="legend">The dashed line marks first redelivery. Times are illustrative. After the early acknowledgement the scanner owns recovery. A plain “seen” flag cannot do this job.</figcaption></figure>
+<p>Stop the worker immediately after acknowledgement. Check that a fresh process can still find E9. Monitor oldest pending age and keep processed receipts through the redelivery window. The extra worker and backlog are costs of the second design.</p>
+<h3 id="refund-chain">Follow the credit across one more boundary</h3>
+<p>Suppose a verified debit arrives after cancellation. One guarded order transaction records payment success, checks the cancellation, reserves RM100 against the capture, creates REFUND-1, saves history and outgoing work, and marks the incoming event processed. A crash before commit leaves the pending event. A crash just after commit leaves outgoing work.</p>
+<p>Delivery to the internal ledger is one obligation. A bank credit is a different one. A worker calling the bank must use its own stable reference, for example <code>refund:REFUND-1</code>. If it loses the reply, resolve that refund before authorising another. A sent outbox row proves no bank outcome. See <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">AWS on transactional outbox delivery</a>.</p>
 <div class="test"><h3>A new envelope arrives</h3>
 <p>After E9 commits, the sender reconstructs a missing notification as E10. It describes the same full credit for REFUND-1. What will the ledger’s event check do?</p>
 <details><summary>Check the two identities</summary>
 <p>E10 wins a new receipt because its event ID differs. Guard the actual credit with a second unique business identity such as the ledger account and refund ID. Commit receipt handling and the decision about that credit together. A second legitimate partial refund needs its own identity and an atomic check on the remaining balance.</p>
 <p>A remote bank transfer would sit outside this ledger transaction. Save outgoing work and recover the existing bank operation under its own replay rules.</p></details></div>
+
+<p>If the debit arrives after cancellation, <a href="../state-machines-and-business-workflows/walkthrough.html#safe-result-handling">decide whether to dispatch or refund in topic 73</a>. Delivery answers how the evidence got here. The current order determines what the evidence permits.</p>
+<p class="next"><a href="#guide-72">↑ Back to 72</a><a href="#guide-78">78 · Failure recovery and reconciliation →</a></p>
 </section>
 
 <section data-lesson="78" class="async-studio">
-<h2>78 · Failure recovery and reconciliation</h2>
+<h2 id="guide-78">78 · Failure recovery and reconciliation</h2>
 <p>The support queue is empty, yet two local payments are pending. The requested amounts add up to RM175. The provider reports RM175 settled. Is there anything left to repair?</p>
-<h3>Match rows before money</h3>
+<nav aria-label="Explore lesson 78">
+<a href="#async-audit">Match the rows</a>
+<a href="#retry-and-recovery-task-lifecycle">Rebuild a task</a>
+<a href="#verify-recovery-behavior">Test a restart</a>
+</nav>
+<h3 id="failure-recovery-and-reconciliation">Match rows before money</h3>
 <p>Recovery resumes work you already know about. <strong>Reconciliation</strong> compares independent accounts to discover what your own queue missed. These sample lists cover the same merchant, currency and cutoff, after the expected reporting delay. Left-hand amounts are requested. Right-hand amounts are settled.</p>
 <figure id="async-audit">
 <figcaption>Find the trustworthy pair. First try matching equal amounts. Then insist on the merchant’s operation reference.</figcaption>
@@ -252,10 +427,40 @@ body.standalone .async-studio .standalone-title{display:block;margin:0 0 2rem;ba
 <p>For a matching reference, verify the amount, currency, final status and merchant. If P1 were settled for RM110, isolate the mismatch for review. Preserve both figures. A plausible match alone cannot authorise a correction.</p>
 <p>For a local-only row, check in-flight requests and reporting delays before considering a resend. For a provider-only row, trace ownership and missing history before initiating a refund. Assign each case an owner and monitor its age.</p>
 <p>Send verified evidence through the usual guarded result handler. Record the report and cutoff, reference, observed version, actor, reason, before and after values, and correction identity. Keep an explanation for a repeat that changes nothing.</p>
+<h3 id="retry-and-recovery-task-lifecycle">Rebuild the missing work for P2</h3>
+<p>The local RM75 row still lacks a result. Before creating a job, ask whether a worker is already active and whether an earlier request can still execute. Give recovery one durable record per responsibility. An existing operation row with a due time and scanner can be enough.</p>
+<figure id="keep-business-outcome-separate-from-task-progress"><div class="annotated">
+<svg role="img" viewBox="0 0 320 274" aria-label="At 09:05 a query fails. At 09:10 the last query fails. At 09:15 the worker hands the case to review. Payment evidence is still unknown.">
+<text x="160" y="21">P2 · payment outcome unknown</text>
+<path d="M37 44V228l-5 -6m5 6 5 -6" class="wire"/>
+<circle cx="37" cy="58" r="5" fill="#006a61"/><circle cx="37" cy="126" r="5" fill="#006a61"/><circle cx="37" cy="194" r="5" fill="#a43a19"/>
+<rect x="58" y="36" width="255" height="53" class="panel" rx="6"/>
+<text x="185" y="57">09:05 · lookup failed</text><text x="185" y="78">Save next check</text>
+<rect x="58" y="104" width="255" height="53" class="panel" rx="6"/>
+<text x="185" y="125">09:10 · last lookup failed</text><text x="185" y="146">Schedule handoff</text>
+<rect x="58" y="172" width="255" height="55" class="caution" rx="6"/>
+<text x="185" y="194">09:15 · review R6 saved</text><text x="185" y="215">Automatic work closed</text>
+<text x="160" y="258">P2 · still unknown</text>
+</svg>
+<div><p>In this example two status checks are allowed and a reviewer takes over at 09:15. How many new collection attempts did the checks consume?</p>
+<p><strong>Zero.</strong> Count sends and lookups separately. Retain the original deadline, observations, errors, next check and owner. Duplicate triggers cannot reset the budget.</p></div>
+</div>
+<figcaption class="legend">Save review R6 before closing automatic work, ideally in the same commit. Keep accepting late evidence. If a callback wins, resolve the review against the new state.</figcaption></figure>
+<h3 id="verify-recovery-behavior">Try to make a repair run twice</h3>
+<p>Reset the report, match by reference, apply the repair twice, then let the callback arrive. Swap the order and compare the audit trail. One run should say which existing decision it found. Both histories must end at P1 version 7 with exactly one pending refund.</p>
+<table><thead><tr><th>Interrupt here</th><th>Evidence to inspect after restart</th></tr></thead><tbody>
+<tr><th scope="row">Before send or after debit</th><td>Find the saved operation. Distinguish never-claimed work from a possible send. The latter needs independent evidence or a protected replay.</td></tr>
+<tr><th scope="row">After broker acceptance</th><td>Find the original outbox event ID, receipt and ledger amount. Repeat delivery must add no further credit.</td></tr>
+<tr><th scope="row">After worker takeover</th><td>Attempt completion with the old generation. It must change no task rows. Check any bank-side effect separately.</td></tr>
+<tr><th scope="row">After the last automated check</th><td>Find a named review owner and original evidence. A late verified result must still reach the guarded handler.</td></tr>
+</tbody></table>
+<p>Monitor due-task delay, attempts, dead letters, unresolved count and oldest age by owner. A zero queue with a growing unmatched settlement list points to a discovery gap. A growing pending inbox with fresh reports suggests a processing bottleneck.</p>
 <div class="test"><h3>What if the report is early?</h3>
 <p>A carrier’s overnight file ends at midnight. A 23:58 label request has no match. The carrier can take ten minutes to post purchases. What would you do at 00:02?</p>
 <details><summary>Set a defensible cutoff</summary>
 <p>Only four minutes have elapsed. At 00:02 even a live view with that delay could be complete only through 23:52. The midnight file could lag further. Keep the original reference open and query or obtain a report known to cover late entries. Waiting until 00:08 cannot change a frozen file. A replacement purchase still needs evidence or an explicit replay guarantee.</p></details></div>
+
+<p class="next"><a href="#guide-78">↑ Back to 78</a></p>
 </section>
 <script>
 (() => {

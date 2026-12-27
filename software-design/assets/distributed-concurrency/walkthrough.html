@@ -42,14 +42,65 @@ body.standalone .lease-studio .standalone-title{display:block;margin:0 0 2rem;ba
 .lease-studio input[type=range]{width:100%;accent-color:var(--sea);margin:1em 0;min-height:24px}
 .lease-studio [hidden]{display:none!important}
 @media(max-width:730px){.lease-studio .pair{grid-template-columns:1fr;gap:.5em}.lease-studio{font-size:16px}.lease-studio figcaption{font-size:15px}.lease-studio .pair p{margin:.5em 0}.lease-studio button{padding:.55rem .66rem}}
+
+/* Reading layout and annotated figures */
+body.standalone{background:#fbfaf6;padding-inline:0;width:min(92%,860px);margin:auto}
+section.lease-studio{--ink:#192f30;--line:#cad6d3;--sea:#006a61;color:var(--ink);margin-block:2.2rem 4rem;container-type:inline-size}
+section.lease-studio + section.lease-studio{border-top:1px solid var(--line);padding-top:2.4rem}
+body.standalone section.lease-studio>h1[class]{background:none;border-bottom:1px solid var(--line);font:700 .82rem/1.45 ui-monospace,monospace;letter-spacing:.075em;color:var(--sea);padding:0 0 1rem;margin:0 0 2.1rem;text-transform:uppercase}
+section.lease-studio h2{font:500 clamp(2.2rem,5.4vw,3.45rem)/1.065 Georgia,serif;letter-spacing:-.035em;text-wrap:balance;margin:.25em 0}
+section.lease-studio>h3{font:600 clamp(1.25rem,2.8vw,1.58rem)/1.24 system-ui,sans-serif;letter-spacing:-.022em;text-wrap:balance;margin:2.15rem 0 .65rem}
+.lease-studio h3[id],.lease-studio figure[id],.lease-studio h2[id]{scroll-margin-top:1.5rem}
+section.lease-studio>p{max-width:72ch}
+section.lease-studio>p:first-of-type{max-width:66ch;font-size:1.13em;line-height:1.52;color:#364e4d}
+section.lease-studio a{color:var(--sea);text-underline-offset:.23em}
+section.lease-studio nav{display:flex;flex-wrap:wrap;gap:.3em 1.15em;align-items:baseline;border-block:1px solid var(--line);padding:.75em 0;margin:1.5rem 0;font-size:.91em}
+.lease-studio nav a{font-weight:640;padding:.12em 0}
+section.lease-studio :focus-visible{outline:3px solid #a43a19;outline-offset:4px}
+section.lease-studio figure{background:#fffefa;box-shadow:0 3px 0 #19303009;border:1px solid var(--line);border-radius:.72rem;padding:clamp(.72rem,2.6cqw,1.45rem);margin:1.55rem 0}
+section.lease-studio figure>h3{font-size:1.17em;margin:.1em 0 .95em}
+section.lease-studio figure [aria-live]{background:#eef6f2;padding:.85em 1em;border-left:3px solid var(--sea);margin:1rem 0 0;font:normal .97rem/1.52 system-ui,sans-serif}
+section.lease-studio button{min-height:44px}
+section.lease-studio details{border:0;border-left:3px solid #b55a35;background:transparent;padding:.1em 0 .1em 1em;margin:1.25em 0}
+section.lease-studio summary{display:list-item;min-height:44px;padding:.5em 0;font:650 1rem/1.5 system-ui,sans-serif;color:var(--sea)}
+.lease-studio code,.lease-studio pre{font:normal .91em/1.55 ui-monospace,Consolas,monospace}
+.lease-studio code{background:#e9eeeb;padding:.12em .28em}
+.lease-studio pre{white-space:pre-wrap;padding:1em;background:#163938;color:white;border-radius:.48em;overflow-wrap:anywhere}
+.lease-studio .annotated{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:1.45em}
+.lease-studio .annotated>div{font-size:.96em}
+.lease-studio .annotated svg{max-width:382px;background:transparent;border:none}
+.lease-studio .annotated svg text{font:600 14px system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
+.lease-studio svg .panel{fill:#eef2f1;stroke:#a3b7b4}
+.lease-studio svg .stable{fill:#dcf0e9;stroke:var(--sea)}
+.lease-studio svg .caution{fill:#ffebd9;stroke:#a43a19}
+.lease-studio svg .wire{fill:none;stroke:#406360;stroke-width:1.6}
+section.lease-studio figure .legend{margin:.9em 0 0;color:#49615d;font:normal .9rem/1.45 system-ui,sans-serif;border:0;padding:0}
+.lease-studio table{width:100%;font-size:.92em;line-height:1.47;border-collapse:collapse;margin:1.35em 0;text-align:left}
+.lease-studio th,.lease-studio td{border:0;border-bottom:1px solid var(--line);padding:.72em .55em;vertical-align:top;text-align:left}
+.lease-studio thead th{background:#e8efeb}
+.lease-studio th[scope=row]{width:30%;font-weight:650}
+.lease-studio .evidence{border-left:3px solid var(--sea);padding:.5em 1em;background:#edf4f0}
+section.lease-studio .next{font-size:.91em;margin-top:2em;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75em}
+@container (max-width:660px){
+  .lease-studio .annotated,.lease-studio .pair{grid-template-columns:1fr;gap:.65em}
+  .lease-studio th,.lease-studio td{padding:.55em .3em}
+  .lease-studio nav{gap:.38em .8em}
+  .lease-studio .annotated>div p{margin:.38em 0}
+}
 </style>
 </head>
 <body class="standalone">
 <section data-lesson="74" class="lease-studio">
 <h1 class="standalone-title">Concurrency across application instances</h1>
-<h2>74 · Distributed coordination</h2>
+<h2 id="guide-74">74 · Distributed coordination</h2>
 <p>Catalogue publisher A sends a price update, then loses contact. Publisher B wins the election. A’s old request is still in the network. Can the catalogue store tell it came from a former leader?</p>
-<h3>Two authorities, two moments</h3>
+<nav aria-label="Explore lesson 74">
+<a href="#lease-clock">Election and handover</a>
+<a href="#lease-gates">Test a stale write</a>
+<a href="#from-one-jvm-to-a-shared-authority">Stock edits</a>
+<a href="#durable-idempotency-versus-temporary-ownership">Invoice rendering</a>
+</nav>
+<h3 id="failures-make-ownership-different-from-a-local-lock">Two authorities, two moments</h3>
 <p>A <strong>lease</strong> gives one publisher a limited period of ownership. It renews through a shared coordinator. Silence alone cannot elect B because a network partition can hide a healthy A. Here the coordinator waits for expiry and awards B a strictly higher election term.</p>
 <figure id="lease-clock">
 <figcaption>Advance the clock through takeover. At each instant predict whether the store will accept a delayed write tagged 4. Test the write, then move again.</figcaption>
@@ -85,6 +136,7 @@ body.standalone .lease-studio .standalone-title{display:block;margin:0 0 2rem;ba
 <p>Each test replays one request against the snapshot at the cursor, just after any marked event. The store uses only its registered term in this example. Registration at 10 s is the handover for writes. The election at 6 s cannot change a separate database by itself.</p>
 <p>This protocol is called <strong>fencing</strong>. Register a newer term before relying on exclusive access. Reject a delayed registration that would move the term backwards. Check the term and publish atomically on every write path. B must reread anything that could have changed before registration.</p>
 <p>If the business requires revocation at the instant of election, this gap is unacceptable. Put authority and the protected decision in one atomic transaction, or use a protocol with equivalent guarantees. Defer writes if that authority is unavailable.</p>
+<p>For example, <a href="https://etcd.io/docs/v3.5/dev-guide/api_concurrency_reference_v3/">etcd’s lock and election APIs</a> can supply evidence of ownership inside etcd. A separate catalogue database still needs its own enforcement. Every accepted leader must have an authentic, strictly increasing term. A random identifier used to release a lock would carry no ordering information.</p>
 <h3>Can the right leader write the wrong price?</h3>
 <p>Freeze the store at term 5 and full catalogue revision 9. A revision orders complete snapshots across leaders. A term orders owners. Try to break a store that tests just one of the two numbers.</p>
 <figure id="lease-gates">
@@ -113,6 +165,91 @@ body.standalone .lease-studio .standalone-title{display:block;margin:0 0 2rem;ba
 <div class="test"><h3>Change one property of the data</h3>
 <p>Now B sends only price changes since the previous revision. Revision 11 arrives while the store holds 9. Should the same two checks admit it?</p>
 <details><summary>Trace the missing predecessor</summary><p>Both tests pass, yet revision 10 may contain the only update for a particular item. Applying 11 alone would leave that item stale. Require the expected predecessor in the same write and fetch the missing change, or rebuild from a complete trusted snapshot. A full snapshot at 11 could safely replace 9 under the original assumptions.</p></details></div>
+<h3 id="from-one-jvm-to-a-shared-authority">What if there is no leader?</h3>
+<p>Two staff members can edit the same stock through separate API processes. Both open a screen showing three keyboards at version 0. A proposes ten and B proposes twelve. Neither wants to replace a correction made since the screen opened.</p>
+<figure>
+<div class="annotated">
+<svg role="img" viewBox="0 0 320 260" aria-label="JVM A and JVM B both hold their local lock. The shared row accepts A at version 0. B's expected version is now stale.">
+<rect x="5" y="5" width="145" height="74" rx="6" class="panel"/>
+<rect x="170" y="5" width="145" height="74" rx="6" class="panel"/>
+<text x="77" y="31">JVM A · lock A</text><text x="243" y="31">JVM B · lock B</text>
+<text x="77" y="60">Set 10 if v0</text><text x="243" y="60">Set 12 if v0</text>
+<path class="wire" d="M77 79v37l-5 -6m5 6 5 -6M243 79v37l-5 -6m5 6 5 -6"/>
+<text x="160" y="102">Both enter</text>
+<rect x="5" y="118" width="310" height="133" rx="6" class="stable"/>
+<text x="160" y="144">PostgreSQL · SKU 42</text>
+<text x="160" y="173">A matches v0 → 10 at v1</text>
+<path d="M18 187H302" class="wire"/>
+<text x="160" y="211">B expects v0 · finds v1</text><text x="160" y="235">0 rows changed</text>
+</svg>
+<div><p>A Java monitor coordinates threads using that same object. A compare-and-set on a local counter has the same scope. Three instances with two carrier slots each can admit six calls.</p><p>The stock writers meet on one database row. Put the condition there. With a strict rule, loss of contact with the database means deferring the correction even if a cached quantity can still be displayed.</p></div>
+</div>
+<figcaption class="legend">A and B both passed local checks. Only one satisfies the expected version when its write takes effect.</figcaption>
+</figure>
+<h3 id="a-database-version-check-is-a-distributed-conditional-decision">Which version should the server send?</h3>
+<p>Use the version from the screen. Reading the newest version just before saving twelve would grant permission the staff member never gave. Report the conflict, for example with HTTP 409, and ask for a fresh decision.</p>
+<details><summary>Inspect the conditional write</summary>
+<p>Illustrative SQL, unexecuted. Supply the quantity and version as parameters.</p>
+<pre>UPDATE inventory
+   SET quantity = :proposed,
+       version = version + 1
+ WHERE sku = :sku
+   AND version = :screen_version
+RETURNING quantity, version;</pre>
+<p>At <a href="https://www.postgresql.org/docs/17/transaction-iso.html#XACT-READ-COMMITTED">PostgreSQL Read Committed</a>, an updater may wait, then recheck its condition against the committed replacement row. A missing row also returns nothing. Distinguish deletion if the API requires it. Every reservation, adjustment and import must advance the version.</p></details>
+<h3 id="choose-the-mechanism-around-the-business-rule">Keep the keyboard. Change the instruction.</h3>
+<table><thead><tr><th>Instruction</th><th>Where to enforce it</th></tr></thead><tbody>
+<tr><th scope="row">Reserve two if available</th><td>Deduct two where stock is at least two. Check the affected row and insert the order in the same transaction. A change from ten to nine need not invalidate this request.</td></tr>
+<tr><th scope="row">Record exact before and after</th><td>Lock the row, read the current quantity, calculate and save the adjustment with its audit entry. Hold the lock through commit.</td></tr>
+<tr><th scope="row">Protect a limit across bins</th><td>Lock a shared parent or the necessary rows consistently, covering new entrants too. Alternatively use serializable transactions with bounded whole-transaction retries.</td></tr>
+</tbody></table>
+<h3 id="durable-idempotency-versus-temporary-ownership">One invoice, two renderers</h3>
+<p>Customer 42 needs one November invoice. The first scheduler commits invoice 701 and loses the reply. Tomorrow the lease will be gone. What should the second scheduler find?</p>
+<h3 id="one-invoice-despite-repeated-requests">Make November a single key</h3>
+<p>Make customer and billing month mandatory and unique together. Normalise to the first of the month and enforce that representation. Otherwise 1 November and 15 November pass the unique check as different dates. A key must represent the business rule before it can arbitrate a race.</p>
+<details><summary>Follow a concurrent insert in PostgreSQL</summary>
+<p>Illustrative SQL for a monthly billing service, unexecuted. The practice application bills by order.</p>
+<pre>CREATE TABLE invoice (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  customer bigint NOT NULL,
+  month_start date NOT NULL
+    CHECK (EXTRACT(DAY FROM month_start) = 1),
+  amount_minor bigint NOT NULL,
+  UNIQUE (customer, month_start)
+);
+INSERT INTO invoice (customer, month_start, amount_minor)
+VALUES (42, DATE '2026-11-01', 10000)
+ON CONFLICT (customer, month_start) DO NOTHING
+RETURNING id;</pre>
+<p>Uniqueness checks can wait for a competing writer. If the insert returns nothing, use a subsequent Read Committed statement to fetch the retained invoice. Compare authorised inputs before returning the result. For a client request key, bind parameters, progress and a recoverable result durably too. See <a href="https://www.postgresql.org/docs/17/sql-insert.html">INSERT</a> and <a href="https://www.postgresql.org/docs/17/index-unique-checks.html">unique checks</a>.</p></details>
+<h3 id="a-row-lock-protects-a-changing-calculation">Let the invoice use RM20 of credit</h3>
+<p>Lock the customer credit row with <code>SELECT … FOR UPDATE</code>. Two invoices for different months can compete for that same RM20. Calculate credit use under the lock and deduct it only if this transaction created the invoice. Commit both effects together. The <a href="https://www.postgresql.org/docs/17/explicit-locking.html#LOCKING-ROWS">row lock</a> protects the calculation. The retained invoice answers tomorrow’s retry.</p>
+<h3 id="a-redis-lease-reduces-overlapping-document-rendering">Now let the renderer pause for 35 seconds</h3>
+<p>The invoice exists, its PDF is missing, and rendering is expensive. Read the stored result first. If missing, try a shared lease and recheck after acquiring it. Render outside the database transaction. A busy reply tells the caller that someone holds the lease. It says nothing about a completed PDF.</p>
+<figure><div class="annotated">
+<svg role="img" viewBox="0 0 320 226" aria-label="A’s lease expires at second 30. B publishes at second 33. A resumes at second 35 and cannot replace the immutable PDF.">
+<text x="160" y="22">Invoice 701 · seconds</text>
+<path d="M36 59H300M36 54v10m198 -10v10m33 -10v10m33 -10v10" class="wire"/>
+<text x="36" y="47">0</text><text x="234" y="47">30</text><text x="267" y="47">35</text><text x="300" y="47">40</text>
+<rect x="36" y="74" width="198" height="34" class="panel"/><text x="135" y="96">A holds lease</text>
+<rect x="234" y="74" width="66" height="34" class="stable"/><text x="267" y="96">B</text>
+<path class="wire" d="M254 109v28h-38l6 -5m-6 5 6 5M267 109v73h-51l6 -5m-6 5 6 5"/>
+<text x="106" y="142">33 s · B saves PDF</text>
+<text x="106" y="187">35 s · A tries to save</text>
+<text x="160" y="217">One immutable PDF remains</text>
+</svg>
+<div><p>Both workers can finish rendering. Permit only an insert for an absent document under a unique invoice key. If either valid rendering is acceptable, the first publication wins.</p>
+<p>A must also leave B’s lease alone. Compare the owner token and delete in one atomic operation. A separate read followed by deletion can race with expiry and acquisition by B.</p></div>
+</div>
+<figcaption class="legend">The lease limits wasted work. The immutable document rule prevents replacement. Neither establishes the result of a timed-out external purchase.</figcaption></figure>
+<details><summary>Which part of this Redis command provides the timeout?</summary>
+<pre>SET lock:invoice-document:701 token-A NX PX 30000</pre>
+<p>In this unexecuted example, NX requires absence and PX sets 30,000 milliseconds atomically with acquisition. Use a fresh unpredictable token each time and, on Redis 7.4, an atomic Lua comparison for release. See the <a href="https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/">Redis locking protocol</a>.</p>
+<p>A pause or failover can permit overlap. A database job claim can also coordinate the work. Prefer it when you already have the necessary recovery path. For mutable output, revisit the <a href="#lease-gates">two publication checks</a>.</p></details>
+<h3 id="review-the-boundary-and-the-failure-path">Rehearse a hidden writer</h3>
+<p>Open version 0 on two processes using the same database. Save one correction. The other must fail. Now replace the first correction with a sale. What does a successful stale edit reveal?</p>
+<details><summary>Find the missing protection</summary><p>Inspect both statements. A correct version predicate still passes if the sale deducted stock without advancing the version. Read back quantity and version after each commit and inspect bulk updates as well. Moving the correction behind another lock cannot repair a writer that bypasses it.</p></details>
+<p class="next"><a href="#guide-74">↑ Back to 74</a></p>
 </section>
 <script>
 (() => {

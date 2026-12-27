@@ -35,14 +35,35 @@ body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-
 .wl .st{font:680 .81rem/1.2 system-ui;color:var(--teal);text-transform:uppercase;letter-spacing:.09em}
 .wl code{font-size:.91em;overflow-wrap:anywhere}
 @media(max-width:740px){.wl .grid{grid-template-columns:1fr;gap:18px;margin-top:16px}.wl .grid figure{padding:11px}.wl .lead{font-size:1.03em}.wl button{font-size:.86rem}.wl .bar{gap:5px}.wl details{padding:11px 13px}.wl h2{font-size:2.03rem}}
+.wl nav{border-block:1px solid var(--line);display:flex;flex-wrap:wrap;gap:7px 20px;padding:12px 0;margin:18px 0 26px;font:650 .89rem/1.5 system-ui}
+.wl a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
+.wl a:hover{color:var(--fire)}
+.wl :is(h2,h3,div)[id]{scroll-margin-top:18px}
+.wl .chapter{margin:clamp(38px,5vw,70px) 0 18px;border-top:1px solid var(--line);padding-top:24px;font:500 clamp(1.65rem,3.6vw,2.42rem)/1.14 Georgia,serif;letter-spacing:-.022em}
+.wl .chapter small{display:block;color:var(--teal);font:700 .78rem/1.6 system-ui;letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px}
+.wl pre{font:normal .91rem/1.57 ui-monospace,monospace;overflow:auto;background:#152b43;color:#f1f6ff;padding:16px;border-radius:8px;tab-size:4}
+.wl pre code{font:inherit;overflow-wrap:normal;background:transparent;color:inherit}
+.wl ol,.wl ul{padding-left:1.3em;max-width:76ch}
+.wl li+li{margin-top:.6em}
+.wl .rule{font:500 clamp(1.19rem,2vw,1.42rem)/1.4 Georgia,serif;border-left:4px solid var(--teal);padding:4px 16px;max-width:58ch;margin:1.3em 0}
+.wl .sources{color:#365365;font-size:.9em;border-top:1px solid var(--line);margin-top:2em;padding-top:1em}
+.wl h4{margin:1.3em 0 .3em}
+.wl :where(details,figure){min-width:0}
+.wl .grid figure{align-self:start}
+.wl .grid>div>:last-child{margin-bottom:0}
+.wl .grid>div>:first-child{margin-top:0}
+.wl .st{margin-bottom:8px}
+.wl .standalone-title+.st{display:none}
+@media(min-width:741px){.wl .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
 <body class="standalone">
 <section class="wl">
-<h1 class="standalone-title">Thread pools under load</h1>
+<h1 class="standalone-title">Concurrency and thread pool design</h1>
 <div class="st">Resource limits</div>
-<h2>Does the fifth task jump the queue?</h2>
+<h2 id="pool-open">Does the fifth task jump the queue?</h2>
 <p class="lead">Six tasks arrive before any finishes. The pool starts empty, with a core size of two. The executor can grow to four workers, but its waiting queue has two slots. Predict which tasks start first. Does task C necessarily start before E?</p>
+<nav aria-label="Jump to an explanation"><a href="#pool-admit">Reject task G</a> <a href="#3-size-for-work-and-dependencies">Size the pool</a> <a href="#pool-claims">Race two tasks</a> <a href="#mutual-exclusion-shared-readers-and-permits">Choose a lock</a> <a href="#pool-urgent">Priorities</a> <a href="#pool-end">Cancellation</a></nav>
 <div class="grid">
 <figure>
 <strong>Route the same six tasks</strong>
@@ -61,13 +82,206 @@ body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-
 <p>Make the queue large enough to accept all waiting work. The pool stays at two workers through this burst. With a direct handoff and no idle worker, tasks cannot wait. The third and fourth start workers and the last two are rejected.</p>
 </div>
 </div>
+<p>Here each task buys a shipping label. The <b>executor</b> accepts units of work, a <b>worker</b> runs one at a time and the <b>queue</b> holds accepted work awaiting a worker. On a single core, the workers can take turns while their tasks overlap in time. That is concurrency. Running instructions simultaneously on multiple cores adds parallelism. Four assigned workers need never all use a CPU together.</p>
+<h3 class="chapter" id="pool-admit"><small>01 · Admission</small>What happens to G?</h3>
+<p>Keep all workers at a closed gate. A producer submits the six tasks with the two-slot queue, then submits G, then opens the gate after handling the submission. All workers and queue slots are occupied. A normal submission does not wait for queue space. The rejection handler now controls what happens.</p>
+<div class="grid">
+<figure><strong>Change the rejection handler</strong>
+<div class="bar" role="group" aria-label="Change the rejection handler" id="gate-keys">
+<button type="button">Abort</button><button type="button">Caller runs</button><button type="button">Discard</button><button type="button">Drop head</button>
+</div>
+<svg role="img" id="gate-drawing" aria-label="Change the rejection handler" viewBox="0 0 340 213"></svg>
+<p class="output" aria-live="polite" id="gate-note"></p>
+<figcaption>A, B, E and F keep workers until the producer opens the gate. C and D were queued. This snapshot assumes the executor stays running.</figcaption></figure>
+<div><h3>Who can still release the gate?</h3>
+<p><code>AbortPolicy</code> throws. Catch the exception, report overload and release the gate in a finally block. With <code>CallerRunsPolicy</code>, executing G on the submitter slows intake. That can give a producer useful feedback when the work is independent. Here the only thread that can open the gate enters G and waits on it.</p>
+<p>Silent discard risks a caller waiting for a result that can never arrive. Dropping the queue head sacrifices accepted work. If you use futures, arrange terminal results for displaced tasks. Shutdown can independently reject submissions, and caller-runs discards work after shutdown.</p></div>
+</div>
+<details><summary>Reproduce the seven submissions in Java</summary>
+<p>The latch keeps admitted tasks from finishing until every submission returns. The gate is released even if submission fails. This is a deterministic admission check.</p>
+<pre tabindex="0"><code>import java.util.concurrent.*;
+
+public class PoolAdmissionDemo {
+    public static void main(String[] args) throws InterruptedException {
+        CountDownLatch release = new CountDownLatch(1);
+        ThreadPoolExecutor pool = new ThreadPoolExecutor(
+            2, 4, 30, TimeUnit.SECONDS,
+            new ArrayBlockingQueue&lt;&gt;(2),
+            new ThreadPoolExecutor.AbortPolicy());
+        int rejected = 0;
+        try {
+            for (int i = 0; i &lt; 7; i++) {
+                try {
+                    pool.execute(() -&gt; {
+                        try {
+                            release.await();
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                        }
+                    });
+                } catch (RejectedExecutionException e) {
+                    rejected++;
+                }
+            }
+            System.out.printf("workers=%d queued=%d rejected=%d%n",
+                pool.getPoolSize(), pool.getQueue().size(), rejected);
+        } finally {
+            release.countDown();
+            pool.shutdown();
+            if (!pool.awaitTermination(5, TimeUnit.SECONDS)) {
+                pool.shutdownNow();
+            }
+        }
+    }
+}</code></pre>
+<p>A local run on Java 21 printed <code>workers=4 queued=2 rejected=1</code>. The worker count measures pool size. Check thread states separately to learn which workers are using CPU. Keep AbortPolicy for this runnable example.</p></details>
+<p>With an effectively unbounded queue, the offer keeps succeeding. A pool with core four and maximum 100 can have four busy workers and thousands waiting. A fixed pool from <code>Executors.newFixedThreadPool</code> has that backlog risk. A <code>SynchronousQueue</code> can transfer directly to an available worker, with zero buffering. Pairing direct transfer with a very high maximum, as in a cached pool, risks exhausting platform threads.</p>
+<h3 class="chapter" id="3-size-for-work-and-dependencies"><small>02 · Capacity</small>Start with the resource each job holds</h3>
+<p>At a stable throughput of 100 labels per second, a mean worker occupancy of 0.2 seconds per label implies 20 busy workers on average. That leaves no slack in a 20-worker pool. If occupancy rises to half a second each, 20 workers can complete only about 40 per second. At 100 arrivals per second, the backlog grows by about 60 per second.</p>
 <p class="try">Each task needs the same database from start to finish. Only two connections are available. How much can four workers complete per second if each query holds a connection for 250 ms?</p>
 <details><summary>Find where waiting moved</summary>
 <p>Each connection can complete at most four queries a second under these assumptions. Two give a ceiling of eight. Extra workers can wait for a connection while the executor reports a short queue. Compare submission time, worker start, connection acquisition and release.</p><p>If each task also spends 250 ms away from the database, two workers can now finish only four tasks per second. Four could approach eight if database use is staggered. Measure both phases before changing the pool.</p>
 </details>
+<div class="grid">
+<figure><strong>Can the new job finish in 200 ms?</strong>
+<div class="bar" role="group" aria-label="Can the new job finish in 200 ms?" id="waves-keys">
+<button type="button">20 ahead</button><button type="button">7 ahead</button><button type="button">8 ahead</button><button type="button">Busy now</button>
+</div>
+<svg role="img" id="waves-drawing" aria-label="Can the new job finish in 200 ms?" viewBox="0 0 340 251"></svg>
+<p class="output" aria-live="polite" id="waves-note"></p>
+<figcaption>Four workers, strict FIFO dispatch, 100 ms per job. Each cell is a worker for one wave. “Busy now” starts with seven ahead and all workers occupied for another 100 ms.</figcaption></figure>
+<div><h3>Price the queue in time</h3>
+<p>Divide the jobs ahead into full groups of four. With free workers, each full group delays the new job by 100 ms. The new job also needs its own 100 ms. Compare seven with eight ahead. The extra job forces a whole extra wave.</p>
+<p>With workers busy, include their remaining service time. Twenty waiting jobs can delay the next start by 500–600 ms even under ideal equal spacing of work into waves. Real service times and arrival patterns vary. Use measured wait distributions and reject work that can no longer help.</p>
+<p>Count retained bytes, too. A queue holding a thousand small IDs has a different memory cost from a thousand captured request bodies.</p></div>
+</div>
 <h3>Make overload visible to the caller</h3>
 <p>At twelve arrivals per second and eight completions, waiting work grows by four per second until something gives. An initially empty 40-slot queue buys roughly ten seconds at that sustained gap. A caller’s deadline can expire first. Track oldest wait and rejection count alongside completed work.</p>
 <details><summary>Four workers now increment a shared “completed” counter. Is its value reliable?</summary><p>Capacity and correctness are separate decisions. Two workers can both read 10 and write 11. Use an atomic increment for one counter or a lock over the entire invariant if several fields must change together.</p></details>
+<details><summary>Choose a starting point for CPU, I/O and virtual threads</summary>
+<p>For independent CPU-heavy work, start near available CPU capacity and inspect saturation, throttling and scheduling overhead. For platform threads that block, a rough estimate is CPU capacity × target utilization × (1 + wait time / compute time). Two cores at 75% with 30 ms waiting per 10 ms computing suggest six workers, if waits overlap and the dependency sustains the resulting load.</p>
+<p>On Java 21+, consider one virtual thread per blocking task. Many waiting operations can release their carrier threads. Use explicit admission limits and a semaphore around scarce dependencies. A million virtual threads waiting for two connections can still retain a million payloads. CPU work still competes for the same cores. A rate limit bounds starts per interval. A concurrency limit bounds simultaneous holders. Use both if the carrier sets both rules.</p></details>
+<h3 id="pool-claims" class="chapter"><small>03 · Shared state</small>Can two labels consume the same budget?</h3>
+<p>A label needs two units. This process has three units left. A and B can both observe three, compute one and write one. The counter looks plausible, but two successful claims used four units. The invariant is stronger than “the counter never goes negative”.</p>
+<div class="grid">
+<figure><strong>Compare claims for the final three units</strong>
+<div class="bar" role="group" aria-label="Compare claims for the final three units" id="claim-keys">
+<button type="button">Read</button><button type="button">A writes</button><button type="button">Plain write</button><button type="button">CAS</button><button type="button">Retry</button>
+</div>
+<svg role="img" id="claim-drawing" aria-label="Compare claims for the final three units" viewBox="0 0 340 247"></svg>
+<p class="output" aria-live="polite" id="claim-note"></p>
+<figcaption>Read and A writes are shared history. Compare two continuations, a plain write by B or a conditional write followed by a retry. Each successful claim costs two.</figcaption></figure>
+<div><h3>Put the check and the change together</h3>
+<p><b>Atomicity</b> prevents interference inside one operation. <b>Visibility</b> lets another thread see a published result. <b>Ordering</b> constrains which actions happen before others. A volatile field can publish a value, yet two separate volatile accesses still leave room for interference.</p>
+<p>Compare-and-set (CAS) atomically replaces an expected value only if it still matches. The successful CAS is the instant the claim takes effect. On failure, read again and recompute eligibility. B now sees one, so it declines. A loop that simply forces the previous proposal would erase the protection.</p></div>
+</div>
+<details><summary>Examine a Java claim and the assumptions behind it</summary>
+<pre tabindex="0"><code>boolean claimTwo(AtomicInteger available) {
+    for (;;) {
+        int seen = available.get();
+        if (seen &lt; 2) return false;
+        if (available.compareAndSet(seen, seen - 2)) return true;
+    }
+}</code></pre>
+<p>Use one shared counter in this process. Keep payment and carrier calls out of retryable calculations. If capacity is temporary, release exactly the amount actually claimed in a finally block around the call. Many losing attempts can burn CPU. A lock can park waiters while a retry loop keeps computing, and a lock implementation can itself use CAS.</p>
+<p>If X changes to Y and back to X, CAS expecting X may succeed. That ABA history is harmless when only the current budget matters. If a node must be unchanged since the read, pair its reference with a version stamp and update both atomically. Every writer must advance it and wraparound matters.</p></details>
+<details><summary>Remove shared writes or publish a complete snapshot</summary>
+<p>Send label updates to one serial owner, or share immutable routing snapshots. A writer constructs version B and publishes the reference through a volatile field. Each reader captures it once. Readers that already hold A can finish with A. A final reference alone leaves mutable contents exposed. Copy nested data or transfer ownership completely.</p>
+<p>For a one-shot handoff, publish an ordinary value before a volatile flag. A reader observing that publication sees the preceding write. This requires no subsequent changes to the payload.</p>
+<pre tabindex="0"><code>private int payload;
+private volatile boolean ready;
+
+void publish() { // Called once by the writer.
+    payload = 42;
+    ready = true;
+}
+
+int readIfReady() {
+    return ready ? payload : -1;
+}</code></pre>
+<p>Submission publishes actions before the submission to the task. Retrieving the result through Future.get establishes a completion boundary. Mutating a shared list after submission still needs coordination.</p></details>
+<details><summary>Can a concurrent collection prevent duplicate work?</summary>
+<p>Two workers can both observe an absent mapping and both create a value. <code>putIfAbsent</code> makes insertion conditional but can still waste construction. For a short local calculation use the operation the collection makes atomic.</p>
+<pre tabindex="0"><code>ConcurrentHashMap&lt;String, String&gt; labels = new ConcurrentHashMap&lt;&gt;();
+String label = labels.computeIfAbsent("order-42", key -&gt; "Label for " + key);</code></pre>
+<p>A long calculation can block other updates. Null, failure or removal can permit later computation. Keep irreversible external work outside this function. A mutable list stored as the value still needs its own protection, and two related entries need a common consistency rule.</p></details>
+<h3 class="chapter" id="mutual-exclusion-shared-readers-and-permits"><small>04 · Scope</small>Who else can change the rule?</h3>
+<p>Move 10 credits from a balance of 100 to one of 50. A reader between the debit and credit could report a total of 140. Two atomic balances cannot by themselves guarantee a combined total of 150. Use a common lock around validation and both changes, and the same lock around the reader’s snapshot.</p>
+<div class="grid">
+<div><h3>One consistent operation</h3>
+<p><code>synchronized</code> releases the monitor even on exceptional exit. Check preconditions first. A lock cannot roll back a half-applied transfer. Choose <code>ReentrantLock</code> for timed or interruptible entry, release in finally, and keep one acquisition order across locks. Reentry permits the same owner to acquire again. Fairness affects contender order, though an untimed tryLock can still jump ahead.</p>
+<details><summary>Compare monitor and explicit lock syntax</summary><pre tabindex="0"><code>// synchronized releases the monitor when the block exits, including by exception.
+synchronized (balanceLock) {
+    if (fromBalance &lt; amount) {
+        throw new IllegalStateException("Insufficient funds");
+    }
+    fromBalance -= amount;
+    toBalance += amount;
+}
+
+// An explicit lock requires explicit release.
+lock.lock();
+try {
+    // Read or change the invariant protected by this lock.
+} finally {
+    lock.unlock();
+}</code></pre></details></div>
+<div><h3>Several independent operations</h3>
+<p>For two allowed carrier calls, use a semaphore with two permits. Acquire before starting, release only after a successful acquisition and hold through completion. Extra releases raise the limit accidentally. Two holders can still race on a shared map. Five replicas each admitting two calls can send ten together.</p>
+<details><summary>Limit the wait for a permit</summary>
+<pre tabindex="0"><code>if (!permits.tryAcquire(20, TimeUnit.MILLISECONDS)) {
+    throw new RejectedExecutionException();
+}
+try {
+    return carrier.createLabel(order);
+} finally {
+    permits.release();
+}</code></pre>
+<p>Assume synchronous completion. For an asynchronous API, bind release to completion or failed launch. Returning a future can happen long before the work ends.</p></details></div>
+</div>
+<details><summary>When can reads overlap?</summary>
+<p>For a read-heavy mutable routing table, a read-write lock lets two readers overlap. A writer needs exclusive access. A cache hit that changes recency is a write. Avoid upgrading a held read lock to write with ReentrantReadWriteLock. Release, acquire write and recheck. For tiny reads, compare the overhead with one simple lock.</p>
+<p>With non-reentrant StampedLock, copy simple fields locally and validate the optimistic stamp before using the pair. On failure discard the copy and reread under a read lock. Sending a request before validation cannot be undone by discarding the values.</p></details>
+<details><summary>Move the budget into a shared database</summary>
+<p>For stock shared by replicas, the database must coordinate them. Let the database test and deduct together, then inspect the affected row count.</p>
+<pre tabindex="0"><code>UPDATE inventory
+SET remaining = remaining - 2
+WHERE sku = ? AND remaining &gt;= 2;</code></pre>
+<p>Assume a unique SKU. One row changed gives a pending claim subject to commit. Zero means no qualifying row. For an administrative edit include the previous version and increment it on success. On conflict reload and reconsider. Optimistic checks still involve database locks. For a decision requiring several protected reads, use a short transaction and a suitable row lock such as FOR UPDATE. Bound waits and handle aborts and deadlocks.</p>
+<p>In PostgreSQL ordinary snapshot readers can still see committed versions. FOR SHARE blocks conflicting changes under its lock compatibility rules. Table locks widen the affected scope. Advisory locks rely on every writer honouring the same key and lifetime. For an expiring lease, a paused owner can resume after replacement. Have the protected resource reject writes carrying stale ownership generations.</p>
+<p>Drive concurrent claims through separate instances. Verify the sum of accepted quantities and remaining stock, and compare retries, lock waits, throughput and tail latency for a hot SKU.</p></details>
+<h3 class="chapter" id="pool-urgent"><small>05 · Scheduling</small>A customer is waiting behind a batch</h3>
+<p>A worker has 80 ms left on its current job. Waiting jobs arrived in order B1, B2, U1, U2, U3, U4. Background jobs take 300 ms and urgent jobs take 10 ms. Predict when U1 can start, then ask when B1 gets service.</p>
+<div class="grid">
+<figure><strong>Choose the next six jobs</strong>
+<div class="bar" role="group" aria-label="Choose the next six jobs" id="dispatch-keys">
+<button type="button">FIFO</button><button type="button">Urgent first</button><button type="button">3 to 1</button>
+</div>
+<svg role="img" id="dispatch-drawing" aria-label="Choose the next six jobs" viewBox="0 0 340 236"></svg>
+<p class="output" aria-live="polite" id="dispatch-note"></p>
+<figcaption>One worker. All six jobs wait before dispatch. Each box in the order row counts one selection. The lower strip uses elapsed time, including the current job.</figcaption></figure>
+<div><h3>Order is only one guarantee</h3>
+<p>Strict priority helps U1 once the worker is free. Continuous urgent arrivals can starve B1. Weighted service gives background work one in four dispatches while both queues are busy. Three urgent jobs use only 30 ms, then one background job occupies 300 ms. Dispatch weights measure task counts.</p>
+<p>Coordinate credits across workers and decide how empty classes borrow unused selections. For an urgent deadline shorter than the remaining 80 ms, consider reserved workers or splitting long jobs into shorter pieces. Even a reserved worker can wait on a connection held by a background job. That is priority inversion.</p></div>
+</div>
+<details><summary>Promote old work, reject infeasible deadlines or reserve capacity?</summary>
+<p>For aging, promote background to normal after two seconds and to urgent after four. Keep original sequence as a tie-breaker and move due entries before selection. With finite work ahead and completions, old jobs can progress. Reordering cannot absorb indefinite overload.</p>
+<p>At time 100 ms, job A needs 100 ms and is due at 180. B needs 20 ms and is due at 220. Earliest deadline first picks A despite its inevitable miss under those estimates. If policy permits, reject A as infeasible so B finishes at 120. Use consistent deadline clocks, account for uncertainty and report expiry.</p>
+<p>One urgent-only worker out of four may sit idle. Lending it to long jobs removes prompt access. Budget admission slots, connections and CPU as well as workers, then inspect oldest wait and rejection by class.</p></details>
+<details><summary>Why wrapping a Runnable can lose its priority</summary>
+<p>PriorityBlockingQueue uses its comparator on queued objects. Ordinary submit wraps the task in a future, so use compatible future wrappers and stable sequence tie-breaks across all entry points. Its initial size is no hard limit. Add explicit admission bounds. Changing a priority field in place leaves the heap stale. Remove and reinsert under coordinated access or schedule separate bounded queues.</p>
+<p>New workers can bypass the queue, and DiscardOldestPolicy removes its head, possibly the highest priority job. Thread.setPriority affects platform scheduling. Use a queue selection policy to order business tasks.</p></details>
+<h3 id="pool-end" class="chapter"><small>06 · Completion</small>The caller leaves at 200 ms</h3>
+<p>A label sat in the queue for 170 ms before starting. With a 200 ms end-to-end budget, only 30 ms remain for execution and response. <code>Future.get</code> with a timeout limits the caller’s wait. The worker could still send the request. Propagate remaining time, set I/O timeouts and reconcile external effects before retrying.</p>
+<ol>
+<li><b>Observe success and failure.</b> A future can capture an exception without the worker’s uncaught exception handler seeing it. Collect results. Clear request context in finally before thread reuse.</li>
+<li><b>Request cancellation.</b> <code>cancel(true)</code> can request interruption. Cooperate, release resources and propagate interruption or restore interrupt status if handling locally.</li>
+<li><b>Stop taking work.</b> Call shutdown, await within budget, then consider shutdownNow. It attempts interruption and returns unstarted tasks. Resolve their waiting callers explicitly. In-memory acceptance gives no durability after a crash.</li>
+</ol>
+<p class="try">CPU is quiet. Every worker is waiting on a child future. Every child is queued in this same pool. Sketch who holds the resource each child needs.</p>
+<details><summary>Break the cycle</summary><p>Each parent holds a worker while waiting for a child that needs a worker. A larger pool can fill with more parents. Compose completion stages without blocking, run small children directly or prove an acyclic dependency between pools. If instead every worker waits for a connection, check borrowers and outer transactions holding one connection while asking for another.</p></details>
+<p>Test normal traffic, a burst, sustained overload, a slow carrier, failure and shutdown. Correlate active workers, completion rate, oldest wait, rejections and cancellations with dependency waits, memory and end-to-end latency. After recovery verify the backlog drains. High CPU with flat throughput calls for profiling. Quiet CPU with rising waits calls for thread stacks and resource ownership.</p>
+<p class="sources">Only the standalone admission demo was executed. The remaining Java fragments illustrate the protocols. Reference contracts · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html">Admission</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html">Memory consistency</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/package-summary.html">Locks</a> · <a href="https://www.postgresql.org/docs/17/explicit-locking.html">PostgreSQL locking</a> · <a href="#pool-open">Replay the burst</a></p>
 </section>
 <script>
 (()=>{
@@ -112,6 +326,62 @@ choices('pool',i=>{
  paint('pool',d,['Workers','Waiting','Rejected','Done'].map((s,j)=>s+': '+(rows[j].split('').join(', ')||'none')).join('. '),words);
 });
 
+choices('gate',i=>{
+ const labels=['Queue','G goes to','Producer','Gate'];
+ const values=['C, D|Rejection|Catches error|Opens','C, D|Producer|Waits in G|Stays closed','C, D|Discard|Returns|Opens','D, G|Queue|Returns|Opens'].map(row=>row.split('|'))[i];
+ let d='';
+ labels.forEach((k,j)=>{
+  const y=5+j*52;
+  d+=t(8,y+26,k)+box(126,y,205,42,i===1?'#ffe0c5':'white')+t(139,y+26,values[j],i===1?rust:blue);
+ });
+ const msg=['AbortPolicy reports the rejection. The producer can release everyone else.','The producer waits inside G. G needs this same producer to open the gate.','G disappears silently. The producer releases the other six.','C disappears. G takes the free slot after D. The producer releases the gate.'][i];
+ paint('gate',d,labels.map((k,j)=>k+' '+values[j]).join('. ')+'. '+msg,msg);
+});
+choices('waves',i=>{
+ const ahead=[20,7,8,7][i],busy=i===3?1:0;
+ const ms=(1+busy+Math.floor(ahead/4))*100;
+ let d=t(8,18,'Worker',muted,14);
+ for(let j=0;j<6;j++){
+  const x=74+j*43;
+  d+=t(x+18,18,100*(j+1),muted,14,'middle');
+  for(let k=0;k<4;k++){
+   const n=(j-busy)*4+k,y=34+k*40;
+   d+=box(x,y,36,33,n<0?'#ffe2cb':n<ahead?'#cee0fc':n===ahead?teal:'white')+t(x+18,y+22,n<0?'…':n<ahead?n+1:n===ahead?'N':'–',n===ahead?'white':ink,15,'middle');
+   if(!j)d+=t(20,y+22,k+1);
+  }
+ }
+ d+=line('M157 25V200',rust,true)+t(149,219,'200 ms limit',rust,14,'end')+t(329,239,'Wave end · ms',muted,14,'end');
+ const msg='N finishes at '+ms+' ms, '+(ms>200?'past':'exactly at')+' the deadline. '+ahead+' jobs ahead and '+busy*100+' ms of initial occupancy.';
+ paint('waves',d,msg,msg);
+});
+choices('claim',i=>{
+ const outcomes=['Read 3|Read 3|3|0','Claim 2|Still holds 3*|1|2','Claim 2|Writes 1|1|4','Claim 2|CAS fails|1|2','Claim 2|Declines|1|2'][i].split('|');
+ const msg=['A and B plan 3 minus 2. No claim has taken effect yet.','B still has a local copy of the old value 3.','The same 1 is written twice. Four units were promised from three.','Expected 3, found 1. The conditional write fails.','B reads again. One unit cannot cover a two-unit claim.'][i];
+ let d='';
+ const labels=['A','B','Remaining','Promised'];
+ labels.forEach((k,j)=>{
+  const y=9+59*j,c=i===2&&j===3;
+  d+=t(10,y+29,k)+box(124,y,205,44,c?'#ffe0c5':'white')+t(140,y+29,outcomes[j],c?rust:blue,17);
+ });
+ paint('claim',d,labels.map((k,j)=>k+' '+outcomes[j]).join('. ')+'. '+msg,msg);
+});
+choices('dispatch',i=>{
+ const order=['B1 B2 U1 U2 U3 U4','U1 U2 U3 U4 B1 B2','U1 U2 U3 B1 U4 B2'][i].split(' ');
+ let d=t(8,21,'Next selections',muted),elapsed=80,u,b;
+ const scale=320/720;
+ d+=t(8,105,'Elapsed time · ms',muted)+box(10,120,80*scale,37,ink,0);
+ order.forEach((name,j)=>{
+  const urgent=name[0]==='U',color=urgent?teal:blue,duration=urgent?10:300;
+  if(name==='U1')u=elapsed;
+  if(name==='B1')b=elapsed;
+  d+=box(9+54*j,35,49,37,color)+t(33+54*j,59,name,'white',16,'middle');
+  d+=box(10+elapsed*scale,120,duration*scale-.6,37,color,0);
+  elapsed+=duration;
+ });
+ d+=t(10,178,'0')+t(330,178,elapsed,ink,15,'end')+t(8,218,'U1 at '+u+' ms',teal,16)+t(331,218,'B1 at '+b+' ms',blue,16,'end');
+ const msg='U1 starts at '+u+' ms. B1 starts at '+b+' ms. All jobs finish at '+elapsed+' ms.';
+ paint('dispatch',d,order.join(', ')+'. '+msg,msg);
+});
 })();
 </script>
 </body>

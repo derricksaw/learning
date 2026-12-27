@@ -2,119 +2,391 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The boundary of a purchase</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transactions and ACID · Following the missing RM100</title>
 <style>
-body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-ui,sans-serif}
-.standalone .wl{width:min(92%,970px);margin:42px auto 65px}
-.standalone .wl + .wl{padding-top:36px;border-top:1px solid #ccd6de}
-.wl{--ink:#152b43;--blue:#214c9c;--teal:#006653;--fire:#9d3c15;--line:#ccd9dc;color:var(--ink);line-height:1.6;text-wrap:pretty}
-.wl *{box-sizing:border-box}
-.wl h1{font:bold .8rem/1.4 system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin:0 0 12px}
-.wl h2{font:500 clamp(2.05rem,4.4vw,3.4rem)/1.07 Georgia,serif;letter-spacing:-.034em;max-width:25ch;margin:.16em 0 .38em}
-.wl h3{font:700 1.18rem/1.24 system-ui,sans-serif;letter-spacing:-.01em;margin:1.1em 0 .5em}
-.wl p{max-width:75ch;margin:.7em 0 1em}
-.wl .lead{font-size:1.13em;line-height:1.5;max-width:68ch}
-.wl .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(22px,4vw,54px);margin:1.45em 0;align-items:start}
-.wl .grid>*{min-width:0}
-.wl .grid>div>h3:first-child{margin-top:0}
-.wl figure{padding:clamp(10px,1.5vw,18px);background:#eff5f4;border:1px solid #cadbd8;border-radius:14px;text-align:left;margin:0}
-.wl figure>strong{font-size:.95em}
-.wl figcaption{color:#365365;text-align:left;font-size:.87em;line-height:1.52;margin:8px 0 1px}
-.wl svg{display:block;width:100%;max-width:500px;margin:12px auto;height:auto;font-family:system-ui,sans-serif}
-.wl .bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
-.wl button{font:630 .86rem/1.25 system-ui,sans-serif;border:1px solid #92a8b6;border-radius:8px;background:white;color:var(--ink);cursor:pointer;padding:9px 11px;min-height:42px}
-.wl button:hover{border-color:var(--blue);background:#e7efff}
-.wl button[aria-pressed="true"]{background:var(--ink);color:white;border-color:var(--ink)}
-.wl :focus-visible{outline:3px solid #b5420a;outline-offset:3px}
-.wl .output{border-left:3px solid var(--teal);padding:2px 0 2px 13px;color:#144d49;margin:14px 0 4px;font:560 .96rem/1.5 system-ui}
-.wl details{background:white;border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin:12px 0}
-.wl summary{color:var(--blue);cursor:pointer;line-height:1.45;font-weight:650}
-.wl details p:last-child{margin-bottom:0}
-.wl .try{font:500 1.32rem/1.33 Georgia,serif;letter-spacing:-.01em;margin-top:.6em}
-.wl .st{font:680 .81rem/1.2 system-ui;color:var(--teal);text-transform:uppercase;letter-spacing:.09em}
-.wl code{font-size:.91em;overflow-wrap:anywhere}
-@media(max-width:740px){.wl .grid{grid-template-columns:1fr;gap:18px;margin-top:16px}.wl .grid figure{padding:11px}.wl .lead{font-size:1.03em}.wl button{font-size:.86rem}.wl .bar{gap:5px}.wl details{padding:11px 13px}.wl h2{font-size:2.03rem}}
+*{box-sizing:border-box}
+:root{--ink:#162e47;--sea:#00665b;--note:#465b6e;--rule:#c7d3d9;--ice:#eef4f6;--ochre:#913911}
+body{margin:0 auto;padding:clamp(18px,4vw,44px) clamp(15px,4vw,40px) 60px;max-width:1020px;color:var(--ink);font:17px/1.62 system-ui,sans-serif;background:#fff;overflow-wrap:anywhere}
+h1,.kicker{font:700 .82rem/1.4 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--sea);margin:0 0 .8rem}
+h2,h3{font:normal clamp(2.15rem,5.3vw,3.65rem)/1.06 Georgia,serif;letter-spacing:-.032em;text-wrap:balance;margin:.2em 0 .35em}
+h3{font-size:clamp(1.9rem,4vw,2.7rem);max-width:24em}
+h4{font-size:1.22rem;margin:1.3em 0 .3em;line-height:1.3}
+p{max-width:74ch;margin:.55em 0 1.1em}
+h2+p{font-size:clamp(1.11rem,2.1vw,1.35rem);line-height:1.48;max-width:70ch}
+a{color:#164f8a;text-decoration-thickness:1px;text-underline-offset:4px}
+nav,.switches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav{gap:6px 21px;font-size:.93rem;font-weight:630;margin:.75rem 0 1.25rem}
+button,summary{cursor:pointer;font:inherit;color:inherit}
+button{border:1px solid #879daa;border-radius:7px;font-size:.93rem;line-height:1.3;font-weight:620;background:white;min-height:42px;padding:9px 13px}
+button:hover{background:#e3efed}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+:focus-visible{outline:3px solid #ad4917;outline-offset:3px}
+[id]{scroll-margin-top:16px}
+figure{border:1px solid #bfd0d7;background:#f5f8f9;padding:clamp(12px,2.2vw,22px);border-radius:15px;margin:1.2rem 0 1.4rem}
+figcaption{font-weight:680;line-height:1.34;font-size:1.13rem;margin-bottom:1rem}
+.pair,.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,24px);align-items:start;margin:1rem 0}
+.pair svg{max-width:430px}
+svg{display:block;max-width:100%;width:100%;height:auto;margin:auto;font-family:system-ui,sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
+.result{padding: .85rem 1rem;border-left:4px solid var(--sea);background:#e1f2eb;color:#12483f;margin:1rem 0 0;max-width:none;line-height:1.52}
+.result.warn{background:#ffeddc;border-color:var(--ochre);color:#762f0e}
+.note{font-size:.93rem;line-height:1.58;color:var(--note)}
+.chapter{margin-top:clamp(2.2rem,5vw,4rem);border-top:1px solid var(--rule);padding-top:2rem}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem 2rem;margin:1.6rem 0}
+.keys div{display:grid;grid-template-columns:44px auto;gap:12px}
+.keys b{font:2.5rem/1.1 Georgia,serif;color:var(--sea);border-right:1px solid #94b9b3}
+.keys strong{display:block}
+details{padding:.8rem 1rem;margin:.95rem 0;background:#f2f6fa;border-radius:8px}
+summary{color:#144970;font-weight:620}
+code{font: .93em/1.6 ui-monospace,monospace;background:#e8eff4;border-radius:3px;padding:1px 3px}
+pre{white-space:pre-wrap;background:#142e43;color:#f5fcfd;padding:1rem;line-height:1.5;font-size:.92rem;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:1rem;text-align:left}
+th,td{border-bottom:1px solid var(--rule);padding:.7rem .6rem;vertical-align:top}
+thead{background:#eaf0f4}
+tr>*:first-child{width:27%}
+.columns{align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.columns h4{margin:0}
+.columns p:last-child{margin-bottom:0}
+.columns svg{max-width:395px}
+@media(max-width:740px){
+body{font-size:16px}
+.columns,.keys,.pair{grid-template-columns:1fr}
+.keys{gap:1rem}
+.pair{gap:9px}
+.switches{gap:7px}
+button{font-size:.9rem;padding:9px 10px}
+th,td{padding:10px 6px;font-size:.93rem}
+tr>*:first-child{width:32%}
+}
 </style>
 </head>
 <body class="standalone">
-<section class="wl" data-lesson="56">
-<h1 class="standalone-title">The boundary of a purchase</h1>
-<div class="st">Transactions · ACID</div>
-<h2>Which version of the shop survives?</h2>
-<p class="lead">Three cameras remain. R1 buys two. The database executes three writes for the order, the stock change and a shipping instruction. The connection drops. Before retrying, which of those facts could a fresh connection find?</p>
-<div class="grid">
-<figure>
-<strong>Stop the transaction at a different point</strong>
-<div class="bar" role="group" aria-label="Stop the transaction at a different point" id="acid-keys">
-<button type="button">Before commit</button><button type="button">Reply lost</button><button type="button">Separate commits</button><button type="button">Acknowledged</button>
+<section data-lesson="56">
+<h1 id="database-transactions-and-spring-transactional">Transactions and ACID &nbsp; / &nbsp; PostgreSQL</h1>
+<h2 id="1-the-transaction-boundary">Where did the RM100 go?</h2>
+<p>Alice has RM500. Bob has RM200. Alice sends him RM100. Halfway through, the bank’s own code adds up both accounts and gets <strong>RM600</strong>. Should you stop the transfer?</p>
+<nav aria-label="Lesson sections"><a href="#ledger">Balances</a><a href="#guarantees">ACID</a><a href="#5-choose-a-concurrency-tool">Stock race</a><a href="#3-how-spring-applies-the-boundary">Spring</a><a href="#5-recovery-and-verification">Recovery</a><a href="#6-check-your-understanding">Test yourself</a></nav>
+<figure id="ledger">
+<figcaption>Read the same accounts from two connections</figcaption>
+<div class="switches" id="transfer" role="group" aria-label="Choose a transfer outcome">
+<button>After debit</button><button>After credit</button><button>Commit both</button><button>Roll back</button><button>Split commits</button>
 </div>
-<svg role="img" aria-label="Stop the transaction at a different point" id="acid-drawing" viewBox="0 0 340 259"></svg>
-<p id="acid-note" class="output" aria-live="polite"></p>
-<figcaption>A fresh query reads the primary after recovery. “Ship R1” means a saved instruction. No carrier has been contacted.</figcaption>
+<div class="pair"><svg role="img" id="writer" viewBox="0 0 340 189" aria-label="Bank's connection"></svg><svg role="img" id="observer" viewBox="0 0 340 189" aria-label="Another connection"></svg></div>
+<p id="balance-result" aria-live="polite" class="result"></p>
 </figure>
-<div>
-<h3>Start at the last durable decision</h3>
-<p>A <b>transaction</b> gives several writes one outcome. Put a box around the writes that must survive together. If the database rolls back the box, the earlier successful statements inside it disappear too. That is <b>atomicity</b>.</p>
-<p>Switch to <b>Reply lost</b>. A durable commit can survive restart while the buyer still sees a spinner. Look up R1 or retry with the same identity under a uniqueness rule. Creating R2 would ask the shop to sell again.</p>
-<h3>Try to break the box</h3>
-<p>Choose <b>Separate commits</b>. Every individual transaction is atomic. The business operation still breaks. A boundary that stops at the order row leaves the shop with three supposedly available cameras and a promise to supply two.</p>
-</div>
-</div>
-<p class="try">Both buyers read three available. Each buys two and writes “one left”. Both transactions commit. Which part of ACID should you investigate?</p>
-<details><summary>Trace the two buyers at the write</summary>
-<p>Two completed orders promise four cameras. The final stock of one looks plausible by itself. The rule requires remaining stock plus units sold to equal three. That is the <b>consistency</b> condition we need to enforce.</p>
-<p><b>Isolation</b> governs how concurrent decisions interact. Under PostgreSQL Read Committed, an earlier read can go stale. Try a single conditional deduction, <code>UPDATE stock SET qty = qty - 2 WHERE sku = 'C' AND qty &gt;= 2</code>. With one row per SKU, the second writer waits for the first and rechecks the condition. If zero rows change, roll back its order and shipping instruction. A serializable transaction with whole-operation retry is another option.</p>
+<p>Ask <strong>who can see the RM600</strong>. A transaction groups changes under one commit or rollback. Its own code can see unfinished work. A second connection reading both rows in one ordinary PostgreSQL <em>Read Committed</em> query sees the committed snapshot from the start of its statement.</p>
+<p>Try <strong>Split commits</strong>. An application that commits the debit separately can fail before it credits Bob. Rolling back the credit cannot undo Alice’s committed debit. You need a new corrective transaction, with a record explaining why.</p>
+<details><summary>Could a report still show a wrong total with one correct transfer?</summary>
+<p>Yes. Let it read Alice before the commit (500) and Bob after (300). Two statements at Read Committed can use different snapshots. Its RM800 total never existed as a committed pair. Sum both balances in one query, or use a consistent snapshot for a multi-query report.</p>
 </details>
-<h3>What would you test after a crash?</h3>
-<p><b>Durability</b> depends on the configured guarantee. With synchronous local commit and reliable storage, kill the database process just after the client gets confirmation. Restart on the same storage. Read R1, its stock movement and shipping instruction together. A switch to an asynchronous replica can give a different answer if the commit never reached it.</p>
-<details><summary>A clerk sent the shipping email inside the transaction. Will rollback recall it?</summary><p>Only participating writes roll back. Sending to a mail service is a separate effect. Store a message to send in the transaction, then deliver it after commit. A sender could crash after delivery, so give the receiver an identity it can recognise on a repeat.</p></details>
+<div class="chapter" id="guarantees"><div class="kicker">01 &nbsp; / &nbsp; Four different questions</div>
+<h3>What exactly did the database promise?</h3>
+<p>Assume no fees and no other transfers. The rule that must hold after every successful transfer is <strong>Alice + Bob = RM700</strong>. A rule like this is an <em>invariant</em>.</p>
+<div class="keys">
+<div id="atomicity--one-outcome"><b>A</b><span><strong>Atomicity</strong>Can one write survive alone? The two writes share a fate if they share a transaction and the application aborts on failure.</span></div>
+<div id="consistency--preserve-the-rules"><b>C</b><span><strong>Consistency</strong>Did we preserve the rule? Debit 100 and credit 90 and both writes can commit perfectly together. The total is wrong.</span></div>
+<div id="isolation--protect-competing-decisions"><b>I</b><span><strong>Isolation</strong>What can another operation observe or change while we decide? An old snapshot can be consistent and still be stale.</span></div>
+<div id="durability--retain-the-accepted-result"><b>D</b><span><strong>Durability</strong>What survives a restart? A durable local commit survives a process crash on intact storage, even if the reply disappears.</span></div>
+</div>
+<p id="read-visibility-and-decision-protection">PostgreSQL keeps multiple versions of a row (MVCC). A reader checks which versions belong in its snapshot. An aborted update can leave bytes on disk while staying invisible to future readers. Cleanup can happen later.</p>
+<p>Use schema constraints for the rules they can express. A primary key identifies the account. A <code>NOT NULL</code> balance with a suitable <code>CHECK</code> can forbid overdrafts. Matching two entries across rows takes additional design. One option is to record a transfer once with two account IDs and a single positive amount, then derive the opposite entries from it.</p>
+</div>
+<div class="chapter" id="5-choose-a-concurrency-tool"><div class="kicker">02 &nbsp; / &nbsp; Isolation under load</div>
+<h3>How can three units become five?</h3>
+<p>You have three units of one product. Two orders each request two. Both transactions read three. Each calculates <strong>3 − 2 = 1</strong>. The database locks the row during each write. Is that enough?</p>
+<figure>
+<figcaption>Keep both buyers. Change what the second write does.</figcaption>
+<div class="switches" id="race" role="group" aria-label="Choose a stock update strategy"><button>Write the answer</button><button>Guard the update</button><button>Serializable</button></div>
+<div class="pair">
+<svg role="img" id="timeline" viewBox="0 0 334 238" aria-label="Two orders competing for stock"></svg>
+<svg role="img" id="inventory" viewBox="0 0 334 238" aria-label="Units remaining and promised"></svg>
+</div>
+<p class="result" id="race-result" aria-live="polite"></p>
+</figure>
+<p>At Read Committed, the second updater waits while the first holds the row. When the first commits, PostgreSQL rechecks the second statement’s condition on the updated row. <code>WHERE sku = 'S'</code> is still true. Writing the stale answer <code>1</code> succeeds again.</p>
+<pre>UPDATE stock
+   SET available = available - 2
+ WHERE sku = 'S' AND available &gt;= 2;</pre>
+<p>Now the row itself must still have two units. <strong>One affected row</strong> lets you continue. <strong>Zero</strong> means stop and roll back the order. It can also mean a missing SKU. Require a unique SKU and a strictly positive quantity.</p>
+<details><summary>Reproduce the wait with two SQL sessions</summary>
+<p>In an empty test schema create one row, then open two sessions A and B. Issue these commands separately. The example assumes PostgreSQL with Read Committed as the default.</p>
+<pre>CREATE TABLE stock (
+  sku text PRIMARY KEY,
+  available int NOT NULL CHECK (available &gt;= 0)
+);
+INSERT INTO stock VALUES ('S', 3);</pre>
+<ol>
+<li>In each session run <code>BEGIN</code> and then <code>SELECT available FROM stock WHERE sku='S'</code>.</li>
+<li>Run the guarded update above in A, then in B. Leave B waiting and switch back to A.</li>
+<li>Run <code>COMMIT</code> in A. B reports <code>UPDATE 0</code>. Roll B back.</li>
+<li>Restore three units outside a transaction. Repeat with <code>UPDATE stock SET available=1 WHERE sku='S'</code>. B now reports <code>UPDATE 1</code>. A caller treating that as a reservation will accept a second order.</li>
+</ol>
+<p>For the third case, roll B back, restore stock and run the literal write with both sessions starting at <code>BEGIN ISOLATION LEVEL SERIALIZABLE</code>. The second writer gets SQLSTATE <code>40001</code> in this schedule. Abort, start again and reread availability.</p>
+</details>
+<h4>Choose the smallest boundary that covers the rule</h4>
+<table><thead><tr><th>If the rule depends on…</th><th>How to protect the decision</th></tr></thead><tbody>
+<tr><th>One counter</th><td>Put the condition in the update. If a human edited an old form, a version check can instead reject stale input. Include the previous version in the predicate and increment it on success.</td></tr>
+<tr id="explicit-locks-for-a-read-dependent-decision"><th>Several known rows</th><td>Lock them with <code>SELECT … FOR UPDATE</code> before deciding. Acquire in a consistent order and keep the transaction short. A missing row gives you nothing to lock.</td></tr>
+<tr><th>A stable view</th><td>PostgreSQL Repeatable Read reuses a snapshot across statements. Concurrent updates to the same row can force a retry. A stable view alone can miss conflicts across different rows.</td></tr>
+<tr><th>A rule across a changing set</th><td>Use a suitable constraint, make every writer coordinate on a shared row, or run the relevant decisions at Serializable and retry aborted transactions.</td></tr>
+</tbody></table>
+<details><summary>Why can two doctors both go off call at Repeatable Read?</summary>
+<p>Each sees two doctors on duty and updates only their own row. Neither writes the other’s row. Both can commit, leaving nobody on duty. This is <em>write skew</em>. A version on each individual doctor misses the shared rule. Protect the shift as a whole. Under Serializable, both decisions cannot commit with those reads because no serial order would permit them.</p>
+</details>
+</div>
+<div class="chapter" id="3-how-spring-applies-the-boundary"><div class="kicker">03 &nbsp; / &nbsp; From a method to a transaction</div>
+<h3>Draw the connection, then draw the box</h3>
+<p>In a design review, someone circles the order service and says, “It’s all transactional.” Trace a real call. Which object starts the transaction? Which writes use its connection? Where could the caller still get a failure?</p>
+<figure id="entry-and-resource-participation">
+<figcaption>Follow one order through Spring JDBC</figcaption>
+<div class="switches" id="spring" role="group" aria-label="Transaction entry"><button>Via the proxy</button><button>Self-call</button><button>Async event insert</button></div>
+<div class="columns">
+<svg role="img" id="wiring" viewBox="0 0 334 302" aria-label="Transaction and connection boundaries"></svg>
+<div><h4 id="spring-head"></h4><p id="spring-result" aria-live="polite"></p><p class="note">Assume imperative proxy mode, a single data source, no incoming transaction and ordinary auto-commit outside a transaction.</p></div>
+</div>
+</figure>
+<p>A Spring proxy is an object that intercepts a call to the service. Its transaction advice asks a manager to start or join a transaction. A <code>JdbcTemplate</code> using the same managed data source obtains the connection bound to this thread.</p>
+<p>The method body can return before the proxy’s commit attempt fails. A deferred constraint might be checked at commit. Report success only once the <strong>owner of the transaction</strong> has finished.</p>
+<details id="common-implementation-limits"><summary>What if the method calls itself inside an existing transaction?</summary>
+<p>In proxy mode a call like <code>this.audit()</code> skips the proxy. It can still participate in the caller’s transaction through the same resources. The annotation on <code>audit()</code> does not create the independent transaction you may have expected. Move the separate boundary to another injected bean or use an explicit transaction template.</p>
+<p>A raw connection from another pool also escapes this boundary. Two independent local transaction managers cannot atomically commit two databases by themselves. Either use an appropriate distributed transaction protocol with participating resources or design for separate commits and recovery.</p>
+</details>
+<h4 id="propagation-and-rollback">The audit insert worked. Then the order failed.</h4>
+<p>An outer transaction T1 calls a second bean through its proxy. The audit method succeeds. T1 then rolls back. What can an investigator read?</p>
+<table><thead><tr><th>Propagation</th><th>What survives and why</th></tr></thead><tbody>
+<tr><th><code>REQUIRED</code></th><td>Nothing. Audit joins T1. Use this for the fact “order placed”. Both records must agree.</td></tr>
+<tr><th><code>REQUIRES_NEW</code></th><td>The audit survives. T1 is suspended and an independent T2 commits. Use it for an attempt if its data can stand alone. It cannot assume the uncommitted order exists.</td></tr>
+<tr><th><code>NESTED</code></th><td>Nothing. A JDBC savepoint permits a partial rollback inside T1. Releasing a savepoint cannot protect anything from the outer rollback. Check manager and driver support.</td></tr>
+</tbody></table>
+<details><summary>Two threads, two pool connections, no slow SQL. Why is audit stuck?</summary>
+<p>Each thread holds one connection for T1. Both call <code>REQUIRES_NEW</code> and wait to acquire a second connection. Neither can finish its outer work until that call returns. A pool timeout may eventually break the wait. Check acquisition latency and pending borrowers before searching for a blocked query. Reconsider the independent call or limit concurrency and reserve capacity for it.</p>
+</details>
+<details><summary>Will catching an exception let the order commit?</summary>
+<p>Spring’s default rules mark an escaping unchecked exception or error for rollback. An ordinary checked exception needs an explicit rule such as <code>rollbackFor</code> when it should abort. If you catch a business failure inside the method, the proxy may see a normal return and commit partial work.</p>
+<p>There is another case. A joined inner scope can already have marked T1 rollback-only. Catching its exception outside the inner proxy cannot clear that flag. The outer caller may get <code>UnexpectedRollbackException</code> on completion. A PostgreSQL statement error can also leave the transaction failed until rollback. Start recovery after the failed boundary is over.</p>
+</details>
+</div>
+<div class="chapter" id="4-applying-the-concepts-to-an-order"><div class="kicker">04 &nbsp; / &nbsp; Durability and a lost reply</div>
+<h3>Three writes, one decision, no reply</h3>
+<p>Request R1 buys two units. Insert the order, deduct stock and insert an <strong>outbox</strong> row, a durable instruction to publish “order placed” later. Use one local transaction. The buyer sees a timeout. What can you tell them?</p>
+<figure id="5-recovery-and-verification">
+<figcaption>Move the failure across the durable commit</figcaption>
+<div class="switches" id="crash" role="group" aria-label="Failure point"><button>Before commit</button><button>Reply lost</button><button>Reply arrives</button><button>Order commits alone</button></div>
+<div class="columns">
+<svg role="img" id="log" viewBox="0 0 334 231" aria-label="Sequence of decisions and delivery"></svg>
+<svg role="img" id="restart" viewBox="0 0 334 231" aria-label="Records after restart"></svg>
+</div>
+<p class="result" id="crash-result" aria-live="polite"></p>
+</figure>
+<p>With normal synchronous local durability, PostgreSQL flushes the necessary write-ahead log (WAL) records before acknowledging the commit. Data pages can be written later. Recovery can replay logged changes and determine which transactions committed. A missing response tells you only what the caller heard.</p>
+<p class="note">Here the disk survives, there are no other writes and the outbox relay has not run. Asynchronous commit permits losing some acknowledged changes after a crash. Failover to a lagging replica and loss of the storage device are separate risks. Set the replication and backup policy for those risks explicitly.</p>
+<details><summary>Given a positive quantity, which three failures roll back the order?</summary>
+<p>Illustrative Spring JDBC. Assume one manager, a unique key on <code>(customer_id, request_id)</code>, a unique SKU, non-null columns, an order with exactly one item and a positive quantity. Store the request fields so a replay can be compared with the original. The event uses the order ID as a stable identity for this one event type.</p>
+<pre>@Transactional
+public long place(Buy r) {
+  if (r.qty() &lt;= 0) throw new IllegalArgumentException();
+  long id = jdbc.queryForObject("""
+      INSERT INTO orders(customer_id, request_id, sku, qty)
+      VALUES (?, ?, ?, ?) RETURNING id
+      """, Long.class, r.customer(), r.key(), r.sku(), r.qty());
+
+  int rows = jdbc.update("""
+      UPDATE stock SET available = available - ?
+      WHERE sku = ? AND available &gt;= ?
+      """, r.qty(), r.sku(), r.qty());
+  if (rows != 1) throw new StockUnavailable();
+
+  jdbc.update("""
+      INSERT INTO outbox(order_id, kind)
+      VALUES (?, 'OrderPlaced')
+      """, id);
+  return id;
+}</pre>
+<p>A duplicate order key fails before the deduction. A failed deduction throws an unchecked <code>StockUnavailable</code>. An outbox insert error propagates through Spring’s data-access exception. Each failure escapes the proxied method. The owner then rolls back. Handle a duplicate for the specific request constraint <em>outside</em> that transaction.</p>
+</details>
+<h4 id="6-failures-retries-and-external-systems">Decide what to retry from what you know</h4>
+<table id="retry-according-to-the-known-outcome"><thead><tr><th>Evidence</th><th>Next action</th></tr></thead><tbody>
+<tr><th>Stock guard failed</th><td>Reject or ask for a smaller quantity. Repeating the same decision blindly cannot create inventory.</td></tr>
+<tr><th>Confirmed abort</th><td>For serialization failure <code>40001</code> or deadlock <code>40P01</code>, retry the whole transaction with fresh reads, a bounded attempt count and backoff with jitter. Keep external effects out of the retry.</td></tr>
+<tr><th>Lost commit reply</th><td>Look up R1 on the authoritative database. Return the saved result only for the same customer and equivalent payload. Reject key reuse for a changed purchase. If R1 is missing it may be in flight. Reuse the same unique key and reconcile conflicts, or keep the status pending.</td></tr>
+</tbody></table>
+<div class="columns" id="deliver-external-effects-after-committing-their-intent">
+<svg role="img" aria-label="The database commits an order and event E7. A relay sends E7 twice if the broker accepted it before the relay crashed. The consumer records E7 and the shipment together." viewBox="0 0 334 290">
+<rect x="4" y="3" width="326" height="82" fill="#e3f3eb" stroke="#087365" rx="12"/>
+<g text-anchor="middle" font-size="16"><text x="167" y="28" font-weight="700">One local commit</text>
+<text x="167" y="59">Order R1 + outbox event E7</text>
+<path d="M167 85v32m-5-6 5 6 5-6" stroke="#395871" stroke-width="2" fill="none"/>
+<rect x="61" y="122" width="212" height="39" fill="#e7edf5" stroke="#5c758a" rx="7"/>
+<text x="167" y="147" font-weight="680">Relay publishes E7</text>
+<path d="M115 161v50m-5-6 5 6 5-6" stroke="#395871" stroke-width="2" fill="none"/>
+<path d="M216 161v50m-5-6 5 6 5-6" stroke="#9b4116" stroke-width="2" stroke-dasharray="5 3" fill="none"/>
+<text x="63" y="192">First E7</text><text x="273" y="192" fill="#903c18">Retry E7</text>
+<rect x="4" y="216" width="326" height="70" fill="#e4f1f6" stroke="#49728a" rx="10"/>
+<text x="167" y="242" font-weight="680">Consumer transaction</text>
+<text x="167" y="267">Record E7 once + create shipment</text></g>
+</svg>
+<div><h4>Why draw the second arrow?</h4>
+<p>The relay can crash after the broker accepts E7 but before it marks E7 sent. It publishes E7 again on restart.</p>
+<p>Use a unique event ID at the consumer. Insert the receipt and create the local shipment in one transaction. An existing receipt skips the duplicate. An external carrier call still needs a stable idempotency key or reconciliation with the carrier.</p></div>
+</div>
+</div>
+<div class="chapter" id="6-check-your-understanding"><div class="kicker">05 &nbsp; / &nbsp; Draw it from memory</div>
+<h3>What evidence would change your answer?</h3>
+<p>On a blank page draw two writers and one stock row. Mark the snapshot, the wait and the second writer’s decision. Circle the writes that commit together. Put the reply outside the circle.</p>
+<details id="verify-persisted-outcomes"><summary>Check your drawing against a failure test</summary>
+<p>Pause A after it updates the row. Prove that B waits. Commit A. At Read Committed, verify B updates zero rows with the guard and rolls back. From a fresh connection check one order, one remaining unit and one outbox event. Then force an outbox error on a fresh run. Expect three units, zero orders and zero events. A test that only sees the exception cannot prove the persisted outcome.</p>
+</details>
+<p><strong>Change one fact.</strong> A supplier moves the stock counter into a separate service. The order code still uses <code>@Transactional</code>. Does the original proof survive?</p>
+<details><summary>Compare your answer</summary>
+<p>No. The supplier call has its own outcome. Record a pending order and durable intent locally, request a reservation with a stable identity, and confirm only when the supplier’s result is known. A timeout calls for lookup or an idempotent repeat. Plan cancellation or expiry for a reservation that succeeds after the order is abandoned.</p>
+</details>
+<p><strong>Now explain it in one sentence.</strong> “The stock check and deduction happen in one guarded write, the order and event commit with it, and a lost reply is resolved using the original request ID.”</p>
+<p class="note">The two-session transfer and inventory cases were checked on PostgreSQL 17.11. The crash and Spring examples are illustrative. For the precise rules see PostgreSQL’s <a href="https://www.postgresql.org/docs/17/transaction-iso.html">isolation levels</a>, <a href="https://www.postgresql.org/docs/17/wal-intro.html">WAL</a> and <a href="https://www.postgresql.org/docs/17/mvcc-serialization-failure-handling.html">serialization retries</a>, and Spring’s <a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html">proxy behavior</a>, <a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html">propagation</a> and <a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html">rollback rules</a>.</p>
+<a href="#1-the-transaction-boundary">↑ Revisit the transfer</a>
+</div>
 </section>
 <script>
 (()=>{
-'use strict';
-const $=id=>document.getElementById(id);
-const ink='#132d47',muted='#415a6e',blue='#204b96',teal='#006653',rust='#9c3d1a';
-function t(x,y,value,c=ink,size=15,anchor='start',wt=620) {
- return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+wt+'" fill="'+c+'">'+value+'</text>';
+const get = id => document.getElementById(id);
+const ink='#162e47', sea='#00665b', rust='#953812', blue='#2b5fa1', line='#ccdae0', dull='#475e72';
+const box=(x,y,w,h,color,stroke='none',r=7)=>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}" stroke="${stroke}" rx="${r}"/>`;
+const label=(x,y,text,color=ink,size=16,weight=550,anchor='start')=>
+  `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${text}</text>`;
+const arrow=(d,color=dull)=>`<path d="${d}" stroke="${color}" stroke-width="2" fill="none"/>`;
+function paint(id,svg,description){
+  get(id).innerHTML=svg;
+  get(id).setAttribute('aria-label',description);
 }
-function box(x,y,w,h,c,r=5){
- return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+function message(id,text,warning=false){
+  get(id).textContent=text;
+  get(id).classList.toggle('warn',warning);
 }
-function line(d,c=muted,dashed=false) {
- return '<path d="'+d+'" stroke="'+c+'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"'+(dashed?' stroke-dasharray="4 4"':'')+'/>';
-}
-function paint(id,shapes,description,explanation) {
- const el=$(id+'-drawing');
- el.innerHTML=shapes;
- el.setAttribute('aria-label',description);
- $(id+'-note').textContent=explanation;
-}
-function choices(id,draw) {
- const buttons=[...$(id+'-keys').querySelectorAll('button')];
- function set(n){buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));draw(n)}
- buttons.forEach((b,i)=>b.addEventListener('click',()=>set(i)));
- set(0);
+function controls(id,show){
+  const buttons=[...get(id).querySelectorAll('button')];
+  function select(n){
+    buttons.forEach((button,i)=>button.setAttribute('aria-pressed',i===n));
+    show(n);
+  }
+  buttons.forEach((button,i)=>button.addEventListener('click',()=>select(i)));
+  select(0);
 }
 
-choices('acid',i=>{
- const states=[
-  ['Writes in progress','Crash','No order','3 available','No instruction','The database had not committed. All three writes disappear on recovery.'],
-  ['All three committed','Reply lost','R1 · 2 units','1 available','Ship R1','All three facts survive. The buyer has no confirmation. Check R1 before another purchase.'],
-  ['Order committed','Crash','R1 · 2 units','3 available','No instruction','Only the order survived. The other writes were in a second transaction that never committed.'],
-  ['All three committed','Reply arrives','R1 · 2 units','1 available','Ship R1','The same durable state as a lost reply. This time the buyer has evidence too.']
- ][i];
- let draw=t(6,19,'Database',muted,15)+t(334,19,'Next event',muted,15,'end')+
-   box(3,30,179,45,'#d8e6fa')+t(92,58,states[0],blue,15,'middle')+
-   line('M185 52H211m-7 -5 7 5 -7 5')+box(214,30,124,45,i===3?'#d1eadf':'#f9dece')+
-   t(276,58,states[1],i===3?teal:rust,15,'middle')+t(6,107,'After restart',ink,16);
- ['Orders','Inventory','Shipping'].forEach((word,j)=>{
-  const y=120+j*46;
-  draw+=box(3,y,334,39,'#fff')+t(14,y+25,word,muted)+t(322,y+25,states[j+2],i===2&&j>0?rust:blue,16,'end');
- });
- paint('acid',draw,states.slice(0,5).join('. '),states[5]);
+function balances(id,title,amounts,status){
+  const total=amounts[0]+amounts[1];
+  const accent=total===700?sea:rust;
+  let pic=box(1,1,338,187,'white',line,12)+label(17,29,title,ink,17,690)+
+    label(321,29,status,accent,14,700,'end');
+  amounts.forEach((amt,i)=>{
+    const y=63+i*42;
+    pic+=label(17,y,i?'Bob':'Alice')+box(72,y-16,180,20,'#e9eef3','none',3)+
+      box(72,y-16,180*amt/500,20,i?sea:blue,'none',3)+
+      label(321,y,'RM'+amt,ink,16,650,'end');
+  });
+  pic+=arrow('M16 128H324',line)+label(17,162,'Total',accent,18,650)+
+    label(321,163,'RM'+total,accent,26,720,'end');
+  paint(id,pic,`${title}, ${status}. Alice RM${amounts[0]}, Bob RM${amounts[1]}, total RM${total}.`);
+}
+controls('transfer',i=>{
+  const before=[500,200], debit=[400,200], both=[400,300];
+  const [inside,outside,stage,explain]=[
+    [debit,before,'Uncommitted','The RM600 total is private. Alice’s debit is pending. Another connection still sees both original balances, so the bank can finish the credit or roll back.'],
+    [both,before,'Uncommitted','The bank has balanced the books internally. Bob’s own banking app still sees RM200 because neither change has committed.'],
+    [both,both,'Committed','A new query sees both changes. Each account moved by RM100 and the sum is still RM700.'],
+    [before,before,'Rolled back','The bank abandoned the transfer. A fresh read on either connection finds the original RM500 and RM200.'],
+    [debit,debit,'Debit committed','Now stop. The debit committed on its own and the credit failed. Another connection can see RM600. Only a new transaction can repair this.']
+  ][i];
+  balances('writer','Bank’s code',inside,stage);
+  balances('observer','Second reader',outside,'New query');
+  message('balance-result',explain,i===4);
 });
 
+controls('race',i=>{
+  const [policy,second,note]=[
+    ['Read Committed','Writes 1','Both sell two. The final counter is positive, yet one remaining plus four promised exceeds the original three. The second write overwrote the answer without checking its premise.'],
+    ['Read Committed','0 rows','Only A sells two. The condition is checked again after the wait. One unit is left, so B must abort its order. One remaining plus two sold equals three.'],
+    ['Serializable','40001','PostgreSQL aborts B in this schedule. A fresh attempt must read again. It now sees one unit and declines the two-unit order.']
+  ][i];
+  const accepted=i===0, sold=accepted?4:2, color=accepted?rust:sea;
+  let pic=label(5,20,policy,ink,17,700)+label(327,20,'Time ↓',dull,15,500,'end');
+  const rows=[['A · buys 2','B · buys 2'],['Reads 3','Reads 3'],['Writes 1','Waits on A'],['Commits','Lock released'],['Order saved',second]];
+  rows.forEach(([a,b],j)=>{
+    const y=32+j*42;
+    pic+=box(2,y,156,36,j?'#e1efec':ink)+box(176,y,156,36,j===4?(accepted?'#f9e4ce':'#d4eee5'):j?'#e3ebf5':ink);
+    pic+=label(80,y+24,a,j?ink:'white',16,600,'middle')+
+      label(254,y+24,b,j===4?color:j?ink:'white',16,600,'middle');
+  });
+  paint('timeline',pic,policy+'. '+rows.map(r=>'A '+r[0]+', B '+r[1]).join('. '));
+  pic=label(5,20,'Count the units',ink,17,700);
+  const tokens=(y,name,n,fill)=>{
+    pic+=label(4,y+22,name,ink,15,600);
+    for(let j=0;j<n;j++){
+      const x=135+j*44;
+      pic+=box(x,y,33,30,fill,'none',4)+label(x+16,y+21,'1','white',16,720,'middle');
+    }
+  };
+  tokens(38,'Started with',3,dull);
+  tokens(83,'Left in stock',1,sea);
+  tokens(128,'Promised',sold,blue);
+  pic+=box(3,178,328,55,accepted?'#ffeddc':'#d9eee5')+
+    label(167,213,'1 + '+sold+' = '+(sold+1)+(accepted?'  >  3':'  ✓'),color,22,700,'middle');
+  paint('inventory',pic,`Initially 3, left 1, promised ${sold}, total ${sold+1}.`);
+  message('race-result',note,accepted);
+});
+
+controls('spring',i=>{
+  const [entry,connection,steps,heading,note]=[
+    ['Proxy opens T1','One connection · T1',['Insert order','Deduct stock','Insert event'],'All three writes participate','The method returns to the proxy. If the proxy owns T1, it commits before returning to the caller. An outbox failure that escapes as a runtime exception rolls back all three.'],
+    ['Calls this.place()','Auto-commit per statement',['Order commits','Stock commits','Event fails'],'The annotation was bypassed','The method runs directly on the object. With no outer transaction the first two statements have already committed when the event insert fails. Rethrowing now cannot undo them.'],
+    ['Proxy opens T1','Calling thread · T1',['Insert order','Deduct stock','Worker · own connection'],'A new thread gets a new boundary','The worker can run before the order commits, or fail after it commits. Persist the instruction in T1 and let the worker read it after commit.']
+  ][i];
+  const independent=i===1,worker=i===2;
+  let pic=box(24,2,286,39,ink)+label(167,27,entry,'white',16,640,'middle')+
+    arrow('M167 42v17m-5-5 5 6 5-6');
+  if(!independent)pic+=box(5,63,324,worker?134:195,'#ddf1ea',sea,10);
+  pic+=label(167,88,connection,independent?rust:sea,16,680,'middle');
+  steps.forEach((step,j)=>{
+    const y=102+j*50+(worker&&j===2?8:0), escaped=independent||(j===2&&worker);
+    pic+=box(26,y,282,38,escaped?'#ffefdc':'white',escaped?rust:sea)+
+      label(167,y+25,step,escaped?rust:ink,16,600,'middle');
+  });
+  const end=['Proxy commits T1','Two writes already permanent','T1 covers the first two writes'][i];
+  pic+=label(167,286,end,i?rust:sea,16,670,'middle');
+  paint('wiring',pic,[entry,connection,...steps,end].join('. '));
+  get('spring-head').textContent=heading;
+  message('spring-result',note);
+});
+
+controls('crash',i=>{
+  const order=i!==0, all=i===1||i===2, reply=i===2;
+  const stages=[
+    ['Write three changes','Crash before durable commit','No reply'],
+    ['Write three changes','Commit becomes durable','Reply lost on the network'],
+    ['Write three changes','Commit becomes durable','Buyer receives confirmation'],
+    ['Commit the order alone','Stock and event still pending','Crash before second commit']
+  ][i];
+  let pic=label(4,21,'What happened',ink,17,690);
+  stages.forEach((step,j)=>{
+    const y=60+j*66, fail=(!order&&j===1)||(!reply&&j===2);
+    const color=fail?rust:sea;
+    if(j<2)pic+=arrow(`M19 ${y+14}v32m-5-5 5 6 5-6`,dull);
+    pic+=box(3,y-16,32,32,color,'none',16)+label(19,y+6,j+1,'white',16,680,'middle')+label(47,y+6,step,color,15,630);
+  });
+  paint('log',pic,stages.join('. '));
+  const facts=[['Order R1',order?'2 units':'Absent'],['Stock',all?'1 left':'3 left'],['Outbox event',all?'Ready':'Absent'],['Buyer knows',reply?'Confirmed':'Unknown']];
+  pic=label(3,21,'After restart',ink,17,690);
+  facts.forEach(([key,value],j)=>{
+    const y=37+j*48;
+    pic+=box(2,y,330,40,'white',line)+label(14,y+26,key)+label(318,y+26,value,j===3&&!reply?rust:ink,16,680,'end');
+  });
+  paint('restart',pic,facts.map(f=>f.join(' ')).join('. '));
+  message('crash-result',[
+    'No committed purchase survived. The buyer sees a timeout. Compare this with “Reply lost” before deciding whether a retry is safe.',
+    'R1 succeeded. A new request for two units would report “out of stock” because only one remains. After a restock it could buy twice. Look up R1 to recover the actual result.',
+    'The records match the lost-reply case exactly. Only the buyer’s knowledge changed. The outbox entry still needs delivery.',
+    'This is a broken boundary. The order survived without the deduction or event. A successful order lookup alone cannot prove that stock was reserved.'
+  ][i],i===3);
+});
 })();
 </script>
 </body>

@@ -42,15 +42,104 @@ body.standalone .saga-studio .standalone-title{display:block;margin:0 0 2rem;bac
 .saga-studio input[type=range]{width:100%;accent-color:var(--sea);margin:1em 0;min-height:24px}
 .saga-studio [hidden]{display:none!important}
 @media(max-width:730px){.saga-studio .pair{grid-template-columns:1fr;gap:.5em}.saga-studio{font-size:16px}.saga-studio figcaption{font-size:15px}.saga-studio .pair p{margin:.5em 0}.saga-studio button{padding:.55rem .66rem}}
+
+/* Reading layout and annotated figures */
+body.standalone{background:#fbfaf6;padding-inline:0;width:min(92%,860px);margin:auto}
+section.saga-studio{--ink:#192f30;--line:#cad6d3;--sea:#006a61;color:var(--ink);margin-block:2.2rem 4rem;container-type:inline-size}
+section.saga-studio + section.saga-studio{border-top:1px solid var(--line);padding-top:2.4rem}
+body.standalone section.saga-studio>h1[class]{background:none;border-bottom:1px solid var(--line);font:700 .82rem/1.45 ui-monospace,monospace;letter-spacing:.075em;color:var(--sea);padding:0 0 1rem;margin:0 0 2.1rem;text-transform:uppercase}
+section.saga-studio h2{font:500 clamp(2.2rem,5.4vw,3.45rem)/1.065 Georgia,serif;letter-spacing:-.035em;text-wrap:balance;margin:.25em 0}
+section.saga-studio>h3{font:600 clamp(1.25rem,2.8vw,1.58rem)/1.24 system-ui,sans-serif;letter-spacing:-.022em;text-wrap:balance;margin:2.15rem 0 .65rem}
+.saga-studio h3[id],.saga-studio figure[id],.saga-studio h2[id]{scroll-margin-top:1.5rem}
+section.saga-studio>p{max-width:72ch}
+section.saga-studio>p:first-of-type{max-width:66ch;font-size:1.13em;line-height:1.52;color:#364e4d}
+section.saga-studio a{color:var(--sea);text-underline-offset:.23em}
+section.saga-studio nav{display:flex;flex-wrap:wrap;gap:.3em 1.15em;align-items:baseline;border-block:1px solid var(--line);padding:.75em 0;margin:1.5rem 0;font-size:.91em}
+.saga-studio nav a{font-weight:640;padding:.12em 0}
+section.saga-studio :focus-visible{outline:3px solid #a43a19;outline-offset:4px}
+section.saga-studio figure{background:#fffefa;box-shadow:0 3px 0 #19303009;border:1px solid var(--line);border-radius:.72rem;padding:clamp(.72rem,2.6cqw,1.45rem);margin:1.55rem 0}
+section.saga-studio figure>h3{font-size:1.17em;margin:.1em 0 .95em}
+section.saga-studio figure [aria-live]{background:#eef6f2;padding:.85em 1em;border-left:3px solid var(--sea);margin:1rem 0 0;font:normal .97rem/1.52 system-ui,sans-serif}
+section.saga-studio button{min-height:44px}
+section.saga-studio details{border:0;border-left:3px solid #b55a35;background:transparent;padding:.1em 0 .1em 1em;margin:1.25em 0}
+section.saga-studio summary{display:list-item;min-height:44px;padding:.5em 0;font:650 1rem/1.5 system-ui,sans-serif;color:var(--sea)}
+.saga-studio code,.saga-studio pre{font:normal .91em/1.55 ui-monospace,Consolas,monospace}
+.saga-studio code{background:#e9eeeb;padding:.12em .28em}
+.saga-studio pre{white-space:pre-wrap;padding:1em;background:#163938;color:white;border-radius:.48em;overflow-wrap:anywhere}
+.saga-studio .annotated{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:1.45em}
+.saga-studio .annotated>div{font-size:.96em}
+.saga-studio .annotated svg{max-width:382px;background:transparent;border:none}
+.saga-studio .annotated svg text{font:600 14px system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
+.saga-studio svg .panel{fill:#eef2f1;stroke:#a3b7b4}
+.saga-studio svg .stable{fill:#dcf0e9;stroke:var(--sea)}
+.saga-studio svg .caution{fill:#ffebd9;stroke:#a43a19}
+.saga-studio svg .wire{fill:none;stroke:#406360;stroke-width:1.6}
+section.saga-studio figure .legend{margin:.9em 0 0;color:#49615d;font:normal .9rem/1.45 system-ui,sans-serif;border:0;padding:0}
+.saga-studio table{width:100%;font-size:.92em;line-height:1.47;border-collapse:collapse;margin:1.35em 0;text-align:left}
+.saga-studio th,.saga-studio td{border:0;border-bottom:1px solid var(--line);padding:.72em .55em;vertical-align:top;text-align:left}
+.saga-studio thead th{background:#e8efeb}
+.saga-studio th[scope=row]{width:30%;font-weight:650}
+.saga-studio .evidence{border-left:3px solid var(--sea);padding:.5em 1em;background:#edf4f0}
+section.saga-studio .next{font-size:.91em;margin-top:2em;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75em}
+@container (max-width:660px){
+  .saga-studio .annotated,.saga-studio .pair{grid-template-columns:1fr;gap:.65em}
+  .saga-studio th,.saga-studio td{padding:.55em .3em}
+  .saga-studio nav{gap:.38em .8em}
+  .saga-studio .annotated>div p{margin:.38em 0}
+}
 </style>
 </head>
 <body class="standalone">
 <section data-lesson="73" class="saga-studio">
 <h1 class="standalone-title">State machines and business workflows</h1>
-<h2>73 · Saga and compensation</h2>
+<h2 id="guide-73">73 · Saga and compensation</h2>
 <p>A keyboard is on hold. The customer cancels just as confirmation of the RM100 charge arrives. If cancellation wins, can you restore yesterday’s records and call it done?</p>
-<p>Each participant controls a local transaction. Inventory can commit a hold, the bank can debit the account and the order service can still be waiting for a reply. Others can see those changes between steps. A <strong>saga</strong> ties the steps together and specifies what to do when the original goal becomes impossible.</p>
-<h3>Put the competing decisions in order</h3>
+<nav aria-label="Explore lesson 73">
+<a href="#state-machines-and-good-state-design">Draw the states</a>
+<a href="#resolve-concurrent-decisions">Race two writes</a>
+<a href="#safe-result-handling">Handle evidence</a>
+<a href="#rollback-versus-a-corrective-transition">Undo a step</a>
+<a href="#orchestration-and-choreography">Assign ownership</a>
+<a href="#verify-the-design-with-the-same-example">Verify recovery</a>
+</nav>
+<p id="saga-and-compensation">Each participant controls a local transaction. Inventory can commit a hold, the bank can debit the account and the order service can still be waiting for a reply. Others can see those changes between steps. A <strong>saga</strong> ties the steps together and specifies what to do when the original goal becomes impossible.</p>
+<h3 id="state-machines-and-good-state-design">Draw only the order first</h3>
+<p>A <strong>state machine</strong> says which changes are legal. A <strong>command</strong> asks for a change and can be refused. An <strong>event</strong> reports something that happened. A <strong>guard</strong> checks whether the current facts permit a particular reaction. Try placing a network timeout on this drawing.</p>
+<figure id="the-example-we-will-follow">
+<div class="annotated">
+<svg viewBox="0 0 320 313" role="img" aria-label="An awaiting order can be cancelled or become ready after verified payment. Only the ready branch leads to shipment and delivery.">
+<rect x="61" y="6" width="198" height="41" rx="6" class="panel"/>
+<text x="160" y="32">Awaiting payment</text>
+<path d="M160 47V58H77V73M160 58H243V73M77 99v14l-5 -6m5 6 5 -6M243 99v14l-5 -6m5 6 5 -6" class="wire"/>
+<text x="77" y="91">Cancel accepted</text><text x="243" y="91">Charge verified</text>
+<rect x="5" y="115" width="144" height="40" rx="6" class="caution"/>
+<rect x="171" y="115" width="144" height="40" rx="6" class="stable"/>
+<text x="77" y="140">Cancelled</text><text x="243" y="140">Ready</text>
+<path class="wire" d="M243 155v37l-5 -6m5 6 5 -6M243 234v33l-5 -6m5 6 5 -6"/>
+<text x="132" y="180">Dispatch verified</text>
+<rect x="171" y="194" width="144" height="40" rx="6" class="stable"/>
+<text x="243" y="219">Shipped</text>
+<text x="132" y="256">Delivery verified</text>
+<rect x="171" y="269" width="144" height="40" rx="6" class="stable"/>
+<text x="243" y="294">Completed</text>
+</svg>
+<div><p>No order arrow fits a timeout. The customer can still cancel. What changed was our evidence about <strong>PAYMENT-1</strong>.</p>
+<p>The payment starts as requested. A provider report can establish processing. A lost reply leaves uncertainty. Only verified final evidence establishes success or failure.</p>
+<p>Refunds have their own lifecycle too. A request for <strong>REFUND-1</strong> may be pending long after cancellation.</p></div>
+</div><figcaption class="legend">The invariant in this shop is that dispatch is scheduled only for a confirmed payment on an eligible order. Other shops may allow a later cancellation.</figcaption>
+</figure>
+<h3 id="designing-useful-states">Which differences deserve a state?</h3>
+<p>“Processing” means the provider reports work in progress. “Awaiting confirmation” means the outcome is uncertain. Both block a fresh collection. One might call for a later status check, the other for tracing a missing request. Keep the last observation and its time even when a later lookup fails. A network error string can stay a field.</p>
+<p>When different histories lead to identical permitted actions and obligations, one current state can suffice. If two cancelled orders differ because one still owes money, retain that distinction in the payment and refund records. Having a recovery worker finish its task cannot settle a debt.</p>
+<h3 id="submission-eligibility-and-operation-identity">The buyer presses Pay again</h3>
+<table><thead><tr><th>Evidence for PAYMENT-1</th><th>Server decision while the order still awaits payment</th></tr></thead><tbody>
+<tr><th scope="row">Requested or uncertain</th><td>Return or resume the existing operation. A timeout can hide a completed debit.</td></tr>
+<tr><th scope="row">Action required</th><td>Resume the supported authentication flow under the existing reference. A worker cannot send a challenge through a closed HTTP request.</td></tr>
+<tr><th scope="row">Failed conclusively</th><td>If it cannot later succeed, check the order again and atomically create PAYMENT-2 and outgoing work. Two concurrent clicks must share that eligibility decision.</td></tr>
+<tr><th scope="row">Paid</th><td>Use the verified result and check for the existing dispatch instruction. Do not collect again.</td></tr>
+</tbody></table>
+<p>Recheck permission before a delayed send. If the order has since been cancelled, prevent any unclaimed work from starting and resolve any request that could already have left.</p>
+<h3 id="resolve-concurrent-decisions">Put the competing decisions in order</h3>
 <p>In this shop, simple cancellation is available while the order awaits payment. A confirmed payment on an eligible order schedules dispatch. Both handlers read order version 8. They must each check that version <em>when writing</em>.</p>
 <figure id="saga-race">
 <figcaption>Choose which decision commits first. Then deliver the other input. Which record can still change after the order stops moving?</figcaption>
@@ -97,8 +186,74 @@ body.standalone .saga-studio .standalone-title{display:block;margin:0 0 2rem;bac
 <p aria-live="polite">The order service knows only that PAYMENT-1 was requested. Cancellation and charge confirmation have both read version 8. Which should win the write?</p></div></div>
 </figure>
 <p>The first guarded order write advances its version. A stale writer must reload and decide again. A request to cancel can be refused. Verified evidence of a matching charge still belongs in the record, even if shipping is now forbidden.</p>
-<h3>Which steps can you reverse?</h3>
+<h3 id="what-the-order-version-protects">Which number changes?</h3>
+<p>Version 8 becoming 9 means an order decision has committed. A worker claim changing from generation 4 to 5 means a different worker may finish the recovery task. Neither turns PAYMENT-1 into PAYMENT-2.</p>
+<details><summary>Inspect the write when cancellation wins</summary>
+<p>Illustrative SQL, unexecuted. Run inside the transition operation, with any history and follow-up writes in the same transaction.</p>
+<pre>UPDATE orders
+   SET status = 'CANCELLED', version = version + 1
+ WHERE id = :order_id AND version = 8
+   AND status = 'AWAITING_PAYMENT';</pre>
+<p>Require one affected row. A confirmation handler assuming the same version now changes zero rows. Roll back its dependent changes, reload and recompute. Replacing 8 with 9 and replaying “ready” could dispatch a cancelled order. A short transaction locking the shared order before reading is another option if all writers follow it.</p></details>
+<h3 id="safe-result-handling">A switch chooses a handler. What gives it permission?</h3>
+<p id="enforce-transition-rules-at-the-result-entry-point">The immediate response, a webhook and a recovery worker can all report the same success. Send them through one decision. Authenticate the evidence. Match merchant, operation, charge reference, amount and currency. Then evaluate the current order and payment together.</p>
+<table id="from-a-diagram-to-a-transition-decision"><thead><tr><th>Result arriving now</th><th>What must survive the commit?</th></tr></thead><tbody>
+<tr><th scope="row">RM100, awaiting payment</th><td>Record the debit, move to ready, save one dispatch instruction and close the corresponding recovery work.</td></tr>
+<tr><th scope="row">Same charge, already ready</th><td>Keep the existing decision. Even a new event ID must find the same dispatch instruction.</td></tr>
+<tr><th scope="row">New evidence, cancelled</th><td>Preserve the debit. Keep the order cancelled and reserve the amount with refund intent. The order itself needs no new state.</td></tr>
+<tr><th scope="row">RM110 or a different debit</th><td>Preserve conflicting evidence for investigation. A second distinct debit may require its own remedy. Never assign an old result to a newer payment.</td></tr>
+</tbody></table>
+<details><summary>Draw one transaction around a verified success</summary>
+<p>Suppose the cancellation committed first. Put a finger on the branch that will handle the late debit. What if its webhook arrives again with a different delivery ID?</p>
+<pre>verify provider signature and merchant
+begin transaction
+  lock and reload order, then payment
+  if charge conflicts with expected operation or amount
+    keep the evidence and open a review
+  else if this debit was already applied
+    keep the recorded decision and its obligations
+  else if order is awaiting this payment
+    record debit and mark order ready
+    enqueue dispatch once for this order
+    finish the matching payment lookup
+  else if order was cancelled
+    record debit and reserve refundable amount
+    enqueue REFUND-1 once for this debit
+    finish the matching payment lookup
+  else
+    retain evidence and request review
+  append audit history for the outcome
+commit
+acknowledge delivery</pre>
+<p>This is pseudocode. Every writer uses the same lock order. Durable uniqueness on the provider charge and business operation prevents two deliveries from creating two obligations. If the refund insert fails, the local debit record and reservation must roll back with it. The bank’s debit still exists. Retry handling the evidence, keeping the original charge identity.</p>
+<p>Trace <a href="../reliable-asynchronous-operations/walkthrough.html#guide-72">how the relay delivers the refund</a> or <a href="../reliable-asynchronous-operations/walkthrough.html#guide-78">how a missing result is reconciled</a>.</p>
+</details>
+<details><summary>How far does a new handler protect a legacy system?</summary>
+<p>Start by reusing existing transition methods that also update history and downstream work. A guarded handler protects calls through it. A legacy writer can still read before a lock and issue an unconditional update after its release. Trace maintenance jobs too. Check every writer or enforce the invariant in storage where possible.</p>
+<p>Adding a new check to a shared setter can reject old flows. Map them before changing it. A small switch with named methods is often enough. If using Spring transactions, ensure the entry call passes through the transactional proxy or uses an existing transaction. Keep external calls outside the database lock.</p></details>
+<h3 id="rollback-versus-a-corrective-transition">Which steps can you reverse?</h3>
 <p>A rollback can discard an uncommitted local change. A <strong>compensation</strong> is a new action addressing an earlier commitment. In the cancellation branch the warehouse can release the still-held keyboard. The bank must make a separate credit. The debit remains part of the account history.</p>
+<p>Before a local commit, a rollback can remove both intent and work. After a commit, cancel queued work only if a guarded update can prevent every sender from claiming it. A claimed request could be in flight. An HTTP timeout ends the caller’s wait, a processing deadline triggers a check, and a reservation deadline may cancel the order. None proves the debit stopped.</p>
+<figure id="business-decisions-and-compensation">
+<h3>What remains refundable?</h3>
+<div class="annotated">
+<svg viewBox="0 0 320 217" role="img" aria-label="A hundred ringgit payment with sixty reserved leaves forty. Reserving another sixty would exceed the payment by twenty.">
+<text x="160" y="21">One capture · RM100</text>
+<rect x="10" y="35" width="240" height="40" class="panel"/>
+<rect x="10" y="35" width="144" height="40" class="stable"/>
+<text x="82" y="60">Reserved 60</text><text x="202" y="60">Free 40</text>
+<path class="wire" d="M250 29V174" stroke-dasharray="4 3"/>
+<text x="123" y="108">A second request for 60</text>
+<rect x="154" y="121" width="96" height="40" class="panel"/>
+<rect x="250" y="121" width="48" height="40" class="caution"/>
+<text x="202" y="147">40</text><text x="274" y="147">20</text>
+<text x="160" y="199">Would exceed the capture by RM20</text>
+</svg>
+<div><p>Give the two requests distinct refund IDs. Both can win a uniqueness test. What keeps the combined credit within RM100?</p>
+<p>Reserve against the remaining balance atomically. Count confirmed <em>and</em> unresolved reservations once each. The second RM60 request must fail here. Release a reservation only when the failed credit cannot still execute.</p></div>
+</div>
+<figcaption class="legend">Guard the payment balance in one conditional write, take a shared row lock or protect the complete decision with suitable isolation and retries. See <a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL transaction isolation</a>.</figcaption></figure>
+<p>If a shipping label exists, ask the carrier whether it can still be voided. Then check where the keyboard actually is.</p>
 <figure id="saga-parcel">
 <figcaption>Suppose support accepts a return after payment. Keep the refund fixed at RM100. Move the parcel and predict when the shop can promise that unit to another customer.</figcaption>
 <div class="pair">
@@ -120,14 +275,25 @@ body.standalone .saga-studio .standalone-title{display:block;margin:0 0 2rem;bac
 <p aria-live="polite">Inventory must verify HOLD-1 still controls the unit and release it once. A refund alone cannot increase stock.</p>
 </div></div>
 </figure>
-<h3>Who will notice a missing step?</h3>
+<h3 id="orchestration-and-choreography">Who will notice a missing step?</h3>
 <p>With <strong>orchestration</strong>, a coordinator saves ORDER-1, the step identities, evidence, next action and deadlines. It can list overdue releases and refunds together. Every participant still guards its own effects.</p>
 <p>With <strong>choreography</strong>, named subscribers react to facts. Inventory owns release. A refund subscriber retains cancellation and charge evidence by order and payment. It checks on either arrival and creates REFUND-1 once when both facts are present. A scanner must still find overdue obligations after a restart.</p>
+<p>Choose a coordinator when support needs a common deadline for the label, release and refund. A subscriber can own a simpler two-fact rule. In either design, check what happens if the first fact commits and the process restarts before the second. See the AWS guides to <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-orchestration.html">orchestration</a> and <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga-choreography.html">choreography</a>.</p>
+<h3 id="state-machine-workflow-and-workflow-engine">Who wakes up tomorrow?</h3>
+<p>A workflow connects these state machines. A database scanner can find an overdue refund by its next check time. A workflow engine can instead persist execution history and resume on a timer. This becomes attractive when durable waits, branches and restarts dominate maintenance. Budget for operating the engine and updating long-lived definitions.</p>
+<p>A transition library alone may only validate arrows. An engine can resume a task, yet the resumed task must still decide whether to look up REFUND-1 or safely repeat it. A completed task may have merely handed an unresolved case to support. See <a href="https://docs.temporal.io/workflow-execution">Temporal workflow execution</a>.</p>
+<h3 id="verify-the-design-with-the-same-example">Stop just after the refund decision</h3>
+<p>Cancel first, confirm the debit, lose the refund reply, then deliver the debit again under a new event ID. Which three financial and order facts should the next process find?</p>
+<details><summary>Inspect the restart</summary>
+<p>ORDER-1 stays cancelled. PAYMENT-1 remains successful. REFUND-1 is unresolved. The new delivery can be acknowledged after durable handling. It proves nothing about the credit. Resolve the original refund and retain a discoverable review item if automatic checks end.</p>
+<p>Run transition cases without a database. Race both write orders in separate database sessions. Then interrupt delivery before sending and after execution but before saving the reply. Inspect the persisted work, provider references, actor, reason, timestamp and before/after facts. Monitor oldest unresolved age, conflicts, retries and outstanding reviews. An audit log alone does not mean state is rebuilt from events.</p></details>
 <div class="test"><h3>Reverse delivery order</h3>
 <p>A theatre cancels a paid performance. Its refund subscriber hears about the ticket sale first, restarts, then receives the cancellation twice. What must survive the restart? What should a second cancellation change?</p>
 <details><summary>Trace the obligations</summary>
 <p>Keep the verified sale with its performance, ticket and charge identities. The cancellation must find that sale even after restart. Save the refund obligation under a stable identity with the decision. A repeat can find unfinished work without issuing a second refund. A receipt keyed only by cancellation message ID can miss a duplicate sent with a different ID.</p>
 <p>If the theatre must also relocate customers by a common deadline, a coordinator can track that commitment alongside refunds. A successful credit alone says nothing about a replacement seat.</p></details></div>
+
+<p class="next"><a href="#guide-73">↑ Back to 73</a></p>
 </section>
 <script>
 (() => {

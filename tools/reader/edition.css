@@ -1,0 +1,30 @@
+/* The visual lesson supplies its own layout, type, diagrams and controls. */
+body > section[data-lesson] .order-lab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .15rem .5rem;
+  padding: .55rem .9rem;
+  font: 500 .93rem/1.55 system-ui, sans-serif;
+  max-width: none;
+  margin: 1em 0;
+  background: #eef5fc;
+  color: #233f67;
+  border-radius: 7px;
+}
+body > section[data-lesson] .order-lab a,
+body > details.lesson-files a {
+  color: #144e87;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body > details.lesson-files {
+  max-width: 50rem;
+  margin: 2rem auto;
+  padding: 1rem;
+  background: #f4f7fa;
+  color: #253a54;
+  font: .93rem/1.8 system-ui, sans-serif;
+}
+body > details.lesson-files summary {cursor: pointer; color: inherit}
+body > details.lesson-files a {display: block; overflow-wrap: anywhere}

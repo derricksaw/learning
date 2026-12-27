@@ -35,14 +35,35 @@ body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-
 .wl .st{font:680 .81rem/1.2 system-ui;color:var(--teal);text-transform:uppercase;letter-spacing:.09em}
 .wl code{font-size:.91em;overflow-wrap:anywhere}
 @media(max-width:740px){.wl .grid{grid-template-columns:1fr;gap:18px;margin-top:16px}.wl .grid figure{padding:11px}.wl .lead{font-size:1.03em}.wl button{font-size:.86rem}.wl .bar{gap:5px}.wl details{padding:11px 13px}.wl h2{font-size:2.03rem}}
+.wl nav{border-block:1px solid var(--line);display:flex;flex-wrap:wrap;gap:7px 20px;padding:12px 0;margin:18px 0 26px;font:650 .89rem/1.5 system-ui}
+.wl a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
+.wl a:hover{color:var(--fire)}
+.wl :is(h2,h3,div)[id]{scroll-margin-top:18px}
+.wl .chapter{margin:clamp(38px,5vw,70px) 0 18px;border-top:1px solid var(--line);padding-top:24px;font:500 clamp(1.65rem,3.6vw,2.42rem)/1.14 Georgia,serif;letter-spacing:-.022em}
+.wl .chapter small{display:block;color:var(--teal);font:700 .78rem/1.6 system-ui;letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px}
+.wl pre{font:normal .91rem/1.57 ui-monospace,monospace;overflow:auto;background:#152b43;color:#f1f6ff;padding:16px;border-radius:8px;tab-size:4}
+.wl pre code{font:inherit;overflow-wrap:normal;background:transparent;color:inherit}
+.wl ol,.wl ul{padding-left:1.3em;max-width:76ch}
+.wl li+li{margin-top:.6em}
+.wl .rule{font:500 clamp(1.19rem,2vw,1.42rem)/1.4 Georgia,serif;border-left:4px solid var(--teal);padding:4px 16px;max-width:58ch;margin:1.3em 0}
+.wl .sources{color:#365365;font-size:.9em;border-top:1px solid var(--line);margin-top:2em;padding-top:1em}
+.wl h4{margin:1.3em 0 .3em}
+.wl :where(details,figure){min-width:0}
+.wl .grid figure{align-self:start}
+.wl .grid>div>:last-child{margin-bottom:0}
+.wl .grid>div>:first-child{margin-top:0}
+.wl .st{margin-bottom:8px}
+.wl .standalone-title+.st{display:none}
+@media(min-width:741px){.wl .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
 <body class="standalone">
 <section class="wl">
-<h1 class="standalone-title">Least recently used cache</h1>
+<h1 class="standalone-title">146 · Least recently used cache</h1>
 <div class="st">Data structures</div>
-<h2>Which key loses its place?</h2>
+<h2 id="lru-replay">Which key loses its place?</h2>
 <p class="lead">The cache holds three entries. The oldest is A, followed by B, then C. A caller reads A, misses on Z, changes B and inserts D. Draw the order after each operation. Which key will a fourth entry displace?</p>
+<nav aria-label="Jump to an explanation"><a href="#lru-contract">Contract</a> <a href="#lru-corruption">Find the first bad write</a> <a href="#lru-links">Rewire a hit</a> <a href="#reference-solution">Java solution</a> <a href="#lru-revisions">Four saved attempts</a></nav>
 <div class="grid">
 <figure>
 <strong>Replay a prefix of the operation log</strong>
@@ -54,7 +75,7 @@ body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-
 <figcaption>Each button shows the history up to that operation. The nodes are the same objects even when their positions change. The map labels point to the current positions of those nodes. It stores node references, so a move needs no position updates.</figcaption>
 </figure>
 <div>
-<h3>Two questions, two paths</h3>
+<h3 id="lru-contract">Two questions, two paths</h3>
 <p>The <b>map</b> answers “where is B?” The <b>doubly linked list</b> answers “which entry was used least recently?” Its oldest end is the eviction candidate. Keep a reference to the actual list node in each map entry.</p>
 <p>Reading A moves it past C. A miss has no node to move. Updating B changes its value to 90 and moves that same node to the recent end. At capacity, an update still fits. A new key requires removing the oldest node from <em>both</em> structures.</p>
 <h3>Why carry the reverse pointer?</h3>
@@ -65,9 +86,322 @@ body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-
 <details><summary>Rebuild the three positions</summary>
 <p>Both misses leave A, B, C unchanged. Updating B gives A, C, B. Inserting D now evicts A and leaves C, B, D. A cache that looks up values correctly but forgets to refresh on reads will fail exactly this comparison.</p>
 </details>
+<h3 class="chapter" id="lru-corruption"><small>01 · The contract</small>Find the first bad write</h3>
+<p>In <a href="https://leetcode.com/problems/lru-cache/description/">LeetCode 146</a>, start empty. Capacity counts distinct integer keys. A hit returns the stored value, a miss returns −1 and a write returns nothing. Every successful use resets that entry’s age. The limit is 1–3,000 entries, keys are 0–10,000 and values are 0–100,000. Up to 200,000 calls make the average constant-time requirement significant.</p>
+<p class="rule">After each operation the list must contain every map key exactly once, in order of last successful use. Look for the earliest operation that breaks this rule.</p>
+<div class="grid">
+<figure><strong>Replay the fourth attempt at capacity one</strong>
+<div class="bar" role="group" aria-label="Replay the fourth attempt at capacity one" id="phantom-keys">
+<button type="button">Empty</button><button type="button">get 99</button><button type="button">put 1</button><button type="button">put 2</button><button type="button">get 1</button>
+</div>
+<svg role="img" id="phantom-drawing" aria-label="Replay the fourth attempt at capacity one" viewBox="0 0 340 220"></svg>
+<p class="output" aria-live="polite" id="phantom-note"></p>
+<figcaption>Each button includes the operations to its left. The saved code refreshes a key before looking it up. Try to find the first discrepancy while the return values still agree.</figcaption></figure>
+<div><h3>A miss that damages a later write</h3>
+<p>The last saved attempt passes the supplied example. Follow its two structures separately. On a miss, removing 99 from an empty list does nothing. Appending 99 creates a position for a key that has no value.</p>
+<p>The next eviction polls the front and asks the map to delete 99. That removal also does nothing. The write goes ahead anyway, so two values now fit in a one-entry cache.</p>
+<p><b>Fix the first divergence.</b> Look up the entry first. On a miss return immediately. On an update refresh the existing entry. Only an insertion can consume a slot.</p></div>
+</div>
+<details><summary>Repair the behaviour while keeping LinkedList</summary>
+<p>In the fourth attempt, replace the two methods with these. Boxing the key selects <code>remove(Object)</code>. A primitive argument would select <code>remove(int index)</code> and might remove a different element or fail.</p>
+<pre tabindex="0"><code>    public int get(int key) {
+        if (!cache.containsKey(key)) return -1;
+        keyList.remove(Integer.valueOf(key));
+        keyList.addLast(key);
+        return cache.get(key);
+    }
+
+    public void put(int key, int value) {
+        if (cache.containsKey(key)) {
+            keyList.remove(Integer.valueOf(key));
+        } else if (cache.size() == capacity) {
+            cache.remove(keyList.removeFirst());
+        }
+        cache.put(key, value);
+        keyList.addLast(key);
+    }</code></pre>
+<p>This version still searches for a list element on every hit. Try hitting the newest of 3,000 entries repeatedly. Even when the required order never changes, it can scan all 3,000 entries each time.</p></details>
+<h3 class="chapter" id="lru-links"><small>02 · Node identity</small>Move B without searching for it</h3>
+<p>The map must give us the object that already has links to its neighbours. Put permanent endpoints <b>H</b> and <b>T</b> around the real entries. Even a single node has a predecessor and a successor. The endpoints never appear in the map.</p>
+<div class="grid">
+<figure><strong>Choose a snapshot of get(B)</strong>
+<div class="bar" role="group" aria-label="Choose a snapshot of get(B)" id="splice-keys">
+<button type="button">Locate</button><button type="button">Detach</button><button type="button">Append</button><button type="button">Omit one write</button>
+</div>
+<svg role="img" id="splice-drawing" aria-label="Choose a snapshot of get(B)" viewBox="0 0 340 231"></svg>
+<p class="output" aria-live="polite" id="splice-note"></p>
+<figcaption>Upper arrows are next. Lower arrows are prev. In the detached view, only links reachable from the sentinels are drawn. The map still holds B throughout the move.</figcaption></figure>
+<div><h3>Six writes, two neighbourhoods</h3>
+<p>Take B out by connecting its neighbours in both directions. Write <code>A.next = C</code> and <code>C.prev = A</code> while B still identifies both. Then choose the node before T. Connect that node to B, B back to it, B to T and T back to B.</p>
+<p>The end changes during a move. Suppose B was already last. Reading <code>T.prev</code> before detaching it would give B itself. Read it afterwards or skip that move entirely.</p>
+<p class="try">Choose “Omit one write”. Start at B and take three steps backwards. Which write is missing?</p>
+<details><summary>Follow the wrong edge</summary><p>B → C → B → C. The second edge should run from C to A. Restore <code>node.next.prev = node.prev</code> during removal. A forward traversal alone passes even with this cycle.</p></details></div>
+</div>
+<h3 class="chapter" id="reference-solution"><small>03 · Reference solution</small>One lookup, then local changes</h3>
+<p>Start with H linked directly to T. A miss keeps both structures intact. Moving a known node changes the age of exactly that node and preserves the order of all others. A new node extends both structures. If the count exceeds capacity, <code>head.next</code> is the oldest by construction. Removing it and its mapping restores the size bound.</p>
+<details><summary>Read the complete Java implementation</summary>
+<pre tabindex="0"><code>import java.util.HashMap;
+import java.util.Map;
+
+class LRUCache {
+    private static class Node {
+        int key, value;
+        Node prev, next;
+
+        Node(int key, int value) {
+            this.key = key;
+            this.value = value;
+        }
+    }
+
+    private final int capacity;
+    private final Map&lt;Integer, Node&gt; cache = new HashMap&lt;&gt;();
+    private final Node head = new Node(0, 0);
+    private final Node tail = new Node(0, 0);
+
+    public LRUCache(int capacity) {
+        this.capacity = capacity;
+        head.next = tail;
+        tail.prev = head;
+    }
+
+    public int get(int key) {
+        Node node = cache.get(key);
+        if (node == null) return -1;
+        remove(node);
+        addMostRecent(node);
+        return node.value;
+    }
+
+    public void put(int key, int value) {
+        Node node = cache.get(key);
+        if (node != null) {
+            node.value = value;
+            remove(node);
+            addMostRecent(node);
+            return;
+        }
+        node = new Node(key, value);
+        cache.put(key, node);
+        addMostRecent(node);
+        if (cache.size() &gt; capacity) {
+            Node oldest = head.next;
+            remove(oldest);
+            cache.remove(oldest.key);
+        }
+    }
+
+    private void remove(Node node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
+
+    private void addMostRecent(Node node) {
+        Node previous = tail.prev;
+        previous.next = node;
+        node.prev = previous;
+        node.next = tail;
+        tail.prev = node;
+    }
+}</code></pre>
+<p>The dummy nodes use zero for convenience. A real key zero works because endpoint identity comes from the two fields. Removing a node always uses the object reference.</p></details>
+<p><b>Why average O(1)?</b> Only a fixed number of pointers and map entries change. Well-distributed keys give expected constant-time hashing with occasional resizing. Each live key adds one map entry and one node, so space is O(capacity).</p>
+<details><summary>Compare an access-ordered library implementation</summary>
+<pre tabindex="0"><code>class Cache extends java.util.LinkedHashMap&lt;Integer, Integer&gt; {
+    private final int limit;
+    Cache(int limit) {
+        super(16, 0.75f, true); // access order
+        this.limit = limit;
+    }
+    @Override protected boolean removeEldestEntry(
+            java.util.Map.Entry&lt;Integer, Integer&gt; eldest) {
+        return size() &gt; limit;
+    }
+}</code></pre>
+<p>Use <code>getOrDefault(key, -1)</code> and <code>put</code> as the model for sequential calls. With default insertion order, put 1, put 2, read 1, put 3 at capacity two incorrectly discards 1. With access order, the victim is 2.</p>
+<p>Sharing this cache between threads changes the problem. A successful read can rewrite links. A shared read lock would permit those moves to race. Protect the entire lookup and move together if the design requires one exact order.</p></details>
 <h3>Check more than the returned value</h3>
 <p>Read the list forwards and backwards. Each map key should reach exactly one live node and the counts should agree. At capacity two, insert A, insert B, then change B’s value. Check that A is still present before adding another key. Code that evicts the oldest entry before checking whether B exists will already have lost A.</p>
-<details><summary>Where does the constant-time claim come from?</summary><p>With direct references, unlinking and appending change a bounded number of pointers. A hash map usually gives expected constant-time lookup, with occasional resizing and possible collisions. Searching a LinkedList by value on every hit makes the overall operation linear instead.</p></details>
+<p>For each forward edge, follow the reverse edge immediately. It must return to the same object. Bound the traversal by the map size plus the endpoints to catch loops. For a black-box test, run the same generated operations against the two implementations and compare every read. A local Java 21 check of the reference implementation matched an access-ordered map over 50,000 operations across capacities 1–5. This is a local comparison, with no online submission.</p>
+<h3 class="chapter" id="lru-revisions"><small>04 · Revision history</small>Which change fixed which failure?</h3>
+<p>Four local Java snapshots from 18 October 2026. The original attempts are preserved below. The repaired methods and reference implementation above are separate examples. The exercise remains in revision.</p>
+<details><summary>1 · A stack chooses the wrong end</summary>
+<p>Separating lookup and order is useful. First address the missing HashMap import, use a no-argument Stack constructor and <code>push</code>, return the lookup and assign the capacity field. With the field left at zero, the first put pops an empty stack. Even after those repairs, inserting 1, 2 and 3 with two slots pops 2. The oldest key was 1.</p>
+<pre tabindex="0"><code>/*
+ * @lc app=leetcode id=146 lang=java
+ *
+ * [146] LRU Cache
+ */
+import java.util.Stack;
+
+// @lc code=start
+class LRUCache {
+
+    private int capacity;
+    private Stack&lt;Integer&gt; keyStack;
+    private HashMap&lt;Integer,Integer&gt; cache;
+
+    public LRUCache(int capacity) {
+        keyStack = new Stack&lt;&gt;(2);
+        cache = new HashMap&lt;&gt;(capacity);
+    }
+
+    public int get(int key) {
+        cache.getOrDefault(key, -1);
+    }
+
+    public void put(int key, int value) {
+        if (cache.size() &gt;= capacity) {
+            cache.remove(keyStack.pop());
+        }
+        cache.put(key, value);
+        keyStack.put(key);
+    }
+}
+
+/**
+ * Your LRUCache object will be instantiated and called as such:
+ * LRUCache obj = new LRUCache(capacity);
+ * int param_1 = obj.get(key);
+ * obj.put(key,value);
+ */
+// @lc code=end</code></pre></details>
+<details><summary>2 · Constructor arguments and shadowed fields</summary>
+<p>The reported input starts with capacity two, puts 1 and 2, reads 1, puts 3, reads 2, puts 4 and reads 1, 3 and 4. Compilation fails before the first operation. LinkedList accepts a collection or no argument. Spelling out the generic type cannot add a capacity constructor. Declaring new variables hides both fields, leaving them null. The method also discards its return value.</p>
+<pre tabindex="0"><code>/*
+ * @lc app=leetcode id=146 lang=java
+ *
+ * [146] LRU Cache
+ */
+import java.util.LinkedList;
+import java.util.HashMap;
+
+// @lc code=start
+class LRUCache {
+
+    private int capacity;
+    private LinkedList&lt;Integer&gt; keyList;
+    private HashMap&lt;Integer,Integer&gt; cache;
+
+    public LRUCache(int capacity) {
+        LinkedList&lt;Integer&gt; keyList = new LinkedList&lt;&gt;(capacity);
+        HashMap&lt;Integer,Integer&gt; cache = new HashMap&lt;&gt;(capacity);
+    }
+
+    public int get(int key) {
+        cache.getOrDefault(key, -1);
+    }
+
+    public void put(int key, int value) {
+        if (cache.size() &gt;= capacity) {
+            cache.remove(keyList.pollFirst());
+        }
+        cache.put(key, value);
+        keyList.add(key);
+    }
+}
+
+/**
+ * Your LRUCache object will be instantiated and called as such:
+ * LRUCache obj = new LRUCache(capacity);
+ * int param_1 = obj.get(key);
+ * obj.put(key,value);
+ */
+// @lc code=end</code></pre><p>Initialize the instance fields directly.</p><pre tabindex="0"><code>public LRUCache(int capacity) {
+    this.capacity = capacity;
+    this.keyList = new LinkedList&lt;&gt;();
+    this.cache = new HashMap&lt;&gt;(capacity);
+}</code></pre></details>
+<details><summary>3 · Why did get(1) return −1?</summary>
+<p>The constructor now assigns both collections. Passing 2 to HashMap configures allocation. The separate capacity field still holds zero. On the first put, polling an empty list returns null and the map has nothing to remove. On the second put, the same size check succeeds and removes 1. The lookup accurately reports that earlier loss.</p>
+<pre tabindex="0"><code>/*
+ * @lc app=leetcode id=146 lang=java
+ *
+ * [146] LRU Cache
+ */
+import java.util.LinkedList;
+import java.util.HashMap;
+
+// @lc code=start
+class LRUCache {
+
+    private int capacity;
+    private LinkedList&lt;Integer&gt; keyList;
+    private HashMap&lt;Integer,Integer&gt; cache;
+
+    public LRUCache(int capacity) {
+        this.keyList = new LinkedList&lt;&gt;();
+        this.cache = new HashMap&lt;&gt;(capacity);
+    }
+
+    public int get(int key) {
+        return cache.getOrDefault(key, -1);
+    }
+
+    public void put(int key, int value) {
+        if (cache.size() &gt;= capacity) {
+            cache.remove(keyList.pollFirst());
+        }
+        cache.put(key, value);
+        keyList.add(key);
+    }
+}
+
+/**
+ * Your LRUCache object will be instantiated and called as such:
+ * LRUCache obj = new LRUCache(capacity);
+ * int param_1 = obj.get(key);
+ * obj.put(key,value);
+ */
+// @lc code=end</code></pre></details>
+<details><summary>4 · The supplied example passes. Three shorter histories fail.</summary>
+<p>The supplied lookups returned 1, −1, −1, 3, 4 in the recorded local run. A miss at capacity one exposes the extra key in the <a href="#lru-corruption">replay</a>. With two slots, writing 1, 2, 2 evicts 1 unnecessarily. Writing 1, 1, 2, 3, 4 leaves 2 present because a duplicate 1 consumes the next eviction.</p>
+<pre tabindex="0"><code>/*
+ * @lc app=leetcode id=146 lang=java
+ *
+ * [146] LRU Cache
+ */
+import java.util.LinkedList;
+import java.util.HashMap;
+
+// @lc code=start
+class LRUCache {
+
+    private int capacity;
+    private LinkedList&lt;Integer&gt; keyList;
+    private HashMap&lt;Integer,Integer&gt; cache;
+
+    public LRUCache(int capacity) {
+        this.capacity = capacity;
+        this.keyList = new LinkedList&lt;&gt;();
+        this.cache = new HashMap&lt;&gt;(capacity);
+    }
+
+    public int get(int key) {
+        keyList.remove(new Integer(key));
+        keyList.add(key);
+        return cache.getOrDefault(key, -1);
+    }
+
+    public void put(int key, int value) {
+        if (cache.size() &gt;= capacity) {
+            cache.remove(keyList.pollFirst());
+        }
+        cache.put(key, value);
+        keyList.add(key);
+    }
+}
+
+/**
+ * Your LRUCache object will be instantiated and called as such:
+ * LRUCache obj = new LRUCache(capacity);
+ * int param_1 = obj.get(key);
+ * obj.put(key,value);
+ */
+// @lc code=end</code></pre></details>
+<p class="try">A two-entry cache holds 7 then 8. Update one of them, miss on 6 and insert 9. Which update keeps 7 alive, and why could a stack pass this test by accident?</p>
+<details><summary>Reason from the final order</summary><p>Updating 7 makes 8 oldest. Missing on 6 changes nothing. Inserting 9 removes 8. A stack that still has 8 at its top could happen to evict 8 too. Now update 8 instead. A correct cache evicts 7, while popping 8 fails. Also check immediately after the update that both keys remain present, using a separate test so the reads do not affect the first case.</p></details>
+<p class="sources">Java contracts · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedList.html">LinkedList</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html">HashMap</a> · <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html">LinkedHashMap</a> · <a href="#lru-replay">Replay the opening case</a></p>
 </section>
 <script>
 (()=>{
@@ -115,6 +449,42 @@ choices('cache',i=>{
  paint('cache',d,'Oldest to newest '+[...order].map(k=>k+' holds '+data[k]).join(', ')+'. '+story,story);
 });
 
+choices('phantom',i=>{
+ const list=['','99','99 1','1 2','2 1'][i],keys=['','','1','1 2','1 2'][i],ideal=['','','1','2','2'][i];
+ const labels=['Saved list','Saved map','Expected keys'];
+ let d='';
+ [list,keys,ideal].forEach((items,j)=>{
+  const y=10+j*58;
+  d+=t(5,y+27,labels[j]);
+  if(!items)d+=t(169,y+27,'Empty',muted);
+  else items.split(' ').forEach((k,m)=>{
+   const x=161+80*m,bad=k==='99'||(i>2&&k==='1');
+   d+=box(x,y,70,42,bad?'#ffe0c5':'#d4eee4')+t(x+35,y+28,k+(bad?' !':''),bad?rust:teal,18,'middle');
+  });
+ });
+ const words=['Both structures start empty.','The miss returns −1 but 99 has joined the list.','The map has one key. The list already has two.','Eviction removes 99 from the list and nothing from the map.','The saved code returns 10 for key 1. A correct cache returns −1.'][i];
+ d+=t(5,206,['Capacity = 1','Both return −1','Key 1 holds 10','Key 2 holds 20','10 returned · expected −1'][i],ink,16);
+ paint('phantom',d,'List '+(list||'empty')+'. Map '+(keys||'empty')+'. Expected '+(ideal||'empty')+'. '+words,words);
+});
+choices('splice',i=>{
+ const nodes=['HABCT','HACT','HACBT','HACBT'][i];
+ const step=272/(nodes.length-1);
+ let d=t(8,20,'next →',blue)+t(332,20,'← prev',teal,15,'end');
+ [...nodes].forEach((k,j)=>{
+  const x=34+step*j;
+  d+=box(x-21,57,42,60,k==='B'?'#cceade':'HT'.includes(k)?'#dae3ec':'white')+t(x,93,k,ink,19,'middle');
+  if(j){
+   const left=x-step+23,right=x-23;
+   d+=line('M'+left+' 74H'+right+'m-5 -4 5 4 -5 4',blue);
+   if(i===3&&k==='C')d+=line('M170 120V153H238V120m-5 6 5 -6 5 6',rust,true);
+   else d+=line('M'+right+' 102H'+left+'m5 -4 -5 4 5 4',teal);
+  }
+ });
+ if(i===1)d+=box(149,137,42,39,'#cceade')+t(170,163,'B',teal,19,'middle');
+ d+=t(7,209,i===1?'Detached B · map entry retained':i===3?'Inspect C.prev':'Map B → same node B',i===3?rust:ink,16);
+ const msg=['Look up B. Its previous node is A and its next node is C.','H, A, C, T are still linked in both directions. B waits to be appended.','A, C, B. The last real node is now B.','A, C, B forwards. Follow the dashed reverse link from C.'][i];
+ paint('splice',d,msg+(i===3?' C.prev points to B.':''),msg);
+});
 })();
 </script>
 </body>

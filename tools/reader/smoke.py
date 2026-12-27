@@ -385,6 +385,8 @@ def run(browser):
         )
         assert find("#lesson-recall").is_hidden() and find("#topic-progress").is_hidden()
         assert find("#trail").inner_text() == link.inner_text()
+        assert frame.locator("svg").count() and frame.locator("button").count()
+        assert frame.locator("article.reference").count() == 0
         find("#library").press("Enter")
         expect(find("#reader")).to_be_hidden()
     find("#references summary").press("Enter")
@@ -396,7 +398,9 @@ def run(browser):
         if lesson.endswith(".md"):
             intro = frame.locator('section[data-lesson="' + number + '"]')
             assert intro.get_attribute("id") == topics[number]["href"].split("#")[1]
-            assert intro.locator("svg").count() and intro.locator(".read-reference").count() == 1
+            assert intro.locator("svg").count() and intro.locator("button").count(), lesson
+            assert frame.locator(".read-reference,article.reference").count() == 0
+            assert frame.locator('a[download$=".md"]').count() == 1
             assert find("#topic-progress").is_visible()
         if lesson not in checked_images:
             broken = frame.locator("img").evaluate_all("""async images => {
@@ -417,21 +421,53 @@ def run(browser):
         assert frame.locator(menu).input_value() == f"#topic-{origin:02}"
 
     check_exercises(reader, catalog, arrived)
+    # Links between sections of the same file must switch topic context too.
     reader.evaluate("routeTo(36)")
     arrived(36)
-    drawing = frame.locator('a[download$=".svg"]').first
-    with reader.expect_download() as pending:
-        drawing.click()
-    download = pending.value
-    lesson = BOOK.parent / topics["36"]["href"].split("#")[0]
-    source = lesson.parent / "assets" / lesson.stem / download.suggested_filename
-    assert download.path().read_bytes() == source.read_bytes()
-    zoom = frame.locator(".zoom-toggle").first
-    zoom.press("Enter")
-    pane = frame.locator(".diagram-scroll").first
-    assert pane.evaluate("p => p.scrollWidth > p.clientWidth")
-    zoom.press("Space")
-    assert pane.evaluate("p => p.scrollWidth === p.clientWidth")
+    frame.locator('a[href="#topic-37"]').first.click()
+    arrived(37)
+    reader.evaluate("routeTo(65)")
+    arrived(65)
+    frame.locator('a[href="#investigation-workflow"]').first.click()
+    reader.wait_for_function("active === 93 && frame.dataset.section === 'investigation-workflow'")
+    assert find("#trail").inner_text().endswith(topics["93"]["title"])
+
+    reader.evaluate("routeTo(72)")
+    arrived(72)
+    frame.locator('a[href$="workflows.md#safe-result-handling"]').click()
+    reader.wait_for_function("active === 73 && frame.dataset.section === 'safe-result-handling'")
+    frame.locator('a[href$="operations.md#guide-78"]').evaluate("link => link.closest('details').open = true")
+    frame.locator('a[href$="operations.md#guide-78"]').click()
+    reader.wait_for_function("active === 78 && frame.dataset.section === 'guide-78'")
+
+    # Exercise the visual lesson in its real phone frame and preserve its state across jumps.
+    reader.evaluate("routeTo(56)")
+    arrived(56)
+    expect(frame.locator("#writer")).to_have_attribute("aria-label", "Bank’s code, Uncommitted. Alice RM400, Bob RM200, total RM600.")
+    expect(frame.locator("#observer")).to_contain_text("RM700")
+    frame.get_by_role("button", name="Split commits").press("Enter")
+    expect(frame.locator("#observer")).to_contain_text("RM600")
+    frame.get_by_role("button", name="Roll back").press("Space")
+    expect(frame.locator("#observer")).to_contain_text("RM700")
+    frame.locator('nav a[href="#5-choose-a-concurrency-tool"]').click()
+    reader.wait_for_function("frame.dataset.section === '5-choose-a-concurrency-tool'")
+    frame.get_by_role("button", name="Guard the update").press("Enter")
+    expect(frame.locator("#timeline")).to_contain_text("0 rows")
+    expect(frame.locator("#inventory")).to_contain_text("1 + 2 = 3")
+    frame.get_by_role("button", name="Serializable").press("Space")
+    expect(frame.locator("#timeline")).to_contain_text("40001")
+    reader.go_back()
+    arrived(56)
+    expect(frame.get_by_role("button", name="Roll back")).to_have_attribute("aria-pressed", "true")
+    assert frame.locator("body").evaluate("b => b.scrollWidth <= b.ownerDocument.documentElement.clientWidth")
+    frame.locator("details.lesson-files summary").press("Enter")
+    lesson = BOOK.parent / topics["56"]["href"].split("#")[0]
+    for path in (lesson, lesson.parent / "assets" / lesson.stem / "transaction-atomicity.svg"):
+        with reader.expect_download() as pending:
+            frame.locator(f'a[download="{path.name}"]').click()
+        download = pending.value
+        assert download.suggested_filename == path.name
+        assert download.path().read_bytes() == path.read_bytes()
 
     # Simulate closing a new page before its frame has signalled readiness.
     reader.evaluate("""() => {

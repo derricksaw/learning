@@ -5,7 +5,7 @@ Open [learning-path.html](../../learning-path.html) directly in a browser with J
 ## What to edit
 
 - [learning-path.md](../../learning-path.md) owns the subjects, topics, short routes, exercise links and future outlines. The first link in each topic title identifies the source lesson and its section. Keep the IDs stable. Each route’s last cell holds a plain-text prompt and a sample response in `<details><summary>Compare a reply</summary><p>…</p></details>`. The reader reveals the response only on request.
-- Edit the linked lesson for its content. HTML lessons include their own styles, scripts and diagrams. Markdown lessons use Pandoc, [markdown.css](markdown.css) and embedded images.
+- Edit the linked lesson for its content. HTML lessons include their own styles, scripts and diagrams. For a Markdown note with a visual edition, edit its linked HTML too. Only plain Markdown uses the fallback layout in [markdown.css](markdown.css).
 - [reader.html](reader.html), [reader.css](reader.css) and [reader.js](reader.js) control browsing and navigation. Lessons run in a sandboxed frame. The parent handles history and bookmarks. No server is required.
 - [recall.json](recall.json) holds one public question and worked answer for each available topic, keyed by unpadded ID. Use a concrete new case. Keep the question self-contained and the reasoning hidden until the learner reveals it. Check the example against its linked lesson. The builder verifies coverage, unique prompts and lengths of at most 240 and 500 characters respectively. For an exercise, [recall.js](recall.js) uses the existing setup, task and reasoning check.
 - The practice map refers to the [requirements index](../../practice/order-service/requirements/README.md). Each mapped topic has a visible **Order Lab** row just below its heading or introduction. HTML links use the full GitHub URL so a separately downloaded note works. Markdown uses a relative link to the same brief. In the reader the links open an offline quick start in a dialog. The Practice button in the toolbar uses the numbered topic. A link further down the page follows the section containing the link.
@@ -17,9 +17,9 @@ Add the requirement to the application index, the practice map and the quick sta
 
 ## Visual lessons and references
 
-A Markdown note can link once, in a paragraph of its own, to a standalone lesson at `assets/<note-name>/walkthrough.html`. Each numbered topic gets a direct child of `body` such as `<section data-lesson="44">`. Give it an `h2`, an introductory paragraph and its own teaching content. Scope styles to the section and put the script after the sections. Keep it self-contained. The builder moves the numbered anchor and Order Lab row into this lesson and links back to the detailed Markdown at its original position. The full notes, diagrams and source downloads remain available. The standalone title can be an `h1` in the first section.
+A Markdown note can link once, in a paragraph of its own, to a standalone lesson at `assets/<note-name>/walkthrough.html`. Each numbered topic gets a direct child of `body` such as `<section data-lesson="44">`. Give it an `h2`, an introductory paragraph and its own teaching content. Scope styles to the section and put the script after the sections. Keep it self-contained. Write the full lesson here, including the reasoning behind the example, a changed case, a failure or limit and a chance to try it independently. The builder uses this page throughout, places each numbered anchor on the matching section and inserts its Order Lab row after the opening paragraph. Leave the numbered IDs for the builder and preserve incoming subsection targets on the relevant content. The builder checks links against the finished reader. It adds a collapsed list of offline Markdown, SVG and draw.io downloads at the end. [edition.css](edition.css) styles these additions. The standalone title can be an `h1` in the first section.
 
-The six unnumbered entries in `#references` in `reader.html` point to indexed files using `data-file`. Their links use stable fragments such as `#reference-sql`. The reader opens them without a topic number or progress controls. A Markdown reference has a single unnumbered walkthrough section. Adding a reference with new Mermaid source requires the diagram render described below.
+The six unnumbered entries in `#references` in `reader.html` point to indexed files using `data-file`. Their links use stable fragments such as `#reference-sql`. The reader opens them without a topic number or progress controls. A Markdown reference has a single unnumbered walkthrough section. A visual edition owns its own inline diagrams. Mermaid blocks in the downloadable source need no browser render.
 
 ## Personal progress
 
@@ -50,7 +50,7 @@ The second command does not write files. It checks topic numbers, titles and anc
 
 ## Diagrams and browser checks
 
-The normal build reuses the embedded SVG for each unchanged Mermaid block after checking the source and image digest. A clean checkout contains that cache in the book. For a missing book, a new diagram or an intentional rerender, use a local copy of `mermaid.min.js`. The renderer uses Mermaid 11.12.0, Python Playwright and Chromium. It blocks network requests. Font availability and browser versions can affect SVG geometry.
+Only a plain Markdown lesson without a visual edition needs the Mermaid renderer. In that case the build reuses the embedded SVG for each unchanged Mermaid block after checking the source and image digest. For a missing book, a new diagram or an intentional rerender, use a local copy of `mermaid.min.js`. The renderer uses Mermaid 11.12.0, Python Playwright and Chromium. It blocks network requests. Font availability and browser versions can affect SVG geometry.
 
 For example, with Pandoc, Python and npm installed, a temporary environment is enough for a full rebuild.
 
@@ -66,4 +66,4 @@ python tools/reader/build.py --check
 python tools/reader/smoke.py
 ```
 
-[smoke.py](smoke.py) needs only Python Playwright and Chromium alongside the built file. It uses an isolated browser context, serves the file from memory at a test URL and rejects other requests. It checks navigation to every topic, route order, cross-tab bookmarks, mobile topic menus, diagram enlargement opening each exercise, separate progress, and returning to an unfinished answer. It does not contact GitHub or start Order Lab. Both scripts prefer a system `chromium` executable when one is available.
+[smoke.py](smoke.py) needs only Python Playwright and Chromium alongside the built file. It uses an isolated browser context, serves the file from memory at a test URL and rejects other requests. It checks navigation to every topic, route order, cross-tab bookmarks, mobile topic menus, interactive diagrams, source downloads, opening each exercise, separate progress, and returning to an unfinished answer. It does not contact GitHub or start Order Lab. Both scripts prefer a system `chromium` executable when one is available.

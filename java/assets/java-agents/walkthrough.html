@@ -35,14 +35,36 @@ body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-
 .wl .st{font:680 .81rem/1.2 system-ui;color:var(--teal);text-transform:uppercase;letter-spacing:.09em}
 .wl code{font-size:.91em;overflow-wrap:anywhere}
 @media(max-width:740px){.wl .grid{grid-template-columns:1fr;gap:18px;margin-top:16px}.wl .grid figure{padding:11px}.wl .lead{font-size:1.03em}.wl button{font-size:.86rem}.wl .bar{gap:5px}.wl details{padding:11px 13px}.wl h2{font-size:2.03rem}}
+.wl nav{border-block:1px solid var(--line);display:flex;flex-wrap:wrap;gap:7px 20px;padding:12px 0;margin:18px 0 26px;font:650 .89rem/1.5 system-ui}
+.wl a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
+.wl a:hover{color:var(--fire)}
+.wl :is(h2,h3,div)[id]{scroll-margin-top:18px}
+.wl .chapter{margin:clamp(38px,5vw,70px) 0 18px;border-top:1px solid var(--line);padding-top:24px;font:500 clamp(1.65rem,3.6vw,2.42rem)/1.14 Georgia,serif;letter-spacing:-.022em}
+.wl .chapter small{display:block;color:var(--teal);font:700 .78rem/1.6 system-ui;letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px}
+.wl pre{font:normal .91rem/1.57 ui-monospace,monospace;overflow:auto;background:#152b43;color:#f1f6ff;padding:16px;border-radius:8px;tab-size:4}
+.wl pre code{font:inherit;overflow-wrap:normal;background:transparent;color:inherit}
+.wl ol,.wl ul{padding-left:1.3em;max-width:76ch}
+.wl li+li{margin-top:.6em}
+.wl .rule{font:500 clamp(1.19rem,2vw,1.42rem)/1.4 Georgia,serif;border-left:4px solid var(--teal);padding:4px 16px;max-width:58ch;margin:1.3em 0}
+.wl .sources{color:#365365;font-size:.9em;border-top:1px solid var(--line);margin-top:2em;padding-top:1em}
+.wl h4{margin:1.3em 0 .3em}
+.wl :where(details,figure){min-width:0}
+.wl .grid figure{align-self:start}
+.wl .grid>div>:last-child{margin-bottom:0}
+.wl .grid>div>:first-child{margin-top:0}
+.wl .st{margin-bottom:8px}
+.wl .standalone-title+.st{display:none}
+@media(min-width:741px){.wl .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
 <body class="standalone">
 <section class="wl">
 <h1 class="standalone-title">Java agents in a running application</h1>
 <div class="st">Instrumentation</div>
-<h2>Did the method run, or did we miss it?</h2>
+<h2 id="agent-opening">Did the method run, or did we miss it?</h2>
 <p class="lead">The invoice endpoint produced two PDFs. The new tracing agent recorded only one call to render(). Someone suspects a cached response. What else could explain the gap?</p>
+<nav aria-label="Jump to an explanation"><a href="#jvm-instrumentation">Install a hook</a> <a href="#agent-cover">Test both prices</a> <a href="#agent-report">Read the report</a> <a href="#agent-prod">Find a missing call</a></nav>
+<p class="rule">Keep three events separate. The JVM starts the agent. A transformer changes a class definition. A later invocation executes the instructions inside that definition.</p>
 <div class="grid">
 <figure>
 <strong>Change the moment the hook takes effect</strong>
@@ -61,13 +83,99 @@ body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-
 <p>Choose <b>Revisit the class</b>. A capable agent requests retransformation of a modifiable class. Only new method invocations enter the new code. Choose <b>Call in flight</b> to see why a slow invocation that ends after the change can still be absent.</p>
 </div>
 </div>
+<h3 class="chapter" id="jvm-instrumentation"><small>01 · JVM instrumentation</small>What runs once? What runs per call?</h3>
+<p>Our renderer is compiled into a class file inside the application JAR. A Java agent is another JAR. Putting it on the classpath alone does not ask the JVM to start it. For startup instrumentation, the launcher reads the agent’s manifest and invokes the nominated class before the application’s main method.</p>
+<pre tabindex="0"><code>java -javaagent:monitor.jar=renderer -jar invoices.jar</code></pre>
+<div class="grid">
+<figure><strong>Follow one renderer class</strong>
+<div class="bar" role="group" aria-label="Follow one renderer class" id="hook-keys">
+<button type="button">Launch</button><button type="button">Define</button><button type="button">Enter twice</button><button type="button">Skip class</button>
+</div>
+<svg role="img" id="hook-drawing" aria-label="Follow one renderer class" viewBox="0 0 340 248"></svg>
+<p class="output" aria-live="polite" id="hook-note"></p>
+<figcaption>Solid rows show the currently installed instructions. The original JAR stays on disk. “Skip class” repeats the two calls with the class excluded by a filter.</figcaption></figure>
+<div><h3>One JVM, two kinds of code</h3>
+<p>The JVM passes an options string and an <code>Instrumentation</code> object to <code>premain</code>. The agent interprets the options and registers a <code>ClassFileTransformer</code>. After startup returns, the registration stays in effect.</p>
+<p>When the JVM defines an eligible class, the transformer receives compiled bytes and can return a new byte array. Returning null leaves that stage unchanged. Our example inserts a call to a recorder at the method’s entry. The same instrumented method body can then run thousands of times.</p>
+<p>Classes can load during initialization too. Installing at startup helps only when the relevant definition passes the installed transformer or is revisited successfully.</p></div>
+</div>
+<details><summary>Inspect the Java entry points and retransformation checks</summary>
+<p>Illustrative manifest for an agent that supports both startup and dynamic attachment.</p>
+<pre tabindex="0"><code>Premain-Class: example.Monitor
+Agent-Class: example.Monitor
+Can-Retransform-Classes: true</code></pre>
+<p>These Java fragments assume an agent-specific <code>RendererTransformer</code> and a correctly identified target class. The transformer implements the bytecode rewrite. The example omits matching logic and error handling.</p>
+<pre tabindex="0"><code>public static void premain(String args, Instrumentation inst) {
+    inst.addTransformer(new RendererTransformer(args));
+}
+
+public static void agentmain(String args, Instrumentation inst)
+        throws UnmodifiableClassException {
+    if (!inst.isRetransformClassesSupported()) {
+        inst.addTransformer(new RendererTransformer(args));
+        return; // future definitions only
+    }
+    inst.addTransformer(new RendererTransformer(args), true);
+    Class&lt;?&gt; renderer = findLoadedRenderer(inst);
+    if (renderer != null &amp;&amp; inst.isModifiableClass(renderer)) {
+        inst.retransformClasses(renderer);
+    }
+}</code></pre>
+<p>Both entry points also have one-argument forms taking the options string. A loaded class is identified by name and defining class loader. Select the right copy. Dynamic loading depends on VM support and runtime policy. A capable transformer can participate when retransformation is requested. A registered transformer alone cannot change a running frame.</p>
+<p>For each class transformation the JVM applies a defined transformer order. An agent may see bytes changed by an earlier step. A retransformation can reuse prior output from non-capable transformers. Verify all agents together on the actual launch configuration.</p></details>
+<h3>Where does the interception happen?</h3>
+<p>Suppose an external caller goes through a Spring proxy to <code>invoice()</code>. That method calls <code>this.render()</code>. A proxy guarding entry to render can miss the internal call because the receiver is the object itself. A hook inserted into render’s body runs whenever that body executes, including this call. Draw the receiver and place a dot at each observation point.</p>
+<h3 class="chapter" id="agent-cover"><small>02 · JaCoCo</small>What survives a second execution?</h3>
+<p>The invoice includes a delivery charge. Express costs 15 and standard costs 5. The team wants to know if the tests reached both returns. Replace the tracing agent with a coverage agent in the JVM running this code. The information left behind changes.</p>
+<div class="grid">
+<figure><strong>Accumulate hits until reset</strong>
+<div class="bar" role="group" aria-label="Accumulate hits until reset" id="fees-keys">
+<button type="button">Reset</button><button type="button">Express</button><button type="button">Standard</button><button type="button">Bad assertion</button>
+</div>
+<svg role="img" id="fees-drawing" aria-label="Accumulate hits until reset" viewBox="0 0 340 260"></svg>
+<p class="output" aria-live="polite" id="fees-note"></p>
+<figcaption>Press Express twice, then Standard. Each button adds a call except Reset. “Bad assertion” executes express and expects 5. The drawing models selected paths, not exact generated bytecode.</figcaption></figure>
+<div><h3>Read a flag as “ever reached”</h3>
+<pre tabindex="0"><code>int deliveryFee(boolean express) {
+    if (express) return 15;
+    return 5;
+}</code></pre>
+<p>Imagine a boolean per exit. Running the inserted instruction sets <code>probes[id] = true</code>. Repeating the same path writes true again. You cannot recover visit counts, ordering or elapsed time from those bits.</p>
+<p>JaCoCo chooses probes by analysing bytecode control flow, including exits and selected edges entering joins. Extra probes around lines with calls can narrow uncertainty when an exception stops a path. The agent does not need a probe for every source line.</p></div>
+</div>
 <p class="try">A coverage tool marks the method as executed. Did the test prove the document contained the correct total?</p>
 <details><summary>Separate execution from evidence of correctness</summary>
 <p>A coverage probe shows that execution reached a point. An incorrect tax calculation could execute every line too. Assert the total in the generated document. To check a conditional discount, try a case on each side of its threshold and verify the resulting amounts.</p>
 </details>
-<h3>How would you check in a service?</h3>
+<h3 class="chapter" id="agent-report"><small>03 · Reconstruct the report</small>Why a recording needs its build</h3>
+<p>Launch the target application with the JaCoCo agent, or let the Maven integration prepare the agent arguments for the forked test JVM. The command below assumes both JARs are available. Drive the code and collect execution data, normally dumped at JVM exit with the file configuration.</p>
+<pre tabindex="0"><code>java -javaagent:jacocoagent.jar=destfile=coverage.exec -jar invoices.jar</code></pre>
+<div class="grid">
+<figure>
+<svg role="img" viewBox="0 0 340 249" aria-label="Execution data and original class files both feed report analysis. Optional source text enables highlighting.">
+<g font-size="15" text-anchor="middle" fill="#152b43">
+<rect x="4" y="6" width="157" height="61" rx="7" fill="#d5e8fb"/><text x="82" y="30">coverage.exec</text><text x="82" y="51">recorded flags</text>
+<rect x="179" y="6" width="157" height="61" rx="7" fill="#cceade"/><text x="258" y="30">Original .class</text><text x="258" y="51">control flow</text>
+<path d="M82 67V86H258V67M170 86V109m-6 -6 6 6 6 -6" stroke="#415a6e" stroke-width="2" fill="none"/>
+<rect x="60" y="112" width="220" height="42" rx="7" fill="#152b43"/><text x="170" y="138" fill="white">Report analysis</text>
+<path d="M170 154V201m-6 -6 6 6 6 -6M37 178H163m-5 -5 5 5 -5 5" fill="none" stroke="#415a6e" stroke-width="2"/>
+<rect x="3" y="165" width="124" height="26" fill="#eff5f4"/><text x="65" y="183">Source text</text>
+<rect x="36" y="204" width="268" height="40" rx="7" fill="white"/><text x="170" y="230">Readable HTML report</text>
+</g></svg>
+<figcaption>Match each recording to the original compiled classes from that build. A fresh compile of apparently identical source can produce different bytes. Line mapping needs debug line information.</figcaption>
+</figure>
+<div><h3>Work backwards from a return</h3>
+<p>In a straight path, multiply a price by quantity, add the fee, then return. An exit probe can establish that both earlier operations ran. If an earlier operation throws before the probe, the same inference may be impossible.</p>
+<p>A method counts as executed when any instruction ran. A class counts when a method ran. A line may be partially covered if some mapped instructions were missed. Branch coverage separately asks which decisions of an <code>if</code> or <code>switch</code> ran. JaCoCo excludes exception handling from that branch counter.</p></div>
+</div>
+<p class="try">The HTTP test passes and the report shows the client call. Every line of the renderer is still uncovered. Which two files would you find first?</p>
+<details><summary>Locate the process before inspecting the source</summary><p>If the test launches a separate server, look for its own execution data and matching server class files. The runner’s coverage agent only observes the runner JVM. Verify server startup flags and filters too. If both calls run inside one process, check for excluded classes, a mismatched build, a reset or a recording collected before the call finished.</p></details>
+<h3 class="chapter" id="agent-prod"><small>04 · Trace a missing invocation</small>Leave a check at each handoff</h3>
+<p>For production timing, a tracing agent such as OpenTelemetry can instrument supported HTTP and database calls. A custom renderer needs a matching integration or an explicit span. For a slow invoice, record duration and parent context. For CPU cost, profile the process. For test reachability, keep the coverage report.</p>
 <p>Confirm that the active JVM loaded the agent, that its transformer matched the right class and class loader, and that a controlled call produced a local observation. If the event exists locally but the tracing backend has no record, inspect sampling, buffering and exporter failures before changing application code.</p>
 <details><summary>The renderer runs in a separate worker JVM. Can the web agent count its calls?</summary><p>The hook exists only in the JVM that loaded the instrumented class. Instrument the worker or read evidence it already emits. Pass a job identifier across the queue so one web request can be matched to the right worker calls.</p></details>
+<p>Budget for CPU on each call, memory for buffers and threads for export. A startup agent that fails to initialize can prevent the JVM starting the app. Test startup and error paths, then compare throughput, memory and tail latency with the same workload and agents enabled or disabled. Treat an agent as trusted code running with the process’s privileges.</p>
+<p class="sources">The commands and Java fragments are illustrative and have not been run here. · <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.instrument/java/lang/instrument/package-summary.html">Java agent specification</a> · <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.instrument/java/lang/instrument/Instrumentation.html">Instrumentation</a> · <a href="https://www.jacoco.org/jacoco/trunk/doc/flow.html">JaCoCo probes</a> · <a href="https://www.jacoco.org/jacoco/trunk/doc/counters.html">Counters</a> · <a href="https://opentelemetry.io/docs/zero-code/java/agent/">OpenTelemetry</a> · <a href="#agent-opening">Back to the calls</a></p>
 </section>
 <script>
 (()=>{
@@ -113,6 +221,34 @@ choices('weave',i=>{
  paint('weave',d,words,words);
 });
 
+choices('hook',i=>{
+ const changed=i===1||i===2, count=i===2?2:0;
+ let d=t(7,21,'Disk · Renderer.class',muted)+box(7,34,326,35,'white')+t(17,57,'render → produce PDF');
+ d+=line('M170 70V107m-5 -6 5 6 5 -6',muted,true)+t(7,96,'Class definition',muted,14);
+ d+=box(7,113,326,40,changed?'#cceade':'white')+t(17,139,['Pending','record() → produce PDF','record() → produce PDF','render → produce PDF'][i],changed?teal:ink);
+ d+=t(7,188,'Transformer visits',blue)+t(330,188,i?1:0,blue,18,'end')+t(7,226,'Recorded entries',teal)+t(330,226,count,teal,18,'end');
+ const msg=['The agent has registered. The renderer has yet to load.','One transformer visit installs the hook. No call has entered yet.','One visit, two recorded entries. Both calls use the installed code.','One visit, zero recorded entries. The transformer declined this class. Both calls ran.'][i];
+ paint('hook',d,msg,msg);
+});
+let flags=[false,false];
+const controls=[...$('fees-keys').querySelectorAll('button')];
+function runFee(i){
+ if(i===0)flags=[false,false];
+ else flags[i===2?1:0]=true;
+ let d=box(87,7,166,37,'#dbe7ff')+t(170,31,'Express?',blue,16,'middle');
+ [0,1].forEach(j=>{
+  const x=j?255:85,y=flags[j];
+  d+=line('M170 44V62H'+x+'V100m-5 -6 5 6 5 -6')+t(x+10,87,j?'No':'Yes');
+  d+=box(x-73,106,146,67,y?'#cceade':'white')+t(x,131,j?'Standard':'Express',ink,16,'middle')+t(x,156,'Return '+(j?5:15),ink,15,'middle');
+  d+=t(x,207,'Flag = '+y,y?teal:muted,16,'middle');
+ });
+ d+=t(170,245,'Paths reached · '+flags.filter(Boolean).length+' / 2',ink,16,'middle');
+ const msg=['A new recording starts with both flags clear.','Returned 15. Repeating express leaves its flag true.','Returned 5. The standard flag is now true.','Expected 5, got 15. The assertion failed after execution reached the express return.'][i];
+ const desc='Express '+flags[0]+'. Standard '+flags[1]+'. '+msg;
+ paint('fees',d,desc,desc);
+}
+controls.forEach((button,i)=>button.addEventListener('click',()=>runFee(i)));
+runFee(0);
 })();
 </script>
 </body>

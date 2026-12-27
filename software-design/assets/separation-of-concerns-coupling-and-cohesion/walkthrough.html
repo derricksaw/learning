@@ -41,15 +41,66 @@ body.standalone .coh .coh-book {display:block; background:var(--ink); color:whit
   .coh figure [role=group] {margin-bottom:.55em}
   .coh button {font-size:14px}
 }
+
+/* Reading layout and annotated figures */
+body.standalone{background:#fbfaf6;padding-inline:0;width:min(92%,860px);margin:auto}
+section.coh{--ink:#192f30;--line:#cad6d3;--sea:#006a61;color:var(--ink);margin-block:2.2rem 4rem;container-type:inline-size}
+section.coh + section.coh{border-top:1px solid var(--line);padding-top:2.4rem}
+body.standalone section.coh>h1[class]{background:none;border-bottom:1px solid var(--line);font:700 .82rem/1.45 ui-monospace,monospace;letter-spacing:.075em;color:var(--sea);padding:0 0 1rem;margin:0 0 2.1rem;text-transform:uppercase}
+section.coh h2{font:500 clamp(2.2rem,5.4vw,3.45rem)/1.065 Georgia,serif;letter-spacing:-.035em;text-wrap:balance;margin:.25em 0}
+section.coh>h3{font:600 clamp(1.25rem,2.8vw,1.58rem)/1.24 system-ui,sans-serif;letter-spacing:-.022em;text-wrap:balance;margin:2.15rem 0 .65rem}
+.coh h3[id],.coh figure[id],.coh h2[id]{scroll-margin-top:1.5rem}
+section.coh>p{max-width:72ch}
+section.coh>p:first-of-type{max-width:66ch;font-size:1.13em;line-height:1.52;color:#364e4d}
+section.coh a{color:var(--sea);text-underline-offset:.23em}
+section.coh nav{display:flex;flex-wrap:wrap;gap:.3em 1.15em;align-items:baseline;border-block:1px solid var(--line);padding:.75em 0;margin:1.5rem 0;font-size:.91em}
+.coh nav a{font-weight:640;padding:.12em 0}
+section.coh :focus-visible{outline:3px solid #a43a19;outline-offset:4px}
+section.coh figure{background:#fffefa;box-shadow:0 3px 0 #19303009;border:1px solid var(--line);border-radius:.72rem;padding:clamp(.72rem,2.6cqw,1.45rem);margin:1.55rem 0}
+section.coh figure>h3{font-size:1.17em;margin:.1em 0 .95em}
+section.coh figure [aria-live]{background:#eef6f2;padding:.85em 1em;border-left:3px solid var(--sea);margin:1rem 0 0;font:normal .97rem/1.52 system-ui,sans-serif}
+section.coh button{min-height:44px}
+section.coh details{border:0;border-left:3px solid #b55a35;background:transparent;padding:.1em 0 .1em 1em;margin:1.25em 0}
+section.coh summary{display:list-item;min-height:44px;padding:.5em 0;font:650 1rem/1.5 system-ui,sans-serif;color:var(--sea)}
+.coh code,.coh pre{font:normal .91em/1.55 ui-monospace,Consolas,monospace}
+.coh code{background:#e9eeeb;padding:.12em .28em}
+.coh pre{white-space:pre-wrap;padding:1em;background:#163938;color:white;border-radius:.48em;overflow-wrap:anywhere}
+.coh .annotated{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:1.45em}
+.coh .annotated>div{font-size:.96em}
+.coh .annotated svg{max-width:382px;background:transparent;border:none}
+.coh .annotated svg text{font:600 14px system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
+.coh svg .panel{fill:#eef2f1;stroke:#a3b7b4}
+.coh svg .stable{fill:#dcf0e9;stroke:var(--sea)}
+.coh svg .caution{fill:#ffebd9;stroke:#a43a19}
+.coh svg .wire{fill:none;stroke:#406360;stroke-width:1.6}
+section.coh figure .legend{margin:.9em 0 0;color:#49615d;font:normal .9rem/1.45 system-ui,sans-serif;border:0;padding:0}
+.coh table{width:100%;font-size:.92em;line-height:1.47;border-collapse:collapse;margin:1.35em 0;text-align:left}
+.coh th,.coh td{border:0;border-bottom:1px solid var(--line);padding:.72em .55em;vertical-align:top;text-align:left}
+.coh thead th{background:#e8efeb}
+.coh th[scope=row]{width:30%;font-weight:650}
+.coh .evidence{border-left:3px solid var(--sea);padding:.5em 1em;background:#edf4f0}
+section.coh .next{font-size:.91em;margin-top:2em;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75em}
+@container (max-width:660px){
+  .coh .annotated,.coh .pair{grid-template-columns:1fr;gap:.65em}
+  .coh th,.coh td{padding:.55em .3em}
+  .coh nav{gap:.38em .8em}
+  .coh .annotated>div p{margin:.38em 0}
+}
 </style>
 </head>
 <body class="standalone">
 <section data-lesson="36" class="coh">
 <h1 class="coh-book">Four ways to test a design boundary</h1>
-<h2>Cohesion and coupling</h2>
+<h2 id="guide-36">Cohesion and coupling</h2>
 <p>A receipt and a card charge agree for every order in your sample. The sale rate changes. How could the receipt and checkout disagree even if both use the new rate?</p>
+<nav aria-label="Explore lesson 36">
+<a href="#coh-till">Price a basket</a>
+<a href="#cohesion-zoom-inside-the-boundary">Find the owner</a>
+<a href="#abstraction-expose-the-outcome-own-the-steps">Hide the sequence</a>
+<a href="#choose-boundaries-by-change-and-rules">Test the split</a>
+</nav>
 <figure id="coh-till">
-<h3>Two lines at 25 sen each</h3>
+<h3 id="follow-one-price-calculation">Two lines at 25 sen each</h3>
 <div class="coh-grid">
 <svg viewBox="0 0 320 285" role="img" aria-label="At 20% off, both checkout and the receipt show 40 sen.">
 <rect class="paper" x="11" y="12" width="298" height="51" rx="7"/>
@@ -87,19 +138,51 @@ body.standalone .coh .coh-book {display:block; background:var(--ink); color:whit
 </div>
 <figcaption aria-live="polite">Both calculations give 40 sen. Is agreement on this example enough to trust the receipt?</figcaption>
 </figure>
-<h3>Follow the missing sen</h3>
+<h3 id="cohesion-zoom-inside-the-boundary">Follow the missing sen</h3>
 <p>The shop promises a discount on the <strong>basket</strong>. When its lines have fractional values, pricing assigns whole sen to each line, giving any remaining sen to A in this tie. The lines must add up to the amount charged. That requirement explains why the discount, rounding point and allocation belong together. This is <strong>cohesion</strong>.</p>
 <p><strong>Coupling</strong> is what the receipt depends on. Recalculating makes it depend on the rate and the rounding rules, even if it never calls pricing. Reading the saved lines makes it depend on their meaning, currency and order identity. Printing a different number after a sale is expected. Editing the template to implement a new sale is evidence of a leak.</p>
+<h3 id="abstraction-expose-the-outcome-own-the-steps">Who has to remember the order of operations?</h3>
+<p>Imagine the waiter giving the kitchen a ticket for one meal. Now make the waiter start the stove and time the pans. The kitchen still has all its equipment. What changed was the knowledge required to order a meal.</p>
+<figure>
+<div class="annotated">
+<svg role="img" viewBox="0 0 320 267" aria-label="Two callers each coordinate three steps. Behind one price operation, pricing coordinates the steps once.">
+<text x="160" y="19">Callers choose the sequence</text>
+<rect x="4" y="31" width="312" height="36" rx="6" class="caution"/>
+<rect x="4" y="74" width="312" height="36" rx="6" class="caution"/>
+<text x="160" y="54">Web · sum → discount → round</text>
+<text x="160" y="97">Counter · sum → discount → round</text>
+<text x="160" y="141">Callers request a price</text>
+<text x="74" y="169">Web</text><text x="246" y="169">Counter</text>
+<path class="wire" d="M74 175v13l-5 -6m5 6 5 -6M246 175v13l-5 -6m5 6 5 -6"/>
+<rect x="4" y="190" width="312" height="71" rx="6" class="stable"/>
+<text x="160" y="215">price(basket, member)</text>
+<text x="160" y="243">sum → discount → round → allocate</text>
+</svg>
+<div><p><strong>Change the rule.</strong> Introduce a cap on the discount before rounding. Count the places that need to learn when to apply it.</p>
+<p>In the top design, three neat interfaces leave both callers in charge. In the bottom design a concrete pricing class can own the sequence and return one priced basket. Its internals may still use several calculators.</p></div>
+</div>
+<figcaption class="legend">An abstraction gives callers a useful operation. Cohesion explains why its internal steps belong together.</figcaption>
+</figure>
+<h3 id="choose-boundaries-by-change-and-rules">Test each side of the boundary independently</h3>
+<p>Six pricing methods can serve one purpose yet depend directly on columns in a customer database. Moving the query behind a contract for membership facts reduces coupling without moving a single pricing rule. A utility file that formats emails, parses headers and builds SQL has the opposite problem even if it has no imports.</p>
+<p>Split when the decisions change independently. Count the new mapping, navigation and failure handling that the split would introduce. Two similar formulas for tax and loyalty points can evolve independently. Sharing a calculator would make a change in tax law a risk to the loyalty scheme.</p>
 <h3>Now let the customer return B</h3>
 <p>At 10% off, A got the spare sen. The shop refunds exactly what each line cost. Which amount should the returns desk use if the promotion expired yesterday?</p>
 <details><summary>Check the refund</summary>
 <p>The basket cost 45 sen. A was assigned 23, leaving 22 for B. Read the original 22 from the sale. Repricing B alone under the old promotion gives 23, and pricing it today at full price gives 25. Neither recovers the actual allocation.</p>
 <p>If each item must sell at its own independently rounded advertised price, the original charge should instead be 23 + 23 = 46. Ask which promise the customer saw before deciding how to fix the discrepancy.</p></details>
+
+<p class="next"><a href="#guide-36">↑ Back to 36</a><a href="#guide-37">37 · Separation of concerns →</a></p>
 </section>
 
 <section data-lesson="37" class="coh">
-<h2>Separation of concerns</h2>
+<h2 id="guide-37">Separation of concerns</h2>
 <p>Lea has five completed purchases. She gets one quote online and another at the counter. Find where a business decision slipped into the route the request took.</p>
+<nav aria-label="Explore lesson 37">
+<a href="#coh-paths">Compare routes</a>
+<a href="#put-the-boundaries-together-order-placement">Place an order</a>
+<a href="#walk-through-a-partial-failure">Lose a reply</a>
+</nav>
 <figure id="coh-paths">
 <h3>Quote the same RM100 basket twice</h3>
 <div class="coh-grid">
@@ -145,18 +228,53 @@ body.standalone .coh .coh-book {display:block; background:var(--ink); color:whit
 </div>
 <figcaption aria-live="polite">Each route sends pricing a yes or no. The purchase count is lost before pricing sees it.</figcaption>
 </figure>
-<h3>What should cross the boundary?</h3>
+<h3 id="one-system-four-questions">What should cross the boundary?</h3>
 <p>A yes or no looks convenient. Once the counter sends “eligible”, pricing cannot distinguish a customer with five purchases from one with six. Pass the facts the rule needs and leave the comparison in one place.</p>
 <p><strong>Infrastructure</strong> reads completed purchases from storage. <strong>Coordination</strong> identifies the member, obtains that count for the agreed cutoff and supplies it with the basket. <strong>Policy</strong> decides what the membership and count are worth. A route only needs to translate the request and present the result.</p>
 <p>Set the minimum to six and compare all three counts while the routes decide. Four and six both mask the stale rule. Five sits between the two thresholds. Keep that case when testing both routes after moving the rule.</p>
+<h3 id="put-the-boundaries-together-order-placement">Follow one order to its commit</h3>
+<p>A concern is a part of the problem, such as deciding eligibility. A responsibility assigns that decision to someone. Walk one accepted checkout through four owners and predict which edit will disturb a second owner.</p>
+<table><thead><tr><th>Owner</th><th>What happens to Lea’s order at a minimum of five?</th></tr></thead>
+<tbody>
+<tr><th scope="row">HTTP controller</th><td>Maps a request for basket B7 to a placement command. A change from JSON to a form changes this mapping.</td></tr>
+<tr><th scope="row">Order service</th><td>Loads the basket and trusted member facts. Decides when an order counts as accepted and which writes must commit together.</td></tr>
+<tr><th scope="row">Pricing policy</th><td>Takes RM100, premium membership and five purchases. Returns priced lines totalling RM85. No HTTP request or SQL connection is needed to test this decision.</td></tr>
+<tr><th scope="row">Storage adapter</th><td>Maps the order and its confirmation request to database rows within the service’s transaction. A column rename belongs here.</td></tr>
+</tbody></table>
+<h3 id="walk-through-a-partial-failure">The save returned. Did the order commit?</h3>
+<figure><div class="annotated">
+<svg viewBox="0 0 320 259" role="img" aria-label="Sending before commit risks sending for an aborted order. Committing the order with intent M8 lets a later worker recover the notification.">
+<text x="160" y="21">Send before commit</text>
+<rect class="panel" x="6" y="34" width="308" height="43" rx="5"/>
+<text x="160" y="60">Save → email accepted → abort</text>
+<text x="160" y="101">Customer has mail for a missing order</text>
+<path d="M8 120H312" class="wire" stroke-dasharray="4 4"/>
+<text x="160" y="149">Commit both local records</text>
+<rect class="stable" x="6" y="162" width="308" height="41" rx="5"/>
+<text x="160" y="188">Order 42 · RM85  +  mail intent M8</text>
+<path class="wire" d="M160 204v20l-5 -6m5 6 5 -6"/>
+<text x="160" y="245">Worker sends M8 · reply lost</text>
+</svg>
+<div><p>In the upper history, an email escapes a transaction. In the lower one, a successful commit makes both order and intent durable. Our acceptance rule allows the customer to leave before email delivery.</p>
+<p>Lose the reply in the lower history. The worker must resolve M8 under the provider’s duplicate policy. Repeating order placement could create another order.</p></div>
+</div>
+<figcaption class="legend">A call to save can return before commit. Draw the transaction boundary explicitly whenever the answer changes what to repeat.</figcaption></figure>
+<p>If even the commit reply disappears, look up the original placement identity before retrying. Enforce uniqueness for that identity at the store. On a known abort, check whether anything escaped first. The mail adapter can explain a vendor reply. Only the use case knows what the shop promised the buyer.</p>
 <h3>Change what counts as a purchase</h3>
 <p>Fully refunded purchases now stop counting for this discount. The old history query returns only a total. Is an edit in pricing enough?</p>
 <details><summary>Trace the new fact</summary><p>Two members with the same total can now qualify differently. History must supply refund information, for example a separate count of fully refunded completed purchases. Coordination carries that fact. Pricing owns its effect on eligibility. If history already supplies the necessary breakdown, that part of the contract can stay put.</p><p>Compare two six-purchase members at a minimum of six. One refund should take only that member below the threshold. Also check that a general history screen still shows the original completed purchases.</p></details>
+
+<p class="next"><a href="#guide-37">↑ Back to 37</a><a href="#guide-38">38 · Information hiding →</a></p>
 </section>
 
 <section data-lesson="38" class="coh">
-<h2>Information hiding</h2>
+<h2 id="guide-38">Information hiding</h2>
 <p>Checkout records that a confirmation was accepted. Support prints a tracking link on the same screen. Can you change the email provider without changing either caller?</p>
+<nav aria-label="Explore lesson 38">
+<a href="#coh-post">Try a provider swap</a>
+<a href="#replace-an-email-provider">Design the contract</a>
+<a href="#a-narrow-interface-still-has-dependencies">Trace a timeout</a>
+</nav>
 <figure id="coh-post">
 <h3>Freeze the screen at the reply</h3>
 <div class="coh-grid">
@@ -196,18 +314,40 @@ body.standalone .coh .coh-book {display:block; background:var(--ink); color:whit
 </div>
 <figcaption aria-live="polite">The dashed line is the observation time. A returns acceptance and A17 together.</figcaption>
 </figure>
-<h3>Separate a private choice from a promise</h3>
+<h3 id="replace-an-email-provider">Separate a private choice from a promise</h3>
 <p><strong>Information hiding</strong> means choosing a decision that can change behind a stable contract. An adapter can translate “send confirmation for order 42” into a vendor template and map a status code to “accepted”. Neither caller needs to know the template number.</p>
 <p>Timing is different. A successful lookup after checkout returns cannot satisfy a promise to print a working link <em>before</em> it returns. If support can wait, expose “tracking pending” with a way to resolve it. If support cannot wait, keep a provider that meets the deadline or negotiate a different workflow.</p>
 <p>In this example the provider can also find the message by our reference M8. Lose B’s reply and freeze the screen. Before checking M8, retrying might send a second message. Even after checking, acceptance alone cannot establish inbox delivery.</p>
+<h3 id="coupling-trace-what-crosses-the-boundary">Remove the vendor type, then inspect the promise</h3>
+<p>A method that accepts <code>VendorRequest</code> moves the call, but checkout still has to choose a template number, supply vendor fields and interpret vendor status codes. Try writing the smallest interface that lets the caller decide what to do next.</p>
+<details><summary>Inspect one possible Java contract</summary>
+<p>Illustrative Java, uncompiled. Place each public type in its own file so an adapter in another package can use the contract. Assume tracking may be obtained separately by message ID.</p>
+<pre>public record Confirmation(String messageId,
+                           String orderId,
+                           String recipient) {}
+public enum Acceptance { ACCEPTED, REJECTED, UNKNOWN }
+public interface Notifications {
+    Acceptance submit(Confirmation message);
+}</pre>
+<p>The adapter maps the template, translates a definitive rejection, and treats a lost reply as unknown. A separate lookup can resolve unknowns. Define time limits and whether repetition by message ID is safe. A delivery receipt would require new evidence beyond these outcomes.</p></details>
+<h3 id="a-narrow-interface-still-has-dependencies">Stop the provider for thirty seconds</h3>
+<p>Even a one-method interface couples checkout to availability if checkout waits. Move the send to a worker and the dependency changes. Checkout now waits for a durable enqueue, and the worker must handle delayed, duplicated or out-of-order messages.</p>
+<p>Review what each caller must remember. Must it authenticate before sending, read a shared mutable template map, or interpret “accepted” itself? Those are dependencies on execution order, shared state and meaning. An import count cannot reveal them.</p>
 <h3>Can a local ID save the interface?</h3>
 <p>Support now needs a permanent link to <em>our</em> message history at checkout. The page may say “awaiting provider”. Can B satisfy this version?</p>
 <details><summary>Test the revised promise</summary><p>Yes, if we first save M8 and make its history page available. That page can later associate M8 with B’s reference. A local ID works because the link now identifies our own record. It could never stand in for a missing reference on the provider’s tracking site.</p></details>
+
+<p class="next"><a href="#guide-38">↑ Back to 38</a><a href="#guide-39">39 · Dependency management →</a></p>
 </section>
 
 <section data-lesson="39" class="coh">
-<h2>Dependency management</h2>
+<h2 id="guide-39">Dependency management</h2>
 <p>A savings preview needs pricing. Pricing needs a purchase count from Customers. Does that force both packages to depend on each other to build?</p>
+<nav aria-label="Explore lesson 39">
+<a href="#coh-arrows">Compare arrows</a>
+<a href="#dependency-management-across-modules">Wire a port</a>
+<a href="#check-your-understanding">Change the domain</a>
+</nav>
 <figure id="coh-arrows">
 <h3>Keep the packages still. Change the arrows.</h3>
 <div class="coh-grid">
@@ -245,13 +385,27 @@ body.standalone .coh .coh-book {display:block; background:var(--ink); color:whit
 </div>
 <figcaption aria-live="polite">Both packages name declarations from the other. A build cycle can exist even when the request finishes.</figcaption>
 </figure>
-<h3>Give the question to the rule owner</h3>
+<h3 id="dependency-management-across-modules">Give the question to the rule owner</h3>
 <p>A <strong>source dependency</strong> points to a declaration the code needs to build. A <strong>runtime call</strong> points to the object receiving control. Trace the direct design. The preview calls the policy, which uses a lookup to read the store. It never calls the preview again.</p>
 <p>In the port design, Pricing declares the question it needs answered, “How many purchases has this member completed by this cutoff?” Customers implements that contract in an adapter. Startup code supplies the adapter to the policy. At runtime, calling the port dispatches to that adapter. The adapter reads the store directly. Calling the preview instead would start the same request again.</p>
 <p>Use a simple value when the preview already has a trustworthy count. In either design Pricing decides whether five purchases qualify. A port is worthwhile when several callers would struggle to supply the right fact.</p>
+<details><summary>Inspect the declarations needed to build Pricing</summary>
+<p>Illustrative Java signatures, uncompiled. The port lives in Pricing. A string carries the agreed member identifier and the caller supplies the time cutoff.</p>
+<pre>public interface PurchaseCounts {
+    int completedBy(String memberId, Instant cutoff)
+        throws HistoryUnavailable;
+}</pre>
+<p>Pricing also defines the public exception <code>HistoryUnavailable</code>. The adapter in Customers needs access to both public types. Returning a Customers entity or throwing its storage exception would bring back the import. The application constructs the adapter and passes it into Pricing. Exercise a timeout in the wired application to verify that the adapter reports an unavailable count.</p></details>
 <h3>Break the build and the request separately</h3>
 <p>Pricing builds in isolation and passes tests with supplied counts of four and five. The live preview still stalls when the customer store is slow. Which check missed a dependency?</p>
 <details><summary>Trace the wait</summary><p>The isolated tests establish the policy’s behavior for known counts. The wired adapter still waits for storage. Delay that read in a preview test and verify what the caller sees at its deadline. A missing count is unknown. Treating it as zero can deny a discount.</p><p>Now give the preview a trusted count valid at the required cutoff. Passing it removes the extra lookup. If the preview must first fetch it from that same slow store, the wait has only moved.</p></details>
+<h3 id="check-your-understanding">A free-shipping rule needs road distance</h3>
+<p>Freight declares its own lookup but returns a map provider’s <code>RouteResponse</code>. The provider is changing. What must Freight know to offer free shipping within 10 km?</p>
+<details><summary>Draw the replacement contract</summary>
+<p>Return an agreed distance in metres, plus distinct outcomes for no route and an unavailable lookup. The provider adapter translates. Freight owns the inclusive 10,000 m limit. Test 10,000 and 10,001 m without loading any vendor classes.</p>
+<p>A live lookup still ties the quote to provider latency. If a trusted route distance at the agreed time already travels with the request, pass that value and remove the lookup entirely. A remote service would add release and availability decisions even with a clean interface.</p></details>
+<p id="references">Read <a href="https://www.cs.utexas.edu/~EWD/transcriptions/EWD04xx/EWD447.html">Dijkstra on examining concerns separately</a> and <a href="https://martinfowler.com/ieeeSoftware/coupling.pdf">Fowler on how change propagates</a>.</p>
+<p class="next"><a href="#guide-39">↑ Back to 39</a></p>
 </section>
 <script>
 (() => {

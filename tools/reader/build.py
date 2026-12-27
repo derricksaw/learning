@@ -7,6 +7,7 @@ from functools import lru_cache
 import hashlib
 import json
 import mimetypes
+import posixpath
 from pathlib import Path
 import re
 import subprocess
@@ -263,59 +264,99 @@ def diagrams(notes, mermaid_js):
     return render(codes, mermaid_js)
 
 
-def walkthrough(name, doc, topics):
-    """Give a Markdown lesson a hand-authored introduction while retaining the source reference."""
+def companion_for(name):
+    if not name.endswith(".md"):
+        return None
     note = Path(name)
     relative = f"assets/{note.stem}/walkthrough.html"
-    links = doc.xpath('.//a[@href=$url]', url=relative)
+    links = document(name).xpath('.//a[@href=$url]', url=relative)
     if not links:
-        return "", "", ""
-    companion = (note.parent / relative).as_posix()
-    require(len(links) == 1 and links[0].getparent().tag == 'p', f"Check walkthrough link in {name}")
-    intro = links[0].getparent()
-    intro.getparent().remove(intro)
+        return None
+    require(len(links) == 1 and links[0].getparent().tag == "p", f"Check walkthrough link in {name}")
+    return (note.parent / relative).as_posix()
+
+
+def visual_edition(name, companion, topics, originals):
+    """The standalone lesson owns the entire reading experience. Keep the source as a download."""
+    doc = document(name)
     check_links(companion)
     page = deepcopy(document(companion))
     require(not page.xpath('//script[@src] | //link[@rel="stylesheet"] | //img[not(starts-with(@src,"data:"))]'),
             f"External asset in {companion}")
+    # A standalone companion links to its neighbours under assets/. Reader routes use note paths.
+    for link in page.xpath('.//a[@href]'):
+        url = urlsplit(link.get("href"))
+        if url.scheme or not url.path:
+            continue
+        target = (Path(companion).parent / unquote(url.path)).as_posix()
+        key = posixpath.normpath(target)
+        path = posixpath.relpath(originals.get(key, key), Path(name).parent)
+        link.set("href", url._replace(path=path).geturl())
     expected = {str(n): topic["href"].split("#")[1] for n, topic in topics.items()
                 if topic["href"].split("#")[0] == name}
     sections = page.xpath('//body/section')
-    if not expected:
+    if expected:
+        require(sorted(expected) == sorted(section.get("data-lesson", "") for section in sections),
+                f"Match visual sections to topics in {name}")
+    else:
         require(len(sections) == 1 and not sections[0].get("data-lesson"),
-                f"Use a single unnumbered walkthrough for {name}")
-        sections[0].set("class", sections[0].get("class", "") + " guide-intro")
-    numbered = page.xpath('//body/section[@data-lesson]')
-    require(sorted(expected) == sorted(section.get("data-lesson") for section in numbered),
-            f"Match walkthrough sections to topics in {name}")
-    for section in numbered:
+                f"Use a single unnumbered section for {name}")
+    for section in sections:
         number = section.get("data-lesson")
-        anchor = expected[number]
-        old = doc.get_element_by_id(anchor)
-        old.set("id", "reference-" + number)
-        section.set("id", anchor)
-        for heading in section.xpath('./h1'):
-            section.remove(heading)
+        if number is None:
+            continue
+        section.set("id", expected[number])
         lead = section.find('.//p')
-        require(lead is not None and section.find('.//h2') is not None, f"Missing introduction to {number}")
+        heading = section.find('.//h2')
+        require(lead is not None and heading is not None, f"Missing introduction to {number}")
+        # Keep old /reference-N bookmarks on the correct topic.
+        if not page.xpath('//*[@id=$key]', key="reference-" + number):
+            heading.addprevious(html.Element("a", id="reference-" + number))
+        # A link to a subsection in another topic must also move its practice and recall controls.
+        topics[int(number)]["sections"] = section.xpath('.//*[@id and not(ancestor::svg)]/@id')
+        if heading.get("id"):
+            for link in page.xpath('.//a[@href=$target]', target="#" + heading.get("id")):
+                link.set("href", "#" + expected[number])
         rows = doc.xpath('.//*[@class="order-lab" and @data-topic=$n]', n=number)
         if rows:
-            lead.addnext(rows[0])
-        back = html.Element("a", href="#reference-" + number)
-        back.set("class", "read-reference")
-        back.text = "Read the full notes on " + topics[int(number)]["title"] + " ↓"
-        section.append(back)
-    ids = doc.xpath('.//@id') + page.xpath('//body/section//@id')
+            lead.addnext(deepcopy(rows[0]))
+    style = html.Element("style")
+    style.text = asset("edition.css")
+    page.find("head").append(style)
+    files = html.Element("details", {"class": "lesson-files"})
+    title = html.Element("summary")
+    title.text = "Download source files"
+    files.append(title)
+    linked = doc.xpath('.//a/@href | .//img/@src')
+    assets = [Path(name).parent / url for url in linked
+              if url.endswith((".svg", ".drawio")) and not urlsplit(url).scheme]
+    for path in dict.fromkeys([Path(name), *assets]):
+        link = html.Element("a", href=embed(source(path)), download=path.name)
+        link.text = path.name
+        files.append(link)
+    sections[-1].addnext(files)
+    ids = page.xpath('//@id')
     require(len(ids) == len(set(ids)), f"Duplicate reader ID in {companion}")
-    styles = "".join(html.tostring(x, encoding="unicode") for x in page.xpath("//style"))
-    content = "".join(html.tostring(x, encoding="unicode") for x in sections)
-    scripts = "".join(html.tostring(x, encoding="unicode") for x in page.xpath("//body/script"))
-    return styles, content, scripts
+    return html.tostring(page, encoding="unicode", doctype="<!doctype html>")
 
 
-def markdown(name, images, topics):
+def check_edition_links(pages):
+    """Cross-lesson links must resolve in the actual edition, even when a .md file has a visual edition."""
+    documents = {name: html.document_fromstring(page) for name, page in pages.items()}
+    anchors = {name: set(page.xpath('//@id')) for name, page in documents.items()}
+    for name, page in documents.items():
+        for href in page.xpath('.//a[not(@download)]/@href'):
+            url = urlsplit(href)
+            if url.scheme or not url.fragment or href == "#top":
+                continue
+            target = (ROOT / name).parent / unquote(url.path) if url.path else ROOT / name
+            key = target.resolve().relative_to(ROOT).as_posix()
+            if key in anchors:
+                require(unquote(url.fragment) in anchors[key], f"{name}: missing reader destination {href}")
+
+
+def markdown(name, images):
     doc = deepcopy(document(name))
-    styles, content, scripts = walkthrough(name, doc, topics)
     for code in doc.xpath('.//pre[contains(@class,"mermaid")]'):
         snippet = text(code)
         # Mermaid can serialize HTML line breaks inside foreignObject as <br>.
@@ -352,9 +393,9 @@ def markdown(name, images, topics):
             link.set("href", embed(target))
     return ("""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Learning notes</title>
-<style>""" + asset("markdown.css") + "</style>" + styles + "</head><body>"
-            + content + '<article class="reference">' + html.tostring(doc, encoding="unicode")
-            + "</article>" + scripts + "</body></html>")
+<style>""" + asset("markdown.css") + "</style></head><body>"
+            + '<article class="reference">' + html.tostring(doc, encoding="unicode")
+            + "</article></body></html>")
 
 
 def asset(name):
@@ -392,9 +433,19 @@ def build(mermaid_js):
     guides = html.document_fromstring(asset("reader.html")).xpath('//*[@id="references"]/a/@data-file')
     require(len(guides) == len(set(guides)) and set(guides) <= set(indexed) - set(names),
             "Reference guides must be distinct, indexed notes outside the numbered path")
-    images = diagrams(names + guides, mermaid_js)
-    pages = {name: markdown(name, images, data["topics"]) if name.endswith(".md") else source(name).read_text(encoding="utf-8")
-             for name in names + guides}
+    editions = {name: companion_for(name) for name in names + guides}
+    originals = {companion: name for name, companion in editions.items() if companion}
+    plain = [name for name, companion in editions.items() if name.endswith(".md") and not companion]
+    images = diagrams(plain, mermaid_js) if plain else {}
+    pages = {}
+    for name, companion in editions.items():
+        if companion:
+            pages[name] = visual_edition(name, companion, data["topics"], originals)
+        elif name in plain:
+            pages[name] = markdown(name, images)
+        else:
+            pages[name] = source(name).read_text(encoding="utf-8")
+    check_edition_links(pages)
     print(f"{len(data['topics'])} topics in {len(names)} lessons, {len(guides)} guides, {len(data['labs'])} exercises, "
           f"{sum(len(p['items']) for p in data['plans'])} proposals")
     parts = {"style": asset("reader.css"), "code": asset("reader.js"), "progress": asset("progress.js"),

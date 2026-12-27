@@ -35,14 +35,35 @@ body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-
 .wl .st{font:680 .81rem/1.2 system-ui;color:var(--teal);text-transform:uppercase;letter-spacing:.09em}
 .wl code{font-size:.91em;overflow-wrap:anywhere}
 @media(max-width:740px){.wl .grid{grid-template-columns:1fr;gap:18px;margin-top:16px}.wl .grid figure{padding:11px}.wl .lead{font-size:1.03em}.wl button{font-size:.86rem}.wl .bar{gap:5px}.wl details{padding:11px 13px}.wl h2{font-size:2.03rem}}
+.wl nav{border-block:1px solid var(--line);display:flex;flex-wrap:wrap;gap:7px 20px;padding:12px 0;margin:18px 0 26px;font:650 .89rem/1.5 system-ui}
+.wl a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
+.wl a:hover{color:var(--fire)}
+.wl :is(h2,h3,div)[id]{scroll-margin-top:18px}
+.wl .chapter{margin:clamp(38px,5vw,70px) 0 18px;border-top:1px solid var(--line);padding-top:24px;font:500 clamp(1.65rem,3.6vw,2.42rem)/1.14 Georgia,serif;letter-spacing:-.022em}
+.wl .chapter small{display:block;color:var(--teal);font:700 .78rem/1.6 system-ui;letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px}
+.wl pre{font:normal .91rem/1.57 ui-monospace,monospace;overflow:auto;background:#152b43;color:#f1f6ff;padding:16px;border-radius:8px;tab-size:4}
+.wl pre code{font:inherit;overflow-wrap:normal;background:transparent;color:inherit}
+.wl ol,.wl ul{padding-left:1.3em;max-width:76ch}
+.wl li+li{margin-top:.6em}
+.wl .rule{font:500 clamp(1.19rem,2vw,1.42rem)/1.4 Georgia,serif;border-left:4px solid var(--teal);padding:4px 16px;max-width:58ch;margin:1.3em 0}
+.wl .sources{color:#365365;font-size:.9em;border-top:1px solid var(--line);margin-top:2em;padding-top:1em}
+.wl h4{margin:1.3em 0 .3em}
+.wl :where(details,figure){min-width:0}
+.wl .grid figure{align-self:start}
+.wl .grid>div>:last-child{margin-bottom:0}
+.wl .grid>div>:first-child{margin-top:0}
+.wl .st{margin-bottom:8px}
+.wl .standalone-title+.st{display:none}
+@media(min-width:741px){.wl .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
 <body class="standalone">
 <section class="wl" data-lesson="65">
 <h1 class="standalone-title">From the tap to the evidence</h1>
 <div class="st">Timing a request</div>
-<h2>Where did the other 620 ms go?</h2>
+<h2 id="latency-measurement-boundaries">Where did the other 620 ms go?</h2>
 <p class="lead">A passenger taps “Show ticket”. It takes 1,000 ms before the barcode appears. The API team reports 380 ms. Before blaming the network, draw two marks on a clock for each timer.</p>
+<nav aria-label="Jump to an explanation"><a href="#account-for-a-connection-pool-wait">Pool wait</a> <a href="#trace-record">Build a trace</a> <a href="#java-instrumentation">Java instrumentation</a> <a href="#receipt-observability">Observability</a> <a href="#investigation-workflow">Investigation</a></nav>
 <div class="grid">
 <figure>
 <strong>Choose one change to the same request</strong>
@@ -67,11 +88,148 @@ body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-
 <p>A real improvement can also be hidden by a new delay elsewhere. Compare the gateway interval and client rendering on the same requests. On different machines, prefer local durations and trace relationships. Subtracting raw wall-clock timestamps requires a bound on clock error.</p>
 </details>
 <details><summary>Would saving 100 ms in SQL always save 100 ms overall?</summary><p>If a 300 ms permissions check starts alongside the 200 ms query and both must finish, the join waits 300 ms either way. Look for the branch that finishes last, then repeat after each change. The answer can move to another branch.</p></details>
+<h3>Sketch a request across processes</h3>
+<p>Draw the browser, gateway, ticket API and database in separate columns. Send an HTTP request to the gateway, which forwards the request and trace context. Inside the API mark authentication, routing and the call to the database. Return rows, serialize the barcode response, follow it back through the gateway, then mark the first usable display. Put each timer’s endpoints on the component that observes them.</p>
+<p class="rule">A client may stop timing at the first byte, at the last byte or when the barcode is usable. Keep the same end event when comparing releases.</p>
+<p>A controller timer can miss filters, waiting before dispatch and serialization after the method returns. A client HTTP timer can include setup, buffering and transfer. Document exactly what each library measures. A gap bounded by two events is a place to investigate.</p>
+<h3 class="chapter" id="account-for-a-connection-pool-wait"><small>01 · Parallel calls</small>Which change gets below 700 ms?</h3>
+<p>A different screen checks a passenger’s address and loads a pass in parallel. The application first borrows a database connection. Until one is free, the database sees no query from this branch. A SQL timer alone therefore misses a long wait.</p>
+<div class="grid">
+<figure><strong>Move the point where both results are ready</strong>
+<div class="bar" role="group" aria-label="Move the point where both results are ready" id="join-keys">
+<button type="button">Original</button><button type="button">Free connection</button><button type="button">Quick check</button><button type="button">Both</button>
+</div>
+<svg role="img" id="join-drawing" aria-label="Move the point where both results are ready" viewBox="0 0 340 267"></svg>
+<p class="output" aria-live="polite" id="join-note"></p>
+<figcaption>Elapsed milliseconds from tap, on one illustrative clock. The dashed line marks the join. The API needs both results. Each change leaves all work outside the two branches fixed.</figcaption></figure>
+<div><h3>Locate the fixed pieces</h3>
+<p>The passenger taps at 0, the browser starts HTTP at 40 and the server begins at 100. After 30 ms preparing, both branches start at 130. The original database work waits 400 ms for a connection and spends 70 ms on SQL. The address check takes 630 ms.</p>
+<p>After the later result, allow 40 ms to finish the API response, 40 ms until the browser has the body and 60 ms to display. Total time is <b>130 + max(wait + 70, check) + 140</b>. This assumes simultaneous starts and no extra scheduling overhead.</p>
+<p>Predict the limiting branch if the address check falls to 200 ms. Now remove the entire connection wait. Which improvement matters first?</p></div>
+</div>
+<details><summary>Check the arithmetic and the decision</summary><p>Originally the check ends at 760 and the display at 900. Removing the wait alone leaves both times unchanged. With only a faster check, the database branch ends at 600, so the display finishes at 740. With both changes, the check ends at 330 and the screen at 470. Even a zero-duration check cannot overcome the original database branch.</p>
+<p>If the branches start at different times, compare their finish times. If one result is optional, ask whether the UI really waits for both. Sample more requests before increasing the pool. Shorter local waits can come at the cost of greater database contention.</p></details>
+<h3 class="chapter" id="trace-record"><small>02 · Reconstruct a waterfall</small>How much of the same request can we see?</h3>
+<p>A <b>span</b> records one operation, including start and end, identity and context. A <b>trace</b> relates operations. Take a sequential request for a physical pass. The database loads the order and a shipping service returns delivery status. Keep its duration fixed and vary only what we record.</p>
+<div class="grid">
+<figure><strong>Add recording around the pass order</strong>
+<div class="bar" role="group" aria-label="Add recording around the pass order" id="scope-keys">
+<button type="button">Server only</button><button type="button">Libraries</button><button type="button">Pool timer</button><button type="button">Business steps</button>
+</div>
+<svg role="img" id="scope-drawing" aria-label="Add recording around the pass order" viewBox="0 0 340 291"></svg>
+<p class="output" aria-live="polite" id="scope-note"></p>
+<figcaption>Trace T1, shown with shortened IDs. The labels give span ID, operation and duration. Every visible child here has A as its parent. Bar widths use the same 900 ms scale.</figcaption></figure>
+<div><h3>Read parentage and time separately</h3>
+<p>Span A covers the API request. B is a JDBC query and C is the outbound shipping call. Each carries the trace ID T1 and its own span ID. Each records A as the parent. The viewer positions bars using timestamps. The bar widths can be reconstructed without parsing log messages.</p>
+<p>The shipping client span includes time waiting for a reply. Its length cannot distinguish connection setup, transport, retries and service work. Instrument the receiver too. Pass trace context in the HTTP headers so the receiver can continue the trace. A shared business ID alone cannot supply the span relationships.</p>
+<p>For asynchronous work carry the context across the handoff, end the span on actual completion and check whether the caller awaited the result. A child may finish after a parent returns.</p></div>
+</div>
+<h3 class="chapter" id="java-instrumentation"><small>03 · Instrumentation</small>Who starts the stopwatch?</h3>
+<p>An OpenTelemetry Java agent runs inside the application JVM. As a supported library loads, a transformer adds instructions to selected methods. On later calls the hooks can start a span, invoke the original operation, record a failure if it throws, propagate that failure and end the span. The application measures elapsed time locally.</p>
+<details><summary>Time the pool boundary with a monotonic clock</summary>
+<p>Illustrative Java 9+, unexecuted. Assume a pooled data source, a query without parameters and a timer helper that never throws. Each <code>finally</code> records a duration even if the call fails.</p>
+<pre tabindex="0"><code>long started = System.nanoTime();
+Connection connection;
+try {
+    connection = pool.getConnection();
+} finally {
+    recordNanos("pool.acquire", System.nanoTime() - started);
+}
+try (connection;
+     PreparedStatement query = connection.prepareStatement(sql)) {
+    started = System.nanoTime();
+    try {
+        query.execute();
+    } finally {
+        recordNanos("sql.execute", System.nanoTime() - started);
+    }
+}</code></pre>
+<p>The first timer includes waiting and any connection setup or validation. If acquisition fails, the SQL timer never starts. The second measures the JDBC call, including its network wait. It excludes statement preparation and any later row processing. Subtracting <code>nanoTime</code> values from different JVMs has no defined meaning. A span also needs identity and relationships.</p></details>
+<div class="grid">
+<figure>
+<svg viewBox="0 0 340 288" aria-label="Inside the ticket JVM a client sends HTTP to shipping and a recorder exports spans through an optional Collector to the trace backend. The viewer queries the backend." role="img">
+<g fill="#152b43" font-size="14" font-weight="600">
+<rect x="5" y="6" width="162" height="169" rx="9" fill="white" stroke="#8ca5b3"/><text x="18" y="30">Ticket JVM</text>
+<rect x="15" y="47" width="140" height="37" rx="6" fill="#d5e8fb"/><text x="29" y="70">HTTP client</text>
+<rect x="239" y="47" width="95" height="37" rx="6" fill="#d5e8fb"/><text x="254" y="70">Shipping</text>
+<path d="M156 66H237m-6 -5 6 5 -6 5M84 85V127m-5 -6 5 6 5 -6" stroke="#214c9c" stroke-width="2" fill="none"/>
+<text x="177" y="55">calls</text><text x="93" y="111">records</text>
+<rect x="15" y="130" width="140" height="36" rx="6" fill="#cceade"/><text x="27" y="153">Span exporter</text>
+<path d="M84 167V211m-5 -6 5 6 5 -6M158 233H202m-6 -5 6 5 -6 5" fill="none" stroke="#006653" stroke-width="3"/>
+<text x="94" y="195">OTLP</text><rect x="5" y="214" width="151" height="38" rx="6" fill="#cceade"/><text x="15" y="238">Collector (optional)</text>
+<rect x="205" y="214" width="128" height="38" rx="6" fill="#cceade"/><text x="215" y="238">Trace backend</text>
+<rect x="205" y="130" width="128" height="36" rx="6" fill="white"/><text x="243" y="153">Viewer</text><path d="M269 167V211m-5 -6 5 6 5 -6" stroke="#415a6e" stroke-width="2" fill="none"/><text x="210" y="193">queries</text>
+<text x="7" y="278" fill="#006653">Export can happen after the reply.</text>
+</g></svg>
+<figcaption>The business request goes to shipping. A separate telemetry path carries the record of that call. Batching can delay its appearance in the viewer.</figcaption>
+</figure>
+<div><h3>Follow the exported record</h3>
+<p>An OpenTelemetry SDK can buffer completed spans and export them directly or through a Collector that receives, processes and forwards telemetry. Jaeger can store traces and provide a UI. Tempo can store traces for Grafana to query. A delivery queue cannot serve as a durable search history.</p>
+<p>The OpenTelemetry Protocol (OTLP) defines exchange between these components. gRPC uses binary Protobuf. HTTP supports binary Protobuf or a JSON representation. Check signal, protocol, endpoint and credentials at each hop.</p>
+<p>Spring Boot can also record through Micrometer Tracing. Check existing instrumentation before combining approaches to avoid duplicate spans. Add manual spans only where a business distinction is missing.</p></div>
+</div>
+<details><summary>Decode one 900 ms span in OTLP JSON</summary>
+<p>The resource identifies the service. The scope identifies the instrumentation. Kind 2 is a server span. This root omits parentSpanId. A child would reuse the traceId, have a new spanId and name this span as its parent.</p>
+<pre tabindex="0"><code>{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": { "stringValue": "order-service" }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "example-http-instrumentation"
+          },
+          "spans": [
+            {
+              "traceId": "5b8efff798038103d269b633813fc60c",
+              "spanId": "eee19b7ec3c1b174",
+              "name": "GET /orders/{id}",
+              "kind": 2,
+              "startTimeUnixNano": "1544712660000000000",
+              "endTimeUnixNano": "1544712660900000000",
+              "attributes": [
+                {
+                  "key": "http.request.method",
+                  "value": { "stringValue": "GET" }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre>
+<p>Subtract the decimal timestamp strings as integers. The difference is 900,000,000 ns, or 900 ms. Strings preserve 64-bit precision. IDs use hexadecimal. This readable example follows the <a href="https://opentelemetry.io/docs/specs/otlp/">OTLP specification</a>. The local example below sends binary data.</p></details>
+<details><summary>Try a local Java service and Jaeger</summary>
+<p>These commands are illustrative and have not been run here. They assume a host JVM, temporary Jaeger storage and a local copy of the <a href="https://opentelemetry.io/docs/zero-code/java/agent/getting-started/">official Java agent</a>. Start Jaeger in one terminal.</p>
+<pre tabindex="0"><code>docker run --rm --name jaeger \
+  -p 127.0.0.1:16686:16686 \
+  -p 127.0.0.1:4318:4318 \
+  cr.jaegertracing.io/jaegertracing/jaeger:2.22.0</code></pre>
+<p>Launch an executable application JAR in another. This configuration disables metric and log export while ordinary application logging still works.</p>
+<pre tabindex="0"><code>OTEL_SERVICE_NAME=order-service \
+OTEL_TRACES_EXPORTER=otlp \
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf \
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 \
+OTEL_METRICS_EXPORTER=none \
+OTEL_LOGS_EXPORTER=none \
+java -javaagent:./opentelemetry-javaagent.jar -jar app.jar</code></pre>
+<p>Call an endpoint that uses a dependency. In <code>http://localhost:16686</code> select order-service and the test window. Open a slow request. Start at the server span and follow the work the response waited for. Which child finished last? Where does the parent show time no child explains? For an application in another container, configure a reachable collector or backend address. Local Jaeger history disappears on shutdown.</p></details>
+<p class="sources">Reference material · <a href="https://opentelemetry.io/docs/specs/semconv/http/http-metrics/">HTTP timers</a> · <a href="https://opentelemetry.io/docs/concepts/signals/traces/">Traces</a> · <a href="https://www.jaegertracing.io/docs/2.22/getting-started/">Jaeger</a> · <a href="#latency-measurement-boundaries">Back to T27</a></p>
 </section>
 <section class="wl" data-lesson="93">
 <div class="st">Observability</div>
-<h2>A receipt is missing. What can you prove?</h2>
+<h2 id="receipt-observability">A receipt is missing. What can you prove?</h2>
 <p class="lead">A traveller paid for a pass and saw an error. Support wants to know whether to resend the receipt. Operations wants to know how many people are affected. Open each piece of evidence. Say exactly which question it answers.</p>
+<nav aria-label="Jump to an explanation"><a href="#sample-population">Sampling</a> <a href="#metric-tail">Percentiles</a> <a href="#investigation-workflow">Investigation</a> <a href="#trace-record">Trace structure</a></nav>
 <div class="grid">
 <figure>
 <strong>Inspect the evidence for the same minute</strong>
@@ -92,9 +250,51 @@ body.standalone{margin:0;background:#fbfcfa;color:#14263d;font:17px/1.65 system-
 <p class="try">The dashboard says 12 timeouts. Only two traces contain a timeout. Do ten requests lack proof of delivery?</p>
 <details><summary>Check the denominator and the missing event</summary>
 <p>The dashboard counts attempts. The traces are a sample. Neither counts delivered receipts. Check sampling and export gaps before assuming why only two traces are visible. Then use the receipt references to inspect the provider’s accepted, delivered and failed records.</p>
-<p>For K31, provider acceptance makes sending again risky. A later bounce would justify a different action, such as checking the address. If the only evidence were a sender timeout, keep the outcome unknown and reconcile the original send.</p>
+<p>The provider accepted R82 as P63. Its record omits the attempt number. The first attempt could have succeeded before K31 timed out on the second. A further send risks a duplicate. Check delivery for P63 and look for other submissions under R82. A later bounce would justify a different action, such as checking the address.</p>
 </details>
+<h3 class="chapter" id="sample-population"><small>01 · Sampling</small>How can every visible request look healthy?</h3>
+<p>Move from one receipt to a larger incident. In ten minutes an unsampled gateway counter records 10,000 attempts including 20 timeouts. Keep those facts fixed. Change which traces reach the viewer.</p>
+<div class="grid">
+<figure><strong>Compare retention rules</strong>
+<div class="bar" role="group" aria-label="Compare retention rules" id="sample-keys">
+<button type="button">Keep all</button><button type="button">Random 1%</button><button type="button">Keep failures</button>
+</div>
+<svg role="img" id="sample-drawing" aria-label="Compare retention rules" viewBox="0 0 340 242"></svg>
+<p class="output" aria-live="polite" id="sample-note"></p>
+<figcaption>Bars compare timeout fractions on a common 0–20% scale. The lower row uses expected counts. Random selection assumes independent retention per trace and no other loss.</figcaption></figure>
+<div><h3>Estimate the chance of seeing nothing</h3>
+<p>At a uniform retention probability of 1%, a timeout has a 99% chance of being absent. For all 20, multiply twenty factors of 0.99. The probability of seeing zero timeout traces is about <b>82%</b>. An expected count of 0.2 is an average over repeated windows.</p>
+<p>Suppose sampling after completion retains every timeout and 1% of successes. A typical search might show 20 timeouts among 120 traces. Selection makes failures easier to examine. Use the complete counter to estimate how often they happened.</p></div>
+</div>
+<p class="try">The search is empty even for a known synthetic request. What would distinguish sampling, a missing hook and a broken exporter?</p>
+<details><summary>Follow one recording to storage</summary><p>Match the time window and service first. Arrange a known retained trace. Check the instrumentation produced a span with the expected parent, then inspect export attempts, accepted spans and dropped or failed batches at the Collector. If a downstream span appears as a separate root, inspect context propagation. A viewer cannot recreate timing that was never recorded.</p></details>
+<h3 class="chapter" id="metric-tail"><small>02 · A distribution</small>What does p95 leave out?</h3>
+<p>A counter tracks events. Use its increase over a window, accounting for resets, to calculate a rate. A gauge reports a current value such as occupied connections. A histogram counts observations in ranges. Start with exact durations for 100 successful receipt requests over five minutes at the gateway.</p>
+<div class="grid">
+<figure><strong>Locate a sorted request</strong>
+<div class="bar" role="group" aria-label="Locate a sorted request" id="ranks-keys">
+<button type="button">p50</button><button type="button">p95</button><button type="button">p99</button><button type="button">Maximum</button>
+</div>
+<svg role="img" id="ranks-drawing" aria-label="Locate a sorted request" viewBox="0 0 340 246"></svg>
+<p class="output" aria-live="polite" id="ranks-note"></p>
+<figcaption>Read dots left to right, top to bottom. Each dot is one request. Durations are sorted from fastest to slowest. The ring marks the selected rank.</figcaption></figure>
+<div><h3>Locate the threshold</h3>
+<p>Ninety requests took 100 ms. The next five took 300 ms. Four took 1,000 ms and the last took 5,000 ms. Total duration is 19,500 ms and the mean is 195 ms. Under nearest rank, take the ceiling of the percentile fraction times the count.</p>
+<p>Request 95 is the last 300 ms observation. Five took longer and one took five seconds. A percentile alone leaves the severity of that tail unknown. A histogram may interpolate within a bucket. Bucket placement and small samples affect precision.</p></div>
+</div>
+<p class="try">A handles 96 calls at 100 ms each. B handles four at two seconds. Move two traffic slots from A to B at their respective speeds. What happens to the service p95?</p>
+<details><summary>Rebuild the combined population</summary><p>Rank 95 moves from A to B, so p95 jumps from 100 ms to 2,000 ms even though both instance percentiles stay fixed. Combine compatible histogram counts before calculating a percentile. Averaging local percentiles discards the population sizes and shapes. For an exact one-second threshold use the bucket count at one second and the total.</p></details>
+<h3 class="chapter" id="investigation-workflow"><small>03 · Investigation</small>Test a cause against a normal request</h3>
+<p>Suppose p95 rises from 200 ms to two seconds as traffic doubles. All database connections are busy. Ask whether longer transactions are keeping those connections occupied or whether the traffic change alone is enough.</p>
+<ol>
+<li><b>Define the symptom.</b> Fix the route template, region, release, window, timer endpoints and outcome. Separate fast failures from successes. Count business failures even if the HTTP status says success.</li>
+<li><b>Compare the four golden signals.</b> Check latency, traffic, error fraction and saturation by instance. Use bounded labels such as route and outcome. Keep request IDs in authorized logs and traces to avoid one metric series per ID.</li>
+<li><b>Compare several slow and normal traces.</b> On the path to the response, separate pool waits, SQL and outbound calls. Match the trace to retry logs. For an unexplained gap add a targeted timer. For suspected CPU work use a profiler.</li>
+<li><b>Test one change.</b> At similar traffic, compare connection hold time, active borrowers, query plans and database saturation. Shorten a long transaction and recheck acquisition waits. A larger pool might simply move contention into the database.</li>
+</ol>
 <h3>Draw the investigation</h3><p>From memory, draw three rectangles for gateway, sender and provider. Put K31 over the first two. Put R82 on the sender’s log and the provider’s record. If the provider cannot search by R82, draw the missing link and name the mapping you need to retain at send time.</p>
+<details><summary>Check the missing relationship</summary><p>Retain a mapping from the receipt and attempt to the provider request ID, such as R82 attempt 2 to P63, when confirmed. If the acknowledgement can be lost, supply a stable client reference or supported idempotency key before sending. Reconcile by that key before another send. Without a reliable link the original outcome can remain unknown.</p></details>
+<p class="sources">Further reading · <a href="https://opentelemetry.io/docs/concepts/sampling/">Sampling</a> · <a href="https://prometheus.io/docs/practices/histograms/">Histogram aggregation</a> · <a href="https://sre.google/sre-book/monitoring-distributed-systems/">Golden signals</a> · <a href="#receipt-observability">Review K31</a></p>
 </section>
 <script>
 (()=>{
@@ -128,7 +328,7 @@ choices('ticket',i=>{
  const total=1000-sql-paintTime;
  const spans=[['Tap to barcode',0,total],['HTTP',100,750-sql],['Gateway',160,700-sql],['API timer',start,620-sql],['SQL',350,550-sql]];
  const x=v=>17+.306*v;
- let d=line('M17 22H323',muted)+t(17,15,'0',muted,14)+t(170,15,'500',muted,14,'middle')+t(323,15,'1,000 ms',muted,14,'end');
+ let d=line('M17 27H323',muted)+t(17,20,'0',muted,14)+t(170,20,'500',muted,14,'middle')+t(323,20,'1,000 ms',muted,14,'end');
  spans.forEach(([label,a,b],j)=>{
   const y=32+j*51;
   d+=t(17,y+15,label,ink)+t(323,y+15,(b-a)+' ms',ink,15,'end')+
@@ -160,11 +360,61 @@ choices('signals',i=>{
  paint('signals',d,['600 attempts. Twelve timed out, 588 got responses.','Sender interval 0 to 800 ms. Provider call at 100 ms, still waiting at the deadline.','Trace K31. Receipt R82. Attempt 2 timed out.','Receipt R82. Request P63 accepted. Delivery unknown.'][i],[
  '2% of attempts timed out. We still need to count people and receipts separately.',
  'The sender waited 700 ms for the provider. The remote service might continue after 800 ms.',
- 'K31 points to receipt R82. The sender stopped waiting on attempt 2. Did the provider accept a send?',
- 'The provider has accepted R82. Inspect its delivery status before deciding whether to send another copy.'
+ 'K31 points to receipt R82. The sender stopped waiting on attempt 2. Can the provider tell us which attempt it accepted?',
+ 'P63 confirms acceptance for R82. Either attempt could have produced this record. Delivery is still unknown.'
  ][i]);
 });
 
+choices('join',i=>{
+ const wait=(i&1)?0:400,check=i>=2?200:630;
+ const end=130+Math.max(wait+70,check),screen=end+140;
+ const x=v=>15+v*0.343;
+ let d=t(14,17,'0',muted)+t(325,17,'900 ms',muted,15,'end');
+ const rows=[['Pool wait',130,130+wait,rust],['SQL',130+wait,200+wait,blue],['Address check',130,130+check,teal],['After join',end,screen,muted]];
+ rows.forEach(([label,a,b,c],j)=>{
+  const y=28+j*52;
+  d+=t(14,y+14,label,ink)+t(325,y+14,(b-a)+' ms',ink,15,'end')+box(15,y+22,309,16,'#dae6e8');
+  if(a<b)d+=box(x(a),y+22,x(b)-x(a),16,c,2);
+ });
+ d+=line('M'+x(end)+' 48v21m0 30v22m0 30v22m0 30v22',rust,true)+t(14,255,'Join at '+end,ink)+t(325,255,'Display at '+screen+' ms',teal,15,'end');
+ const msg=(wait+70>check?'SQL':'The address check')+' finishes last at '+end+' ms. The screen is ready at '+screen+' ms.';
+ paint('join',d,rows.map(([l,a,b])=>l+' '+a+' to '+b+' ms').join('. ')+'. '+msg,msg);
+});
+choices('scope',i=>{
+ const spans=[['A · Server',0,900,0],['D · Validate',0,20,3],['E · Acquire',20,170,2],['B · Query',170,220,1],['C · Shipping',220,870,1],['F · Serialize',870,900,3]];
+ let d='';
+ spans.forEach(([label,a,b,min],j)=>{
+  const y=5+j*47;
+  if(i>=min)d+=t(10,y+16,label)+t(330,y+16,(b-a)+' ms',ink,15,'end')+box(10+a*320/900,y+24,(b-a)*320/900,13,j===0?ink:j===2?rust:teal,2);
+  else d+=line('M10 '+(y+30)+'H330','#b5cccd',true);
+ });
+ const msg=['900 ms elapsed. No recorded children explain the work.','700 ms of child operations. Where are the other 200 ms?','Acquisition adds 150 ms of explanation. SQL itself took 50 ms.','Validation and serialization explain 50 ms more. The same 900 ms is now accounted for.'][i];
+ paint('scope',d,spans.filter(v=>v[3]<=i).map(([l,a,b])=>l+' '+a+' to '+b+' ms').join('. ')+'. '+msg,msg);
+});
+choices('sample',i=>{
+ const fail=i===1?.2:20,ok=i?99.8:9980,ratio=100*fail/(fail+ok);
+ let d=t(8,20,'0%',muted)+t(332,20,'20%',muted,14,'end');
+ [0.2,ratio].forEach((r,j)=>{
+  const y=35+j*90;
+  d+=t(9,y+15,j?'Retained mix':'All attempts')+t(331,y+15,Number(r.toFixed(2))+'%',rust,16,'end')+
+   box(10,y+28,320,19,'#cfdee2')+box(10,y+28,r*16,19,rust,0)+t(9,y+69,j?fail+' timeouts · '+ok+' successes':'20 timeouts · 9,980 successes',muted,14);
+ });
+ d+=t(9,232,'Timeout share',rust);
+ const msg=['Every attempt is retained. The timeout rate is 0.2%.','Expect 0.2 timeouts per sample. Many samples contain none.','The expected counts yield about 16.7% timeouts among retained traces. The real rate remains 0.2%.'][i];
+ paint('sample',d,'20 timeouts in 10,000. Expected retained counts '+fail+' timeouts and '+ok+' successes. '+msg,msg);
+});
+choices('ranks',i=>{
+ const rank=[50,95,99,100][i],ms=v=>v<=90?100:v<=95?300:v<100?1000:5000;
+ let d=t(10,20,'Rank '+rank,ink,16)+t(330,20,ms(rank)+' ms',rust,17,'end');
+ for(let j=0;j<100;j++){
+  const x=31+j%10*29,y=42+Math.floor(j/10)*18;
+  d+=box(x-6,y-6,12,12,ms(j+1)===100?teal:ms(j+1)===300?blue:rust,6);
+  if(j+1===rank)d+='<circle cx="'+x+'" cy="'+y+'" r="9" stroke="'+ink+'" stroke-width="2" fill="none"/>';
+ }
+ d+=t(10,239,'Fastest first',muted)+t(330,239,'100 attempts',muted,15,'end');
+ const msg='Rank '+rank+' takes '+ms(rank)+' ms. '+[10,5,1,0][i]+' requests took longer than that.';
+ paint('ranks',d,msg,msg);
+});
 })();
 </script>
 </body>
