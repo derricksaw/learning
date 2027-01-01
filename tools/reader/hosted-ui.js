@@ -45,6 +45,8 @@ function improveToolbar() {
     #toolbar #topic-progress { max-width:100% }
     #toolbar button:focus-visible,#toolbar select:focus-visible { outline:2px solid #426fa1; outline-offset:2px }
     @media(max-width:730px) {
+      /* Scale lesson content only; keep toolbar touch targets unchanged. */
+      #reader > iframe { zoom: 0.92; }
       #toolbar:not(:has(#lesson-recall[hidden])) {
         display:grid;grid-template-columns:40px minmax(0,1fr) 12px 40px 40px 40px;gap:5px;
         padding:7px 10px;align-items:center
