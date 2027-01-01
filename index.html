@@ -9,9 +9,10 @@ html,body{height:100%;margin:0;font-family:system-ui,sans-serif;color:#374151;ba
 </style>
 <script src="tools/reader/progress.js" defer></script>
 <script src="tools/reader/hosted-progress.js" defer></script>
+<script src="tools/reader/hosted-ui.js" defer></script>
 </head>
 <body>
-<header><span id="sync-status" role="status">Loading shared progress…</span><button id="sync">Sync progress</button></header>
+<header><span id="sync-status" role="status">Loading shared progress…</span><button id="sync" title="Read progress from GitHub">Refresh progress</button></header>
 <iframe id="book" title="Learning path"></iframe>
 <noscript><a href="learning-path.html">Open the offline reader</a></noscript>
 </body>
