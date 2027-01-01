@@ -1,7 +1,7 @@
 'use strict'
 
 // Public OAuth identifier; no secret and no persistent access/refresh tokens.
-const DRIVE_CLIENT_ID = '1065145655466-8kb1snofiu2kc0glc99h83sbkr5hqql3.apps.googleusercontent.com'
+const DRIVE_CLIENT_ID = '1065145655466-gv15dem1afn06adtndeg8rpldfu5duq1.apps.googleusercontent.com'
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file'
 const FIELD_MARK = 'visualNotesProgress'
 const MIRROR_MARK = 'visual-notes.drive.active-file'
